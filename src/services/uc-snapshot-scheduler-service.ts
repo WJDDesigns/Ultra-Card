@@ -21,7 +21,13 @@ const CHECK_INTERVAL = 60 * 1000; // Check every minute
  * The schedule changes rarely, but the check runs every minute, so without this
  * a single always-on dashboard makes 1,440 needless API calls a day.
  */
-const SETTINGS_TTL = 15 * 60 * 1000;
+const SETTINGS_TTL = 6 * 60 * 60 * 1000;
+/**
+ * After a failed settings fetch, wait this long (doubling per failure, up to
+ * SETTINGS_TTL) before asking again. Without it a page left open while
+ * ultracard.io is down asked once a minute.
+ */
+const SETTINGS_RETRY_BASE = 5 * 60 * 1000;
 
 export interface SnapshotSchedulerStatus {
   enabled: boolean;
@@ -36,6 +42,8 @@ class UcSnapshotSchedulerService {
   private _listeners: Set<(status: SnapshotSchedulerStatus) => void> = new Set();
   private _cachedSettings: SnapshotSettings | null = null;
   private _cachedSettingsAt = 0;
+  private _settingsFailures = 0;
+  private _settingsRetryAt = 0;
   private _visibilityHandler: (() => void) | null = null;
   private _settingsChangedHandler: (() => void) | null = null;
   /**
@@ -105,17 +113,31 @@ class UcSnapshotSchedulerService {
   invalidateSettingsCache(): void {
     this._cachedSettings = null;
     this._cachedSettingsAt = 0;
+    this._settingsFailures = 0;
+    this._settingsRetryAt = 0;
   }
 
-  private async _getSettingsCached(): Promise<SnapshotSettings> {
+  private async _getSettingsCached(): Promise<SnapshotSettings | null> {
     const now = Date.now();
     if (this._cachedSettings && now - this._cachedSettingsAt < SETTINGS_TTL) {
       return this._cachedSettings;
     }
-    const settings = await ucSnapshotService.getSettings();
-    this._cachedSettings = settings;
-    this._cachedSettingsAt = now;
-    return settings;
+    if (now < this._settingsRetryAt) {
+      return null; // a recent fetch failed; wait quietly before asking again
+    }
+    try {
+      const settings = await ucSnapshotService.getSettings();
+      this._cachedSettings = settings;
+      this._cachedSettingsAt = now;
+      this._settingsFailures = 0;
+      this._settingsRetryAt = 0;
+      return settings;
+    } catch (error) {
+      this._settingsFailures += 1;
+      const wait = Math.min(SETTINGS_RETRY_BASE * 2 ** (this._settingsFailures - 1), SETTINGS_TTL);
+      this._settingsRetryAt = now + wait * (0.8 + Math.random() * 0.4);
+      throw error;
+    }
   }
 
   /**
@@ -143,7 +165,7 @@ class UcSnapshotSchedulerService {
       // Get user settings
       const settings = await this._getSettingsCached();
 
-      if (!settings.enabled) {
+      if (!settings || !settings.enabled) {
         return;
       }
 
