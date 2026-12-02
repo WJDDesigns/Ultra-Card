@@ -2531,7 +2531,9 @@
           "bottom_left": "左下角",
           "bottom_right": "右下角",
           "bottom_middle": "Bottom Middle",
-          "top_middle": "Top Middle"
+          "top_middle": "Top Middle",
+          "middle_left": "中左",
+          "middle_right": "中右"
         }
       },
       "display": {

@@ -2435,7 +2435,9 @@
           "bottom_left": "Inferior esquerra",
           "bottom_right": "Inferior dreta",
           "bottom_middle": "Bottom Middle",
-          "top_middle": "Top Middle"
+          "top_middle": "Top Middle",
+          "middle_left": "Centre esquerra",
+          "middle_right": "Centre dreta"
         }
       },
       "display": {

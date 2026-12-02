@@ -2531,7 +2531,9 @@
           "bottom_left": "Bottom Left",
           "bottom_right": "Bottom Right",
           "bottom_middle": "Bottom Middle",
-          "top_middle": "Top Middle"
+          "top_middle": "Top Middle",
+          "middle_left": "Middle Left",
+          "middle_right": "Middle Right"
         }
       },
       "display": {

@@ -1668,7 +1668,9 @@
           "bottom_left": "Abajo izquierda",
           "bottom_right": "Abajo derecha",
           "bottom_middle": "Bottom Middle",
-          "top_middle": "Top Middle"
+          "top_middle": "Top Middle",
+          "middle_left": "Centro izquierda",
+          "middle_right": "Centro derecha"
         }
       },
       "display": {

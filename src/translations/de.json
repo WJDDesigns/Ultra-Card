@@ -1672,7 +1672,9 @@
           "bottom_left": "Unten links",
           "bottom_right": "Unten rechts",
           "bottom_middle": "Unten Mitte",
-          "top_middle": "Oben Mitte"
+          "top_middle": "Oben Mitte",
+          "middle_left": "Mitte links",
+          "middle_right": "Mitte rechts"
         }
       },
       "display": {
