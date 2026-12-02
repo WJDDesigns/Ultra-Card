@@ -4263,7 +4263,10 @@
       "styling": "Stile",
       "styling_desc": "Personalizza i colori, i caratteri e la spaziatura della visualizzazione del calendario.",
       "view_config": "Visualizza configurazione",
-      "view_config_desc": "Configurare il layout della visualizzazione del calendario e l'intervallo di date."
+      "view_config_desc": "Configurare il layout della visualizzazione del calendario e l'intervallo di date.",
+      "day_popup_animation": "Animazione popup",
+      "day_popup_animation_desc": "Come si apre il popup del giorno, come nel modulo Popup.",
+      "day_popup_animation_none": "Nessuna"
     },
     "dynamic_list": {
       "error_waiting_ha": "In attesa di Home Assistant",
