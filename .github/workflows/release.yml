@@ -224,4 +224,4 @@ jobs:
         if: steps.existing_release.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run announce-release.yml --repo "${{ github.repository }}"
+        run: gh workflow run announce-release.yml --repo "${{ github.repository }}" -f tag="${{ env.TAG }}"
