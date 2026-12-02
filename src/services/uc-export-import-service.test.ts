@@ -9,7 +9,7 @@ function decodeShortcode(shortcode: string): Record<string, unknown> {
   const base64 = body.startsWith('C:') ? body.slice(2) : body;
   const binary = atob(base64);
   const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-  const json = body.startsWith('C:') ? pako.inflate(bytes, { to: 'string' }) : binary;
+  const json = body.startsWith('C:') ? new TextDecoder('utf-8').decode(pako.inflate(bytes)) : binary;
   return JSON.parse(json) as Record<string, unknown>;
 }
 

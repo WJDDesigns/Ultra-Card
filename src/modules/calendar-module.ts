@@ -160,6 +160,27 @@ const toUtcIso = (local: string) =>
  * - Auto-refresh with configurable interval
  * - Full Ultra Card integration (actions, logic, design)
  */
+/** Inline animation for the day popup pane (Popup-module style choices). */
+export function dayPopupAnimationStyle(module: CalendarModule): string {
+  const anim = module.day_popup_animation || 'fade';
+  if (anim === 'none') return 'animation: none;';
+  const frames: Record<string, string> = {
+    fade: 'uc-calendar-popup-fade',
+    scale_up: 'uc-cal-pop-zoomIn',
+    scale_down: 'uc-cal-pop-zoomOut',
+    slide_top: 'uc-cal-pop-slideTop',
+    slide_bottom: 'uc-cal-pop-slideBottom',
+    slide_left: 'uc-cal-pop-slideLeft',
+    slide_right: 'uc-cal-pop-slideRight',
+  };
+  const easing =
+    module.day_popup_animation_easing === 'spring'
+      ? 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+      : module.day_popup_animation_easing || 'ease-out';
+  const ms = Math.max(0, Number(module.day_popup_animation_duration) || 150);
+  return `animation: ${frames[anim] || frames.fade} ${ms}ms ${easing} both;`;
+}
+
 export class UltraCalendarModule extends BaseUltraModule {
   metadata: ModuleMetadata = {
     type: 'calendar',
@@ -1201,6 +1222,9 @@ export class UltraCalendarModule extends BaseUltraModule {
                 setTimeout(() => this.triggerPreviewUpdate(), 50);
               }
             )
+          : nothing}
+        ${module.month_show_day_details !== false && module.month_day_details_mode === 'popup'
+          ? this._renderDayPopupAnimationFields(module, updateModule, lang)
           : nothing}
 
         ${module.month_event_display === 'titles'
@@ -2549,6 +2573,82 @@ export class UltraCalendarModule extends BaseUltraModule {
     `, module, hass);
   }
 
+  /** Popup-module style animation settings for the month day popup. */
+  private _renderDayPopupAnimationFields(
+    module: CalendarModule,
+    updateModule: (updates: Partial<CalendarModule>) => void,
+    lang: string
+  ): TemplateResult {
+    const animation = module.day_popup_animation || 'fade';
+    return html`
+      ${this.renderSegmentedField(
+        localize('editor.calendar.day_popup_animation', lang, 'Popup animation'),
+        localize(
+          'editor.calendar.day_popup_animation_desc',
+          lang,
+          'How the day popup opens, like the Popup module.'
+        ),
+        animation,
+        [
+          { value: 'none', label: localize('editor.calendar.day_popup_animation_none', lang, 'None') },
+          { value: 'fade', label: localize('editor.popup.animation.fade', lang, 'Fade') },
+          { value: 'scale_up', label: localize('editor.popup.animation.scale_up', lang, 'Scale Up') },
+          { value: 'scale_down', label: localize('editor.popup.animation.scale_down', lang, 'Scale Down') },
+          { value: 'slide_top', label: localize('editor.popup.animation.slide_top', lang, 'Slide from Top') },
+          { value: 'slide_bottom', label: localize('editor.popup.animation.slide_bottom', lang, 'Slide from Bottom') },
+          { value: 'slide_left', label: localize('editor.popup.animation.slide_left', lang, 'Slide from Left') },
+          { value: 'slide_right', label: localize('editor.popup.animation.slide_right', lang, 'Slide from Right') },
+        ],
+        (next: string) =>
+          updateModule({
+            day_popup_animation: next as NonNullable<CalendarModule['day_popup_animation']>,
+          }),
+        4
+      )}
+      ${animation !== 'none'
+        ? html`
+            ${this.renderSegmentedField(
+              localize('editor.popup.animation.easing', lang, 'Animation Easing'),
+              '',
+              module.day_popup_animation_easing || 'ease-out',
+              [
+                { value: 'ease', label: localize('editor.popup.animation.easing_ease', lang, 'Ease') },
+                { value: 'ease-out', label: localize('editor.popup.animation.easing_ease_out', lang, 'Ease Out') },
+                {
+                  value: 'ease-in-out',
+                  label: localize('editor.popup.animation.easing_ease_in_out', lang, 'Ease In Out'),
+                },
+                { value: 'linear', label: localize('editor.popup.animation.easing_linear', lang, 'Linear') },
+                { value: 'spring', label: localize('editor.popup.animation.easing_spring', lang, 'Spring') },
+              ],
+              (next: string) =>
+                updateModule({
+                  day_popup_animation_easing: next as NonNullable<
+                    CalendarModule['day_popup_animation_easing']
+                  >,
+                }),
+              5
+            )}
+            ${this.renderSliderField(
+              localize('editor.popup.animation.duration', lang, 'Animation Speed'),
+              localize(
+                'editor.popup.animation.duration_desc',
+                lang,
+                'How long the open animation runs, in milliseconds.'
+              ),
+              module.day_popup_animation_duration ?? 150,
+              150,
+              50,
+              2000,
+              50,
+              (value: number) => updateModule({ day_popup_animation_duration: value }),
+              'ms'
+            )}
+          `
+        : nothing}
+    `;
+  }
+
   // ==========================================
   // DAY DETAILS POPUP
   // ==========================================
@@ -2576,6 +2676,7 @@ export class UltraCalendarModule extends BaseUltraModule {
           role="dialog"
           aria-modal="true"
           data-uc-role="pane"
+          style=${dayPopupAnimationStyle(context.module)}
           @click=${(e: Event) => e.stopPropagation()}
         >
           ${renderDayDetailsContent(context, date, onClose)}
@@ -5133,6 +5234,31 @@ export class UltraCalendarModule extends BaseUltraModule {
         box-sizing: border-box;
         background: rgba(0, 0, 0, 0.5);
         animation: uc-calendar-popup-fade 0.15s ease-out;
+      }
+
+      @keyframes uc-cal-pop-zoomIn {
+        from { opacity: 0; transform: scale(0.85); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      @keyframes uc-cal-pop-zoomOut {
+        from { opacity: 0; transform: scale(1.15); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      @keyframes uc-cal-pop-slideTop {
+        from { opacity: 0; transform: translateY(-40px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes uc-cal-pop-slideBottom {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes uc-cal-pop-slideLeft {
+        from { opacity: 0; transform: translateX(-40px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      @keyframes uc-cal-pop-slideRight {
+        from { opacity: 0; transform: translateX(40px); }
+        to { opacity: 1; transform: translateX(0); }
       }
 
       .uc-calendar-container > .uc-calendar-popup-backdrop {

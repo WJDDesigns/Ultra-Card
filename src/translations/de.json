@@ -1672,7 +1672,9 @@
           "bottom_left": "Unten links",
           "bottom_right": "Unten rechts",
           "bottom_middle": "Unten Mitte",
-          "top_middle": "Oben Mitte"
+          "top_middle": "Oben Mitte",
+          "middle_left": "Mitte links",
+          "middle_right": "Mitte rechts"
         }
       },
       "display": {
@@ -4265,7 +4267,10 @@
       "styling": "Styling",
       "styling_desc": "Passen Sie Farben, Schriftarten und Abstände für die Kalenderanzeige an.",
       "view_config": "Konfiguration anzeigen",
-      "view_config_desc": "Konfigurieren Sie das Layout und den Datumsbereich der Kalenderansicht."
+      "view_config_desc": "Konfigurieren Sie das Layout und den Datumsbereich der Kalenderansicht.",
+      "day_popup_animation": "Popup-Animation",
+      "day_popup_animation_desc": "Wie sich das Tages-Popup öffnet, wie beim Popup-Modul.",
+      "day_popup_animation_none": "Keine"
     },
     "dynamic_list": {
       "error_waiting_ha": "Warten auf Home Assistant",

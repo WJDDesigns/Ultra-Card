@@ -1,4 +1,5 @@
 import { html, TemplateResult } from 'lit';
+import { cameraNamePositionOptions } from '../utils/uc-name-position-options';
 import { keyed } from 'lit/directives/keyed.js';
 import { ref } from 'lit/directives/ref.js';
 import type { HomeAssistant } from '../ha/types';
@@ -306,86 +307,21 @@ export class UltraCameraModule extends BaseUltraModule {
                     )}
                   </div>
 
-                  <div class="field-group" style="margin-bottom: 16px;">
-                    ${this.renderFieldSection(
-                      localize('editor.camera.name_position.title', lang, 'Name Position'),
-                      localize(
-                        'editor.camera.name_position.desc',
-                        lang,
-                        'Choose where the camera name appears as an overlay on the camera image.'
-                      ),
-                      hass,
-                      { name_position: cameraModule.name_position || 'top-left' },
-                      [
-                        this.selectField('name_position', [
-                          {
-                            value: 'top-left',
-                            label: localize(
-                              'editor.camera.name_position.options.top_left',
-                              lang,
-                              'Top Left'
-                            ),
-                          },
-                          {
-                            value: 'top-right',
-                            label: localize(
-                              'editor.camera.name_position.options.top_right',
-                              lang,
-                              'Top Right'
-                            ),
-                          },
-                          {
-                            value: 'center',
-                            label: localize(
-                              'editor.camera.name_position.options.center',
-                              lang,
-                              'Center'
-                            ),
-                          },
-                          {
-                            value: 'bottom-left',
-                            label: localize(
-                              'editor.camera.name_position.options.bottom_left',
-                              lang,
-                              'Bottom Left'
-                            ),
-                          },
-                          {
-                            value: 'bottom-right',
-                            label: localize(
-                              'editor.camera.name_position.options.bottom_right',
-                              lang,
-                              'Bottom Right'
-                            ),
-                          },
-                          {
-                            value: 'top-middle',
-                            label: localize(
-                              'editor.camera.name_position.options.top_middle',
-                              lang,
-                              'Top Middle'
-                            ),
-                          },
-                          {
-                            value: 'bottom-middle',
-                            label: localize(
-                              'editor.camera.name_position.options.bottom_middle',
-                              lang,
-                              'Bottom Middle'
-                            ),
-                          },
-                        ]),
-                      ],
-                      (e: CustomEvent) => {
-                        const next = e.detail.value.name_position;
-                        const prev = cameraModule.name_position || 'top-left';
-
-                        if (next === prev) return;
-
-                        updateModule(e.detail.value);
-                      }
-                    )}
-                  </div>
+                  ${this.renderSegmentedField(
+                    localize('editor.camera.name_position.title', lang, 'Name Position'),
+                    localize(
+                      'editor.camera.name_position.desc',
+                      lang,
+                      'Choose where the camera name appears as an overlay on the camera image.'
+                    ),
+                    cameraModule.name_position || 'top-left',
+                    cameraNamePositionOptions(lang),
+                    next => {
+                      if (!next || next === (cameraModule.name_position || 'top-left')) return;
+                      updateModule({ name_position: next as CameraModule['name_position'] });
+                    },
+                    3
+                  )}
                 `
               : html`
                   <div
@@ -3388,6 +3324,23 @@ export class UltraCameraModule extends BaseUltraModule {
           transform: 'translate(-50%, -50%)',
           textAlign: 'center',
           maxWidth: 'calc(100% - 24px)', // Extra margin for centered positioning
+        };
+      case 'middle-left':
+        return {
+          ...baseStyles,
+          top: '50%',
+          left: '8px',
+          transform: 'translateY(-50%)',
+          maxWidth: 'calc(100% - 16px)',
+        };
+      case 'middle-right':
+        return {
+          ...baseStyles,
+          top: '50%',
+          right: '8px',
+          transform: 'translateY(-50%)',
+          textAlign: 'right',
+          maxWidth: 'calc(100% - 16px)',
         };
       case 'bottom-left':
         return {

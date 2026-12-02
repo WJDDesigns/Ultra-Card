@@ -1,4 +1,5 @@
 import { LitElement, html, css, TemplateResult, PropertyValues } from 'lit';
+import { installAuthImageFallback } from '../utils/uc-auth-image';
 import { repeat } from 'lit/directives/repeat.js';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from '../ha/types';
@@ -101,6 +102,7 @@ const isHiddenForUser = (item: unknown): boolean =>
 @customElement('ultra-card')
 export class UltraCard extends LitElement {
   private _hass: HomeAssistant | undefined;
+  private _authImageUnsub: (() => void) | undefined;
 
   @property({ attribute: false })
   public get hass(): HomeAssistant | undefined {
@@ -518,6 +520,10 @@ export class UltraCard extends LitElement {
     // Re-render once a lazily fetched locale chunk lands.
     this._localeUnsub = onLocaleLoaded(() => this.requestUpdate());
 
+    // Retry HA API pictures (brand logos, add-on icons) that need a signed path.
+    this._authImageUnsub?.();
+    this._authImageUnsub = installAuthImageFallback(this.renderRoot, () => this._hass);
+
     // Same pattern for animated clock intervals + tick listeners (multi-card safe).
     clockUpdateService.registerConsumer();
 
@@ -729,6 +735,8 @@ export class UltraCard extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._authImageUnsub?.();
+    this._authImageUnsub = undefined;
     if (this._timeConditionTimer !== null) {
       clearTimeout(this._timeConditionTimer);
       this._timeConditionTimer = null;

@@ -3023,6 +3023,8 @@ export interface CameraModule extends BaseModule {
     | 'top-left'
     | 'top-middle'
     | 'top-right'
+    | 'middle-left'
+    | 'middle-right'
     | 'bottom-left'
     | 'bottom-middle'
     | 'bottom-right'
@@ -3165,6 +3167,8 @@ export type CameraGridNamePosition =
   | 'top-left'
   | 'top-middle'
   | 'top-right'
+  | 'middle-left'
+  | 'middle-right'
   | 'bottom-left'
   | 'bottom-middle'
   | 'bottom-right'
@@ -7847,6 +7851,20 @@ export interface CalendarModule extends BaseModule {
   month_show_day_details?: boolean | undefined;
   /** Where a tapped day's events show: under the month grid (default) or in a popup. */
   month_day_details_mode?: 'below' | 'popup' | undefined;
+  /** Day popup open animation, same choices as the Popup module. */
+  day_popup_animation?:
+    | 'none'
+    | 'fade'
+    | 'scale_up'
+    | 'scale_down'
+    | 'slide_top'
+    | 'slide_left'
+    | 'slide_right'
+    | 'slide_bottom'
+    | undefined;
+  /** Day popup animation length in ms (default 150). */
+  day_popup_animation_duration?: number | undefined;
+  day_popup_animation_easing?: 'ease' | 'ease-out' | 'ease-in-out' | 'linear' | 'spring' | undefined;
   /** Long event names in month cells: cut off with "…" (default) or wrap onto more lines. */
   month_title_fit?: 'truncate' | 'wrap' | undefined;
 

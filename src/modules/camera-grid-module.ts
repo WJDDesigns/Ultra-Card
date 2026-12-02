@@ -1,4 +1,5 @@
 import { TemplateResult, html, nothing } from 'lit';
+import { cameraNamePositionOptions } from '../utils/uc-name-position-options';
 import { keyed } from 'lit/directives/keyed.js';
 import { ref } from 'lit/directives/ref.js';
 import type { HomeAssistant } from '../ha/types';
@@ -564,35 +565,9 @@ export class UltraCameraGridModule extends BaseUltraModule {
                 'Where the name overlay sits on each tile.'
               ),
               m.name_position || 'bottom-left',
-              [
-                { value: 'top-left', label: localize('editor.camera.name_position.options.top_left', lang, 'Top left') },
-                {
-                  value: 'top-middle',
-                  label: localize('editor.camera_grid.overlays.top_middle', lang, 'Top middle'),
-                },
-                {
-                  value: 'top-right',
-                  label: localize('editor.camera.name_position.options.top_right', lang, 'Top right'),
-                },
-                {
-                  value: 'bottom-left',
-                  label: localize('editor.camera.name_position.options.bottom_left', lang, 'Bottom left'),
-                },
-                {
-                  value: 'bottom-middle',
-                  label: localize('editor.camera_grid.overlays.bottom_middle', lang, 'Bottom middle'),
-                },
-                {
-                  value: 'bottom-right',
-                  label: localize('editor.camera.name_position.options.bottom_right', lang, 'Bottom right'),
-                },
-                {
-                  value: 'center',
-                  label: localize('editor.camera.name_position.options.center', lang, 'Center'),
-                },
-              ],
+              cameraNamePositionOptions(lang),
               next => updateModule({ name_position: next as CameraGridNamePosition }),
-              4
+              3
             )
           : ''}
         ${this.renderFileField(
@@ -1777,6 +1752,8 @@ export class UltraCameraGridModule extends BaseUltraModule {
       'top-left': 'top:6px;left:6px;',
       'top-middle': 'top:6px;left:50%;transform:translateX(-50%);',
       'top-right': 'top:6px;right:6px;',
+      'middle-left': 'top:50%;left:6px;transform:translateY(-50%);',
+      'middle-right': 'top:50%;right:6px;transform:translateY(-50%);',
       'bottom-left': 'bottom:6px;left:6px;',
       'bottom-middle': 'bottom:6px;left:50%;transform:translateX(-50%);',
       'bottom-right': 'bottom:6px;right:6px;',

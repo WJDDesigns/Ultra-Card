@@ -21,6 +21,18 @@ function fallbackStateDisplay(
   return unit ? `${text} ${unit}` : text;
 }
 
+/**
+ * Remove a trailing unit from a formatted state. HA writes the unit after a
+ * normal space, a no-break space (U+00A0 / U+202F) or no space at all
+ * (e.g. "45%" or "21°C" in some locales), so match all of them.
+ */
+export function stripUnit(raw: string, unit: unknown): string {
+  if (typeof raw !== 'string' || typeof unit !== 'string' || !unit) return raw;
+  if (!raw.endsWith(unit)) return raw;
+  const stripped = raw.slice(0, -unit.length).replace(/[\s\u00a0\u202f]+$/u, '');
+  return stripped === '' ? raw : stripped;
+}
+
 export const formatEntityState = (
   hass: HomeAssistant,
   entityId: string,
@@ -42,13 +54,26 @@ export const formatEntityState = (
 
   if (includeUnit) return raw;
 
-  // Strip unit if present (only for numeric-style states where unit is appended)
-  const unit = (stateObj.attributes as any)?.unit_of_measurement;
-  if (unit && typeof raw === 'string') {
-    const suffix = ` ${unit}`;
-    if (raw.endsWith(suffix)) return raw.slice(0, -suffix.length);
+  // Newer HA can split the formatted state into parts; drop the unit part.
+  const toParts = (hass as any).formatEntityStateToParts as
+    | ((stateObj: any, state?: string) => Array<{ type: string; value: string }>)
+    | undefined;
+  if (toParts) {
+    try {
+      const parts = toParts(stateObj, options?.state !== undefined ? String(options.state) : undefined);
+      if (Array.isArray(parts) && parts.some(p => p?.type === 'unit')) {
+        return parts
+          .filter(p => p?.type !== 'unit')
+          .map(p => p.value)
+          .join('')
+          .replace(/[\s\u00a0\u202f]+$/u, '');
+      }
+    } catch {
+      // fall through to string stripping
+    }
   }
-  return raw;
+
+  return stripUnit(raw, (stateObj.attributes as any)?.unit_of_measurement);
 };
 
 /**

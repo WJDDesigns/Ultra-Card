@@ -1668,7 +1668,9 @@
           "bottom_left": "En bas à gauche",
           "bottom_right": "En bas à droite",
           "bottom_middle": "Bottom Middle",
-          "top_middle": "Top Middle"
+          "top_middle": "Top Middle",
+          "middle_left": "Milieu gauche",
+          "middle_right": "Milieu droite"
         }
       },
       "display": {
@@ -4261,7 +4263,10 @@
       "styling": "Styling",
       "styling_desc": "Customize colors, fonts, and spacing for the calendar display.",
       "view_config": "View Configuration",
-      "view_config_desc": "Configure the calendar view layout and date range."
+      "view_config_desc": "Configure the calendar view layout and date range.",
+      "day_popup_animation": "Popup animation",
+      "day_popup_animation_desc": "How the day popup opens, like the Popup module.",
+      "day_popup_animation_none": "None"
     },
     "dynamic_list": {
       "error_waiting_ha": "En attente de Home Assistant",
