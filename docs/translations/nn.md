@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**43.2% translated** — 3,519 of 8,138 entries. **4,619 still in English.**
+**43.2% translated** — 3,521 of 8,143 entries. **4,622 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (4,619)
+## Still in English (4,622)
 
 Biggest sections first. Click a section to open it.
 
@@ -4781,6 +4781,31 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Calendar (editor)</strong> — 17 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Person | `editor.calendar.calendar_person` |
+| Person | `editor.calendar.filter_by_person` |
+| Start | `editor.calendar.form_start` |
+| Popup | `editor.calendar.month_day_details_popup` |
+| Add Calendar | `editor.calendar.add_calendar` |
+| Advanced Options | `editor.calendar.advanced` |
+| Configure refresh interval and event filtering. | `editor.calendar.advanced_desc` |
+| Add calendar entities to display. Each calendar can have a custom color. | `editor.calendar.calendars_desc` |
+| Calendar Entities | `editor.calendar.calendars_section` |
+| Configure what information is shown for each event. | `editor.calendar.event_display_desc` |
+| Styling | `editor.calendar.styling` |
+| Customize colors, fonts, and spacing for the calendar display. | `editor.calendar.styling_desc` |
+| View Configuration | `editor.calendar.view_config` |
+| Configure the calendar view layout and date range. | `editor.calendar.view_config_desc` |
+| Popup animation | `editor.calendar.day_popup_animation` |
+| How the day popup opens, like the Popup module. | `editor.calendar.day_popup_animation_desc` |
+| None | `editor.calendar.day_popup_animation_none` |
+
+</details>
+
+<details>
 <summary><strong>Image (editor)</strong> — 17 left</summary>
 
 | English text | Key |
@@ -4897,28 +4922,6 @@ Biggest sections first. Click a section to open it.
 | Show or hide the button users use to continue with the action. | `editor.actions.confirm_action_show_confirm_button_desc` |
 | Open In Same Tab | `editor.actions.url_same_tab` |
 | Replace the current page instead of opening a new browser tab. | `editor.actions.url_same_tab_desc` |
-
-</details>
-
-<details>
-<summary><strong>Calendar (editor)</strong> — 14 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Person | `editor.calendar.calendar_person` |
-| Person | `editor.calendar.filter_by_person` |
-| Start | `editor.calendar.form_start` |
-| Popup | `editor.calendar.month_day_details_popup` |
-| Add Calendar | `editor.calendar.add_calendar` |
-| Advanced Options | `editor.calendar.advanced` |
-| Configure refresh interval and event filtering. | `editor.calendar.advanced_desc` |
-| Add calendar entities to display. Each calendar can have a custom color. | `editor.calendar.calendars_desc` |
-| Calendar Entities | `editor.calendar.calendars_section` |
-| Configure what information is shown for each event. | `editor.calendar.event_display_desc` |
-| Styling | `editor.calendar.styling` |
-| Customize colors, fonts, and spacing for the calendar display. | `editor.calendar.styling_desc` |
-| View Configuration | `editor.calendar.view_config` |
-| Configure the calendar view layout and date range. | `editor.calendar.view_config_desc` |
 
 </details>
 
