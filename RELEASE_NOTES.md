@@ -1,5 +1,31 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta1
+
+The first 3.14.7 beta brings back hidden units, fixes update entity pictures and lopsided editor toggles on current Home Assistant, adds a 3×3 grid for camera name positions and popup animations for the Calendar, and welcomes a nearly complete Italian translation. This is a pre-release for testing — please report anything odd on GitHub or Discord.
+
+🏆 **Honorable mentions: larrysansan, Knucklehead Smiff, doctrdre and giumatt.** doctrdre's sensors started wearing their units again after being told not to, like a % sign that just wouldn't take the hint 📏. Knucklehead Smiff's bright red Peloton logo turned into a sad grey question mark, skipping class without a note 🚴. larrysansan spotted toggles floating above their labels and asked for a clearer way to place camera names and an animated calendar popup, and giumatt translated almost all of Ultra Card into Italian 🇮🇹. Grazie and thanks to all of you.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+### 🚀 New Features
+
+- **Camera name position on a 3×3 grid** - Camera and Camera Grid now pick the name position from a grid of arrow buttons laid out where the name will appear, with new Middle left and Middle right spots. Thanks to larrysansan for the idea
+- **Calendar popup animation** - When the month view shows a day's events in a popup, you can choose how it opens (None, Fade, Scale up, Scale down or Slide from any side), plus its easing and speed, just like the Popup module. The default stays the quick fade. Thanks to larrysansan for the idea
+
+### 🔧 Improvements
+
+- **Italian translation** - Italian is now about 98% translated. Thanks to giumatt
+- **German translation update** - Another round of German fixes from larrysansan
+- **Gentler Pro snapshot checks** - Snapshot settings are reused for 6 hours, and a failed check backs off instead of retrying every minute
+- **Updated libraries** - The rich text editor and other dependencies are up to date
+
+### 🐛 Bug Fixes
+
+- **Show Units turned off still showed units** - Home Assistant now writes some units with no space, like `25%` or `21°C`, so Ultra Card missed them. Info, Icon, Bar and Graphs hide them again when Show Units is off. Thanks to doctrdre for reporting
+- **Update entity pictures broken** - Since Home Assistant 2026.11, integration logos (for example on `update.*` entities) and add-on icons need your Home Assistant sign-in, so the Image module showed "Image failed to load". Ultra Card now loads them through Home Assistant's signed links. Thanks to Knucklehead Smiff for reporting
+- **Editor toggles sat above their titles** - On current Home Assistant the on/off switches in module settings floated higher than their labels. They now line up again everywhere. Thanks to larrysansan for reporting
+
 ## Version 3.14.6
 
 Stable 3.14.6 is a security fix first. Barkley, the security scanner for the Home Assistant Marketplace, flagged two places where Ultra Card added your Home Assistant login to a web request: loading a QR Code logo and uploading an image in the editor. The upload only ever went to your own Home Assistant, but the QR Code logo check could be fooled by a logo address written as `//other-site/logo.png`, which would have sent the login along with it. Ultra Card no longer reads your login at all. Both requests now go through Home Assistant's own sign-in, which only talks to your Home Assistant. This release also brings the editor fixes for Home Assistant's new Web Awesome look, the Navigation editor caret, the audit fixes and the latest German update. Thanks to Schneebly for raising the Barkley report.
