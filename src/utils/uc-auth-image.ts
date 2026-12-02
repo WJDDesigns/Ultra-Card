@@ -79,6 +79,40 @@ export function signImageUrl(
   return pending;
 }
 
+const inflight = new WeakMap<HTMLImageElement, Array<() => void>>();
+
+/**
+ * Retry a broken HA API image through a signed path. Returns true when a retry is running
+ * (callers should not show their own error state yet); `onFail` runs if signing fails.
+ * Safe to call from several error handlers for the same image.
+ */
+export function retryWithSignedPath(
+  img: HTMLImageElement,
+  hass: HomeAssistant | undefined,
+  onFail?: () => void
+): boolean {
+  if (img.dataset.ucSigned === 'done') return false;
+  const waiting = inflight.get(img);
+  if (waiting) {
+    if (onFail) waiting.push(onFail);
+    return true;
+  }
+  const src = img.getAttribute('src') || '';
+  if (!unsignedApiPath(src, img.baseURI)) return false;
+  const fails: Array<() => void> = onFail ? [onFail] : [];
+  inflight.set(img, fails);
+  void signImageUrl(hass, src, img.baseURI).then(signed => {
+    inflight.delete(img);
+    img.dataset.ucSigned = 'done';
+    if (signed && img.getAttribute('src') === src) {
+      img.src = signed;
+    } else {
+      fails.forEach(f => f());
+    }
+  });
+  return true;
+}
+
 /**
  * Listen (capture phase) for broken <img> elements inside `root` and retry HA API images
  * through a signed path. Returns a function that removes the listener.
@@ -89,14 +123,7 @@ export function installAuthImageFallback(
 ): () => void {
   const onError = (ev: Event) => {
     const img = ev.target;
-    if (!(img instanceof HTMLImageElement)) return;
-    if (img.dataset.ucSigned === '1') return;
-    const src = img.getAttribute('src') || '';
-    if (!unsignedApiPath(src, img.baseURI)) return;
-    img.dataset.ucSigned = '1';
-    void signImageUrl(getHass(), src, img.baseURI).then(signed => {
-      if (signed && img.getAttribute('src') === src) img.src = signed;
-    });
+    if (img instanceof HTMLImageElement) retryWithSignedPath(img, getHass());
   };
   root.addEventListener('error', onError, true);
   return () => root.removeEventListener('error', onError, true);
