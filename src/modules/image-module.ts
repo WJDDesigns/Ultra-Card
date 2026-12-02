@@ -1,4 +1,5 @@
 import { TemplateResult, html, nothing } from 'lit';
+import { cachedSignedImageUrl } from '../utils/uc-auth-image';
 import { until } from 'lit/directives/until.js';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -184,7 +185,9 @@ export class UltraImageModule extends BaseUltraModule {
         if (imageModule.image_entity && hass?.states[imageModule.image_entity]) {
           const entityState = hass.states[imageModule.image_entity];
           if (entityState.attributes?.entity_picture) {
-            imageUrl = entityState.attributes.entity_picture;
+            imageUrl =
+              cachedSignedImageUrl(entityState.attributes.entity_picture) ||
+              entityState.attributes.entity_picture;
           } else if (entityState.state && entityState.state.startsWith('http')) {
             imageUrl = entityState.state;
           }
@@ -203,7 +206,7 @@ export class UltraImageModule extends BaseUltraModule {
             imageModule.image_attribute
           );
           if (attributeValue && typeof attributeValue === 'string') {
-            imageUrl = attributeValue;
+            imageUrl = cachedSignedImageUrl(attributeValue) || attributeValue;
           }
         }
         break;
