@@ -85,7 +85,12 @@ export class UcFormUtils {
               class="boolean-field-toggle"
               style="flex-shrink: 0; height: 24px; display: flex; align-items: center; justify-content: flex-end;"
             >
-              ${UcFormUtils.renderForm(hass, data, schema, onChange, false)}
+              <!-- Newer HA (Web Awesome) makes the boolean ha-form ~56px tall with the switch at
+                   the top, so centring the whole form lifted the switch above its title. Pin the
+                   form to a 24px box from the top so the switch lines up with the title. -->
+              <div class="boolean-field-switch" style="height: 24px; overflow: visible; display: block;">
+                ${UcFormUtils.renderForm(hass, data, schema, onChange, false)}
+              </div>
             </div>
           </div>
           ${
