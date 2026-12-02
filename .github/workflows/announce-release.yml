@@ -8,7 +8,12 @@ on:
     # The job below already inspects `prerelease` on the payload and sets
     # the embed color accordingly, so a single `published` trigger is enough.
     types: [published]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to announce, e.g. v3.14.7-beta1 (empty = newest release)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -26,10 +31,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "Manual trigger - fetching latest release"
             # Authenticated request: unauthenticated calls from shared runners
             # hit rate limits and return an error object instead of the list.
-            RELEASE_DATA=$(curl -s -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/releases?per_page=1" | jq '.[0]')
+            INPUT_TAG="${{ inputs.tag }}"
+            if [ -n "$INPUT_TAG" ]; then
+              echo "Manual trigger - fetching release $INPUT_TAG"
+              RELEASE_DATA=$(curl -s -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/releases/tags/$INPUT_TAG")
+              if [ "$(echo "$RELEASE_DATA" | jq -r '.tag_name // empty')" != "$INPUT_TAG" ]; then
+                echo "::error::Release $INPUT_TAG not found"
+                exit 1
+              fi
+            else
+              echo "Manual trigger - fetching newest release"
+              # /releases is not reliably newest-first (it returned v3.14.6 after
+              # v3.14.7-beta1 was published), so sort by published_at ourselves.
+              RELEASE_DATA=$(curl -s -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/releases?per_page=20" | jq 'map(select(.draft == false)) | sort_by(.published_at) | last')
+            fi
             if [ -z "$RELEASE_DATA" ] || [ "$RELEASE_DATA" = "null" ]; then
               echo "::error::Could not fetch the latest release from the GitHub API"
               exit 1
