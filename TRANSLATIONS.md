@@ -9,12 +9,12 @@ There are **8,138** pieces of text to translate.
 
 | Language | Progress | Translated | Still in English | To-do list |
 | --- | --- | ---: | ---: | --- |
+| 🇮🇹 Italian (`it`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 98% | 7,979 | 159 | [it.md](docs/translations/it.md) |
 | 🇩🇪 German (`de`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 86.8% | 7,069 | 1,069 | [de.md](docs/translations/de.md) |
 | 🇨🇳 Chinese (Simplified) (`zh`) | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 70.6% | 5,750 | 2,388 | [zh.md](docs/translations/zh.md) |
 | 🇪🇸 Spanish (`es`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 43.8% | 3,566 | 4,572 | [es.md](docs/translations/es.md) |
 | 🇵🇱 Polish (`pl`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 43.6% | 3,551 | 4,587 | [pl.md](docs/translations/pl.md) |
 | 🇨🇿 Czech (`cs`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 43.5% | 3,548 | 4,590 | [cs.md](docs/translations/cs.md) |
-| 🇮🇹 Italian (`it`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 43.5% | 3,544 | 4,594 | [it.md](docs/translations/it.md) |
 | 🌐 Catalan (`ca`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 43.4% | 3,532 | 4,606 | [ca.md](docs/translations/ca.md) |
 | 🇳🇴 Norwegian Nynorsk (`nn`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 43.2% | 3,519 | 4,619 | [nn.md](docs/translations/nn.md) |
 | 🇳🇴 Norwegian (`no`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 43.1% | 3,509 | 4,629 | [no.md](docs/translations/no.md) |
