@@ -1,5 +1,5 @@
 import { TemplateResult, html, nothing } from 'lit';
-import { cachedSignedImageUrl } from '../utils/uc-auth-image';
+import { cachedSignedImageUrl, retryWithSignedPath } from '../utils/uc-auth-image';
 import { until } from 'lit/directives/until.js';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -444,23 +444,25 @@ export class UltraImageModule extends BaseUltraModule {
         <div class="image-module-preview">
           <!-- Image Container with Alignment -->
           <div
-            style="display: ${hasAutoMargins
-              ? 'block'
-              : 'flex'}; justify-content: ${imageContainerAlignment}; width: 100%;"
+            style="display: ${
+              hasAutoMargins ? 'block' : 'flex'
+            }; justify-content: ${imageContainerAlignment}; width: 100%;"
           >
-            ${imageUrl
-              ? html`
-                  <img
-                    src="${until(imageUrl, DEFAULT_IMAGE_PLACEHOLDER)}"
-                    @error=${(e: Event) => {
-                      const img = e.currentTarget as HTMLImageElement;
-                      const container = img.closest('.image-module-preview');
-                      if (container) {
-                        // Replace the broken image with a clean error message. The
-                        // markup is static; sizes and text come from config and are
-                        // applied through the style API / textContent below so a
-                        // crafted design value cannot inject markup.
-                        container.innerHTML = `
+            ${
+              imageUrl
+                ? html`
+                    <img
+                      src="${until(imageUrl, DEFAULT_IMAGE_PLACEHOLDER)}"
+                      @error=${(e: Event) => {
+                        const img = e.currentTarget as HTMLImageElement;
+                        const showError = () => {
+                          const container = img.closest('.image-module-preview');
+                          if (container) {
+                            // Replace the broken image with a clean error message. The
+                            // markup is static; sizes and text come from config and are
+                            // applied through the style API / textContent below so a
+                            // crafted design value cannot inject markup.
+                            container.innerHTML = `
                           <div class="uc-image-error-box" style="
                             background: var(--secondary-background-color);
                             border: 2px dashed var(--divider-color);
@@ -496,45 +498,49 @@ export class UltraImageModule extends BaseUltraModule {
                             </div>
                           </div>
                         `;
-                        const box = container.querySelector<HTMLElement>('.uc-image-error-box');
-                        if (box) {
-                          box.style.width = String(
-                            designProperties.width || imageModule.width || '100%'
-                          );
-                          box.style.height = String(containerHeight);
-                          box.style.aspectRatio = String(containerAspectRatio);
-                          box.style.borderRadius = String(imageBorderRadius);
-                          box.style.marginLeft = String(marginLeft);
-                          box.style.marginRight = String(marginRight);
-                        }
-                        const label = container.querySelector('.uc-image-error-text');
-                        if (label) {
-                          label.textContent = localize(
-                            'editor.image.load_error',
-                            hass?.locale?.language || 'en',
-                            'Image failed to load'
-                          );
-                        }
-                      }
-                    }}
-                    alt="${localize('editor.image.alt', hass?.locale?.language || 'en', 'Image')}"
-                    style="${imageStyle}"
-                    class="${hoverEffectClass}"
-                    data-hover-style="${hoverEffectStyle}"
-                    @pointerdown=${handlers.onPointerDown}
-                    @pointermove=${handlers.onPointerMove}
-                    @pointerup=${handlers.onPointerUp}
-                    @pointerleave=${handlers.onPointerLeave}
-                    @pointercancel=${handlers.onPointerCancel}
-                    @keydown=${handlers.onKeyDown}
-                    role=${handlers.isActionable ? 'button' : nothing}
-                    tabindex=${handlers.isActionable ? '0' : nothing}
-                  />
-                `
-              : html`
-                  <div
-                    class="${hoverEffectClass}"
-                    style="
+                            const box = container.querySelector<HTMLElement>('.uc-image-error-box');
+                            if (box) {
+                              box.style.width = String(
+                                designProperties.width || imageModule.width || '100%'
+                              );
+                              box.style.height = String(containerHeight);
+                              box.style.aspectRatio = String(containerAspectRatio);
+                              box.style.borderRadius = String(imageBorderRadius);
+                              box.style.marginLeft = String(marginLeft);
+                              box.style.marginRight = String(marginRight);
+                            }
+                            const label = container.querySelector('.uc-image-error-text');
+                            if (label) {
+                              label.textContent = localize(
+                                'editor.image.load_error',
+                                hass?.locale?.language || 'en',
+                                'Image failed to load'
+                              );
+                            }
+                          }
+                        };
+                        // HA API pictures (brand logos, add-on icons) need a signed path.
+                        if (retryWithSignedPath(img, hass, showError)) return;
+                        showError();
+                      }}
+                      alt="${localize('editor.image.alt', hass?.locale?.language || 'en', 'Image')}"
+                      style="${imageStyle}"
+                      class="${hoverEffectClass}"
+                      data-hover-style="${hoverEffectStyle}"
+                      @pointerdown=${handlers.onPointerDown}
+                      @pointermove=${handlers.onPointerMove}
+                      @pointerup=${handlers.onPointerUp}
+                      @pointerleave=${handlers.onPointerLeave}
+                      @pointercancel=${handlers.onPointerCancel}
+                      @keydown=${handlers.onKeyDown}
+                      role=${handlers.isActionable ? 'button' : nothing}
+                      tabindex=${handlers.isActionable ? '0' : nothing}
+                    />
+                  `
+                : html`
+                    <div
+                      class="${hoverEffectClass}"
+                      style="
                       width: ${designProperties.width || imageModule.width || '100%'};
                       height: ${containerHeight};
                       aspect-ratio: ${containerAspectRatio};
@@ -553,9 +559,9 @@ export class UltraImageModule extends BaseUltraModule {
                       overflow: visible;
                       min-height: 80px;
                     "
-                  >
-                    <div
-                      style="
+                    >
+                      <div
+                        style="
                       text-align: center;
                       max-width: 100%;
                       word-wrap: break-word;
@@ -563,29 +569,30 @@ export class UltraImageModule extends BaseUltraModule {
                       white-space: normal;
                       line-height: 1.4;
                     "
-                    >
-                      <ha-icon
-                        icon="mdi:image-off"
-                        style="font-size: 32px; margin-bottom: 8px; opacity: 0.5; display: block;"
-                      ></ha-icon>
-                      <div
-                        style="
+                      >
+                        <ha-icon
+                          icon="mdi:image-off"
+                          style="font-size: 32px; margin-bottom: 8px; opacity: 0.5; display: block;"
+                        ></ha-icon>
+                        <div
+                          style="
                         font-size: 12px;
                         font-weight: 500;
                         max-width: 100%;
                         word-break: break-word;
                         hyphens: auto;
                       "
-                      >
-                        ${localize(
-                          'editor.image.no_source',
-                          hass?.locale?.language || 'en',
-                          'No image source configured'
-                        )}
+                        >
+                          ${localize(
+                            'editor.image.no_source',
+                            hass?.locale?.language || 'en',
+                            'No image source configured'
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                `}
+                  `
+            }
           </div>
         </div>
       </div>

@@ -55,3 +55,32 @@ describe('uc-auth-image', () => {
     off();
   });
 });
+
+describe('retryWithSignedPath', () => {
+  beforeEach(() => _clearAuthImageCache());
+
+  it('holds back the caller error state until signing fails', async () => {
+    const { retryWithSignedPath } = await import('../uc-auth-image');
+    const callWS = vi.fn().mockRejectedValue(new Error('no'));
+    const img = document.createElement('img');
+    img.setAttribute('src', '/api/brands/q.png');
+    const fail = vi.fn();
+    expect(retryWithSignedPath(img, { callWS } as any, fail)).toBe(true);
+    // A second handler for the same failure joins the same retry.
+    const fail2 = vi.fn();
+    expect(retryWithSignedPath(img, { callWS } as any, fail2)).toBe(true);
+    await new Promise(r => setTimeout(r, 0));
+    expect(fail).toHaveBeenCalledTimes(1);
+    expect(fail2).toHaveBeenCalledTimes(1);
+    expect(callWS).toHaveBeenCalledTimes(1);
+    // After one attempt, later errors are the caller's to show.
+    expect(retryWithSignedPath(img, { callWS } as any, fail)).toBe(false);
+  });
+
+  it('returns false for images that are not HA API paths', async () => {
+    const { retryWithSignedPath } = await import('../uc-auth-image');
+    const img = document.createElement('img');
+    img.setAttribute('src', 'https://example.com/a.png');
+    expect(retryWithSignedPath(img, {} as any)).toBe(false);
+  });
+});
