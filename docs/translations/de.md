@@ -3,9 +3,9 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**84.6% translated** — 6,887 of 8,138 entries. **1,251 still in English.**
+**86.8% translated** — 7,069 of 8,138 entries. **1,069 still in English.**
 
-🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜
+🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
 ## How to translate these
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (1,251)
+## Still in English (1,069)
 
 Biggest sections first. Click a section to open it.
 
@@ -260,93 +260,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Boiler (editor)</strong> — 79 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Enable animations | `editor.boiler.animations` |
-| Flame flicker, fan spin, and pipe flow | `editor.boiler.animations_desc` |
-| Card background | `editor.boiler.card_bg` |
-| Cold color | `editor.boiler.cold_color` |
-| Cold below | `editor.boiler.cold_temp` |
-| At or below this temperature the cold color is used | `editor.boiler.cold_temp_desc` |
-| Select a boiler | `editor.boiler.config_needed` |
-| Choose an entity in the General tab | `editor.boiler.config_needed_desc` |
-| Decrease target | `editor.boiler.decrease` |
-| Hot water (DHW) active | `editor.boiler.dhw` |
-| Binary sensor that is on while heating tap water | `editor.boiler.dhw_desc` |
-| Display | `editor.boiler.display_section` |
-| Choose which readouts and controls to show. | `editor.boiler.display_section_desc` |
-| Entity | `editor.boiler.entity` |
-| water_heater, climate, or temperature sensor | `editor.boiler.entity_desc` |
-| Boiler | `editor.boiler.entity_section` |
-| Pick the main boiler entity. A water_heater or climate entity provides temperature, target, and modes automatically; a plain temperature sensor works too. | `editor.boiler.entity_section_desc` |
-| Flame / burner active | `editor.boiler.flame` |
-| Binary sensor that is on while the burner fires | `editor.boiler.flame_desc` |
-| Central heating active | `editor.boiler.heating` |
-| Binary sensor that is on while heating circulates | `editor.boiler.heating_desc` |
-| Hot color | `editor.boiler.hot_color` |
-| Hot above | `editor.boiler.hot_temp` |
-| At or above this temperature the hot color is used | `editor.boiler.hot_temp_desc` |
-| Icon override | `editor.boiler.icon` |
-| Shown in the header. Leave blank for the boiler icon. | `editor.boiler.icon_desc` |
-| Increase target | `editor.boiler.increase` |
-| Layout | `editor.boiler.layout` |
-| Compact | `editor.boiler.layout_compact` |
-| Standard shows the animated boiler graphic; compact is a single row. | `editor.boiler.layout_desc` |
-| Standard | `editor.boiler.layout_standard` |
-| Maximum healthy pressure | `editor.boiler.max_pressure` |
-| Minimum healthy pressure | `editor.boiler.min_pressure` |
-| Burner modulation (%) | `editor.boiler.modulation` |
-| Drives the flame size in the graphic | `editor.boiler.modulation_desc` |
-| Modulation | `editor.boiler.modulation_label` |
-| Name override | `editor.boiler.name` |
-| Leave blank to use the entity friendly name. | `editor.boiler.name_desc` |
-| Power switch | `editor.boiler.power_switch` |
-| Switch for the power button. Falls back to turning the main entity on/off. | `editor.boiler.power_switch_desc` |
-| Water pressure | `editor.boiler.pressure` |
-| System pressure in bar or psi | `editor.boiler.pressure_desc` |
-| Pressure | `editor.boiler.pressure_label` |
-| Pressure Range | `editor.boiler.pressure_section` |
-| Outside this healthy range the pressure readout turns to the warning color. | `editor.boiler.pressure_section_desc` |
-| The Boiler module shows your boiler with temperature-driven colors, live flame, fan and pipe animations, pressure and modulation readouts, and target temperature control. | `editor.boiler.pro_description` |
-| Return | `editor.boiler.return_label` |
-| Return temperature | `editor.boiler.return_temp` |
-| Water temperature returning to the boiler | `editor.boiler.return_temp_desc` |
-| Boiler Sensors | `editor.boiler.sensors_section` |
-| All optional. Link the individual boiler sensors your integration exposes (EMS-ESP, OpenTherm Gateway, SmartThings, ...). | `editor.boiler.sensors_section_desc` |
-| Show boiler graphic | `editor.boiler.show_graphic` |
-| Animated boiler drawing (standard layout) | `editor.boiler.show_graphic_desc` |
-| Show modes | `editor.boiler.show_modes` |
-| Operation mode chips when the entity supports them | `editor.boiler.show_modes_desc` |
-| Show modulation | `editor.boiler.show_modulation` |
-| Show name | `editor.boiler.show_name` |
-| Show power button | `editor.boiler.show_power` |
-| Show pressure | `editor.boiler.show_pressure` |
-| Show return temperature | `editor.boiler.show_return_temp` |
-| Show status label | `editor.boiler.show_status` |
-| Show target control | `editor.boiler.show_target` |
-| Plus/minus stepper for the setpoint | `editor.boiler.show_target_desc` |
-| Show water temperature | `editor.boiler.show_water_temp` |
-| Hot water | `editor.boiler.state_dhw` |
-| Heating | `editor.boiler.state_heating` |
-| Standby | `editor.boiler.state_idle` |
-| Off | `editor.boiler.state_off` |
-| Unavailable | `editor.boiler.state_unavailable` |
-| Target temperature | `editor.boiler.target` |
-| Number helper for the setpoint. Falls back to the main entity target. | `editor.boiler.target_desc` |
-| Target | `editor.boiler.target_label` |
-| Temperature Colors | `editor.boiler.temp_colors_section` |
-| The water temperature reading and boiler glow blend from cold to hot between these thresholds. | `editor.boiler.temp_colors_section_desc` |
-| Text color | `editor.boiler.text_color` |
-| Toggle power | `editor.boiler.toggle_power` |
-| Warm color | `editor.boiler.warm_color` |
-| Water / flow temperature | `editor.boiler.water_temp` |
-| Supply water temperature. Falls back to the main entity current temperature. | `editor.boiler.water_temp_desc` |
-
-</details>
-
-<details>
 <summary><strong>Solar analytics (editor)</strong> — 46 left</summary>
 
 | English text | Key |
@@ -397,111 +310,6 @@ Biggest sections first. Click a section to open it.
 | Solar power (W/kW) | `editor.solar_analytics.solar_entity` |
 | Current solar panel output | `editor.solar_analytics.solar_entity_desc` |
 | Today | `editor.solar_analytics.today` |
-
-</details>
-
-<details>
-<summary><strong>Badge (editor)</strong> — 45 left</summary>
-
-| English text | Key |
-| --- | --- |
-| ANIMATION | `editor.badge.animation_title` |
-| Badge Size | `editor.badge.badge_size` |
-| Overall size of the badge in pixels | `editor.badge.badge_size_desc` |
-| Gradient | `editor.badge.bg_gradient` |
-| Solid Color | `editor.badge.bg_solid` |
-| Transparent | `editor.badge.bg_transparent` |
-| Clockwise | `editor.badge.clockwise` |
-| Color 1 (Teal) | `editor.badge.color_1` |
-| Color 2 (Blue-Teal) | `editor.badge.color_2` |
-| Color 3 (Purple) | `editor.badge.color_3` |
-| Color 4 (Indigo) | `editor.badge.color_4` |
-| Color Shift Animation | `editor.badge.color_shift` |
-| Animate gradient colors shifting around the ring | `editor.badge.color_shift_desc` |
-| Color Shift Speed | `editor.badge.color_shift_speed` |
-| Time in seconds for full color cycle | `editor.badge.color_shift_speed_desc` |
-| Set the gradient colors that shift around the badge ring. The colors will smoothly transition creating a beautiful animated effect. | `editor.badge.colors_desc` |
-| GRADIENT COLORS | `editor.badge.colors_title` |
-| Counter-Clockwise | `editor.badge.counter_clockwise` |
-| Glow Effect | `editor.badge.glow` |
-| Add a soft glow around the badge | `editor.badge.glow_desc` |
-| Glow Intensity | `editor.badge.glow_intensity` |
-| Icon Color | `editor.badge.icon_color` |
-| Inner Background Type | `editor.badge.inner_bg` |
-| Background style for the inner circle | `editor.badge.inner_bg_desc` |
-| Inner Background Color | `editor.badge.inner_color` |
-| Choose what to display in the center of the badge. | `editor.badge.inner_content_desc` |
-| INNER CONTENT | `editor.badge.inner_content_title` |
-| Icon | `editor.badge.inner_icon` |
-| Image URL | `editor.badge.inner_image` |
-| Enter a URL or local path to an image | `editor.badge.inner_image_desc` |
-| Inner Badge Ratio | `editor.badge.inner_ratio` |
-| Size of inner circle relative to outer (0.4 - 0.8) | `editor.badge.inner_ratio_desc` |
-| Text | `editor.badge.inner_text` |
-| Content Type | `editor.badge.inner_type` |
-| Pulse Effect | `editor.badge.pulse` |
-| Add a subtle pulsing animation | `editor.badge.pulse_desc` |
-| Pulse Speed | `editor.badge.pulse_speed` |
-| Rotation Direction | `editor.badge.rotation_direction` |
-| Rotation Speed | `editor.badge.rotation_speed` |
-| Time in seconds for one full rotation (lower = faster) | `editor.badge.rotation_speed_desc` |
-| SIZE & LAYOUT | `editor.badge.size_title` |
-| Text Color | `editor.badge.text_color` |
-| Icon | `editor.badge.type_icon` |
-| Image | `editor.badge.type_image` |
-| Text | `editor.badge.type_text` |
-
-</details>
-
-<details>
-<summary><strong>Appliance (editor)</strong> — 44 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Display | `editor.appliance.display_section` |
-| Layout | `editor.appliance.layout` |
-| Hero | `editor.appliance.layout_hero` |
-| Layout | `editor.appliance.layout_section` |
-| Standard | `editor.appliance.layout_standard` |
-| Name | `editor.appliance.name` |
-| Pause | `editor.appliance.pause` |
-| Program | `editor.appliance.program` |
-| Countdown and finish time while a cycle runs | `editor.appliance.show_completion_desc` |
-| Countdown and finish time while the oven runs | `editor.appliance.show_completion_desc_range` |
-| Show controls | `editor.appliance.show_controls` |
-| Start / Pause / Stop buttons | `editor.appliance.show_controls_desc` |
-| Oven light and Stop buttons | `editor.appliance.show_controls_desc_range` |
-| Show cooktop burners | `editor.appliance.show_cooktop` |
-| Burner indicators on the graphic and a “burners on” chip | `editor.appliance.show_cooktop_desc` |
-| Show feature switches | `editor.appliance.show_features` |
-| Show appliance graphic | `editor.appliance.show_graphic` |
-| Show power & energy | `editor.appliance.show_metrics` |
-| Live wattage and energy usage tiles | `editor.appliance.show_metrics_desc` |
-| Show power button | `editor.appliance.show_power_button` |
-| Show setpoint controls | `editor.appliance.show_setpoints` |
-| − / + buttons to adjust target temperatures | `editor.appliance.show_setpoints_desc` |
-| Show cycle settings | `editor.appliance.show_settings` |
-| Dropdowns for water temperature, spin level, and similar options | `editor.appliance.show_settings_desc` |
-| Show status | `editor.appliance.show_status` |
-| Cycle phase and job state | `editor.appliance.show_status_desc` |
-| Show temperatures | `editor.appliance.show_temps` |
-| Fridge and freezer temperature tiles | `editor.appliance.show_temps_desc` |
-| Show oven temperature | `editor.appliance.show_temps_range` |
-| Current temperature and set point tiles | `editor.appliance.show_temps_range_desc` |
-| Show title | `editor.appliance.show_title` |
-| Graphic size | `editor.appliance.size` |
-| Size of the appliance illustration | `editor.appliance.size_desc` |
-| Start | `editor.appliance.start` |
-| Done | `editor.appliance.state_done` |
-| Error | `editor.appliance.state_error` |
-| Idle | `editor.appliance.state_idle` |
-| Off | `editor.appliance.state_off` |
-| Paused | `editor.appliance.state_paused` |
-| Running | `editor.appliance.state_running` |
-| Unavailable | `editor.appliance.state_unavailable` |
-| Stop | `editor.appliance.stop` |
-| Stop button | `editor.appliance.stop_button` |
-| Text color | `editor.appliance.text_color` |
 
 </details>
 
@@ -599,47 +407,6 @@ Biggest sections first. Click a section to open it.
 | Updates first | `editor.update_monitor.sort_updates` |
 | Title | `editor.update_monitor.title` |
 | Header above the list. | `editor.update_monitor.title_desc` |
-
-</details>
-
-<details>
-<summary><strong>Background (editor)</strong> — 33 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Entity | `editor.background.entity` |
-| Select an entity that provides a picture URL or image (e.g. person, camera, or media player). | `editor.background.entity_desc` |
-| Image URL | `editor.background.image_url` |
-| Enter the direct URL to the background image. | `editor.background.image_url_desc` |
-| Apply custom background images to your dashboard view. Only the topmost enabled module with passing logic conditions will be applied. | `editor.background.info_desc` |
-| View Background | `editor.background.info_title` |
-| Opacity | `editor.background.opacity` |
-| Control the opacity of the background image (0–100%). | `editor.background.opacity_desc` |
-| Background Position | `editor.background.position` |
-| Set the position (e.g., center, top left, bottom right). | `editor.background.position_desc` |
-| Background Repeat | `editor.background.repeat` |
-| Repeat | `editor.background.repeat_both` |
-| Control how the background image repeats. | `editor.background.repeat_desc` |
-| No Repeat | `editor.background.repeat_none` |
-| Repeat Horizontally | `editor.background.repeat_x` |
-| Repeat Vertically | `editor.background.repeat_y` |
-| Control how the background image is displayed. | `editor.background.settings_desc` |
-| Background Settings | `editor.background.settings_title` |
-| Background Size | `editor.background.size` |
-| Auto (Original size) | `editor.background.size_auto` |
-| Contain (Fit within area) | `editor.background.size_contain` |
-| Cover (Fill entire area) | `editor.background.size_cover` |
-| Control how the background image is sized within the view. | `editor.background.size_desc` |
-| Fill (Stretch to fit) | `editor.background.size_fill` |
-| Background Source | `editor.background.source_title` |
-| Background Type | `editor.background.type` |
-| Select the source type for your background image. | `editor.background.type_desc` |
-| Entity Image | `editor.background.type_entity` |
-| None | `editor.background.type_none` |
-| Upload Image | `editor.background.type_upload` |
-| Image URL | `editor.background.type_url` |
-| Upload Image | `editor.background.upload` |
-| Click to upload a background image file from your device. | `editor.background.upload_desc` |
 
 </details>
 
@@ -1271,6 +1038,23 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Appliance (editor)</strong> — 9 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Display | `editor.appliance.display_section` |
+| Layout | `editor.appliance.layout` |
+| Hero | `editor.appliance.layout_hero` |
+| Layout | `editor.appliance.layout_section` |
+| Standard | `editor.appliance.layout_standard` |
+| Name | `editor.appliance.name` |
+| Pause | `editor.appliance.pause` |
+| Program | `editor.appliance.program` |
+| Start | `editor.appliance.start` |
+
+</details>
+
+<details>
 <summary><strong>Bambu (editor)</strong> — 9 left</summary>
 
 | English text | Key |
@@ -1542,6 +1326,19 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Boiler (editor)</strong> — 5 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Boiler | `editor.boiler.entity_section` |
+| Layout | `editor.boiler.layout` |
+| Standard | `editor.boiler.layout_standard` |
+| Modulation | `editor.boiler.modulation_label` |
+| Standby | `editor.boiler.state_idle` |
+
+</details>
+
+<details>
 <summary><strong>Energy price (editor)</strong> — 5 left</summary>
 
 | English text | Key |
@@ -1603,6 +1400,18 @@ Biggest sections first. Click a section to open it.
 | Layout | `editor.rss_feed.layout` |
 |  s | `editor.rss_feed.unit_seconds` |
 | Name | `editor.rss_feed.feed_label` |
+
+</details>
+
+<details>
+<summary><strong>Badge (editor)</strong> — 4 left</summary>
+
+| English text | Key |
+| --- | --- |
+| ANIMATION | `editor.badge.animation_title` |
+| Transparent | `editor.badge.bg_transparent` |
+| Text | `editor.badge.inner_text` |
+| Text | `editor.badge.type_text` |
 
 </details>
 
@@ -1894,6 +1703,15 @@ Biggest sections first. Click a section to open it.
 | English text | Key |
 | --- | --- |
 | Version | `editor.about.version` |
+
+</details>
+
+<details>
+<summary><strong>Background (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Image URL | `editor.background.type_url` |
 
 </details>
 
