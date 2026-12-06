@@ -923,6 +923,12 @@ export const layoutTabStyles = css`
         color: var(--error-color, #f44336);
       }
 
+      .tree-menu-item:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
       .tree-menu-item.destructive:hover {
         background: rgba(244, 67, 54, 0.1);
         color: var(--error-color, #f44336);
@@ -932,6 +938,159 @@ export const layoutTabStyles = css`
         margin: 4px 0;
         border: none;
         border-top: 1px solid var(--divider-color);
+      }
+
+      /* Not enough room below the button: open the dropdown upward instead of
+         letting the editor's bottom bar cover Delete. */
+      .tree-overflow-menu.open-up,
+      .deep-nested-overflow .tree-overflow-menu.open-up {
+        top: auto;
+        bottom: 100%;
+        margin-top: 0;
+        margin-bottom: 4px;
+        animation-name: menuSlideUp;
+      }
+
+      @keyframes menuSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .tree-overflow-btn.active {
+        background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.25);
+      }
+
+      /* ========================================
+         PHONE BOTTOM SHEET for the "..." menu
+         ======================================== */
+      .tree-overflow-sheet-layer {
+        position: fixed;
+        inset: 0;
+        /* Neutralise the UA [popover] defaults once it is lifted to the top layer */
+        margin: 0;
+        border: 0;
+        padding: 0;
+        width: auto;
+        height: auto;
+        max-width: none;
+        max-height: none;
+        background: transparent;
+        color: inherit;
+        overflow: visible;
+        z-index: ${Z_INDEX.DIALOG_OVERLAY};
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+
+      .tree-overflow-sheet-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        animation: ucSheetFade 160ms ease-out both;
+      }
+
+      .tree-overflow-sheet {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        max-height: 80vh;
+        max-height: 80dvh;
+        padding: 6px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+        background: var(--card-background-color, var(--ha-card-background, #1c1c1c));
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+        box-sizing: border-box;
+        animation: ucSheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .tree-overflow-sheet .sheet-grabber {
+        width: 36px;
+        height: 4px;
+        margin: 2px auto 8px;
+        border-radius: 2px;
+        background: var(--divider-color, rgba(255, 255, 255, 0.2));
+      }
+
+      .tree-overflow-sheet .sheet-title {
+        padding: 2px 8px 10px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--primary-text-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        border-bottom: 1px solid var(--divider-color);
+      }
+
+      .tree-overflow-sheet .sheet-items {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 4px 0;
+      }
+
+      .tree-overflow-sheet .tree-menu-item {
+        min-height: 48px;
+        padding: 12px 10px;
+        font-size: 15px;
+        border-radius: 10px;
+        gap: 14px;
+      }
+
+      .tree-overflow-sheet .tree-menu-item ha-icon {
+        --mdc-icon-size: 22px;
+      }
+
+      .tree-overflow-sheet .tree-menu-item.destructive {
+        font-weight: 600;
+      }
+
+      .tree-overflow-sheet .tree-menu-item.destructive ha-icon {
+        opacity: 1;
+      }
+
+      .tree-overflow-sheet .sheet-cancel {
+        margin-top: 6px;
+        min-height: 48px;
+        border: none;
+        border-radius: 12px;
+        background: rgba(var(--rgb-primary-text-color, 255, 255, 255), 0.08);
+        color: var(--primary-text-color);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      @keyframes ucSheetUp {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes ucSheetFade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tree-overflow-sheet,
+        .tree-overflow-sheet-backdrop {
+          animation: none;
+        }
       }
 
       /* ========================================
@@ -1620,6 +1779,38 @@ export const layoutTabStyles = css`
         /* Hide action buttons on mobile - they're in overflow menu */
         .tree-action-buttons {
           display: none;
+        }
+
+        /* ...except Delete on modules, so people can see how to remove one
+           without opening the menu first (Delete can be undone). Rows and
+           columns keep Delete in the menu to avoid wiping a whole section
+           with a stray tap. */
+        .tree-node:not(.tree-row):not(.tree-column):not(.tree-tabs-section)
+          > .tree-node-content
+          > .tree-node-header
+          .tree-action-buttons {
+          display: flex;
+          margin-left: auto;
+        }
+
+        .tree-node:not(.tree-row):not(.tree-column):not(.tree-tabs-section)
+          > .tree-node-content
+          > .tree-node-header
+          .tree-action-buttons
+          > .tree-action-btn:not(.delete-btn) {
+          display: none;
+        }
+
+        .tree-node .tree-action-btn.delete-btn {
+          color: var(--error-color, #f44336);
+          background: rgba(244, 67, 54, 0.12);
+        }
+
+        /* One scroll area on phones: the tree must not scroll inside the
+           editor dialog (that hid Row 1 under the Getting Started panel). */
+        .layout-builder:not(.fullscreen) .tree-view-container {
+          overflow-x: clip;
+          overflow-y: visible;
         }
 
         /* Hide tabs section child actions on mobile - use overflow menu instead */
@@ -3068,6 +3259,27 @@ export const layoutTabStyles = css`
         background: var(--primary-color);
         border-color: var(--primary-color);
         color: var(--text-primary-color, #fff);
+      }
+
+      /* Phones: one short row of sub-tabs that share the width. */
+      @media (max-width: 600px) {
+        .selector-subtabs {
+          flex-wrap: nowrap;
+          gap: 6px;
+          padding: 4px 0 2px;
+        }
+        .selector-subtab {
+          flex: 1 1 0;
+          min-width: 0;
+          justify-content: center;
+          padding: 7px 10px;
+          font-size: 13px;
+        }
+        .selector-subtab span {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
       }
 
       /* Improve mobile scrolling behavior */

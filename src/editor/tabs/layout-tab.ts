@@ -137,6 +137,15 @@ import type { SubmitPresetDialogPayload } from '../../panels/components/uc-hub-s
 import { UcFormUtils } from '../../utils/uc-form-utils';
 import '../../components/uc-spinner';
 
+/** One entry in a tree node's "..." menu. */
+type OverflowMenuItem = {
+  icon: string;
+  label: string;
+  action: () => void;
+  destructive?: boolean | undefined;
+  disabled?: boolean | undefined;
+};
+
 /** Node kinds the tree-view drag and drop can target (mirrors `data-drop-type`). */
 type TreeDropType = 'row' | 'column' | 'module' | 'layout' | 'nested-layout' | 'layout-child';
 type TreeInsertEdge = 'before' | 'after' | 'inside';
@@ -347,6 +356,8 @@ export class LayoutTab extends LitElement {
 
   // Overflow menu state - tracks which menu is currently open
   @state() private _openOverflowMenuKey: string | null = null;
+  @state() private _overflowSheet: { items: OverflowMenuItem[]; title: string } | null = null;
+  private _overflowMenuUp = false;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -435,7 +446,7 @@ export class LayoutTab extends LitElement {
       // Close timeline tree overflow menus
       if (this._openOverflowMenuKey !== null) {
         if (!target.closest('.tree-overflow-container')) {
-          this._openOverflowMenuKey = null;
+          this._closeOverflowMenu();
         }
       }
     };
@@ -837,18 +848,199 @@ export class LayoutTab extends LitElement {
     }
   }
 
-  // Timeline tree overflow menu toggle
-  private _toggleOverflowMenu(key: string, e?: Event): void {
+  // Timeline tree overflow menu toggle. On phones the menu opens as a bottom
+  // sheet (rendered outside the tree, so nothing clips it and Delete is always
+  // on screen); elsewhere it is a dropdown that opens upward when there is no
+  // room below the button.
+  private _toggleOverflowMenu(key: string, e?: Event, items?: OverflowMenuItem[]): void {
     if (e) {
       e.stopPropagation();
       e.preventDefault();
     }
     if (this._openOverflowMenuKey === key) {
-      this._openOverflowMenuKey = null;
-    } else {
-      this._openOverflowMenuKey = key;
+      this._closeOverflowMenu();
+      return;
     }
+    const button = (e?.currentTarget as HTMLElement | null) ?? null;
+    const asSheet = this._useOverflowSheet();
+    this._overflowSheet =
+      asSheet && items
+        ? { items, title: this._overflowMenuTitle(button) }
+        : null;
+    this._overflowMenuUp = !asSheet && !!button && this._shouldOpenMenuUp(button, items?.length ?? 6);
+    this._openOverflowMenuKey = key;
     this.requestUpdate();
+    if (this._overflowSheet) {
+      void this.updateComplete.then(() => this._liftOverflowSheet());
+    }
+  }
+
+  /**
+   * Put the sheet in the browser's top layer (Popover API), the same way the
+   * Add Module picker does, so HA's dialog surface can't trap or clip it.
+   */
+  private _liftOverflowSheet(): void {
+    const layer = this.shadowRoot?.querySelector<HTMLElement>('.tree-overflow-sheet-layer');
+    if (!layer) return;
+    const show = (layer as HTMLElement & { showPopover?: () => void }).showPopover;
+    if (typeof show !== 'function') return;
+    try {
+      if (!layer.hasAttribute('popover')) layer.setAttribute('popover', 'manual');
+      if (!layer.matches(':popover-open')) show.call(layer);
+    } catch {
+      layer.removeAttribute('popover');
+    }
+  }
+
+  private _closeOverflowMenu(): void {
+    this._openOverflowMenuKey = null;
+    this._overflowSheet = null;
+    this.requestUpdate();
+  }
+
+  /** Phones get the bottom sheet; tablets and desktops keep the dropdown. */
+  private _useOverflowSheet(): boolean {
+    try {
+      return window.matchMedia('(max-width: 600px)').matches;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Name shown at the top of the sheet, read from the node the button sits in. */
+  private _overflowMenuTitle(button: HTMLElement | null): string {
+    const header = button?.closest('.tree-node-header, .tabs-section-header, .tree-node');
+    const titleEl = header?.querySelector('.tree-node-title, .tabs-section-title');
+    const text = titleEl?.textContent?.replace(/\s+/g, ' ').trim();
+    return text || localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions');
+  }
+
+  /**
+   * True when the dropdown would run past the bottom of the visible editor
+   * area (the nearest scroll container, or the window) and there is more room
+   * above the button.
+   */
+  private _shouldOpenMenuUp(button: HTMLElement, itemCount: number): boolean {
+    const rect = button.getBoundingClientRect();
+    const menuHeight = itemCount * 40 + 24;
+    let bottom = window.visualViewport?.height ?? window.innerHeight;
+    let top = 0;
+    let node: Node | null = button.parentNode;
+    while (node) {
+      if (node instanceof HTMLElement) {
+        const style = getComputedStyle(node);
+        if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) {
+          const r = node.getBoundingClientRect();
+          bottom = Math.min(bottom, r.bottom);
+          top = Math.max(top, r.top);
+          break;
+        }
+        node = node.parentNode;
+      } else if (node instanceof ShadowRoot) {
+        node = node.host;
+      } else {
+        node = node.parentNode;
+      }
+    }
+    const spaceBelow = bottom - rect.bottom;
+    const spaceAbove = rect.top - top;
+    return spaceBelow < menuHeight && spaceAbove > spaceBelow;
+  }
+
+  /** The "..." button plus its dropdown. Shared by every tree node type. */
+  private _renderOverflowControl(
+    menuKey: string,
+    menuItems: OverflowMenuItem[],
+    isOpen: boolean,
+    extraClass: string
+  ): TemplateResult {
+    const lang = this.hass?.locale?.language || 'en';
+    const showDropdown = isOpen && !this._overflowSheet;
+    return html`
+      <div class="tree-overflow-container ${extraClass}">
+        <button
+          class="tree-overflow-btn ${isOpen ? 'active' : ''}"
+          aria-haspopup="menu"
+          aria-expanded=${isOpen ? 'true' : 'false'}
+          aria-label=${localize('editor.layout.more_actions', lang, 'More actions')}
+          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e, menuItems)}
+          @mousedown=${(e: Event) => e.stopPropagation()}
+          @dragstart=${(e: Event) => e.preventDefault()}
+          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
+        >
+          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
+        </button>
+        ${
+          showDropdown
+            ? html`
+                <div
+                  class="tree-overflow-menu ${this._overflowMenuUp ? 'open-up' : ''}"
+                  role="menu"
+                  @click=${(e: Event) => e.stopPropagation()}
+                >
+                  ${this._renderOverflowMenuItems(menuItems)}
+                </div>
+              `
+            : ''
+        }
+      </div>
+    `;
+  }
+
+  private _renderOverflowMenuItems(menuItems: OverflowMenuItem[]): TemplateResult {
+    return html`${menuItems.map(
+      (item, index) => html`
+        ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
+        <button
+          role="menuitem"
+          class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
+          ?disabled=${!!item.disabled}
+          @click=${(e: Event) => {
+            e.stopPropagation();
+            if (item.disabled) return;
+            this._closeOverflowMenu();
+            item.action();
+          }}
+        >
+          <ha-icon icon="${item.icon}"></ha-icon>
+          <span>${item.label}</span>
+        </button>
+      `
+    )}`;
+  }
+
+  /** Phone bottom sheet for the "..." menu, drawn above the whole editor. */
+  private _renderOverflowSheet(): TemplateResult | string {
+    const sheet = this._overflowSheet;
+    if (!sheet || this._openOverflowMenuKey === null) return '';
+    const lang = this.hass?.locale?.language || 'en';
+    return html`
+      <div
+        class="tree-overflow-sheet-layer"
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._closeOverflowMenu();
+        }}
+        @keydown=${(e: KeyboardEvent) => {
+          if (e.key === 'Escape') this._closeOverflowMenu();
+        }}
+      >
+        <div class="tree-overflow-sheet-backdrop"></div>
+        <div
+          class="tree-overflow-sheet"
+          role="menu"
+          aria-label=${sheet.title}
+          @click=${(e: Event) => e.stopPropagation()}
+        >
+          <div class="sheet-grabber" aria-hidden="true"></div>
+          <div class="sheet-title">${sheet.title}</div>
+          <div class="sheet-items">${this._renderOverflowMenuItems(sheet.items)}</div>
+          <button class="sheet-cancel" @click=${() => this._closeOverflowMenu()}>
+            ${localize('editor.common.cancel', lang, 'Cancel')}
+          </button>
+        </div>
+      </div>
+    `;
   }
 
   // Breadcrumb navigation - navigate to a specific level
@@ -1099,49 +1291,7 @@ export class LayoutTab extends LitElement {
       ];
     }
 
-    return html`
-      <div class="tree-overflow-container">
-        <button
-          class="tree-overflow-btn"
-          aria-haspopup="menu"
-          aria-label=${localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions')}
-          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e)}
-          @mousedown=${(e: Event) => e.stopPropagation()}
-          @dragstart=${(e: Event) => e.preventDefault()}
-          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          isOpen
-            ? html`
-                <div
-                  class="tree-overflow-menu"
-                  role="menu"
-                  @click=${(e: Event) => e.stopPropagation()}
-                >
-                  ${menuItems.map(
-                    (item, index) => html`
-                      ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
-                      <button
-                        role="menuitem"
-                        class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
-                        @click=${() => {
-                          item.action();
-                          this._openOverflowMenuKey = null;
-                        }}
-                      >
-                        <ha-icon icon="${item.icon}"></ha-icon>
-                        <span>${item.label}</span>
-                      </button>
-                    `
-                  )}
-                </div>
-              `
-            : ''
-        }
-      </div>
-    `;
+    return this._renderOverflowControl(menuKey, menuItems, isOpen, '');
   }
 
   // Render overflow menu for layout children (modules inside layouts, nested layouts, deep nested children)
@@ -1375,49 +1525,7 @@ export class LayoutTab extends LitElement {
       }));
     if (moveItems.length) menuItems.splice(1, 0, ...moveItems);
 
-    return html`
-      <div class="tree-overflow-container">
-        <button
-          class="tree-overflow-btn"
-          aria-haspopup="menu"
-          aria-label=${localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions')}
-          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e)}
-          @mousedown=${(e: Event) => e.stopPropagation()}
-          @dragstart=${(e: Event) => e.preventDefault()}
-          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          isOpen
-            ? html`
-                <div
-                  class="tree-overflow-menu"
-                  role="menu"
-                  @click=${(e: Event) => e.stopPropagation()}
-                >
-                  ${menuItems.map(
-                    (item, index) => html`
-                      ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
-                      <button
-                        role="menuitem"
-                        class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
-                        @click=${() => {
-                          item.action();
-                          this._openOverflowMenuKey = null;
-                        }}
-                      >
-                        <ha-icon icon="${item.icon}"></ha-icon>
-                        <span>${item.label}</span>
-                      </button>
-                    `
-                  )}
-                </div>
-              `
-            : ''
-        }
-      </div>
-    `;
+    return this._renderOverflowControl(menuKey, menuItems, isOpen, '');
   }
 
   // Render overflow menu for level-4 children (e.g. leaf inside Column → Popup → Horizontal → Vertical)
@@ -1505,49 +1613,7 @@ export class LayoutTab extends LitElement {
           destructive: true,
         },
       ];
-    return html`
-      <div class="tree-overflow-container">
-        <button
-          class="tree-overflow-btn"
-          aria-haspopup="menu"
-          aria-label=${localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions')}
-          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e)}
-          @mousedown=${(e: Event) => e.stopPropagation()}
-          @dragstart=${(e: Event) => e.preventDefault()}
-          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          isOpen
-            ? html`
-                <div
-                  class="tree-overflow-menu"
-                  role="menu"
-                  @click=${(e: Event) => e.stopPropagation()}
-                >
-                  ${menuItems.map(
-                    (item, index) => html`
-                      ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
-                      <button
-                        role="menuitem"
-                        class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
-                        @click=${() => {
-                          item.action();
-                          this._openOverflowMenuKey = null;
-                        }}
-                      >
-                        <ha-icon icon="${item.icon}"></ha-icon>
-                        <span>${item.label}</span>
-                      </button>
-                    `
-                  )}
-                </div>
-              `
-            : ''
-        }
-      </div>
-    `;
+    return this._renderOverflowControl(menuKey, menuItems, isOpen, '');
   }
 
   // Render overflow menu for tabs section children (modules inside tabs sections)
@@ -1643,49 +1709,7 @@ export class LayoutTab extends LitElement {
         },
       ];
 
-    return html`
-      <div class="tree-overflow-container tabs-section-child-overflow">
-        <button
-          class="tree-overflow-btn"
-          aria-haspopup="menu"
-          aria-label=${localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions')}
-          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e)}
-          @mousedown=${(e: Event) => e.stopPropagation()}
-          @dragstart=${(e: Event) => e.preventDefault()}
-          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          isOpen
-            ? html`
-                <div
-                  class="tree-overflow-menu"
-                  role="menu"
-                  @click=${(e: Event) => e.stopPropagation()}
-                >
-                  ${menuItems.map(
-                    (item, index) => html`
-                      ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
-                      <button
-                        role="menuitem"
-                        class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
-                        @click=${() => {
-                          item.action();
-                          this._openOverflowMenuKey = null;
-                        }}
-                      >
-                        <ha-icon icon="${item.icon}"></ha-icon>
-                        <span>${item.label}</span>
-                      </button>
-                    `
-                  )}
-                </div>
-              `
-            : ''
-        }
-      </div>
-    `;
+    return this._renderOverflowControl(menuKey, menuItems, isOpen, 'tabs-section-child-overflow');
   }
 
   // Render overflow menu for tabs section headers
@@ -1727,53 +1751,7 @@ export class LayoutTab extends LitElement {
       },
     ];
 
-    return html`
-      <div class="tree-overflow-container tabs-section-overflow">
-        <button
-          class="tree-overflow-btn"
-          aria-haspopup="menu"
-          aria-label=${localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions')}
-          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e)}
-          @mousedown=${(e: Event) => e.stopPropagation()}
-          @dragstart=${(e: Event) => e.preventDefault()}
-          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          isOpen
-            ? html`
-                <div
-                  class="tree-overflow-menu"
-                  role="menu"
-                  @click=${(e: Event) => e.stopPropagation()}
-                >
-                  ${menuItems.map(
-                    (item, index) => html`
-                      ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
-                      <button
-                        role="menuitem"
-                        class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
-                        ?disabled=${item.disabled}
-                        @click=${() => {
-                          if (!item.disabled) {
-                            item.action();
-                            this._openOverflowMenuKey = null;
-                          }
-                        }}
-                        style="${item.disabled ? 'opacity: 0.5; cursor: not-allowed;' : ''}"
-                      >
-                        <ha-icon icon="${item.icon}"></ha-icon>
-                        <span>${item.label}</span>
-                      </button>
-                    `
-                  )}
-                </div>
-              `
-            : ''
-        }
-      </div>
-    `;
+    return this._renderOverflowControl(menuKey, menuItems, isOpen, 'tabs-section-overflow');
   }
 
   // Render overflow menu for nested tabs section headers (tabs inside another layout like popup)
@@ -1831,53 +1809,7 @@ export class LayoutTab extends LitElement {
       },
     ];
 
-    return html`
-      <div class="tree-overflow-container tabs-section-overflow">
-        <button
-          class="tree-overflow-btn"
-          aria-haspopup="menu"
-          aria-label=${localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions')}
-          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e)}
-          @mousedown=${(e: Event) => e.stopPropagation()}
-          @dragstart=${(e: Event) => e.preventDefault()}
-          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          isOpen
-            ? html`
-                <div
-                  class="tree-overflow-menu"
-                  role="menu"
-                  @click=${(e: Event) => e.stopPropagation()}
-                >
-                  ${menuItems.map(
-                    (item, index) => html`
-                      ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
-                      <button
-                        role="menuitem"
-                        class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
-                        ?disabled=${item.disabled}
-                        @click=${() => {
-                          if (!item.disabled) {
-                            item.action();
-                            this._openOverflowMenuKey = null;
-                          }
-                        }}
-                        style="${item.disabled ? 'opacity: 0.5; cursor: not-allowed;' : ''}"
-                      >
-                        <ha-icon icon="${item.icon}"></ha-icon>
-                        <span>${item.label}</span>
-                      </button>
-                    `
-                  )}
-                </div>
-              `
-            : ''
-        }
-      </div>
-    `;
+    return this._renderOverflowControl(menuKey, menuItems, isOpen, 'tabs-section-overflow');
   }
 
   /**
@@ -2167,49 +2099,7 @@ export class LayoutTab extends LitElement {
         },
       ];
 
-    return html`
-      <div class="tree-overflow-container tabs-section-child-overflow">
-        <button
-          class="tree-overflow-btn"
-          aria-haspopup="menu"
-          aria-label=${localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions')}
-          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e)}
-          @mousedown=${(e: Event) => e.stopPropagation()}
-          @dragstart=${(e: Event) => e.preventDefault()}
-          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          isOpen
-            ? html`
-                <div
-                  class="tree-overflow-menu"
-                  role="menu"
-                  @click=${(e: Event) => e.stopPropagation()}
-                >
-                  ${menuItems.map(
-                    (item, index) => html`
-                      ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
-                      <button
-                        role="menuitem"
-                        class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
-                        @click=${() => {
-                          item.action();
-                          this._openOverflowMenuKey = null;
-                        }}
-                      >
-                        <ha-icon icon="${item.icon}"></ha-icon>
-                        <span>${item.label}</span>
-                      </button>
-                    `
-                  )}
-                </div>
-              `
-            : ''
-        }
-      </div>
-    `;
+    return this._renderOverflowControl(menuKey, menuItems, isOpen, 'tabs-section-child-overflow');
   }
 
   // Render a tree node for a row
@@ -6798,49 +6688,7 @@ export class LayoutTab extends LitElement {
       }
     );
 
-    return html`
-      <div class="tree-overflow-container deep-nested-overflow">
-        <button
-          class="tree-overflow-btn"
-          aria-haspopup="menu"
-          aria-label=${localize('editor.layout.more_actions', this.hass?.locale?.language || 'en', 'More actions')}
-          @click=${(e: Event) => this._toggleOverflowMenu(menuKey, e)}
-          @mousedown=${(e: Event) => e.stopPropagation()}
-          @dragstart=${(e: Event) => e.preventDefault()}
-          title="${localize('editor.layout.more_actions', lang, 'More actions')}"
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          isOpen
-            ? html`
-                <div
-                  class="tree-overflow-menu"
-                  role="menu"
-                  @click=${(e: Event) => e.stopPropagation()}
-                >
-                  ${menuItems.map(
-                    (item, index) => html`
-                      ${index > 0 && item.destructive ? html`<hr class="menu-divider" />` : ''}
-                      <button
-                        role="menuitem"
-                        class="tree-menu-item ${item.destructive ? 'destructive' : ''}"
-                        @click=${() => {
-                          item.action();
-                          this._openOverflowMenuKey = null;
-                        }}
-                      >
-                        <ha-icon icon="${item.icon}"></ha-icon>
-                        <span>${item.label}</span>
-                      </button>
-                    `
-                  )}
-                </div>
-              `
-            : ''
-        }
-      </div>
-    `;
+    return this._renderOverflowControl(menuKey, menuItems, isOpen, 'deep-nested-overflow');
   }
 
   // Helper methods for deep nested operations using path array
@@ -20897,6 +20745,7 @@ export class LayoutTab extends LitElement {
           </div>
         </div>
 
+        ${this._renderOverflowSheet()}
         ${this._showModuleSelector ? this._renderModuleSelector() : ''}
         ${
           this._showModuleSettings || this._isClosingModuleSettings
@@ -21257,6 +21106,13 @@ export class LayoutTab extends LitElement {
    * Focus the search input based on the active tab
    */
   private _focusSearchInput(): void {
+    // On touch phones, focusing search pops the keyboard over the module list
+    // the moment Add Module opens. Let people tap search when they want it.
+    try {
+      if (window.matchMedia('(max-width: 600px) and (pointer: coarse)').matches) return;
+    } catch {
+      /* matchMedia unavailable: fall through and focus */
+    }
     requestAnimationFrame(() => {
       if (this._activeModuleSelectorTab === 'cards') {
         const cardTab = this.shadowRoot?.querySelector('uc-card-selector-tab');

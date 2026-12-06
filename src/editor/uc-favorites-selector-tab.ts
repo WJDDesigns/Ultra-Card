@@ -56,9 +56,11 @@ export class UcFavoritesSelectorTab extends LitElement {
       font-size: 14px;
       outline: none;
     }
+    /* The bar itself shows focus (:focus-within), so the input needs no ring
+       of its own; two rings read as a doubled border. */
+    .search-bar input:focus,
     .search-bar input:focus-visible {
-      outline: 2px solid var(--primary-color);
-      outline-offset: 2px;
+      outline: none !important;
     }
     .clear-search-btn {
       display: flex;

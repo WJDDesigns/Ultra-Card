@@ -176,6 +176,67 @@ export class UcModuleSelectorShell extends LitElement {
     .resize-handle ha-icon {
       --mdc-icon-size: 16px;
     }
+
+    /* Phones: open as a bottom sheet that uses the whole width and nearly the
+       whole height, with a compact header, instead of a small floating box. */
+    @media (max-width: 600px) {
+      .module-selector-popup {
+        align-items: flex-end;
+      }
+      .popup-overlay {
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .selector-content {
+        left: 0 !important;
+        right: 0;
+        top: auto !important;
+        bottom: 0;
+        width: 100%;
+        height: 92vh;
+        height: 92dvh;
+        max-height: 92dvh !important;
+        border-radius: 16px 16px 0 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-sizing: border-box;
+      }
+      .selector-header {
+        padding: 8px 12px 8px 16px;
+        cursor: default;
+      }
+      .selector-header::before {
+        content: '';
+        display: block;
+        width: 36px;
+        height: 4px;
+        margin: 0 auto 6px;
+        border-radius: 2px;
+        background: var(--divider-color, rgba(127, 127, 127, 0.4));
+      }
+      .selector-header h3 {
+        font-size: 17px;
+      }
+      .close-button {
+        width: 40px;
+        height: 40px;
+        font-size: 28px;
+      }
+      .module-selector-tabs {
+        padding: 0 12px 8px;
+      }
+      .tab-button {
+        padding: 8px 6px;
+        gap: 5px;
+      }
+      .tab-button ha-icon {
+        --mdc-icon-size: 16px;
+      }
+      .selector-body {
+        padding: 0 12px 12px;
+      }
+      .resize-handle {
+        display: none;
+      }
+    }
   `;
 
   override connectedCallback(): void {
@@ -235,6 +296,9 @@ export class UcModuleSelectorShell extends LitElement {
   }
 
   private _startDrag(e: MouseEvent): void {
+    // Phones show the picker as a fixed bottom sheet; dragging it would just
+    // knock it off the bottom edge (iOS fires mousedown on every tap).
+    if (window.matchMedia?.('(max-width: 600px)').matches) return;
     this._popupEl = (e.target as HTMLElement).closest('.selector-content') as HTMLElement;
     if (!this._popupEl) return;
     e.preventDefault();
