@@ -1,5 +1,25 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta3
+
+The third 3.14.7 beta makes the card editor much easier to use on a phone. Delete is now easy to find, menus no longer hide behind the editor's buttons, and Add Module gets out of the way so you see modules sooner. This is a pre-release for testing — please report anything odd on GitHub or Discord.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+### 🔧 Improvements
+
+- **Phone-friendly module menu** - On phones, the "..." menu on rows, columns and modules now slides up from the bottom of the screen with big buttons, the item's name at the top and Delete in red at the bottom. It can no longer end up hidden under the Save / Cancel bar
+- **Delete button on every module** - On phones, each module shows a red delete button right next to "...", so it's obvious how to remove one. Deleted something by mistake? Undo still brings it back
+- **Menus open upward when needed** - On tablets and desktops, the "..." menu opens upward when there isn't room below it
+- **Add Module on phones** - Add Module now opens almost full screen with a shorter header. Search and the Gallery / List switch share one row, so modules start much higher up, and the keyboard no longer pops up the moment it opens
+
+### 🐛 Bug Fixes
+
+- **Rows slid under Getting Started** - On phones the layout tree could scroll inside the editor, pushing Row 1 under the Getting Started panel. The editor now scrolls as one page
+- **Doubled search border** - The Add Module search box showed a box inside a box when tapped. It now shows one clean outline
+- **Greyed-out menu items** - Menu items that should be unavailable (like Delete on the last tab section) could still be tapped. They are now properly disabled
+- **Popup side panels** - Left and right Popup panels now run the full height of the screen instead of stopping at 90%
+
 ## Version 3.14.7-beta2
 
 The second 3.14.7 beta makes the editor simpler. Related modules now share one tile in Add Module with a Style switcher, Add Module is down to three tabs, the Design tab shows the basics first, and Popup takes over from Drawer. Your saved cards keep working: Drawer modules turn into Popups automatically. This is a pre-release for testing — please report anything odd on GitHub or Discord.
