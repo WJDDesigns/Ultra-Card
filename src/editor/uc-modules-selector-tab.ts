@@ -1165,7 +1165,6 @@ export class UcModulesSelectorTab extends LitElement {
     }
     .search-bar:focus-within {
       border-color: var(--primary-color);
-      box-shadow: 0 0 0 1px var(--primary-color);
     }
     .search-bar ha-icon {
       color: var(--secondary-text-color);
@@ -1181,9 +1180,11 @@ export class UcModulesSelectorTab extends LitElement {
       font-family: inherit;
       color: var(--primary-text-color);
     }
+    /* The bar itself shows focus (:focus-within), so the input needs no ring
+       of its own; two rings read as a doubled border. */
+    .search-bar input:focus,
     .search-bar input:focus-visible {
-      outline: 2px solid var(--primary-color);
-      outline-offset: 2px;
+      outline: none !important;
     }
     .search-bar input::placeholder {
       color: var(--secondary-text-color);

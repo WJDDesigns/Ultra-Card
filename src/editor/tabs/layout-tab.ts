@@ -21106,6 +21106,13 @@ export class LayoutTab extends LitElement {
    * Focus the search input based on the active tab
    */
   private _focusSearchInput(): void {
+    // On touch phones, focusing search pops the keyboard over the module list
+    // the moment Add Module opens. Let people tap search when they want it.
+    try {
+      if (window.matchMedia('(max-width: 600px) and (pointer: coarse)').matches) return;
+    } catch {
+      /* matchMedia unavailable: fall through and focus */
+    }
     requestAnimationFrame(() => {
       if (this._activeModuleSelectorTab === 'cards') {
         const cardTab = this.shadowRoot?.querySelector('uc-card-selector-tab');
