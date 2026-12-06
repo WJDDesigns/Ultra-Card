@@ -1,12 +1,13 @@
 # Ultra Card module gallery
 
-_Generated from v3.14.7-beta1 on 2026-12-02 — do not edit by hand._
+_Generated from v3.14.7-beta2 on 2026-12-06 — do not edit by hand._
 
 **105 modules** · 72 free · 33 PRO
 
 ## content
 
 <table>
+<tr><td width="220"><img src="previews/external_card.png" width="200" alt="3rd Party Card"></td><td><b>3rd Party Card</b><br>Embed any 3rd party Home Assistant card</td></tr>
 <tr><td width="220"><img src="previews/animated_clock.png" width="200" alt="Animated Clock"></td><td><b>Animated Clock</b> · <sub>PRO</sub><br>Beautiful flip clock with smooth animations</td></tr>
 <tr><td width="220"><img src="previews/animated_forecast.png" width="200" alt="Animated Forecast"></td><td><b>Animated Forecast</b> · <sub>PRO</sub><br>Multi-day weather forecast with animated icons</td></tr>
 <tr><td width="220"><img src="previews/animated_weather.png" width="200" alt="Animated Weather"></td><td><b>Animated Weather</b> · <sub>PRO</sub><br>Current weather display with animated icons</td></tr>
@@ -14,7 +15,6 @@ _Generated from v3.14.7-beta1 on 2026-12-02 — do not edit by hand._
 <tr><td width="220"><img src="previews/camera.png" width="200" alt="Camera"></td><td><b>Camera</b><br>Display live camera feeds with comprehensive control options</td></tr>
 <tr><td width="220"><img src="previews/camera_grid.png" width="200" alt="Camera Grid"></td><td><b>Camera Grid</b><br>NVR-style multi-camera grid with live tiles, logos, and flexible layouts</td></tr>
 <tr><td width="220"><img src="previews/clock.png" width="200" alt="Digital Clock"></td><td><b>Digital Clock</b><br>Clean digital clock with date, 12/24h formats, and timezone support</td></tr>
-<tr><td width="220"><img src="previews/gauge.png" width="200" alt="Gauge"></td><td><b>Gauge</b><br>Display sensor values as customizable gauges with various styles and pointer options</td></tr>
 <tr><td width="220"><img src="previews/lunar_phase.png" width="200" alt="Lunar Phase"></td><td><b>Lunar Phase</b> · <sub>PRO</sub><br>Animated lunar phase tracker with live moon data, month calendar, and horizon graph</td></tr>
 <tr><td width="220"><img src="previews/map.png" width="200" alt="Map"></td><td><b>Map</b><br>Interactive map with custom markers and location tracking</td></tr>
 <tr><td width="220"><img src="previews/markdown.png" width="200" alt="Markdown"></td><td><b>Markdown</b><br>Display rich markdown content</td></tr>
@@ -42,8 +42,9 @@ _Generated from v3.14.7-beta1 on 2026-12-02 — do not edit by hand._
 <tr><td width="220"><img src="previews/dynamic-list.png" width="200" alt="Dynamic List"></td><td><b>Dynamic List</b><br>Generate a list of modules dynamically using a Jinja2 template</td></tr>
 <tr><td width="220"><img src="previews/energy_display.png" width="200" alt="Energy Display"></td><td><b>Energy Display</b> · <sub>PRO</sub><br>Visualize energy flow between grid, solar, battery, home and devices</td></tr>
 <tr><td width="220"><img src="previews/energy_price.png" width="200" alt="Energy Price & EV"></td><td><b>Energy Price & EV</b> · <sub>PRO</sub><br>Electricity price curve with cheap and expensive hours, the cheapest time to run appliances, and a smart EV charge plan</td></tr>
+<tr><td width="220"><img src="previews/grid.png" width="200" alt="Entity Grid"></td><td><b>Entity Grid</b><br>Display entities in a customizable grid layout with multiple styles</td></tr>
+<tr><td width="220"><img src="previews/gauge.png" width="200" alt="Gauge"></td><td><b>Gauge</b><br>Display sensor values as customizable gauges with various styles and pointer options</td></tr>
 <tr><td width="220"><img src="previews/graphs.png" width="200" alt="Graphs"></td><td><b>Graphs</b><br>Display interactive charts and graphs with Home Assistant data</td></tr>
-<tr><td width="220"><img src="previews/grid.png" width="200" alt="Grid"></td><td><b>Grid</b><br>Display entities in a customizable grid layout with multiple styles</td></tr>
 <tr><td width="220"><img src="previews/info.png" width="200" alt="Info Items"></td><td><b>Info Items</b><br>Show entity information values</td></tr>
 <tr><td width="220"><img src="previews/laundry_tracker.png" width="200" alt="Laundry Tracker"></td><td><b>Laundry Tracker</b> · <sub>PRO</sub><br>Detects wash and dry cycles from power sensors and nags about forgotten loads</td></tr>
 <tr><td width="220"><img src="previews/people.png" width="200" alt="People"></td><td><b>People</b><br>Display person information with customizable data items</td></tr>
@@ -70,9 +71,9 @@ _Generated from v3.14.7-beta1 on 2026-12-02 — do not edit by hand._
 <tr><td width="220"><img src="previews/color_input.png" width="200" alt="Color Input"></td><td><b>Color Input</b><br>Color picker linked to input_text or light entities</td></tr>
 <tr><td width="220"><img src="previews/counter_input.png" width="200" alt="Counter Input"></td><td><b>Counter Input</b><br>Counter with increment, decrement, and reset linked to counter helpers</td></tr>
 <tr><td width="220"><img src="previews/datetime_input.png" width="200" alt="Date/Time Input"></td><td><b>Date/Time Input</b><br>Date and time picker linked to input_datetime helpers</td></tr>
+<tr><td width="220"><img src="previews/slider_input.png" width="200" alt="Helper Slider"></td><td><b>Helper Slider</b><br>Range slider linked to input_number helpers</td></tr>
 <tr><td width="220"><img src="previews/number_input.png" width="200" alt="Number Input"></td><td><b>Number Input</b><br>Number input field linked to input_number helpers</td></tr>
 <tr><td width="220"><img src="previews/select_input.png" width="200" alt="Select Input"></td><td><b>Select Input</b><br>Dropdown or chip selector linked to input_select helpers</td></tr>
-<tr><td width="220"><img src="previews/slider_input.png" width="200" alt="Slider Input"></td><td><b>Slider Input</b><br>Range slider linked to input_number helpers</td></tr>
 <tr><td width="220"><img src="previews/text_input.png" width="200" alt="Text Input"></td><td><b>Text Input</b><br>Text input field linked to input_text helpers</td></tr>
 </table>
 
@@ -80,7 +81,6 @@ _Generated from v3.14.7-beta1 on 2026-12-02 — do not edit by hand._
 
 <table>
 <tr><td width="220"><img src="previews/printer_3d.png" width="200" alt="3D Printer"></td><td><b>3D Printer</b><br>Generic 3D printer card with temps, progress, camera, and controls for any integration</td></tr>
-<tr><td width="220"><img src="previews/external_card.png" width="200" alt="3rd Party Card"></td><td><b>3rd Party Card</b><br>Embed any 3rd party Home Assistant card</td></tr>
 <tr><td width="220"><img src="previews/alarm_panel.png" width="200" alt="Alarm Panel"></td><td><b>Alarm Panel</b> · <sub>PRO</sub><br>Arm, disarm, and monitor your security alarm with a PIN pad and status ring</td></tr>
 <tr><td width="220"><img src="previews/boiler.png" width="200" alt="Boiler"></td><td><b>Boiler</b> · <sub>PRO</sub><br>Animated boiler card with temperature-driven colors, flame and pipe animations, pressure, and target control</td></tr>
 <tr><td width="220"><img src="previews/button.png" width="200" alt="Button"></td><td><b>Button</b><br>Interactive buttons with actions</td></tr>
@@ -99,7 +99,7 @@ _Generated from v3.14.7-beta1 on 2026-12-02 — do not edit by hand._
 <tr><td width="220"><img src="previews/media_player.png" width="200" alt="Media Player"></td><td><b>Media Player</b><br>Control media players with album art, progress bar, and playback controls</td></tr>
 <tr><td width="220"><img src="previews/range.png" width="200" alt="Range & Oven"></td><td><b>Range & Oven</b><br>Range card with live cooktop burner indicators, oven status and temperature, dual-oven support, and light control</td></tr>
 <tr><td width="220"><img src="previews/fridge.png" width="200" alt="Refrigerator"></td><td><b>Refrigerator</b><br>Refrigerator card with temperatures, setpoints, door alerts, and ice/cooling controls</td></tr>
-<tr><td width="220"><img src="previews/slider_control.png" width="200" alt="Slider Control"></td><td><b>Slider Control</b><br>Interactive slider for controlling entity values</td></tr>
+<tr><td width="220"><img src="previews/slider_control.png" width="200" alt="Slider"></td><td><b>Slider</b><br>Interactive slider for controlling entity values</td></tr>
 <tr><td width="220"><img src="previews/spinbox.png" width="200" alt="Spinbox"></td><td><b>Spinbox</b><br>Number input with increment/decrement buttons</td></tr>
 <tr><td width="220"><img src="previews/timer.png" width="200" alt="Timer"></td><td><b>Timer</b><br>Countdown timer with optional action when time runs out</td></tr>
 <tr><td width="220"><img src="previews/toggle.png" width="200" alt="Toggle"></td><td><b>Toggle</b><br>Interactive toggles and multi-state switchers with custom actions</td></tr>
@@ -112,6 +112,7 @@ _Generated from v3.14.7-beta1 on 2026-12-02 — do not edit by hand._
 
 <table>
 <tr><td width="220"><img src="previews/accordion.png" width="200" alt="Accordion"></td><td><b>Accordion</b><br>Collapsible container with customizable header for organizing modules</td></tr>
+<tr><td width="220"><img src="previews/slider.png" width="200" alt="Carousel"></td><td><b>Carousel</b><br>Create interactive slideshows with multiple pages of modules</td></tr>
 <tr><td width="220"><img src="previews/drawer.png" width="200" alt="Drawer"></td><td><b>Drawer</b><br>Slide-in panel (side drawer or bottom sheet) opened by a trigger button</td></tr>
 <tr><td width="220"><img src="previews/flip_card.png" width="200" alt="Flip Card"></td><td><b>Flip Card</b><br>Two-sided container that flips between a front and back face</td></tr>
 <tr><td width="220"><img src="previews/grid_layout.png" width="200" alt="Grid Layout"></td><td><b>Grid Layout</b><br>True CSS-grid container with per-child column and row spans</td></tr>
@@ -121,7 +122,6 @@ _Generated from v3.14.7-beta1 on 2026-12-02 — do not edit by hand._
 <tr><td width="220"><img src="previews/pagebreak.png" width="200" alt="Page Break"></td><td><b>Page Break</b><br>Separates slider content into pages</td></tr>
 <tr><td width="220"><img src="previews/popup.png" width="200" alt="Popup"></td><td><b>Popup</b><br>Modal popup container with customizable trigger and content</td></tr>
 <tr><td width="220"><img src="previews/scroll_row.png" width="200" alt="Scroll Row"></td><td><b>Scroll Row</b><br>Horizontally scrollable row with snap points and next-item peek</td></tr>
-<tr><td width="220"><img src="previews/slider.png" width="200" alt="Slider Layout"></td><td><b>Slider Layout</b><br>Create interactive slideshows with multiple pages of modules</td></tr>
 <tr><td width="220"><img src="previews/stack.png" width="200" alt="Stack Overlay"></td><td><b>Stack Overlay</b><br>Layer modules on top of each other with anchor-based absolute positioning</td></tr>
 <tr><td width="220"><img src="previews/state_switcher.png" width="200" alt="State Switcher"></td><td><b>State Switcher</b><br>Shows exactly one child at a time — the first whose logic conditions match</td></tr>
 <tr><td width="220"><img src="previews/tabs.png" width="200" alt="Tabs"></td><td><b>Tabs</b><br>Tabbed container for organizing modules into switchable sections</td></tr>

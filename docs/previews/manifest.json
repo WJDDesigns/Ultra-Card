@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02T16:46:01.156Z",
-  "ultraCardVersion": "3.14.7-beta1",
+  "generatedAt": "2026-12-06T04:16:49.216Z",
+  "ultraCardVersion": "3.14.7-beta2",
   "counts": {
     "total": 105,
     "free": 72,
@@ -31,7 +31,7 @@
       "type": "external_card",
       "title": "3rd Party Card",
       "description": "Embed any 3rd party Home Assistant card",
-      "category": "interactive",
+      "category": "content",
       "icon": "mdi:card-bulleted",
       "pro": false,
       "tags": [
@@ -445,6 +445,24 @@
       "status": "ok"
     },
     {
+      "type": "slider",
+      "title": "Carousel",
+      "description": "Create interactive slideshows with multiple pages of modules",
+      "category": "layout",
+      "icon": "mdi:view-carousel",
+      "pro": false,
+      "tags": [
+        "layout",
+        "slider",
+        "carousel",
+        "slideshow",
+        "pages",
+        "swipe"
+      ],
+      "preview": "previews/slider.png",
+      "status": "ok"
+    },
+    {
       "type": "cleaning_zones",
       "title": "Cleaning Zones",
       "description": "Floorplan with per-room cleaning schedules and staleness heatmap",
@@ -754,6 +772,23 @@
       "status": "ok"
     },
     {
+      "type": "grid",
+      "title": "Entity Grid",
+      "description": "Display entities in a customizable grid layout with multiple styles",
+      "category": "data",
+      "icon": "mdi:view-grid",
+      "pro": false,
+      "tags": [
+        "grid",
+        "entities",
+        "dashboard",
+        "tiles",
+        "display"
+      ],
+      "preview": "previews/grid.png",
+      "status": "ok"
+    },
+    {
       "type": "fan",
       "title": "Fan Control",
       "description": "Modern fan control with speed, presets, oscillation, and direction",
@@ -814,7 +849,7 @@
       "type": "gauge",
       "title": "Gauge",
       "description": "Display sensor values as customizable gauges with various styles and pointer options",
-      "category": "content",
+      "category": "data",
       "icon": "mdi:gauge",
       "pro": false,
       "tags": [
@@ -847,23 +882,6 @@
       "status": "ok"
     },
     {
-      "type": "grid",
-      "title": "Grid",
-      "description": "Display entities in a customizable grid layout with multiple styles",
-      "category": "data",
-      "icon": "mdi:view-grid",
-      "pro": false,
-      "tags": [
-        "grid",
-        "entities",
-        "dashboard",
-        "tiles",
-        "display"
-      ],
-      "preview": "previews/grid.png",
-      "status": "ok"
-    },
-    {
       "type": "grid_layout",
       "title": "Grid Layout",
       "description": "True CSS-grid container with per-child column and row spans",
@@ -880,6 +898,25 @@
         "masonry"
       ],
       "preview": "previews/grid_layout.png",
+      "status": "ok"
+    },
+    {
+      "type": "slider_input",
+      "title": "Helper Slider",
+      "description": "Range slider linked to input_number helpers",
+      "category": "input",
+      "icon": "mdi:tune-variant",
+      "pro": false,
+      "tags": [
+        "slider",
+        "range",
+        "number",
+        "input",
+        "form",
+        "helper",
+        "interactive"
+      ],
+      "preview": "previews/slider_input.png",
       "status": "ok"
     },
     {
@@ -1429,7 +1466,7 @@
     },
     {
       "type": "slider_control",
-      "title": "Slider Control",
+      "title": "Slider",
       "description": "Interactive slider for controlling entity values",
       "category": "interactive",
       "icon": "mdi:tune-vertical",
@@ -1444,43 +1481,6 @@
         "entity"
       ],
       "preview": "previews/slider_control.png",
-      "status": "ok"
-    },
-    {
-      "type": "slider_input",
-      "title": "Slider Input",
-      "description": "Range slider linked to input_number helpers",
-      "category": "input",
-      "icon": "mdi:tune-variant",
-      "pro": false,
-      "tags": [
-        "slider",
-        "range",
-        "number",
-        "input",
-        "form",
-        "helper",
-        "interactive"
-      ],
-      "preview": "previews/slider_input.png",
-      "status": "ok"
-    },
-    {
-      "type": "slider",
-      "title": "Slider Layout",
-      "description": "Create interactive slideshows with multiple pages of modules",
-      "category": "layout",
-      "icon": "mdi:view-carousel",
-      "pro": false,
-      "tags": [
-        "layout",
-        "slider",
-        "carousel",
-        "slideshow",
-        "pages",
-        "swipe"
-      ],
-      "preview": "previews/slider.png",
       "status": "ok"
     },
     {
