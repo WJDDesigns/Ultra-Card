@@ -21,6 +21,8 @@ import { PREVIEW_WIDTHS } from '../../components/uc-breakpoint-preview';
 import '../../services/uc-responsive-design-service';
 import '../../components/ultra-color-picker';
 import { getModuleRegistry, type ModuleManifest } from '../../modules/module-registry';
+import { getModuleFamily } from '../../modules/module-families';
+import '../uc-module-variant-switcher';
 import { BaseUltraModule } from '../../modules/base-module';
 import { cleanupExternalCardCache } from '../../modules/external-card-module';
 import { UcHoverEffectsService } from '../../services/uc-hover-effects-service';
@@ -17733,10 +17735,32 @@ export class LayoutTab extends LitElement {
     return this._wrapSections(
       module,
       'general',
-      moduleHandler.renderGeneralTab(module, this.hass!, this.config, (updates: any) =>
+      html`${this._renderVariantSwitcher(module, (updates: any) =>
         this._updateTabsSectionChild(updates)
-      ) ?? html``
+      )}
+      ${moduleHandler.renderGeneralTab(module, this.hass!, this.config, (updates: any) =>
+        this._updateTabsSectionChild(updates)
+      ) ?? html``}`
     );
+  }
+
+  private _isProUser(): boolean {
+    const user = ucCloudAuthService.checkIntegrationAuth(this.hass);
+    return user?.subscription?.tier === 'pro' && user?.subscription?.status === 'active';
+  }
+
+  /** "Style" chips for modules in a family (see src/modules/module-families.ts). */
+  private _renderVariantSwitcher(
+    module: CardModule,
+    update: (updates: Partial<CardModule>) => void
+  ): TemplateResult | string {
+    if (!getModuleFamily(module?.type)) return '';
+    return html`<uc-module-variant-switcher
+      .hass=${this.hass}
+      .module=${module}
+      .isPro=${this._isProUser()}
+      .onSwitch=${(updates: Partial<CardModule>) => update(updates)}
+    ></uc-module-variant-switcher>`;
   }
 
   /** Makes the titled settings sections of a module editor tab collapsible. */
@@ -18765,6 +18789,10 @@ export class LayoutTab extends LitElement {
       </div>
     `;
 
+    const variantSwitcher = this._renderVariantSwitcher(module, updates =>
+      this._updateLayoutChildModule(updates)
+    );
+
     if (moduleHandler) {
       const moduleContent = moduleHandler.renderGeneralTab(
         module,
@@ -18773,10 +18801,10 @@ export class LayoutTab extends LitElement {
         updates => this._updateLayoutChildModule(updates)
       );
 
-      return this._wrapSections(module, 'general', html` ${moduleNameField} ${moduleContent} `);
+      return this._wrapSections(module, 'general', html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `);
     }
 
-    return html` ${moduleNameField} ${this._renderModuleSettingsUnavailable(module)} `;
+    return html` ${variantSwitcher} ${moduleNameField} ${this._renderModuleSettingsUnavailable(module)} `;
   }
 
   /**
@@ -20323,6 +20351,10 @@ export class LayoutTab extends LitElement {
           `
         : '';
 
+    const variantSwitcher = this._renderVariantSwitcher(module, updates =>
+      this._updateModule(updates)
+    );
+
     if (moduleHandler) {
       const moduleContent =
         moduleHandler.renderGeneralTab(module, this.hass, this.config, updates =>
@@ -20331,19 +20363,19 @@ export class LayoutTab extends LitElement {
 
       // For external cards, don't show Module Name field
       if (module.type === 'external_card') {
-        return moduleContent;
+        return html`${variantSwitcher} ${moduleContent}`;
       }
 
       // For image modules, just render normally - the Image Name field will be removed later
       if (module.type === 'image') {
-        return html` ${moduleNameField} ${moduleContent} `;
+        return html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `;
       }
 
       // Combine Module Name field with existing module content for other modules
-      return html` ${moduleNameField} ${moduleContent} `;
+      return html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `;
     }
 
-    return html` ${moduleNameField} ${this._renderModuleSettingsUnavailable(module)} `;
+    return html` ${variantSwitcher} ${moduleNameField} ${this._renderModuleSettingsUnavailable(module)} `;
   }
 
   private _renderActionsTab(module: CardModule): TemplateResult {
@@ -21123,8 +21155,73 @@ export class LayoutTab extends LitElement {
     return parentModule?.type || null;
   }
 
+  /**
+   * The Add Module dialog has three tabs (Modules, Presets, Smart). Modules holds
+   * Ultra Card modules and 3rd-party cards; Presets holds community presets and
+   * the user's saved favorites. This row switches between the two halves.
+   */
+  private _renderModuleSelectorSubTabs(): TemplateResult | string {
+    const tab = this._activeModuleSelectorTab;
+    const lang = this.hass?.locale?.language || 'en';
+    let options: Array<{ id: typeof tab; icon: string; label: string }> = [];
+    if (tab === 'modules' || tab === 'cards') {
+      options = [
+        {
+          id: 'modules',
+          icon: 'mdi:puzzle',
+          label: localize('editor.ui.module_selector_shell.ultra_modules', lang, 'Ultra Card modules'),
+        },
+        {
+          id: 'cards',
+          icon: 'mdi:card-multiple',
+          label: localize('editor.ui.module_selector_shell.third_party_cards', lang, '3rd-party cards'),
+        },
+      ];
+    } else if (tab === 'presets' || tab === 'favorites') {
+      options = [
+        {
+          id: 'presets',
+          icon: 'mdi:palette',
+          label: localize('editor.ui.module_selector_shell.community_presets', lang, 'Community'),
+        },
+        {
+          id: 'favorites',
+          icon: 'mdi:heart',
+          label: localize('editor.ui.module_selector_shell.my_favorites', lang, 'My favorites'),
+        },
+      ];
+    }
+    if (!options.length) return '';
+    return html`<div class="selector-subtabs" role="tablist">
+      ${options.map(
+        o => html`<button
+          type="button"
+          role="tab"
+          aria-selected=${tab === o.id ? 'true' : 'false'}
+          class="selector-subtab ${tab === o.id ? 'active' : ''}"
+          @click=${() =>
+            this._handleSelectorTabChange(
+              new CustomEvent('tab-change', { detail: { tab: o.id } })
+            )}
+        >
+          <ha-icon icon=${o.icon}></ha-icon><span>${o.label}</span>
+        </button>`
+      )}
+    </div>`;
+  }
+
   /** Body content for the module selector (tabs content). */
   private _renderModuleSelectorBody(
+    allModules: ModuleManifest[],
+    isAddingToLayoutModule: boolean
+  ): TemplateResult {
+    return html`${this._renderModuleSelectorSubTabs()}${this._renderModuleSelectorTabContent(
+      allModules,
+      isAddingToLayoutModule
+    )}`;
+  }
+
+  private _renderModuleSelectorTabContent(
     allModules: ModuleManifest[],
     isAddingToLayoutModule: boolean
   ): TemplateResult {

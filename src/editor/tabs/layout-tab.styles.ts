@@ -3042,6 +3042,34 @@ export const layoutTabStyles = css`
         z-index: ${Z_INDEX.MODULE_CONTENT};
       }
 
+      .selector-subtabs {
+        display: flex;
+        gap: 6px;
+        padding: 12px 0 4px;
+        flex-wrap: wrap;
+      }
+      .selector-subtab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.35));
+        background: transparent;
+        color: var(--primary-text-color);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .selector-subtab ha-icon {
+        --mdc-icon-size: 16px;
+      }
+      .selector-subtab.active {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--text-primary-color, #fff);
+      }
+
       /* Improve mobile scrolling behavior */
       @media (max-width: 768px) {
         .selector-body {

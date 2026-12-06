@@ -343,21 +343,18 @@ export class UcModuleSelectorShell extends LitElement {
             </div>
             <div class="module-selector-tabs">
               <button
-                class="tab-button ${this.activeTab === 'modules' ? 'active' : ''}"
+                class="tab-button ${this.activeTab === 'modules' || this.activeTab === 'cards'
+                  ? 'active'
+                  : ''}"
                 @click=${() => this._dispatchTabChange('modules')}
               >
                 <ha-icon icon="mdi:puzzle"></ha-icon>
                 <span>${localize('editor.ui.module_selector_shell.modules', uiLanguage(), 'Modules')}</span>
               </button>
               <button
-                class="tab-button ${this.activeTab === 'cards' ? 'active' : ''}"
-                @click=${() => this._dispatchTabChange('cards')}
-              >
-                <ha-icon icon="mdi:card-multiple"></ha-icon>
-                <span>${localize('editor.ui.module_selector_shell.cards', uiLanguage(), 'Cards')}</span>
-              </button>
-              <button
-                class="tab-button ${this.activeTab === 'presets' ? 'active' : ''}"
+                class="tab-button ${this.activeTab === 'presets' || this.activeTab === 'favorites'
+                  ? 'active'
+                  : ''}"
                 @click=${() => this._dispatchTabChange('presets')}
               >
                 <ha-icon icon="mdi:palette"></ha-icon>
@@ -369,13 +366,6 @@ export class UcModuleSelectorShell extends LitElement {
               >
                 <ha-icon icon="mdi:brain"></ha-icon>
                 <span>${localize('editor.ui.module_selector_shell.smart', uiLanguage(), 'Smart')}</span>
-              </button>
-              <button
-                class="tab-button ${this.activeTab === 'favorites' ? 'active' : ''}"
-                @click=${() => this._dispatchTabChange('favorites')}
-              >
-                <ha-icon icon="mdi:heart"></ha-icon>
-                <span>${localize('editor.ui.module_selector_shell.favorites', uiLanguage(), 'Favorites')}</span>
               </button>
             </div>
           </div>

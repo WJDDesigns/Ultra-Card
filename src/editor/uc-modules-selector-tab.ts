@@ -2,6 +2,7 @@
  * Modules tab body for the module selector: layout and content modules with search and Standard/PRO tabs.
  * Add-module mutations stay in the parent (layout-tab); this component only emits module-selected.
  */
+import { getModuleFamily } from '../modules/module-families';
 import { LitElement, html, css, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from '../ha/types';
@@ -66,6 +67,35 @@ function readStoredCollapsed(): Set<string> {
   } catch {
     return new Set();
   }
+}
+
+/**
+ * Collapses module families (src/modules/module-families.ts) to one tile: the
+ * first member present, titled after the family. A family with only one member
+ * in this library keeps that module's own title.
+ */
+function groupModuleFamilies(modules: ModuleManifest[]): ModuleManifest[] {
+  const out: ModuleManifest[] = [];
+  const seen = new Set<string>();
+  for (const meta of modules) {
+    const family = getModuleFamily(meta.type);
+    if (!family) {
+      out.push(meta);
+      continue;
+    }
+    if (seen.has(family.id)) continue;
+    seen.add(family.id);
+    const present = family.members
+      .map(type => modules.find(m => m.type === type))
+      .filter((m): m is ModuleManifest => !!m);
+    const primary = present[0] || meta;
+    out.push(
+      present.length > 1
+        ? { ...primary, title: family.title, description: family.description }
+        : primary
+    );
+  }
+  return out;
 }
 
 @customElement('uc-modules-selector-tab')
@@ -138,9 +168,10 @@ export class UcModulesSelectorTab extends LitElement {
     // two distinct libraries rather than a display filter.
     const tierModules =
       this._activeModuleCategoryTab === 'standard' ? standardModules : proModules;
+    // Search lists every module; browsing shows one tile per module family.
     const filteredModules = hasSearchQuery
       ? this._filterBySearch(tierModules, this._moduleSearchQuery)
-      : tierModules;
+      : groupModuleFamilies(tierModules);
 
     const sortByTitle = (a: ModuleManifest, b: ModuleManifest) =>
       (a.title || '').localeCompare(b.title || '');
