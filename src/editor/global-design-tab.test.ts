@@ -229,8 +229,32 @@ describe('ultra-global-design-tab', () => {
     expect(fontSelect.value).toBe('Roboto');
   });
 
+  it('shows the five common sections first and the rest under More styling', async () => {
+    localStorage.removeItem('uc-design-more-styling-v1');
+    const { el } = await mount({ designProperties: {} });
+    expect(el.shadowRoot!.querySelectorAll('.accordion-section')).toHaveLength(5);
+    const toggle = el.shadowRoot!.querySelector('.more-styling-toggle') as HTMLButtonElement;
+    expect(toggle).toBeTruthy();
+    toggle.click();
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelectorAll('.accordion-section')).toHaveLength(
+      Object.keys(DESIGN_SECTION_PROPERTIES).length
+    );
+    localStorage.removeItem('uc-design-more-styling-v1');
+  });
+
+  it('opens More styling on its own when a folded section has edits', async () => {
+    localStorage.removeItem('uc-design-more-styling-v1');
+    const { el } = await mount({ designProperties: { overflow: 'hidden' } as any });
+    expect(el.shadowRoot!.querySelectorAll('.accordion-section')).toHaveLength(
+      Object.keys(DESIGN_SECTION_PROPERTIES).length
+    );
+  });
+
   it('renders one accordion per section in order with reset only where edited', async () => {
+    localStorage.setItem('uc-design-more-styling-v1', '1');
     const { el } = await mount({ designProperties: { border_width: '2px' } });
+    localStorage.removeItem('uc-design-more-styling-v1');
     const headers = [...el.shadowRoot!.querySelectorAll('.accordion-section')];
     expect(headers).toHaveLength(Object.keys(DESIGN_SECTION_PROPERTIES).length);
     const withReset = headers.filter(h => h.querySelector('.reset-button'));

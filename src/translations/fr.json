@@ -2103,7 +2103,9 @@
       "element_id": "Element ID",
       "element_id_desc": "Optional HTML id on the module root (use sparingly; must be unique on the page).",
       "transform_3d_rotate_hint": "Rotation values are in degrees (-180 to 180).",
-      "spacing_units_hint": "Accepts any CSS length: 8 or 8px, 1rem, 0.5em, 5%, 2vw, auto, calc(). Bare numbers are treated as px."
+      "spacing_units_hint": "Accepts any CSS length: 8 or 8px, 1rem, 0.5em, 5%, 2vw, auto, calc(). Bare numbers are treated as px.",
+      "more_styling": "Plus de style ({count})",
+      "fewer_styling_options": "Moins d’options de style"
     },
     "modules": {
       "text": "Texte",
@@ -2897,7 +2899,11 @@
         "section_title": "Background Overlay",
         "show": "Show Background Overlay",
         "show_desc": "Display a dimmed overlay behind the popup when open."
-      }
+      },
+      "popup_height": "Hauteur du panneau",
+      "popup_height_desc": "Hauteur du panneau (ex. 45vh, 400px). Laisser vide pour s'adapter au contenu.",
+      "close_on_overlay_click": "Fermer au clic sur le fond",
+      "close_on_overlay_click_desc": "Ferme la popup lorsqu'on clique sur le fond assombri autour."
     },
     "tabs_module": {
       "orientation": {
@@ -6690,7 +6696,11 @@
         "modules": "Modules",
         "adding_to_layout_module_content_modules": "Ajout au module de mise en page (modules de contenu et modules de mise en page autorisés jusqu'à 2 niveaux de profondeur)",
         "close": "Fermer",
-        "add_module": "Ajouter un module"
+        "add_module": "Ajouter un module",
+        "ultra_modules": "Modules Ultra Card",
+        "third_party_cards": "Cartes tierces",
+        "community_presets": "Communauté",
+        "my_favorites": "Mes favoris"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Installez des cartes personnalisées via Marketplace",
@@ -8671,6 +8681,10 @@
       "station_section": "Weather station sensors",
       "station_section_desc": "Optional. Use your own weather station for the current values. The icon and forecast still come from the weather entity.",
       "temp_color": "Temperature color"
+    },
+    "variant_switcher": {
+      "style": "Style",
+      "pro_locked": "Style Ultra Card Pro"
     }
   },
   "hub": {

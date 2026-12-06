@@ -2116,7 +2116,19 @@
     "editor.rss_feed.feed_label",
     "editor.rss_feed.feed_icon",
     "editor.rss_feed.feed_color",
-    "editor.rss_feed.tab_all"
+    "editor.rss_feed.tab_all",
+    "editor.popup.popup_height",
+    "editor.popup.popup_height_desc",
+    "editor.popup.close_on_overlay_click",
+    "editor.popup.close_on_overlay_click_desc",
+    "editor.design.more_styling",
+    "editor.design.fewer_styling_options",
+    "editor.ui.module_selector_shell.ultra_modules",
+    "editor.ui.module_selector_shell.third_party_cards",
+    "editor.ui.module_selector_shell.community_presets",
+    "editor.ui.module_selector_shell.my_favorites",
+    "editor.variant_switcher.style",
+    "editor.variant_switcher.pro_locked"
   ],
   "lastRun": "2026-05-03T22:41:08.365Z",
   "engine": "openai:gpt-4o-mini"

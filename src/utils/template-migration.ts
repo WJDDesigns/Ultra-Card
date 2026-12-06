@@ -542,9 +542,9 @@ export function migrateDrawerToPopup(m: LooseModule): LooseModule {
 
 /** Auto-migrate all legacy template fields on a card module before render. */
 export function autoMigrateCardModule(module: CardModule): CardModule {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy config shapes
   const m = migrateLegacyEntityColorToggle(
     migrateDrawerToPopup(module as unknown as LooseModule)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy config shapes
   ) as any;
   switch (m.type) {
     case 'icon':

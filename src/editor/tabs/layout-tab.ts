@@ -22,6 +22,7 @@ import '../../services/uc-responsive-design-service';
 import '../../components/ultra-color-picker';
 import { getModuleRegistry, type ModuleManifest } from '../../modules/module-registry';
 import { getModuleFamily } from '../../modules/module-families';
+import { syncGeneralEditWithDesign } from '../../utils/uc-general-design-sync';
 import '../uc-module-variant-switcher';
 import { BaseUltraModule } from '../../modules/base-module';
 import { cleanupExternalCardCache } from '../../modules/external-card-module';
@@ -17739,7 +17740,7 @@ export class LayoutTab extends LitElement {
         this._updateTabsSectionChild(updates)
       )}
       ${moduleHandler.renderGeneralTab(module, this.hass!, this.config, (updates: any) =>
-        this._updateTabsSectionChild(updates)
+        this._updateTabsSectionChild(syncGeneralEditWithDesign(module, updates))
       ) ?? html``}`
     );
   }
@@ -18100,11 +18101,10 @@ export class LayoutTab extends LitElement {
     const moduleHandler = registry.getModule(module.type);
     const hasActionsTab =
       moduleHandler && typeof (moduleHandler as any).renderActionsTab === 'function';
-    const hasOtherTab = false;
 
     if (
       (this._activeModuleTab === 'actions' && !hasActionsTab) ||
-      (this._activeModuleTab === 'other' && !hasOtherTab) ||
+      this._activeModuleTab === 'other' ||
       (this._activeModuleTab === 'yaml' && module.type !== 'external_card')
     ) {
       this._activeModuleTab = 'general';
@@ -18235,18 +18235,6 @@ export class LayoutTab extends LitElement {
                 `
               : ''
           }
-          ${
-            hasOtherTab
-              ? html`
-                  <button
-                    class="module-tab ${this._activeModuleTab === 'other' ? 'active' : ''}"
-                    @click=${() => (this._activeModuleTab = 'other')}
-                  >
-                    ${localize('editor.layout.other_tab', lang, 'Other')}
-                  </button>
-                `
-              : ''
-          }
           <button
             class="module-tab ${this._activeModuleTab === 'logic' ? 'active' : ''}"
             @click=${() => (this._activeModuleTab = 'logic')}
@@ -18278,11 +18266,6 @@ export class LayoutTab extends LitElement {
           ${
             this._activeModuleTab === 'actions' && hasActionsTab
               ? this._wrapSections(module, 'actions', this._renderActionsTab(module))
-              : ''
-          }
-          ${
-            this._activeModuleTab === 'other' && hasOtherTab
-              ? this._wrapSections(module, 'other', this._renderOtherTab(module))
               : ''
           }
           ${this._activeModuleTab === 'logic' ? this._renderModuleLogicTab(module) : ''}
@@ -18512,12 +18495,11 @@ export class LayoutTab extends LitElement {
     const hasActionsTab =
       moduleHandler && typeof (moduleHandler as any).renderActionsTab === 'function';
     // Globally disable the legacy "Other" tab across modules (child module editor)
-    const hasOtherTab = false;
 
     // Ensure active tab is valid for this module
     if (
       (this._activeModuleTab === 'actions' && !hasActionsTab) ||
-      (this._activeModuleTab === 'other' && !hasOtherTab) ||
+      this._activeModuleTab === 'other' ||
       (this._activeModuleTab === 'yaml' && childModule.type !== 'external_card')
     ) {
       this._activeModuleTab = 'general';
@@ -18685,18 +18667,6 @@ export class LayoutTab extends LitElement {
                 `
               : ''
           }
-          ${
-            hasOtherTab
-              ? html`
-                  <button
-                    class="module-tab ${this._activeModuleTab === 'other' ? 'active' : ''}"
-                    @click=${() => (this._activeModuleTab = 'other')}
-                  >
-                    Other
-                  </button>
-                `
-              : ''
-          }
           <button
             class="module-tab ${this._activeModuleTab === 'logic' ? 'active' : ''}"
             @click=${() => (this._activeModuleTab = 'logic')}
@@ -18728,11 +18698,6 @@ export class LayoutTab extends LitElement {
           ${
             this._activeModuleTab === 'actions' && hasActionsTab
               ? this._renderLayoutChildActionsTab(childModule)
-              : ''
-          }
-          ${
-            this._activeModuleTab === 'other' && hasOtherTab
-              ? this._renderLayoutChildOtherTab(childModule)
               : ''
           }
           ${this._activeModuleTab === 'logic' ? this._renderLayoutChildLogicTab(childModule) : ''}
@@ -18798,7 +18763,7 @@ export class LayoutTab extends LitElement {
         module,
         this.hass,
         this.config,
-        updates => this._updateLayoutChildModule(updates)
+        updates => this._updateLayoutChildModule(syncGeneralEditWithDesign(module, updates))
       );
 
       return this._wrapSections(module, 'general', html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `);
@@ -18914,36 +18879,6 @@ export class LayoutTab extends LitElement {
         <div class="info-message">
           <ha-icon icon="mdi:information"></ha-icon>
           <span>YAML configuration not available for this module</span>
-        </div>
-      </div>
-    `;
-  }
-
-  private _renderLayoutChildOtherTab(module: CardModule): TemplateResult {
-    const registry = getModuleRegistry();
-    const moduleHandler = registry.getModule(module.type);
-
-    if (moduleHandler && typeof (moduleHandler as any).renderOtherTab === 'function') {
-      return (moduleHandler as any).renderOtherTab(
-        module,
-        this.hass,
-        this.config,
-        (updates: Partial<CardModule>) => this._updateLayoutChildModule(updates)
-      );
-    }
-
-    // Fallback for modules without other tab
-    return html`
-      <div class="settings-section">
-        <div class="info-message">
-          <ha-icon icon="mdi:information"></ha-icon>
-          <span
-            >${localize(
-              'editor.layout.no_other_settings',
-              this.hass?.locale?.language || 'en',
-              'This module does not have other settings'
-            )}</span
-          >
         </div>
       </div>
     `;
@@ -20358,7 +20293,7 @@ export class LayoutTab extends LitElement {
     if (moduleHandler) {
       const moduleContent =
         moduleHandler.renderGeneralTab(module, this.hass, this.config, updates =>
-          this._updateModule(updates)
+          this._updateModule(syncGeneralEditWithDesign(module, updates))
         ) ?? html``;
 
       // For external cards, don't show Module Name field
@@ -20402,36 +20337,6 @@ export class LayoutTab extends LitElement {
               'editor.layout.no_action_settings',
               this.hass?.locale?.language || 'en',
               'This module does not have action settings'
-            )}</span
-          >
-        </div>
-      </div>
-    `;
-  }
-
-  private _renderOtherTab(module: CardModule): TemplateResult {
-    const registry = getModuleRegistry();
-    const moduleHandler = registry.getModule(module.type);
-
-    if (moduleHandler && typeof (moduleHandler as any).renderOtherTab === 'function') {
-      return (moduleHandler as any).renderOtherTab(
-        module,
-        this.hass,
-        this.config,
-        (updates: Partial<CardModule>) => this._updateModule(updates)
-      );
-    }
-
-    // Fallback for modules without other tab
-    return html`
-      <div class="settings-section">
-        <div class="info-message">
-          <ha-icon icon="mdi:information"></ha-icon>
-          <span
-            >${localize(
-              'editor.layout.no_other_settings',
-              this.hass?.locale?.language || 'en',
-              'This module does not have other settings'
             )}</span
           >
         </div>

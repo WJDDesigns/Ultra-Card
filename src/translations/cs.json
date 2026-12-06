@@ -1995,7 +1995,9 @@
       "element_id": "Element ID",
       "element_id_desc": "Optional HTML id on the module root (use sparingly; must be unique on the page).",
       "transform_3d_rotate_hint": "Rotation values are in degrees (-180 to 180).",
-      "spacing_units_hint": "Accepts any CSS length: 8 or 8px, 1rem, 0.5em, 5%, 2vw, auto, calc(). Bare numbers are treated as px."
+      "spacing_units_hint": "Accepts any CSS length: 8 or 8px, 1rem, 0.5em, 5%, 2vw, auto, calc(). Bare numbers are treated as px.",
+      "more_styling": "Další styly ({count})",
+      "fewer_styling_options": "Méně možností stylu"
     },
     "modules": {
       "text": "Text",
@@ -2897,7 +2899,11 @@
         "section_title": "Background Overlay",
         "show": "Show Background Overlay",
         "show_desc": "Display a dimmed overlay behind the popup when open."
-      }
+      },
+      "popup_height": "Výška panelu",
+      "popup_height_desc": "Výška panelu (např. 45vh, 400px). Nechte prázdné pro přizpůsobení obsahu.",
+      "close_on_overlay_click": "Zavřít kliknutím na pozadí",
+      "close_on_overlay_click_desc": "Zavře vyskakovací okno po kliknutí na ztmavené pozadí kolem něj."
     },
     "tabs_module": {
       "orientation": {
@@ -6690,7 +6696,11 @@
         "modules": "Moduly",
         "adding_to_layout_module_content_modules": "Přidávání do modulu rozvržení (moduly obsahu a moduly rozvržení jsou povoleny až do 2 úrovní hloubky)",
         "close": "Zavřít",
-        "add_module": "Přidat modul"
+        "add_module": "Přidat modul",
+        "ultra_modules": "Moduly Ultra Card",
+        "third_party_cards": "Karty třetích stran",
+        "community_presets": "Komunita",
+        "my_favorites": "Moje oblíbené"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Nainstalujte vlastní karty přes Marketplace",
@@ -8671,6 +8681,10 @@
       "station_section": "Weather station sensors",
       "station_section_desc": "Optional. Use your own weather station for the current values. The icon and forecast still come from the weather entity.",
       "temp_color": "Temperature color"
+    },
+    "variant_switcher": {
+      "style": "Styl",
+      "pro_locked": "Styl Ultra Card Pro"
     }
   },
   "hub": {

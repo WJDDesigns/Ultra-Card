@@ -774,7 +774,11 @@
         "section_title": "Background Overlay",
         "show": "Show Background Overlay",
         "show_desc": "Display a dimmed overlay behind the popup when open."
-      }
+      },
+      "popup_height": "面板高度",
+      "popup_height_desc": "面板高度（例如 45vh、400px）。留空则适应内容。",
+      "close_on_overlay_click": "点击背景时关闭",
+      "close_on_overlay_click_desc": "点击弹窗周围的暗色背景时关闭弹窗。"
     },
     "layout": {
       "live_preview": "实时预览",
@@ -2966,7 +2970,9 @@
       "extra_class": "额外 CSS 类",
       "extra_class_desc": "以空格分隔的类名，应用到模块容器（用于 card-mod 或主题）。",
       "element_id": "元素 ID",
-      "element_id_desc": "模块根节点上的可选 HTML id（请谨慎使用；页面中必须唯一）。"
+      "element_id_desc": "模块根节点上的可选 HTML id（请谨慎使用；页面中必须唯一）。",
+      "more_styling": "更多样式（{count}）",
+      "fewer_styling_options": "更少样式选项"
     },
     "modules": {
       "text": "文本",
@@ -6658,7 +6664,11 @@
         "modules": "模块",
         "adding_to_layout_module_content_modules": "正在添加到布局模块（内容模块和布局模块最多允许嵌套 2 层）",
         "close": "关闭",
-        "add_module": "添加模块"
+        "add_module": "添加模块",
+        "ultra_modules": "Ultra Card 模块",
+        "third_party_cards": "第三方卡片",
+        "community_presets": "社区",
+        "my_favorites": "我的收藏"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "通过 Marketplace 安装自定义卡片",
@@ -8639,6 +8649,10 @@
       "station_section": "Weather station sensors",
       "station_section_desc": "Optional. Use your own weather station for the current values. The icon and forecast still come from the weather entity.",
       "temp_color": "Temperature color"
+    },
+    "variant_switcher": {
+      "style": "样式",
+      "pro_locked": "Ultra Card Pro 样式"
     }
   },
   "hub": {
