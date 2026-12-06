@@ -4,7 +4,6 @@ import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { BoilerModule, CardModule, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { hasProAccess, renderProLockUI } from '../utils/uc-pro-access';
 import '../components/ultra-color-picker';
 
@@ -132,15 +131,6 @@ export class UltraBoilerModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as BoilerModule, hass, updates => updateModule(updates));
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as BoilerModule, hass, updates => updateModule(updates));
   }
 
   // ── Editor ────────────────────────────────────────────────────────────────

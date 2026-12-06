@@ -4,7 +4,6 @@ import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, WeatherModule, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import '../components/ultra-color-picker';
 import {
   WEATHER_STATION_SENSORS,
@@ -119,15 +118,6 @@ export class UltraWeatherModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as WeatherModule, hass, updates => updateModule(updates));
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as WeatherModule, hass, updates => updateModule(updates));
   }
 
   renderGeneralTab(

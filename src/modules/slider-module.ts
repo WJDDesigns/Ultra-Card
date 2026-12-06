@@ -88,7 +88,7 @@ export class UltraSliderModule extends BaseUltraModule {
 
   metadata: ModuleMetadata = {
     type: 'slider',
-    title: 'Slider Layout',
+    title: 'Carousel',
     description: 'Create interactive slideshows with multiple pages of modules',
     author: 'WJD Designs',
     version: '1.0.0',

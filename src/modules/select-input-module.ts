@@ -4,7 +4,6 @@ import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, SelectInputModule, UltraCardConfig } from '../types';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import '../components/ultra-color-picker';
 
 export class UltraSelectInputModule extends BaseUltraModule {
@@ -123,9 +122,6 @@ export class UltraSelectInputModule extends BaseUltraModule {
 
   override renderActionsTab(module: CardModule, hass: HomeAssistant, config: UltraCardConfig, updateModule: (updates: Partial<CardModule>) => void): TemplateResult {
     return GlobalActionsTab.render(module, hass, u => updateModule(u));
-  }
-  override renderOtherTab(module: CardModule, hass: HomeAssistant, config: UltraCardConfig, updateModule: (updates: Partial<CardModule>) => void): TemplateResult {
-    return GlobalLogicTab.render(module, hass, u => updateModule(u));
   }
   getStyles(): string { return BaseUltraModule.getSliderStyles(); }
 

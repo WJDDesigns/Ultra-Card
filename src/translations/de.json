@@ -2107,7 +2107,9 @@
       "element_id": "Element ID",
       "element_id_desc": "Optional HTML id on the module root (use sparingly; must be unique on the page).",
       "transform_3d_rotate_hint": "Die Drehwerte sind in Grad angegeben (-180 to 180).",
-      "spacing_units_hint": "Akzeptiert beliebige CSS-Längenangaben: 8 oder 8px, 1rem, 0,5em, 5 %, 2vw, auto, calc(). Reine Zahlen werden als px interpretiert."
+      "spacing_units_hint": "Akzeptiert beliebige CSS-Längenangaben: 8 oder 8px, 1rem, 0,5em, 5 %, 2vw, auto, calc(). Reine Zahlen werden als px interpretiert.",
+      "more_styling": "Weitere Gestaltung ({count})",
+      "fewer_styling_options": "Weniger Gestaltungsoptionen"
     },
     "modules": {
       "text": "Text",
@@ -2901,7 +2903,11 @@
         "section_title": "Hintergrundüberlagerung",
         "show": "Hintergrundüberlagerung anzeigen",
         "show_desc": "Zeigen Sie beim Öffnen eine gedimmte Überlagerung hinter dem Popup an."
-      }
+      },
+      "popup_height": "Panelhöhe",
+      "popup_height_desc": "Höhe des Panels (z. B. 45vh, 400px). Leer lassen, um sich dem Inhalt anzupassen.",
+      "close_on_overlay_click": "Bei Klick auf den Hintergrund schließen",
+      "close_on_overlay_click_desc": "Schließt das Popup, wenn Sie auf den abgedunkelten Hintergrund klicken."
     },
     "tabs_module": {
       "orientation": {
@@ -6690,7 +6696,11 @@
         "modules": "Module",
         "adding_to_layout_module_content_modules": "Wird zum Layout-Modul hinzugefügt (Inhaltsmodule und Layout-Module bis zu 2 Ebenen tief erlaubt)",
         "close": "Schließen",
-        "add_module": "Modul hinzufügen"
+        "add_module": "Modul hinzufügen",
+        "ultra_modules": "Ultra Card Module",
+        "third_party_cards": "Karten von Drittanbietern",
+        "community_presets": "Community",
+        "my_favorites": "Meine Favoriten"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Benutzerdefinierte Karten über Marketplace installieren",
@@ -8671,6 +8681,10 @@
       "station_section": "Weather station sensors",
       "station_section_desc": "Optional. Use your own weather station for the current values. The icon and forecast still come from the weather entity.",
       "temp_color": "Temperature color"
+    },
+    "variant_switcher": {
+      "style": "Stil",
+      "pro_locked": "Ultra Card Pro Stil"
     }
   },
   "hub": {

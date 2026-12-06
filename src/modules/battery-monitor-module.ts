@@ -10,7 +10,6 @@ import {
 import { UcFormUtils } from '../utils/uc-form-utils';
 import { localize } from '../localize/localize';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { UcStatesMemo, statesMemoKey } from '../utils/uc-states-memo';
 import '../components/ultra-color-picker';
 
@@ -102,17 +101,6 @@ export class UltraBatteryMonitorModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as BatteryMonitorModule, hass, updates =>
-      updateModule(updates)
-    );
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as BatteryMonitorModule, hass, updates =>
       updateModule(updates)
     );
   }

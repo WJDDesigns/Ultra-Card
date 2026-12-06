@@ -53,7 +53,7 @@ export class UltraPageBreakModule extends BaseUltraModule {
               ${localize(
                 'editor.pagebreak.info_text',
                 lang,
-                'Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Slider Layout, they separate content into different slides. All modules before a page break belong to one page, and modules after it belong to the next page.'
+                'Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Carousel, they separate content into different slides. All modules before a page break belong to one page, and modules after it belong to the next page.'
               )}
             </div>
           </div>

@@ -1518,6 +1518,38 @@ export class UltraPopupModule extends BaseUltraModule {
               }
             )
           : ''}
+        ${['top_panel', 'bottom_panel'].includes(popupModule.layout || 'default')
+          ? this.renderFieldSection(
+              localize('editor.popup.popup_height', lang, 'Panel Height'),
+              localize(
+                'editor.popup.popup_height_desc',
+                lang,
+                'Height of the panel (e.g., 45vh, 400px). Leave empty to fit the content.'
+              ),
+              hass,
+              { popup_height: popupModule.popup_height || '' },
+              [this.textField('popup_height')],
+              (e: CustomEvent) => {
+                updateModule({ popup_height: e.detail.value.popup_height || undefined });
+              }
+            )
+          : ''}
+        ${this.renderFieldSection(
+          localize('editor.popup.close_on_overlay_click', lang, 'Close on Background Click'),
+          localize(
+            'editor.popup.close_on_overlay_click_desc',
+            lang,
+            'Close the popup when the dimmed background around it is clicked.'
+          ),
+          hass,
+          { close_on_overlay_click: popupModule.close_on_overlay_click !== false },
+          [this.booleanField('close_on_overlay_click')],
+          (e: CustomEvent) => {
+            updateModule({
+              close_on_overlay_click: e.detail.value.close_on_overlay_click ? undefined : false,
+            });
+          }
+        )}
         ${this.renderFieldSection(
           localize('editor.popup.popup_padding', lang, 'Popup Padding'),
           localize(
@@ -3196,11 +3228,13 @@ export class UltraPopupModule extends BaseUltraModule {
     } else if (layout === 'top_panel') {
       popupLayoutClass = 'ultra-popup-layout-top_panel';
       popupPositionStyle =
-        'width: 100vw; max-width: 100vw; margin: 0; position: absolute; top: 0; left: 0; border-radius: 0;';
+        'width: 100vw; max-width: 100vw; margin: 0; position: absolute; top: 0; left: 0; border-radius: 0;' +
+        (popupModule.popup_height ? ` height: ${popupModule.popup_height};` : '');
     } else if (layout === 'bottom_panel') {
       popupLayoutClass = 'ultra-popup-layout-bottom_panel';
       popupPositionStyle =
-        'width: 100vw; max-width: 100vw; margin: 0; position: absolute; bottom: 0; left: 0; border-radius: 0;';
+        'width: 100vw; max-width: 100vw; margin: 0; position: absolute; bottom: 0; left: 0; border-radius: 0;' +
+        (popupModule.popup_height ? ` height: ${popupModule.popup_height};` : '');
     } else {
       // Default centered
       popupPositionStyle = `width: ${popupModule.popup_width || '600px'}; max-width: 90vw;`;
@@ -3826,7 +3860,7 @@ export class UltraPopupModule extends BaseUltraModule {
         if (overlay) {
           overlay.onclick = (e: Event) => {
             // Only close if clicking directly on overlay, not on popup content
-            if (e.target === overlay) {
+            if (e.target === overlay && popupModule.close_on_overlay_click !== false) {
               handleClose(e);
             }
           };

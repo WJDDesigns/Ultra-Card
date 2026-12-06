@@ -452,11 +452,101 @@ function migrateLegacyEntityColorToggle(m: LooseModule): LooseModule {
   return m;
 }
 
+const DRAWER_ONLY_KEYS = [
+  'drawer_position',
+  'drawer_size',
+  'drawer_title',
+  'drawer_background',
+  'show_close_button',
+  'trigger_style',
+  'trigger_label',
+  'trigger_color',
+  'trigger_background',
+] as const;
+
+/**
+ * Drawer was folded into Popup (Popup's Left / Right / Top / Bottom Panel
+ * layouts). Converts a saved Drawer into the equivalent Popup, keeping its id,
+ * children, logic, actions and design, and setting every Popup key whose
+ * default would change the drawer's look.
+ */
+export function migrateDrawerToPopup(m: LooseModule): LooseModule {
+  if (!m || m.type !== 'drawer') return m;
+  const d = m as Record<string, any>;
+  const position: 'left' | 'right' | 'top' | 'bottom' = ['left', 'right', 'top', 'bottom'].includes(
+    d.drawer_position
+  )
+    ? d.drawer_position
+    : 'right';
+  const vertical = position === 'top' || position === 'bottom';
+  const triggerStyle: 'button' | 'icon' = d.trigger_style === 'icon' ? 'icon' : 'button';
+  const alignment = d.trigger_alignment || 'left';
+  const triggerBg = d.trigger_background || d.trigger_icon_background_color || 'var(--primary-color)';
+  const triggerFg = d.trigger_color || 'var(--text-primary-color, #fff)';
+
+  const out: Record<string, any> = { ...d };
+  for (const key of DRAWER_ONLY_KEYS) delete out[key];
+
+  Object.assign(out, {
+    type: 'popup',
+    modules: Array.isArray(d.modules) ? d.modules : [],
+    layout: `${position}_panel`,
+    animation: `slide_${position}`,
+    open_animation_from_edge: true,
+    popup_padding: '16px',
+    popup_border_radius: '0',
+    popup_background_color: d.drawer_background || 'var(--uc-pane-bg, var(--card-background-color))',
+    popup_text_color: 'var(--primary-text-color)',
+    show_title: !!d.drawer_title,
+    title_mode: 'custom',
+    title_text: d.drawer_title || '',
+    title_background_color: 'transparent',
+    title_text_color: 'var(--primary-text-color)',
+    close_button_position: d.show_close_button === false ? 'none' : 'inside',
+    close_button_color: 'var(--primary-text-color)',
+    show_overlay: true,
+    overlay_background: 'rgba(0,0,0,0.45)',
+    trigger_alignment: alignment,
+    trigger_mode: 'manual',
+    default_open: false,
+  });
+  if (vertical) out.popup_height = d.drawer_size || '45vh';
+  else out.popup_width = d.drawer_size || '340px';
+  if (d.close_on_overlay_click === false) out.close_on_overlay_click = false;
+  else delete out.close_on_overlay_click;
+
+  if (triggerStyle === 'icon') {
+    Object.assign(out, {
+      trigger_type: 'icon',
+      trigger_icon: d.trigger_icon || 'mdi:menu-open',
+      trigger_icon_size: d.trigger_icon_size || 24,
+      trigger_icon_color: triggerFg,
+      trigger_icon_background: d.trigger_icon_background ?? 'circle',
+      trigger_icon_background_color: triggerBg,
+      trigger_icon_background_padding: d.trigger_icon_background_padding ?? 8,
+    });
+  } else {
+    Object.assign(out, {
+      trigger_type: 'button',
+      trigger_button_text: d.trigger_label ?? 'Open',
+      trigger_button_icon: d.trigger_icon || '',
+      trigger_button_style: 'flat',
+      trigger_button_background_color: triggerBg,
+      trigger_button_text_color: triggerFg,
+      trigger_button_icon_position: 'before',
+      trigger_button_full_width: alignment === 'left',
+    });
+  }
+  return out as LooseModule;
+}
+
 /** Auto-migrate all legacy template fields on a card module before render. */
 export function autoMigrateCardModule(module: CardModule): CardModule {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy config shapes
-  const m = migrateLegacyEntityColorToggle(module as unknown as LooseModule) as any;
-  switch (module.type) {
+  const m = migrateLegacyEntityColorToggle(
+    migrateDrawerToPopup(module as unknown as LooseModule)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy config shapes
+  ) as any;
+  switch (m.type) {
     case 'icon':
       if (m.icons?.length) {
         return {

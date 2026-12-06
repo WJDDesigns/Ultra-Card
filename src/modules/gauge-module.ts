@@ -32,7 +32,7 @@ export class UltraGaugeModule extends BaseUltraModule {
     author: 'WJD Designs',
     version: '1.0.0',
     icon: 'mdi:gauge',
-    category: 'content',
+    category: 'data',
     tags: ['gauge', 'sensor', 'value', 'indicator', 'speedometer', 'meter'],
   };
 

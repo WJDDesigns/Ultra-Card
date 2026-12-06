@@ -12,7 +12,6 @@ import {
 import { UcFormUtils } from '../utils/uc-form-utils';
 import { localize } from '../localize/localize';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { ucActionService } from '../services/uc-action-service';
 import { UcStatesMemo, statesMemoKey } from '../utils/uc-states-memo';
 import '../components/ultra-color-picker';
@@ -125,17 +124,6 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as AutoEntityListModule, hass, updates =>
-      updateModule(updates)
-    );
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as AutoEntityListModule, hass, updates =>
       updateModule(updates)
     );
   }

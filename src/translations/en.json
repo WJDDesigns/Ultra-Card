@@ -774,7 +774,11 @@
         "section_title": "Background Overlay",
         "show": "Show Background Overlay",
         "show_desc": "Display a dimmed overlay behind the popup when open."
-      }
+      },
+      "popup_height": "Panel Height",
+      "popup_height_desc": "Height of the panel (e.g., 45vh, 400px). Leave empty to fit the content.",
+      "close_on_overlay_click": "Close on Background Click",
+      "close_on_overlay_click_desc": "Close the popup when the dimmed background around it is clicked."
     },
     "layout": {
       "live_preview": "Live Preview",
@@ -935,7 +939,7 @@
       "save_favorite": "Save as Favorite",
       "select_column_first": "Please select a column first by clicking \"Add Module\" on the column where you want to add this card.",
       "settings": "Settings",
-      "slider_layout": "Slider Layout",
+      "slider_layout": "Carousel",
       "slider_module": "Slider Module",
       "stack_layout": "Stack Overlay",
       "tabs_layout": "Tabs Layout",
@@ -2966,7 +2970,9 @@
       "extra_class": "Extra CSS classes",
       "extra_class_desc": "Space-separated class names applied to the module container (for card-mod or themes).",
       "element_id": "Element ID",
-      "element_id_desc": "Optional HTML id on the module root (use sparingly; must be unique on the page)."
+      "element_id_desc": "Optional HTML id on the module root (use sparingly; must be unique on the page).",
+      "more_styling": "More styling ({count})",
+      "fewer_styling_options": "Fewer styling options"
     },
     "modules": {
       "text": "Text",
@@ -6658,7 +6664,11 @@
         "modules": "Modules",
         "adding_to_layout_module_content_modules": "Adding to layout module (content modules and layout modules allowed up to 2 levels deep)",
         "close": "Close",
-        "add_module": "Add Module"
+        "add_module": "Add Module",
+        "ultra_modules": "Ultra Card modules",
+        "third_party_cards": "3rd-party cards",
+        "community_presets": "Community",
+        "my_favorites": "My favorites"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Install custom cards via Marketplace",
@@ -8236,7 +8246,7 @@
       "unavailable": "Unavailable"
     },
     "pagebreak": {
-      "info_text": "Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Slider Layout, they separate content into different slides. All modules before a page break belong to one page, and modules after it belong to the next page.",
+      "info_text": "Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Carousel, they separate content into different slides. All modules before a page break belong to one page, and modules after it belong to the next page.",
       "info_title": "How Page Breaks Work:",
       "preview_label": "Page Break"
     },
@@ -8639,6 +8649,10 @@
       "station_section": "Weather station sensors",
       "station_section_desc": "Optional. Use your own weather station for the current values. The icon and forecast still come from the weather entity.",
       "temp_color": "Temperature color"
+    },
+    "variant_switcher": {
+      "style": "Style",
+      "pro_locked": "Ultra Card Pro style"
     }
   },
   "hub": {

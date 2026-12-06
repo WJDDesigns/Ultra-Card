@@ -2103,7 +2103,9 @@
       "element_id": "ID elemento",
       "element_id_desc": "ID HTML facoltativo nella radice del modulo (da usare con moderazione; deve essere univoco nella pagina).",
       "transform_3d_rotate_hint": "Valori di rotazione in gradi (da -180 a 180).",
-      "spacing_units_hint": "Accetta qualsiasi unità di misura CSS: 8 o 8px, 1rem, 0,5em, 5%, 2vw, auto, calc(). I numeri senza unità vengono interpretati come px."
+      "spacing_units_hint": "Accetta qualsiasi unità di misura CSS: 8 o 8px, 1rem, 0,5em, 5%, 2vw, auto, calc(). I numeri senza unità vengono interpretati come px.",
+      "more_styling": "Altri stili ({count})",
+      "fewer_styling_options": "Meno opzioni di stile"
     },
     "modules": {
       "text": "Testo",
@@ -2897,7 +2899,11 @@
         "section_title": "Sovrapposizione dello sfondo",
         "show": "Mostra sovrapposizione dello sfondo",
         "show_desc": "Quando il popup è aperto, visualizza una sovrapposizione soffusa dietro di esso."
-      }
+      },
+      "popup_height": "Altezza pannello",
+      "popup_height_desc": "Altezza del pannello (es. 45vh, 400px). Lascia vuoto per adattarsi al contenuto.",
+      "close_on_overlay_click": "Chiudi al clic sullo sfondo",
+      "close_on_overlay_click_desc": "Chiude il popup quando si fa clic sullo sfondo oscurato intorno."
     },
     "tabs_module": {
       "orientation": {
@@ -6690,7 +6696,11 @@
         "modules": "Moduli",
         "adding_to_layout_module_content_modules": "Aggiunta al modulo di layout (moduli di contenuto e moduli di layout consentiti fino a 2 livelli di profondità)",
         "close": "Chiudi",
-        "add_module": "Aggiungi modulo"
+        "add_module": "Aggiungi modulo",
+        "ultra_modules": "Moduli Ultra Card",
+        "third_party_cards": "Card di terze parti",
+        "community_presets": "Community",
+        "my_favorites": "I miei preferiti"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Installa schede personalizzate tramite Marketplace",
@@ -8671,6 +8681,10 @@
       "station_section": "Sensori stazione meteo",
       "station_section_desc": "Facoltativo. Usa la tua stazione meteo personale per i valori attuali. L'icona e le previsioni provengono comunque dall'entità meteo.",
       "temp_color": "Colore temperatura"
+    },
+    "variant_switcher": {
+      "style": "Stile",
+      "pro_locked": "Stile Ultra Card Pro"
     }
   },
   "hub": {

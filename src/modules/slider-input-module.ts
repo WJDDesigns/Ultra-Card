@@ -4,7 +4,6 @@ import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, SliderInputModule, UltraCardConfig } from '../types';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import '../components/ultra-color-picker';
 
 export class UltraSliderInputModule extends BaseUltraModule {
@@ -16,7 +15,7 @@ export class UltraSliderInputModule extends BaseUltraModule {
 
   metadata: ModuleMetadata = {
     type: 'slider_input',
-    title: 'Slider Input',
+    title: 'Helper Slider',
     description: 'Range slider linked to input_number helpers',
     author: 'WJD Designs',
     version: '1.0.0',
@@ -174,13 +173,6 @@ export class UltraSliderInputModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module, hass, updates => updateModule(updates));
-  }
-
-  override renderOtherTab(
-    module: CardModule, hass: HomeAssistant, config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module, hass, updates => updateModule(updates));
   }
 
   getStyles(): string {

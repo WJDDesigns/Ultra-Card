@@ -11,6 +11,7 @@ import { DeviceBreakpoint, DEVICE_BREAKPOINTS, ResponsiveDesignProperties } from
 import { responsiveDesignService } from '../services/uc-responsive-design-service';
 import { ucToastService } from '../services/uc-toast-service';
 import { getDesignSelectOptions, type DesignSelectOption } from './design-select-options';
+import './uc-hover-effects-editor';
 
 // Web-safe fonts that don't require loading
 const WEB_SAFE_FONTS = [
@@ -348,6 +349,21 @@ export const DESIGN_SECTION_PROPERTIES = {
 
 export type DesignSectionId = keyof typeof DESIGN_SECTION_PROPERTIES;
 
+/**
+ * Sections shown up front. The rest sit behind "More styling" so the tab opens
+ * short; a folded section with edits opens the fold on its own.
+ */
+const BASIC_SECTIONS: ReadonlySet<DesignSectionId> = new Set<DesignSectionId>([
+  'text',
+  'background',
+  'sizes',
+  'spacing',
+  'border',
+]);
+
+/** localStorage flag remembering that the user opened "More styling". */
+const MORE_STYLING_KEY = 'uc-design-more-styling-v1';
+
 /** Section order as rendered in the tab. */
 const SECTION_ORDER: readonly DesignSectionId[] = [
   'text',
@@ -455,6 +471,23 @@ export class GlobalDesignTab extends LitElement {
   @property({ type: Function }) public onUpdate: GlobalDesignOnUpdate | undefined;
   // Optional: Pass responsive design data for device-specific editing
   @property({ attribute: false }) public responsiveDesign: ResponsiveDesignProperties | undefined;
+  /**
+   * Hover effects (design.hover_effect) live in the Animations section. The host
+   * passes the whole stored `design` object and gets the next one back; without
+   * a callback the hover block is hidden.
+   */
+  @property({ attribute: false }) public hoverDesign: Record<string, any> | undefined;
+  @property({ attribute: false }) public onHoverDesignChange:
+    | ((design: Record<string, any>) => void)
+    | undefined;
+
+  @state() private _showMoreStyling: boolean = (() => {
+    try {
+      return localStorage.getItem(MORE_STYLING_KEY) === '1';
+    } catch {
+      return false;
+    }
+  })();
 
   @state() private _expandedSections: Set<string> = new Set();
   @state() private _marginLocked: boolean = false;
@@ -1079,6 +1112,79 @@ export class GlobalDesignTab extends LitElement {
   }
 
   // ---------------------------------------------------------------------------
+  // More styling (advanced sections fold)
+  // ---------------------------------------------------------------------------
+
+  private _hasHoverEffect(): boolean {
+    const effect = this.hoverDesign?.hover_effect?.effect;
+    return !!this.onHoverDesignChange && !!effect && effect !== 'none';
+  }
+
+  private _advancedHasEdits(): boolean {
+    if (this._hasHoverEffect()) return true;
+    return SECTION_ORDER.some(id => {
+      if (BASIC_SECTIONS.has(id)) return false;
+      if (this._hasModifiedProperties(id)) return true;
+      return this._responsiveEnabled
+        ? this._anyDeviceHasOverrides(DESIGN_SECTION_PROPERTIES[id])
+        : false;
+    });
+  }
+
+  private _toggleMoreStyling(): void {
+    this._showMoreStyling = !this._showMoreStyling;
+    try {
+      localStorage.setItem(MORE_STYLING_KEY, this._showMoreStyling ? '1' : '0');
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  private _renderMoreStyling(
+    sections: Record<DesignSectionId, { title: string; render: () => TemplateResult }>
+  ): TemplateResult {
+    const advanced = SECTION_ORDER.filter(id => !BASIC_SECTIONS.has(id));
+    const hasEdits = this._advancedHasEdits();
+    const open = this._showMoreStyling || hasEdits;
+    const label = open
+      ? this._t('fewer_styling_options', 'Fewer styling options')
+      : this._t('more_styling', 'More styling ({count})', { count: advanced.length });
+    return html`
+      ${hasEdits && !this._showMoreStyling
+        ? nothing
+        : html`<button
+            type="button"
+            class="more-styling-toggle"
+            aria-expanded=${open ? 'true' : 'false'}
+            @click=${() => this._toggleMoreStyling()}
+          >
+            <ha-icon icon=${open ? 'mdi:chevron-up' : 'mdi:tune-variant'}></ha-icon>
+            <span>${label}</span>
+          </button>`}
+      ${open
+        ? advanced.map(id => this._renderAccordion(id, sections[id].title, sections[id].render))
+        : nothing}
+    `;
+  }
+
+  private _renderHoverBlock(): TemplateResult | typeof nothing {
+    if (!this.onHoverDesignChange) return nothing;
+    return html`
+      <div class="property-section">
+        <uc-hover-effects-editor
+          .hass=${this.hass}
+          .design=${this.hoverDesign || {}}
+          @hover-design-changed=${(e: CustomEvent) => {
+            const next = e.detail?.design || {};
+            this.hoverDesign = next;
+            this.onHoverDesignChange?.(next);
+          }}
+        ></uc-hover-effects-editor>
+      </div>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
   // Accordion
   // ---------------------------------------------------------------------------
 
@@ -1233,7 +1339,10 @@ export class GlobalDesignTab extends LitElement {
     return html`
       <div class="global-design-tab">
         ${this._renderToolbar()} ${this._renderResponsiveSection()}
-        ${SECTION_ORDER.map(id => this._renderAccordion(id, sections[id].title, sections[id].render))}
+        ${SECTION_ORDER.filter(id => BASIC_SECTIONS.has(id)).map(id =>
+          this._renderAccordion(id, sections[id].title, sections[id].render)
+        )}
+        ${this._renderMoreStyling(sections)}
       </div>
     `;
   }
@@ -2031,6 +2140,7 @@ export class GlobalDesignTab extends LitElement {
       (d.outro_animation && d.outro_animation !== 'none');
 
     return html`
+      ${this._renderHoverBlock()}
       <div class="property-section">
         <h5>${this._t('state_based_animation', 'State-based Animation')}</h5>
         ${this._renderSelectField(
@@ -2498,6 +2608,29 @@ export class GlobalDesignTab extends LitElement {
 
       .accordion-section.has-device-overrides {
         border-left: 3px solid var(--warning-color, #ff9800);
+      }
+
+      .more-styling-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        margin: 8px 0;
+        padding: 10px 14px;
+        border: 1px dashed var(--divider-color, rgba(127, 127, 127, 0.4));
+        border-radius: 8px;
+        background: transparent;
+        color: var(--primary-color);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .more-styling-toggle:hover {
+        background: rgba(var(--rgb-primary-color), 0.06);
+      }
+      .more-styling-toggle ha-icon {
+        --mdc-icon-size: 18px;
       }
 
       .accordion-header {

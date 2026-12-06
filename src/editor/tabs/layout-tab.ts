@@ -21,6 +21,9 @@ import { PREVIEW_WIDTHS } from '../../components/uc-breakpoint-preview';
 import '../../services/uc-responsive-design-service';
 import '../../components/ultra-color-picker';
 import { getModuleRegistry, type ModuleManifest } from '../../modules/module-registry';
+import { getModuleFamily } from '../../modules/module-families';
+import { syncGeneralEditWithDesign } from '../../utils/uc-general-design-sync';
+import '../uc-module-variant-switcher';
 import { BaseUltraModule } from '../../modules/base-module';
 import { cleanupExternalCardCache } from '../../modules/external-card-module';
 import { UcHoverEffectsService } from '../../services/uc-hover-effects-service';
@@ -2777,7 +2780,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     }
@@ -4153,7 +4156,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     }
@@ -4824,7 +4827,7 @@ export class LayoutTab extends LitElement {
     } else if (childModule.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (childModule.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (childModule.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (childModule.type === 'popup') {
@@ -5244,7 +5247,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (module.type === 'popup') {
@@ -5773,7 +5776,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (module.type === 'popup') {
@@ -6224,7 +6227,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (module.type === 'popup') {
@@ -6570,7 +6573,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (module.type === 'popup') {
@@ -17733,10 +17736,32 @@ export class LayoutTab extends LitElement {
     return this._wrapSections(
       module,
       'general',
-      moduleHandler.renderGeneralTab(module, this.hass!, this.config, (updates: any) =>
+      html`${this._renderVariantSwitcher(module, (updates: any) =>
         this._updateTabsSectionChild(updates)
-      ) ?? html``
+      )}
+      ${moduleHandler.renderGeneralTab(module, this.hass!, this.config, (updates: any) =>
+        this._updateTabsSectionChild(syncGeneralEditWithDesign(module, updates))
+      ) ?? html``}`
     );
+  }
+
+  private _isProUser(): boolean {
+    const user = ucCloudAuthService.checkIntegrationAuth(this.hass);
+    return user?.subscription?.tier === 'pro' && user?.subscription?.status === 'active';
+  }
+
+  /** "Style" chips for modules in a family (see src/modules/module-families.ts). */
+  private _renderVariantSwitcher(
+    module: CardModule,
+    update: (updates: Partial<CardModule>) => void
+  ): TemplateResult | string {
+    if (!getModuleFamily(module?.type)) return '';
+    return html`<uc-module-variant-switcher
+      .hass=${this.hass}
+      .module=${module}
+      .isPro=${this._isProUser()}
+      .onSwitch=${(updates: Partial<CardModule>) => update(updates)}
+    ></uc-module-variant-switcher>`;
   }
 
   /** Makes the titled settings sections of a module editor tab collapsible. */
@@ -18076,11 +18101,10 @@ export class LayoutTab extends LitElement {
     const moduleHandler = registry.getModule(module.type);
     const hasActionsTab =
       moduleHandler && typeof (moduleHandler as any).renderActionsTab === 'function';
-    const hasOtherTab = false;
 
     if (
       (this._activeModuleTab === 'actions' && !hasActionsTab) ||
-      (this._activeModuleTab === 'other' && !hasOtherTab) ||
+      this._activeModuleTab === 'other' ||
       (this._activeModuleTab === 'yaml' && module.type !== 'external_card')
     ) {
       this._activeModuleTab = 'general';
@@ -18211,18 +18235,6 @@ export class LayoutTab extends LitElement {
                 `
               : ''
           }
-          ${
-            hasOtherTab
-              ? html`
-                  <button
-                    class="module-tab ${this._activeModuleTab === 'other' ? 'active' : ''}"
-                    @click=${() => (this._activeModuleTab = 'other')}
-                  >
-                    ${localize('editor.layout.other_tab', lang, 'Other')}
-                  </button>
-                `
-              : ''
-          }
           <button
             class="module-tab ${this._activeModuleTab === 'logic' ? 'active' : ''}"
             @click=${() => (this._activeModuleTab = 'logic')}
@@ -18254,11 +18266,6 @@ export class LayoutTab extends LitElement {
           ${
             this._activeModuleTab === 'actions' && hasActionsTab
               ? this._wrapSections(module, 'actions', this._renderActionsTab(module))
-              : ''
-          }
-          ${
-            this._activeModuleTab === 'other' && hasOtherTab
-              ? this._wrapSections(module, 'other', this._renderOtherTab(module))
               : ''
           }
           ${this._activeModuleTab === 'logic' ? this._renderModuleLogicTab(module) : ''}
@@ -18488,12 +18495,11 @@ export class LayoutTab extends LitElement {
     const hasActionsTab =
       moduleHandler && typeof (moduleHandler as any).renderActionsTab === 'function';
     // Globally disable the legacy "Other" tab across modules (child module editor)
-    const hasOtherTab = false;
 
     // Ensure active tab is valid for this module
     if (
       (this._activeModuleTab === 'actions' && !hasActionsTab) ||
-      (this._activeModuleTab === 'other' && !hasOtherTab) ||
+      this._activeModuleTab === 'other' ||
       (this._activeModuleTab === 'yaml' && childModule.type !== 'external_card')
     ) {
       this._activeModuleTab = 'general';
@@ -18661,18 +18667,6 @@ export class LayoutTab extends LitElement {
                 `
               : ''
           }
-          ${
-            hasOtherTab
-              ? html`
-                  <button
-                    class="module-tab ${this._activeModuleTab === 'other' ? 'active' : ''}"
-                    @click=${() => (this._activeModuleTab = 'other')}
-                  >
-                    Other
-                  </button>
-                `
-              : ''
-          }
           <button
             class="module-tab ${this._activeModuleTab === 'logic' ? 'active' : ''}"
             @click=${() => (this._activeModuleTab = 'logic')}
@@ -18704,11 +18698,6 @@ export class LayoutTab extends LitElement {
           ${
             this._activeModuleTab === 'actions' && hasActionsTab
               ? this._renderLayoutChildActionsTab(childModule)
-              : ''
-          }
-          ${
-            this._activeModuleTab === 'other' && hasOtherTab
-              ? this._renderLayoutChildOtherTab(childModule)
               : ''
           }
           ${this._activeModuleTab === 'logic' ? this._renderLayoutChildLogicTab(childModule) : ''}
@@ -18765,18 +18754,22 @@ export class LayoutTab extends LitElement {
       </div>
     `;
 
+    const variantSwitcher = this._renderVariantSwitcher(module, updates =>
+      this._updateLayoutChildModule(updates)
+    );
+
     if (moduleHandler) {
       const moduleContent = moduleHandler.renderGeneralTab(
         module,
         this.hass,
         this.config,
-        updates => this._updateLayoutChildModule(updates)
+        updates => this._updateLayoutChildModule(syncGeneralEditWithDesign(module, updates))
       );
 
-      return this._wrapSections(module, 'general', html` ${moduleNameField} ${moduleContent} `);
+      return this._wrapSections(module, 'general', html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `);
     }
 
-    return html` ${moduleNameField} ${this._renderModuleSettingsUnavailable(module)} `;
+    return html` ${variantSwitcher} ${moduleNameField} ${this._renderModuleSettingsUnavailable(module)} `;
   }
 
   /**
@@ -18886,36 +18879,6 @@ export class LayoutTab extends LitElement {
         <div class="info-message">
           <ha-icon icon="mdi:information"></ha-icon>
           <span>YAML configuration not available for this module</span>
-        </div>
-      </div>
-    `;
-  }
-
-  private _renderLayoutChildOtherTab(module: CardModule): TemplateResult {
-    const registry = getModuleRegistry();
-    const moduleHandler = registry.getModule(module.type);
-
-    if (moduleHandler && typeof (moduleHandler as any).renderOtherTab === 'function') {
-      return (moduleHandler as any).renderOtherTab(
-        module,
-        this.hass,
-        this.config,
-        (updates: Partial<CardModule>) => this._updateLayoutChildModule(updates)
-      );
-    }
-
-    // Fallback for modules without other tab
-    return html`
-      <div class="settings-section">
-        <div class="info-message">
-          <ha-icon icon="mdi:information"></ha-icon>
-          <span
-            >${localize(
-              'editor.layout.no_other_settings',
-              this.hass?.locale?.language || 'en',
-              'This module does not have other settings'
-            )}</span
-          >
         </div>
       </div>
     `;
@@ -19122,6 +19085,9 @@ export class LayoutTab extends LitElement {
         .hass=${this.hass}
         .designProperties=${designProperties}
         .responsiveDesign=${(module as any).design}
+        .hoverDesign=${(module as any).design}
+        .onHoverDesignChange=${(design: Record<string, any>) =>
+          this._updateLayoutChildModule({ design } as Partial<CardModule>)}
         .onUpdate=${updateChildModuleDesign}
         @device-changed=${(e: CustomEvent) => {
           // Sync Live Preview breakpoint with the device selector in Design tab
@@ -19965,6 +19931,9 @@ export class LayoutTab extends LitElement {
         .hass=${this.hass}
         .designProperties=${designProperties}
         .responsiveDesign=${row.design}
+        .hoverDesign=${row.design}
+        .onHoverDesignChange=${(design: Record<string, any>) =>
+          this._updateRow({ design } as Partial<CardRow>)}
         @design-changed=${(e: CustomEvent) => {
           const updates = e.detail;
           // Check if updates contains responsive design structure
@@ -20216,6 +20185,9 @@ export class LayoutTab extends LitElement {
         .hass=${this.hass}
         .designProperties=${designProperties}
         .responsiveDesign=${column.design}
+        .hoverDesign=${column.design}
+        .onHoverDesignChange=${(design: Record<string, any>) =>
+          this._updateColumn({ design } as Partial<CardColumn>)}
         @design-changed=${(e: CustomEvent) => {
           const updates = e.detail;
           // Check if updates contains responsive design structure
@@ -20314,27 +20286,31 @@ export class LayoutTab extends LitElement {
           `
         : '';
 
+    const variantSwitcher = this._renderVariantSwitcher(module, updates =>
+      this._updateModule(updates)
+    );
+
     if (moduleHandler) {
       const moduleContent =
         moduleHandler.renderGeneralTab(module, this.hass, this.config, updates =>
-          this._updateModule(updates)
+          this._updateModule(syncGeneralEditWithDesign(module, updates))
         ) ?? html``;
 
       // For external cards, don't show Module Name field
       if (module.type === 'external_card') {
-        return moduleContent;
+        return html`${variantSwitcher} ${moduleContent}`;
       }
 
       // For image modules, just render normally - the Image Name field will be removed later
       if (module.type === 'image') {
-        return html` ${moduleNameField} ${moduleContent} `;
+        return html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `;
       }
 
       // Combine Module Name field with existing module content for other modules
-      return html` ${moduleNameField} ${moduleContent} `;
+      return html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `;
     }
 
-    return html` ${moduleNameField} ${this._renderModuleSettingsUnavailable(module)} `;
+    return html` ${variantSwitcher} ${moduleNameField} ${this._renderModuleSettingsUnavailable(module)} `;
   }
 
   private _renderActionsTab(module: CardModule): TemplateResult {
@@ -20361,36 +20337,6 @@ export class LayoutTab extends LitElement {
               'editor.layout.no_action_settings',
               this.hass?.locale?.language || 'en',
               'This module does not have action settings'
-            )}</span
-          >
-        </div>
-      </div>
-    `;
-  }
-
-  private _renderOtherTab(module: CardModule): TemplateResult {
-    const registry = getModuleRegistry();
-    const moduleHandler = registry.getModule(module.type);
-
-    if (moduleHandler && typeof (moduleHandler as any).renderOtherTab === 'function') {
-      return (moduleHandler as any).renderOtherTab(
-        module,
-        this.hass,
-        this.config,
-        (updates: Partial<CardModule>) => this._updateModule(updates)
-      );
-    }
-
-    // Fallback for modules without other tab
-    return html`
-      <div class="settings-section">
-        <div class="info-message">
-          <ha-icon icon="mdi:information"></ha-icon>
-          <span
-            >${localize(
-              'editor.layout.no_other_settings',
-              this.hass?.locale?.language || 'en',
-              'This module does not have other settings'
             )}</span
           >
         </div>
@@ -20540,6 +20486,9 @@ export class LayoutTab extends LitElement {
         .hass=${this.hass}
         .designProperties=${designProperties}
         .responsiveDesign=${(module as any).design}
+        .hoverDesign=${(module as any).design}
+        .onHoverDesignChange=${(design: Record<string, any>) =>
+          this._updateModule({ design } as Partial<CardModule>)}
         .onUpdate=${(updates: Partial<DesignProperties>) => {
           this._updateModuleDesign(updates);
         }}
@@ -21111,8 +21060,73 @@ export class LayoutTab extends LitElement {
     return parentModule?.type || null;
   }
 
+  /**
+   * The Add Module dialog has three tabs (Modules, Presets, Smart). Modules holds
+   * Ultra Card modules and 3rd-party cards; Presets holds community presets and
+   * the user's saved favorites. This row switches between the two halves.
+   */
+  private _renderModuleSelectorSubTabs(): TemplateResult | string {
+    const tab = this._activeModuleSelectorTab;
+    const lang = this.hass?.locale?.language || 'en';
+    let options: Array<{ id: typeof tab; icon: string; label: string }> = [];
+    if (tab === 'modules' || tab === 'cards') {
+      options = [
+        {
+          id: 'modules',
+          icon: 'mdi:puzzle',
+          label: localize('editor.ui.module_selector_shell.ultra_modules', lang, 'Ultra Card modules'),
+        },
+        {
+          id: 'cards',
+          icon: 'mdi:card-multiple',
+          label: localize('editor.ui.module_selector_shell.third_party_cards', lang, '3rd-party cards'),
+        },
+      ];
+    } else if (tab === 'presets' || tab === 'favorites') {
+      options = [
+        {
+          id: 'presets',
+          icon: 'mdi:palette',
+          label: localize('editor.ui.module_selector_shell.community_presets', lang, 'Community'),
+        },
+        {
+          id: 'favorites',
+          icon: 'mdi:heart',
+          label: localize('editor.ui.module_selector_shell.my_favorites', lang, 'My favorites'),
+        },
+      ];
+    }
+    if (!options.length) return '';
+    return html`<div class="selector-subtabs" role="tablist">
+      ${options.map(
+        o => html`<button
+          type="button"
+          role="tab"
+          aria-selected=${tab === o.id ? 'true' : 'false'}
+          class="selector-subtab ${tab === o.id ? 'active' : ''}"
+          @click=${() =>
+            this._handleSelectorTabChange(
+              new CustomEvent('tab-change', { detail: { tab: o.id } })
+            )}
+        >
+          <ha-icon icon=${o.icon}></ha-icon><span>${o.label}</span>
+        </button>`
+      )}
+    </div>`;
+  }
+
   /** Body content for the module selector (tabs content). */
   private _renderModuleSelectorBody(
+    allModules: ModuleManifest[],
+    isAddingToLayoutModule: boolean
+  ): TemplateResult {
+    return html`${this._renderModuleSelectorSubTabs()}${this._renderModuleSelectorTabContent(
+      allModules,
+      isAddingToLayoutModule
+    )}`;
+  }
+
+  private _renderModuleSelectorTabContent(
     allModules: ModuleManifest[],
     isAddingToLayoutModule: boolean
   ): TemplateResult {

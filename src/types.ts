@@ -342,60 +342,9 @@ export interface TextModule extends BaseModule {
   link?: string | undefined;
   hide_if_no_link?: boolean | undefined;
   // Global link configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   /** Underline links in rich text (default true). */
   link_underline?: boolean | undefined;
   icon?: string | undefined;
@@ -460,60 +409,9 @@ export interface SeparatorModule extends BaseModule {
   /** Where the title / icon sits on a horizontal line (Design tab text_align wins). */
   title_align?: 'left' | 'center' | 'right' | undefined;
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   // Hover configuration
   enable_hover_effect?: boolean | undefined;
   hover_background_color?: string | undefined;
@@ -553,60 +451,9 @@ export interface ImageModule extends BaseModule {
   link_url?: string | undefined;
   link_target?: '_self' | '_blank' | undefined;
   // Ultra Link Configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   // Alignment
   alignment?: 'left' | 'center' | 'right' | undefined;
   // CSS Filters
@@ -701,60 +548,9 @@ export interface InfoModule extends BaseModule {
   gap?: number | undefined;
   allow_wrap?: boolean | undefined;
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   // Size configuration (General tab controls)
   text_size?: number | undefined; // Text size in pixels
   icon_size?: number | undefined; // Icon size in pixels
@@ -983,60 +779,9 @@ export interface BarModule extends BaseModule {
     | undefined;
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   // Hover configuration
   enable_hover_effect?: boolean | undefined;
   hover_background_color?: string | undefined;
@@ -1184,60 +929,9 @@ export interface GaugeModule extends BaseModule {
   ignore_entity_state_config?: boolean | undefined;
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 
   // Hover configuration
   enable_hover_effect?: boolean | undefined;
@@ -1403,60 +1097,9 @@ export interface IconConfig {
   container_background_color?: string | undefined;
 
   // Link/Action Configuration (using UltraLink pattern)
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 
   // Legacy actions (for backward compatibility)
   click_action?: 'none' | 'more-info' | 'toggle' | 'navigate' | 'url' | 'service' | undefined;
@@ -1493,60 +1136,9 @@ export interface IconModule extends BaseModule {
   overall_alignment?: 'left' | 'center' | 'right' | undefined;
   name_alignment?: 'start' | 'center' | 'end' | undefined;
   // Global action configuration (for the module container)
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   // Size configuration (General tab controls)
   text_size?: number | undefined; // Text size in pixels
   icon_size?: number | undefined; // Icon size in pixels
@@ -1566,60 +1158,9 @@ export interface HorizontalModule extends BaseModule {
   gap_unit?: 'px' | 'rem' | 'em' | '%' | 'vw' | 'vh' | undefined;
   wrap?: boolean | undefined;
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // Vertical Layout Module
@@ -1633,60 +1174,9 @@ export interface VerticalModule extends BaseModule {
   gap?: number | undefined;
   gap_unit?: 'px' | 'rem' | 'em' | '%' | 'vw' | 'vh' | undefined;
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // Stack Overlay layout — layers children with absolute positioning / anchors
@@ -1696,60 +1186,9 @@ export interface StackModule extends BaseModule {
   aspect_ratio?: '16:9' | '4:3' | '3:2' | '1:1' | '2:3' | 'auto' | undefined;
   height?: string | undefined;
   clip_overflow?: boolean | undefined;
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // Grid Layout — true CSS-grid container with per-child column/row spans
@@ -1900,60 +1339,9 @@ export interface AccordionModule extends BaseModule {
   open_conditions?: DisplayCondition[] | undefined;
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // Tab Section for Tabs Module
@@ -2027,60 +1415,9 @@ export interface TabsModule extends BaseModule {
   transition_duration?: string | undefined;
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // Popup Layout Module
@@ -2166,6 +1503,10 @@ export interface PopupModule extends BaseModule {
 
   // Popup styling
   popup_width?: string | undefined; // '600px', '100%', '14rem', '10vw'
+  /** Panel height for Top / Bottom Panel layouts (e.g. '45vh'); auto when unset. */
+  popup_height?: string | undefined;
+  /** Clicking the dimmed background closes the popup (default true). */
+  close_on_overlay_click?: boolean | undefined;
   popup_padding?: string | undefined; // '5%', '20px', '1rem', '2vw'
   popup_border_radius?: string | undefined; // '5px', '50%', '0.3em', '12px 0'
 
@@ -2280,60 +1621,9 @@ export interface SliderModule extends BaseModule {
   vertical_alignment?: 'top' | 'center' | 'bottom' | 'stretch' | undefined;
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // Slider Control Module (Entity Control)
@@ -2667,60 +1957,9 @@ export interface SliderControlModule extends BaseModule {
   control_attribute?: string | undefined; // Deprecated
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   // Hover configuration
   enable_hover_effect?: boolean | undefined;
   hover_background_color?: string | undefined;
@@ -2754,60 +1993,9 @@ export interface ButtonModule extends BaseModule {
   background_color?: string | undefined;
   text_color?: string | undefined;
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   // Hover configuration
   enable_hover_effect?: boolean | undefined;
   hover_background_color?: string | undefined;
@@ -2863,60 +2051,9 @@ export interface SpinboxModule extends BaseModule {
   unified_template?: string | undefined;
   ignore_entity_state_config?: boolean | undefined;
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // Markdown Module
@@ -2943,60 +2080,9 @@ export interface MarkdownModule extends BaseModule {
   max_height?: string | undefined;
   overflow_behavior?: 'scroll' | 'hidden' | 'visible' | undefined;
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
   // Hover configuration
   enable_hover_effect?: boolean | undefined;
   hover_background_color?: string | undefined;
@@ -3096,60 +2182,9 @@ export interface CameraModule extends BaseModule {
   fallback_image?: string | undefined;
 
   // Link actions
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 
   // Unified template system
   unified_template_mode?: boolean | undefined;
@@ -3428,60 +2463,9 @@ export interface GraphsModule extends BaseModule {
   ignore_entity_state_config?: boolean | undefined;
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 
   // Hover configuration
   enable_hover_effect?: boolean | undefined;
@@ -3537,60 +2521,9 @@ export interface DropdownModule extends BaseModule {
   // Visual Configuration (label removed)
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 
   // Hover configuration
   enable_hover_effect?: boolean | undefined;
@@ -3654,60 +2587,9 @@ export interface LightModule extends BaseModule {
   show_feedback?: boolean | undefined; // Show visual feedback when presets are applied
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 
   // Hover effects
   enable_hover_effect?: boolean | undefined;
@@ -3771,60 +2653,9 @@ export interface MapModule extends BaseModule {
   show_fullscreen?: boolean | undefined;
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // Animated Clock Module (PRO)
@@ -7410,60 +6241,9 @@ export interface ClimateModule extends BaseModule {
   humidity_color?: string | undefined;
 
   // Global action configuration
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 
   // Hover configuration (reuse standard flag)
   enable_hover_effect?: boolean | undefined;
@@ -8467,60 +7247,9 @@ export interface MediaPlayerModule extends BaseModule {
   album_art_border_radius?: string | undefined;
 
   // Standard Ultra Card properties
-  tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  hold_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
-  double_tap_action?:
-    | {
-        action:
-          | 'default'
-          | 'more-info'
-          | 'toggle'
-          | 'navigate'
-          | 'url'
-          | 'perform-action'
-          | 'assist'
-          | 'nothing';
-        entity?: string | undefined;
-        navigation_path?: string | undefined;
-        url_path?: string | undefined;
-        service?: string | undefined;
-        service_data?: Record<string, any> | undefined;
-      }
-    | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
 }
 
 // ============================================

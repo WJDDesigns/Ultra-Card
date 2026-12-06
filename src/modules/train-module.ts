@@ -4,7 +4,6 @@ import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, TrainModule, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { hasProAccess, renderProLockUI } from '../utils/uc-pro-access';
 import { TemplateService } from '../services/template-service';
 import { preprocessTemplateVariables } from '../utils/uc-template-processor';
@@ -395,15 +394,6 @@ export class UltraTrainModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as TrainModule, hass, updates => updateModule(updates));
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as TrainModule, hass, updates => updateModule(updates));
   }
 
   // ── Editor ────────────────────────────────────────────────────────────────

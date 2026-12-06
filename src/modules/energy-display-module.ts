@@ -10,7 +10,6 @@ import {
   UltraCardConfig,
 } from '../types';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { ucCloudAuthService } from '../services/uc-cloud-auth-service';
 import { localize } from '../localize/localize';
 import '../components/ultra-color-picker';
@@ -725,15 +724,6 @@ export class UltraEnergyDisplayModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as EnergyDisplayModule, hass, (u) => updateModule(u));
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as EnergyDisplayModule, hass, (u) => updateModule(u));
   }
 
   renderPreview(

@@ -2,7 +2,6 @@ import { TemplateResult, html } from 'lit';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, VideoBackgroundModule, UltraCardConfig } from '../types';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { ucVideoBgService } from '../services/uc-video-bg-service';
 import { ucCloudAuthService } from '../services/uc-cloud-auth-service';
 import { localize } from '../localize/localize';
@@ -620,18 +619,6 @@ export class UltraVideoBgModule extends BaseUltraModule {
         </a>
       </div>
     `;
-  }
-
-  /**
-   * Render Logic tab (uses standard GlobalLogicTab for conditional rules)
-   */
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module, hass, updates => updateModule(updates));
   }
 
   /**

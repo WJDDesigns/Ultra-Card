@@ -17,7 +17,6 @@ import {
 } from '../types';
 import { UcFormUtils } from '../utils/uc-form-utils';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { UltraLinkComponent, TapActionConfig } from '../components/ultra-link';
 import { localize } from '../localize/localize';
 import { logicService } from '../services/logic-service';
@@ -364,7 +363,7 @@ export class UltraGridModule extends BaseUltraModule {
 
   metadata: ModuleMetadata = {
     type: 'grid',
-    title: 'Grid',
+    title: 'Entity Grid',
     description: 'Display entities in a customizable grid layout with multiple styles',
     author: 'WJD Designs',
     version: '1.0.0',
@@ -970,18 +969,6 @@ export class UltraGridModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as GridModule, hass, updates =>
-      updateModule(updates)
-    );
-  }
-
-  // Render Logic Tab
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as GridModule, hass, updates =>
       updateModule(updates)
     );
   }

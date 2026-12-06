@@ -12,7 +12,7 @@ import { getSliderSurfaceCss } from '../utils/uc-surface-recipes';
 export class UltraSliderControlModule extends BaseUltraModule {
   metadata: ModuleMetadata = {
     type: 'slider_control',
-    title: 'Slider Control',
+    title: 'Slider',
     description: 'Interactive slider for controlling entity values',
     author: 'WJD Designs',
     version: '1.0.0',
