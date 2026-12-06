@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**98% translated** — 7,984 of 8,143 entries. **159 still in English.**
+**98% translated** — 7,995 of 8,155 entries. **160 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (159)
+## Still in English (160)
 
 Biggest sections first. Click a section to open it.
 
@@ -102,6 +102,20 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Ui (editor)</strong> — 6 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Smart | `editor.ui.module_selector_shell.smart` |
+| Community | `editor.ui.module_selector_shell.community_presets` |
+| Standard | `editor.ui.modules_selector_tab.standard` |
+| Sydney | `editor.ui.snapshot_settings_dialog.sydney` |
+| Shanghai | `editor.ui.snapshot_settings_dialog.shanghai` |
+| Tokyo | `editor.ui.snapshot_settings_dialog.tokyo` |
+
+</details>
+
+<details>
 <summary><strong>Lock (editor)</strong> — 5 left</summary>
 
 | English text | Key |
@@ -137,19 +151,6 @@ Biggest sections first. Click a section to open it.
 | {n} min | `editor.rain_radar.span_minutes` |
 | {n} h | `editor.rain_radar.span_hours` |
 | Auto | `editor.rain_radar.weather_model_auto` |
-
-</details>
-
-<details>
-<summary><strong>Ui (editor)</strong> — 5 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Smart | `editor.ui.module_selector_shell.smart` |
-| Standard | `editor.ui.modules_selector_tab.standard` |
-| Sydney | `editor.ui.snapshot_settings_dialog.sydney` |
-| Shanghai | `editor.ui.snapshot_settings_dialog.shanghai` |
-| Tokyo | `editor.ui.snapshot_settings_dialog.tokyo` |
 
 </details>
 

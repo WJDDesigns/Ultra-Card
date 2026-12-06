@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**43.3% translated** — 3,534 of 8,143 entries. **4,609 still in English.**
+**43.5% translated** — 3,548 of 8,155 entries. **4,607 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (4,609)
+## Still in English (4,607)
 
 Biggest sections first. Click a section to open it.
 
@@ -3470,60 +3470,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Layout (editor)</strong> — 46 left</summary>
-
-| English text | Key |
-| --- | --- |
-| General | `editor.layout.general_tab` |
-| Card health | `editor.layout.health_tooltip` |
-| {count} issues | `editor.layout.health_badge` |
-| Move up | `editor.layout.move_up` |
-| Move down | `editor.layout.move_down` |
-| Moved up | `editor.layout.moved_up` |
-| Moved down | `editor.layout.moved_down` |
-| Accordion | `editor.layout.accordion_layout` |
-| Add Column | `editor.layout.add_column` |
-| Add Module to Section | `editor.layout.add_module_to_section` |
-| Back to builder | `editor.layout.back_to_builder` |
-| Column | `editor.layout.column` |
-| Set the spacing between columns in pixels. | `editor.layout.column_gap_desc` |
-| Column Layout | `editor.layout.column_layout` |
-| Column Vertical Alignment | `editor.layout.column_vertical_alignment` |
-| Set the vertical alignment for all columns in this row. This controls how content is aligned vertically within each column. | `editor.layout.column_vertical_alignment_desc` |
-| Details | `editor.layout.config_validation_details` |
-| Some changes could not be applied because the card configuration is invalid. | `editor.layout.config_validation_failed` |
-| Copy | `editor.layout.copy` |
-| Delete | `editor.layout.delete` |
-| Drag to move | `editor.layout.drag_to_move` |
-| Duplicate | `editor.layout.duplicate` |
-| Edit | `editor.layout.edit` |
-| Edit Section | `editor.layout.edit_section` |
-| Export | `editor.layout.export` |
-| Full Width | `editor.layout.full_width` |
-| When enabled, the row spans the full width of the card. When disabled, you can set a custom width percentage. | `editor.layout.full_width_desc` |
-| Module Preview | `editor.layout.module_preview` |
-| No modules | `editor.layout.no_modules` |
-| Paste | `editor.layout.paste` |
-| Paste from Clipboard | `editor.layout.paste_clipboard` |
-| Popup | `editor.layout.popup_layout` |
-| Remap all entities in this card | `editor.layout.remap_entities_tooltip` |
-| Row Name | `editor.layout.row_name` |
-| Give this row a custom name to make it easier to identify in the editor. | `editor.layout.row_name_desc` |
-| Row Width | `editor.layout.row_width` |
-| Save as Favorite | `editor.layout.save_favorite` |
-| Please select a column first by clicking "Add Module" on the column where you want to add this card. | `editor.layout.select_column_first` |
-| Settings | `editor.layout.settings` |
-| Slider Layout | `editor.layout.slider_layout` |
-| Slider Module | `editor.layout.slider_module` |
-| Tabs Layout | `editor.layout.tabs_layout` |
-| No sections. Open settings to add sections. | `editor.layout.tabs_no_sections` |
-| Open settings to manage tabs sections | `editor.layout.tabs_open_settings` |
-| Width Percentage | `editor.layout.width_percent` |
-| Set the row width as a percentage of the card width (0-100%). | `editor.layout.width_percent_desc` |
-
-</details>
-
-<details>
 <summary><strong>Solar analytics (editor)</strong> — 46 left</summary>
 
 | English text | Key |
@@ -3627,6 +3573,59 @@ Biggest sections first. Click a section to open it.
 | Icon | `editor.badge.type_icon` |
 | Image | `editor.badge.type_image` |
 | Text | `editor.badge.type_text` |
+
+</details>
+
+<details>
+<summary><strong>Layout (editor)</strong> — 45 left</summary>
+
+| English text | Key |
+| --- | --- |
+| General | `editor.layout.general_tab` |
+| Card health | `editor.layout.health_tooltip` |
+| {count} issues | `editor.layout.health_badge` |
+| Move up | `editor.layout.move_up` |
+| Move down | `editor.layout.move_down` |
+| Moved up | `editor.layout.moved_up` |
+| Moved down | `editor.layout.moved_down` |
+| Accordion | `editor.layout.accordion_layout` |
+| Add Column | `editor.layout.add_column` |
+| Add Module to Section | `editor.layout.add_module_to_section` |
+| Back to builder | `editor.layout.back_to_builder` |
+| Column | `editor.layout.column` |
+| Set the spacing between columns in pixels. | `editor.layout.column_gap_desc` |
+| Column Layout | `editor.layout.column_layout` |
+| Column Vertical Alignment | `editor.layout.column_vertical_alignment` |
+| Set the vertical alignment for all columns in this row. This controls how content is aligned vertically within each column. | `editor.layout.column_vertical_alignment_desc` |
+| Details | `editor.layout.config_validation_details` |
+| Some changes could not be applied because the card configuration is invalid. | `editor.layout.config_validation_failed` |
+| Copy | `editor.layout.copy` |
+| Delete | `editor.layout.delete` |
+| Drag to move | `editor.layout.drag_to_move` |
+| Duplicate | `editor.layout.duplicate` |
+| Edit | `editor.layout.edit` |
+| Edit Section | `editor.layout.edit_section` |
+| Export | `editor.layout.export` |
+| Full Width | `editor.layout.full_width` |
+| When enabled, the row spans the full width of the card. When disabled, you can set a custom width percentage. | `editor.layout.full_width_desc` |
+| Module Preview | `editor.layout.module_preview` |
+| No modules | `editor.layout.no_modules` |
+| Paste | `editor.layout.paste` |
+| Paste from Clipboard | `editor.layout.paste_clipboard` |
+| Popup | `editor.layout.popup_layout` |
+| Remap all entities in this card | `editor.layout.remap_entities_tooltip` |
+| Row Name | `editor.layout.row_name` |
+| Give this row a custom name to make it easier to identify in the editor. | `editor.layout.row_name_desc` |
+| Row Width | `editor.layout.row_width` |
+| Save as Favorite | `editor.layout.save_favorite` |
+| Please select a column first by clicking "Add Module" on the column where you want to add this card. | `editor.layout.select_column_first` |
+| Settings | `editor.layout.settings` |
+| Slider Module | `editor.layout.slider_module` |
+| Tabs Layout | `editor.layout.tabs_layout` |
+| No sections. Open settings to add sections. | `editor.layout.tabs_no_sections` |
+| Open settings to manage tabs sections | `editor.layout.tabs_open_settings` |
+| Width Percentage | `editor.layout.width_percent` |
+| Set the row width as a percentage of the card width (0-100%). | `editor.layout.width_percent_desc` |
 
 </details>
 
@@ -5370,17 +5369,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Pagebreak (editor)</strong> — 3 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Slider Layout, they separate content into different slides. All modules before a page break belong to one page,… | `editor.pagebreak.info_text` |
-| How Page Breaks Work: | `editor.pagebreak.info_title` |
-| Page Break | `editor.pagebreak.preview_label` |
-
-</details>
-
-<details>
 <summary><strong>Rss feed (editor)</strong> — 3 left</summary>
 
 | English text | Key |
@@ -5428,6 +5416,16 @@ Biggest sections first. Click a section to open it.
 | --- | --- |
 | {name} Settings | `editor.native_card.settings_title` |
 | Configure this native Home Assistant card using its built-in editor. | `editor.native_card.settings_desc` |
+
+</details>
+
+<details>
+<summary><strong>Pagebreak (editor)</strong> — 2 left</summary>
+
+| English text | Key |
+| --- | --- |
+| How Page Breaks Work: | `editor.pagebreak.info_title` |
+| Page Break | `editor.pagebreak.preview_label` |
 
 </details>
 

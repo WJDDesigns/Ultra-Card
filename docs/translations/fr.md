@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**42.9% translated** — 3,496 of 8,143 entries. **4,647 still in English.**
+**43% translated** — 3,509 of 8,155 entries. **4,646 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (4,647)
+## Still in English (4,646)
 
 Biggest sections first. Click a section to open it.
 
@@ -3476,7 +3476,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Layout (editor)</strong> — 48 left</summary>
+<summary><strong>Layout (editor)</strong> — 47 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -3521,7 +3521,6 @@ Biggest sections first. Click a section to open it.
 | Save as Favorite | `editor.layout.save_favorite` |
 | Please select a column first by clicking "Add Module" on the column where you want to add this card. | `editor.layout.select_column_first` |
 | Settings | `editor.layout.settings` |
-| Slider Layout | `editor.layout.slider_layout` |
 | Slider Module | `editor.layout.slider_module` |
 | Tabs Layout | `editor.layout.tabs_layout` |
 | No sections. Open settings to add sections. | `editor.layout.tabs_no_sections` |
@@ -5454,17 +5453,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Pagebreak (editor)</strong> — 3 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Slider Layout, they separate content into different slides. All modules before a page break belong to one page,… | `editor.pagebreak.info_text` |
-| How Page Breaks Work: | `editor.pagebreak.info_title` |
-| Page Break | `editor.pagebreak.preview_label` |
-
-</details>
-
-<details>
 <summary><strong>Separator (editor)</strong> — 3 left</summary>
 
 | English text | Key |
@@ -5512,6 +5500,16 @@ Biggest sections first. Click a section to open it.
 | --- | --- |
 | {name} Settings | `editor.native_card.settings_title` |
 | Configure this native Home Assistant card using its built-in editor. | `editor.native_card.settings_desc` |
+
+</details>
+
+<details>
+<summary><strong>Pagebreak (editor)</strong> — 2 left</summary>
+
+| English text | Key |
+| --- | --- |
+| How Page Breaks Work: | `editor.pagebreak.info_title` |
+| Page Break | `editor.pagebreak.preview_label` |
 
 </details>
 
@@ -5603,5 +5601,14 @@ Biggest sections first. Click a section to open it.
 | English text | Key |
 | --- | --- |
 | Animations | `editor.vacuum.section_animations` |
+
+</details>
+
+<details>
+<summary><strong>Variant switcher (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Style | `editor.variant_switcher.style` |
 
 </details>

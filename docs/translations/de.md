@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**86.8% translated** — 7,074 of 8,143 entries. **1,069 still in English.**
+**86.9% translated** — 7,087 of 8,155 entries. **1,068 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (1,069)
+## Still in English (1,068)
 
 Biggest sections first. Click a section to open it.
 
@@ -897,6 +897,28 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Ui (editor)</strong> — 14 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Smart | `editor.ui.module_selector_shell.smart` |
+| Community | `editor.ui.module_selector_shell.community_presets` |
+| Native Home Assistant | `editor.ui.card_selector_tab.native_home_assistant` |
+| Standard | `editor.ui.modules_selector_tab.standard` |
+| Version | `editor.ui.presets_selector_tab.version` |
+| Name | `editor.ui.presets_selector_tab.name` |
+| Sydney | `editor.ui.snapshot_settings_dialog.sydney` |
+| Shanghai | `editor.ui.snapshot_settings_dialog.shanghai` |
+| Berlin | `editor.ui.snapshot_settings_dialog.berlin` |
+| Paris | `editor.ui.snapshot_settings_dialog.paris` |
+| London | `editor.ui.snapshot_settings_dialog.london` |
+| Mountain Time (MT) | `editor.ui.snapshot_settings_dialog.mountain_time_mt` |
+| Central Time (CT) | `editor.ui.snapshot_settings_dialog.central_time_ct` |
+| Eastern Time (ET) | `editor.ui.snapshot_settings_dialog.eastern_time_et` |
+
+</details>
+
+<details>
 <summary><strong>Vampire power (editor)</strong> — 14 left</summary>
 
 | English text | Key |
@@ -958,27 +980,6 @@ Biggest sections first. Click a section to open it.
 | LINK CONFIGURATION | `editor.slider.section_link_config` |
 | PAGINATION | `editor.slider.section_pagination` |
 | TRANSITION & ANIMATION | `editor.slider.section_transition` |
-
-</details>
-
-<details>
-<summary><strong>Ui (editor)</strong> — 13 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Smart | `editor.ui.module_selector_shell.smart` |
-| Native Home Assistant | `editor.ui.card_selector_tab.native_home_assistant` |
-| Standard | `editor.ui.modules_selector_tab.standard` |
-| Version | `editor.ui.presets_selector_tab.version` |
-| Name | `editor.ui.presets_selector_tab.name` |
-| Sydney | `editor.ui.snapshot_settings_dialog.sydney` |
-| Shanghai | `editor.ui.snapshot_settings_dialog.shanghai` |
-| Berlin | `editor.ui.snapshot_settings_dialog.berlin` |
-| Paris | `editor.ui.snapshot_settings_dialog.paris` |
-| London | `editor.ui.snapshot_settings_dialog.london` |
-| Mountain Time (MT) | `editor.ui.snapshot_settings_dialog.mountain_time_mt` |
-| Central Time (CT) | `editor.ui.snapshot_settings_dialog.central_time_ct` |
-| Eastern Time (ET) | `editor.ui.snapshot_settings_dialog.eastern_time_et` |
 
 </details>
 
@@ -1171,21 +1172,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Layout (editor)</strong> — 7 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Popup | `editor.layout.popup_module` |
-| Design | `editor.layout.design_tab` |
-| Details | `editor.layout.config_validation_details` |
-| Duplicate | `editor.layout.duplicate` |
-| Export | `editor.layout.export` |
-| Popup | `editor.layout.popup_layout` |
-| Slider Layout | `editor.layout.slider_layout` |
-
-</details>
-
-<details>
 <summary><strong>Lock (editor)</strong> — 7 left</summary>
 
 | English text | Key |
@@ -1212,6 +1198,20 @@ Biggest sections first. Click a section to open it.
 | Preset durations (minutes) | `editor.timer.preset_durations` |
 | Quick-start buttons shown when the timer is idle. | `editor.timer.preset_durations_desc` |
 | Minutes (e.g. 10) | `editor.timer.preset_placeholder` |
+
+</details>
+
+<details>
+<summary><strong>Layout (editor)</strong> — 6 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Popup | `editor.layout.popup_module` |
+| Design | `editor.layout.design_tab` |
+| Details | `editor.layout.config_validation_details` |
+| Duplicate | `editor.layout.duplicate` |
+| Export | `editor.layout.export` |
+| Popup | `editor.layout.popup_layout` |
 
 </details>
 
@@ -1566,17 +1566,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Pagebreak (editor)</strong> — 3 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Slider Layout, they separate content into different slides. All modules before a page break belong to one page,… | `editor.pagebreak.info_text` |
-| How Page Breaks Work: | `editor.pagebreak.info_title` |
-| Page Break | `editor.pagebreak.preview_label` |
-
-</details>
-
-<details>
 <summary><strong>Spinbox (editor)</strong> — 3 left</summary>
 
 | English text | Key |
@@ -1644,6 +1633,16 @@ Biggest sections first. Click a section to open it.
 | --- | --- |
 | Operator | `editor.layout_logic.condition_fields.operator` |
 | Variable | `editor.layout_logic.condition_fields.variable` |
+
+</details>
+
+<details>
+<summary><strong>Pagebreak (editor)</strong> — 2 left</summary>
+
+| English text | Key |
+| --- | --- |
+| How Page Breaks Work: | `editor.pagebreak.info_title` |
+| Page Break | `editor.pagebreak.preview_label` |
 
 </details>
 
