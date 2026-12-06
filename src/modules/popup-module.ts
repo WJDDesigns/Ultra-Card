@@ -3221,10 +3221,10 @@ export class UltraPopupModule extends BaseUltraModule {
         'width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-height: 100vh; max-height: 100dvh; border-radius: 0;';
     } else if (layout === 'left_panel') {
       popupLayoutClass = 'ultra-popup-layout-left_panel';
-      popupPositionStyle = `width: ${popupModule.popup_width || '600px'}; height: 100vh; max-height: 100vh; margin: 0; position: absolute; left: 0; top: 0; border-radius: 0;`;
+      popupPositionStyle = `width: ${popupModule.popup_width || '600px'}; height: 100vh; height: 100dvh; margin: 0; position: absolute; left: 0; top: 0; border-radius: 0;`;
     } else if (layout === 'right_panel') {
       popupLayoutClass = 'ultra-popup-layout-right_panel';
-      popupPositionStyle = `width: ${popupModule.popup_width || '600px'}; height: 100vh; max-height: 100vh; margin: 0; position: absolute; right: 0; top: 0; border-radius: 0;`;
+      popupPositionStyle = `width: ${popupModule.popup_width || '600px'}; height: 100vh; height: 100dvh; margin: 0; position: absolute; right: 0; top: 0; border-radius: 0;`;
     } else if (layout === 'top_panel') {
       popupLayoutClass = 'ultra-popup-layout-top_panel';
       popupPositionStyle =
@@ -3690,9 +3690,9 @@ export class UltraPopupModule extends BaseUltraModule {
             style="
               position: relative;
               ${popupPositionStyle}
-              ${layout === 'full_screen'
-              ? 'max-height: 100vh; max-height: 100dvh;'
-              : 'max-height: 90vh;'}
+              ${layout === 'default'
+              ? 'max-height: 90vh;'
+              : 'max-height: 100vh; max-height: 100dvh;'}
               overflow-y: auto;
               background: ${popupModule.popup_background_color || 'var(--uc-pane-bg, var(--card-background-color))'};
               color: ${popupModule.popup_text_color || 'var(--primary-text-color)'};
