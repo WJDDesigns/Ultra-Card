@@ -1,5 +1,30 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta2
+
+The second 3.14.7 beta makes the editor simpler. Related modules now share one tile in Add Module with a Style switcher, Add Module is down to three tabs, the Design tab shows the basics first, and Popup takes over from Drawer. Your saved cards keep working: Drawer modules turn into Popups automatically. This is a pre-release for testing — please report anything odd on GitHub or Discord.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+### 🚀 New Features
+
+- **One tile per module family, with a Style switcher** - Modules that do the same job now share one tile in Add Module: Row / Column (Horizontal, Vertical, Scroll Row), Text (Text, Markdown), Clock, Weather, View Background, Appliance, Battery and 3D Printer. Pick the tile, then switch style any time from the new Style chips at the top of General. Your entity, text, actions, logic, design and child modules carry over. Search still finds every module by name
+- **Popup absorbs Drawer** - Popup gains a Panel Height for top and bottom panels and a Close on Background Click option, so it covers everything Drawer did. Drawer is gone from Add Module, and saved Drawer modules turn into matching Popup side panels when the card loads
+
+### 🔧 Improvements
+
+- **Add Module down to 3 tabs** - Modules, Presets and Code. Ultra Modules and 3rd party Cards are now a toggle inside Modules, and Community presets and My Favorites a toggle inside Presets
+- **Design tab basics first** - Text, Background, Sizes, Spacing and Border show by default. The rest sit under **More styling**, which opens by itself when one of those sections already has changes
+- **Hover Effects moved to Design** - Hover Effects now live at the top of Design → Animations instead of the Actions tab
+- **General colours and fonts win** - Changing a colour, font or alignment in General now replaces the same setting in Design, so the change always shows. Per-device Design overrides are kept
+- **Clearer names** - Slider is now **Carousel**, Slider Control is **Slider**, Slider Input is **Helper Slider** and Grid is **Entity Grid**. Old names still find them in search. Gauge moved to Data and External Card to Content
+- **Light Import/Export is back** - The Light module's Import/Export and Advanced settings were hidden on an unused tab. They now sit at the bottom of General
+- **Tidier code** - Unused editor tabs and about 1,300 lines of repeated type definitions removed
+
+### ⚠️ Please test
+
+- Saved Drawer modules turn into Popups. Check that a card with a Drawer still opens and looks right, and tell us if anything moved
+
 ## Version 3.14.7-beta1
 
 The first 3.14.7 beta brings back hidden units, fixes update entity pictures and lopsided editor toggles on current Home Assistant, adds a 3×3 grid for camera name positions and popup animations for the Calendar, and welcomes a nearly complete Italian translation. This is a pre-release for testing — please report anything odd on GitHub or Discord.
