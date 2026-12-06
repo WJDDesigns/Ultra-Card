@@ -4,7 +4,6 @@ import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, HumidifierModule, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import '../components/ultra-color-picker';
 
 const MODE_ICONS: Record<string, string> = {
@@ -65,17 +64,6 @@ export class UltraHumidifierModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as HumidifierModule, hass, updates =>
-      updateModule(updates)
-    );
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as HumidifierModule, hass, updates =>
       updateModule(updates)
     );
   }

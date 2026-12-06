@@ -25,6 +25,10 @@ export class GlobalDesignTab {
         .hass=${hass}
         .designProperties=${extractModuleDesignProperties(module)}
         .responsiveDesign=${(module as any).design}
+        .hoverDesign=${(module as any).design}
+        .onHoverDesignChange=${(design: Record<string, any>) => {
+          updateModule({ design } as unknown as Partial<M>);
+        }}
         .onUpdate=${(updates: any) => {
           updateModule(applyModuleDesignUpdates(module, updates) as Partial<M>);
         }}

@@ -4,7 +4,6 @@ import QRCodeStyling from 'qr-code-styling';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, QrCodeModule, UltraCardConfig } from '../types';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { ucCloudAuthService } from '../services/uc-cloud-auth-service';
 import { localize } from '../localize/localize';
 import { TemplateService } from '../services/template-service';
@@ -244,17 +243,6 @@ export class UltraQrCodeModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as QrCodeModule, hass, updates =>
-      updateModule(updates)
-    );
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as QrCodeModule, hass, updates =>
       updateModule(updates)
     );
   }

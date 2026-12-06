@@ -13,7 +13,6 @@ import {
 } from '../types';
 import { UltraLinkComponent } from '../components/ultra-link';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import '../components/ultra-color-picker';
 
 // Import calendar views
@@ -385,15 +384,6 @@ export class UltraCalendarModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as CalendarModule, hass, updates => updateModule(updates));
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as CalendarModule, hass, updates => updateModule(updates));
   }
 
   renderGeneralTab(

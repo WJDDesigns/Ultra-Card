@@ -378,7 +378,7 @@
       "save_favorite": "Save as Favorite",
       "select_column_first": "Please select a column first by clicking \"Add Module\" on the column where you want to add this card.",
       "settings": "Settings",
-      "slider_layout": "Slider Layout",
+      "slider_layout": "Carousel",
       "slider_module": "Slider Module",
       "tabs_layout": "Tabs Layout",
       "tabs_no_sections": "No sections. Open settings to add sections.",
@@ -8268,7 +8268,7 @@
       "unavailable": "Unavailable"
     },
     "pagebreak": {
-      "info_text": "Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Slider Layout, they separate content into different slides. All modules before a page break belong to one page, and modules after it belong to the next page.",
+      "info_text": "Page breaks appear as a slim divider in the editor and are invisible on the dashboard. When used inside a Carousel, they separate content into different slides. All modules before a page break belong to one page, and modules after it belong to the next page.",
       "info_title": "How Page Breaks Work:",
       "preview_label": "Page Break"
     },

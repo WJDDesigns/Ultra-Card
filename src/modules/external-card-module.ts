@@ -127,7 +127,7 @@ export class UltraExternalCardModule extends BaseUltraModule {
     icon: 'mdi:card-bulleted',
     title: '3rd Party Card',
     description: 'Embed any 3rd party Home Assistant card',
-    category: 'interactive',
+    category: 'content',
     author: 'Ultra Card',
     version: '1.0.0',
     tags: ['external', 'integration', '3rd-party'],

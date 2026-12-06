@@ -10,7 +10,6 @@ import {
   UltraCardConfig,
 } from '../types';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { ucCloudAuthService } from '../services/uc-cloud-auth-service';
 import { sportsDataService, LEAGUE_NAMES, SportsDataService } from '../services/sports-data-service';
 import { localize } from '../localize/localize';
@@ -223,15 +222,6 @@ export class UltraSportsScoreModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as SportsScoreModule, hass, updates => updateModule(updates));
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as SportsScoreModule, hass, updates => updateModule(updates));
   }
 
   renderGeneralTab(

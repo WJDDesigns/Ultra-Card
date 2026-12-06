@@ -802,21 +802,22 @@ export class UltraLightModule extends BaseUltraModule {
             + Add New Preset
           </button>
         </div>
+        ${this.renderLightExtraSettings(module, hass, updateModule)}
       </div>
     `;
   }
 
-  override renderOtherTab(
+  /** Import/Export + Advanced options, shown at the end of the General tab. */
+  private renderLightExtraSettings(
     module: CardModule,
     hass: HomeAssistant,
-    config: UltraCardConfig,
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     const lightModule = module as LightModule;
     const lang = hass?.locale?.language || 'en';
 
     return html`
-      <div class="other-tab">
+      <div class="light-extra-settings">
         <!-- Import/Export Presets -->
         ${this.renderSettingsSection(localize('editor.light.section_import_export', lang, 'Import/Export'), localize('editor.light.section_import_export_desc', lang, 'Save and share your preset configurations'), [
           {

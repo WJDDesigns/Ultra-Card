@@ -318,17 +318,6 @@ export class UltraIconModule extends BaseUltraModule {
     return GlobalLogicTab.render(module as any, hass, updates => updateModule(updates));
   }
 
-  // Note: Icon-specific display and spacing settings were moved to General tab for consistency
-  // This method is kept for backward compatibility but only renders logic
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return this.renderLogicTab(module, hass, config, updateModule);
-  }
-
   /**
    * Resolves the module-level item layout (issue #125) into flex styles shared by
    * the live preview and the split preview. Defaults reproduce the classic

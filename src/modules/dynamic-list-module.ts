@@ -3,7 +3,6 @@ import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, DynamicListModule, DynamicListActionSource, TodoItemTemplate, UltraCardConfig } from '../types';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import { TemplateService } from '../services/template-service';
 import { UltraCardTodoService, TodoItem } from '../services/uc-todo-service';
 import { preprocessTemplateVariables } from '../utils/uc-template-processor';
@@ -1637,15 +1636,6 @@ export class UltraDynamicListModule extends BaseUltraModule {
     updateModule: (updates: Partial<CardModule>) => void
   ): TemplateResult {
     return GlobalActionsTab.render(module as any, hass, updates => updateModule(updates));
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    _config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as any, hass, updates => updateModule(updates));
   }
 
   /**

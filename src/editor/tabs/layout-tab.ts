@@ -2777,7 +2777,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     }
@@ -4153,7 +4153,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     }
@@ -4824,7 +4824,7 @@ export class LayoutTab extends LitElement {
     } else if (childModule.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (childModule.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (childModule.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (childModule.type === 'popup') {
@@ -5244,7 +5244,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (module.type === 'popup') {
@@ -5773,7 +5773,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (module.type === 'popup') {
@@ -6224,7 +6224,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (module.type === 'popup') {
@@ -6570,7 +6570,7 @@ export class LayoutTab extends LitElement {
     } else if (module.type === 'stack') {
       layoutTitle = localize('editor.layout.stack_layout', lang, 'Stack Overlay');
     } else if (module.type === 'slider') {
-      layoutTitle = localize('editor.layout.slider_layout', lang, 'Slider Layout');
+      layoutTitle = localize('editor.layout.slider_layout', lang, 'Carousel');
     } else if (module.type === 'tabs') {
       layoutTitle = localize('editor.layout.tabs_layout', lang, 'Tabs Layout');
     } else if (module.type === 'popup') {
@@ -19122,6 +19122,9 @@ export class LayoutTab extends LitElement {
         .hass=${this.hass}
         .designProperties=${designProperties}
         .responsiveDesign=${(module as any).design}
+        .hoverDesign=${(module as any).design}
+        .onHoverDesignChange=${(design: Record<string, any>) =>
+          this._updateLayoutChildModule({ design } as Partial<CardModule>)}
         .onUpdate=${updateChildModuleDesign}
         @device-changed=${(e: CustomEvent) => {
           // Sync Live Preview breakpoint with the device selector in Design tab
@@ -19965,6 +19968,9 @@ export class LayoutTab extends LitElement {
         .hass=${this.hass}
         .designProperties=${designProperties}
         .responsiveDesign=${row.design}
+        .hoverDesign=${row.design}
+        .onHoverDesignChange=${(design: Record<string, any>) =>
+          this._updateRow({ design } as Partial<CardRow>)}
         @design-changed=${(e: CustomEvent) => {
           const updates = e.detail;
           // Check if updates contains responsive design structure
@@ -20216,6 +20222,9 @@ export class LayoutTab extends LitElement {
         .hass=${this.hass}
         .designProperties=${designProperties}
         .responsiveDesign=${column.design}
+        .hoverDesign=${column.design}
+        .onHoverDesignChange=${(design: Record<string, any>) =>
+          this._updateColumn({ design } as Partial<CardColumn>)}
         @design-changed=${(e: CustomEvent) => {
           const updates = e.detail;
           // Check if updates contains responsive design structure
@@ -20540,6 +20549,9 @@ export class LayoutTab extends LitElement {
         .hass=${this.hass}
         .designProperties=${designProperties}
         .responsiveDesign=${(module as any).design}
+        .hoverDesign=${(module as any).design}
+        .onHoverDesignChange=${(design: Record<string, any>) =>
+          this._updateModule({ design } as Partial<CardModule>)}
         .onUpdate=${(updates: Partial<DesignProperties>) => {
           this._updateModuleDesign(updates);
         }}

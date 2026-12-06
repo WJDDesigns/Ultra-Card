@@ -3,7 +3,6 @@ import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, TodoListModule, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
-import { GlobalLogicTab } from '../tabs/global-logic-tab';
 import '../components/ultra-color-picker';
 
 const FEATURE_CREATE_ITEM = 1; // TodoListEntityFeature.CREATE_TODO_ITEM
@@ -55,15 +54,6 @@ export class UltraTodoListModule extends BaseUltraModule {
       display_mode: 'always',
       display_conditions: [],
     };
-  }
-
-  override renderOtherTab(
-    module: CardModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig,
-    updateModule: (updates: Partial<CardModule>) => void
-  ): TemplateResult {
-    return GlobalLogicTab.render(module as TodoListModule, hass, updates => updateModule(updates));
   }
 
   renderGeneralTab(
