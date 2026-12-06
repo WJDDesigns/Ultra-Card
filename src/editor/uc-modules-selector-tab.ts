@@ -521,6 +521,8 @@ export class UcModulesSelectorTab extends LitElement {
         class="density-btn ${this._density === mode ? 'active' : ''}"
         @click=${() => this._setDensity(mode)}
         aria-pressed="${this._density === mode}"
+        aria-label=${label}
+        title=${label}
       >
         <ha-icon icon="${icon}"></ha-icon>
         <span class="density-label">${label}</span>
@@ -1345,6 +1347,57 @@ export class UcModulesSelectorTab extends LitElement {
       background: var(--primary-color-hover);
       transform: translateY(-2px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    /* Phones: keep the Standard/PRO switch, search and view toggle to two
+       short rows so modules start near the top of the sheet. */
+    @media (max-width: 600px) {
+      .modules-tab-container {
+        padding: 8px 0 0;
+      }
+      .module-type-switch {
+        padding: 3px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+      }
+      .type-option {
+        padding: 8px 10px;
+        font-size: 13px;
+        gap: 6px;
+      }
+      .type-option ha-icon {
+        --mdc-icon-size: 18px;
+      }
+      .type-caption {
+        display: none;
+      }
+      .search-bar-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0;
+        background: none;
+        margin-bottom: 12px;
+      }
+      .search-bar {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .search-bar input {
+        min-width: 0;
+        font-size: 16px; /* 16px stops iOS zooming the page on focus */
+      }
+      .density-toggle {
+        margin-top: 0;
+      }
+      .density-btn {
+        height: 40px;
+        padding: 0 10px;
+      }
+      .density-label {
+        display: none;
+      }
     }
   `;
 }
