@@ -150,6 +150,9 @@ const SHARED_KEYS = new Set<string>([
   'text',
   'content',
   'link',
+  'weather_entity',
+  'entities',
+  'hidden_entities',
 ]);
 
 /** Carries container alignment over when flipping between Row and Column. */
@@ -209,6 +212,24 @@ export function buildVariantSwitchUpdates(
     updates.modules = undefined;
   }
   Object.assign(updates, mapFlexAlignment(from, toType));
+  // Text and Markdown keep the words when flipping format.
+  if (from.type === 'text' && toType === 'markdown' && typeof from.text === 'string' && from.text) {
+    updates.markdown_content = from.text;
+  } else if (
+    from.type === 'markdown' &&
+    toType === 'text' &&
+    typeof from.markdown_content === 'string' &&
+    from.markdown_content
+  ) {
+    updates.text = from.markdown_content;
+  }
   updates.type = toType;
   return updates as Partial<CardModule>;
 }
+
+/**
+ * Types no longer offered in Add Module. They still load, so older exports and
+ * presets import, and saved configs convert on load (Drawer becomes a Popup
+ * panel, see migrateDrawerToPopup).
+ */
+export const RETIRED_MODULE_TYPES: ReadonlySet<string> = new Set(['drawer']);

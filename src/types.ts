@@ -2166,6 +2166,10 @@ export interface PopupModule extends BaseModule {
 
   // Popup styling
   popup_width?: string | undefined; // '600px', '100%', '14rem', '10vw'
+  /** Panel height for Top / Bottom Panel layouts (e.g. '45vh'); auto when unset. */
+  popup_height?: string | undefined;
+  /** Clicking the dimmed background closes the popup (default true). */
+  close_on_overlay_click?: boolean | undefined;
   popup_padding?: string | undefined; // '5%', '20px', '1rem', '2vw'
   popup_border_radius?: string | undefined; // '5px', '50%', '0.3em', '12px 0'
 

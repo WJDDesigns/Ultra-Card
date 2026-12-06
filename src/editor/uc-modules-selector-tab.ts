@@ -2,7 +2,7 @@
  * Modules tab body for the module selector: layout and content modules with search and Standard/PRO tabs.
  * Add-module mutations stay in the parent (layout-tab); this component only emits module-selected.
  */
-import { getModuleFamily } from '../modules/module-families';
+import { getModuleFamily, RETIRED_MODULE_TYPES } from '../modules/module-families';
 import { LitElement, html, css, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from '../ha/types';
@@ -162,8 +162,9 @@ export class UcModulesSelectorTab extends LitElement {
 
   protected override render(): TemplateResult {
     const hasSearchQuery = this._moduleSearchQuery.trim() !== '';
-    const standardModules = this.allModules.filter(m => !m.tags?.includes('pro'));
-    const proModules = this.allModules.filter(m => m.tags?.includes('pro'));
+    const offered = this.allModules.filter(m => !RETIRED_MODULE_TYPES.has(m.type));
+    const standardModules = offered.filter(m => !m.tags?.includes('pro'));
+    const proModules = offered.filter(m => m.tags?.includes('pro'));
     // Search is scoped to the selected module type so Standard/PRO behave like
     // two distinct libraries rather than a display filter.
     const tierModules =

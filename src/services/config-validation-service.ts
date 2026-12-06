@@ -336,6 +336,14 @@ export class ConfigValidationService {
       return { valid: false, errors, warnings };
     }
 
+    // Migrate first: a migration can change the type (Drawer becomes a Popup),
+    // and the new type's handler must validate and fill defaults.
+    const migratedModule = autoMigrateCardModuleTree(module as CardModule);
+    if (migratedModule.type !== module.type) {
+      warnings.push(`Module ${module.id}: Converted ${module.type} to ${migratedModule.type}`);
+      module = migratedModule;
+    }
+
     if (!registry.isModuleRegistered(module.type)) {
       errors.push(`Module ${module.id}: Unknown module type "${module.type}"`);
       return { valid: false, errors, warnings };
@@ -344,7 +352,6 @@ export class ConfigValidationService {
     await registry.ensureModuleLoaded(module.type);
     const moduleHandler = registry.getModule(module.type);
     if (moduleHandler) {
-      const migratedModule = autoMigrateCardModuleTree(module as CardModule);
       const validationResult = moduleHandler.validate(migratedModule);
       if (!validationResult.valid) {
         errors.push(...validationResult.errors.map(err => `Module ${module.id}: ${err}`));
