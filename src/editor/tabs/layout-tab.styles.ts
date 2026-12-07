@@ -3233,17 +3233,24 @@ export const layoutTabStyles = css`
         z-index: ${Z_INDEX.MODULE_CONTENT};
       }
 
+      /* Sub-tabs share the row equally and centre their content, matching the
+         Standard / PRO switch below; they wrap onto more rows only if a label
+         cannot fit. */
       .selector-subtabs {
         display: flex;
-        gap: 6px;
+        justify-content: center;
+        gap: 8px;
         padding: 12px 0 4px;
         flex-wrap: wrap;
       }
       .selector-subtab {
         display: inline-flex;
+        flex: 1 1 0;
+        min-width: max-content;
         align-items: center;
+        justify-content: center;
         gap: 6px;
-        padding: 6px 14px;
+        padding: 8px 14px;
         border-radius: 999px;
         border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.35));
         background: transparent;
@@ -3269,9 +3276,7 @@ export const layoutTabStyles = css`
           padding: 4px 0 2px;
         }
         .selector-subtab {
-          flex: 1 1 0;
           min-width: 0;
-          justify-content: center;
           padding: 7px 10px;
           font-size: 13px;
         }
