@@ -133,8 +133,9 @@ export class UltraCardEditor extends LitElement {
   public setConfig(config: UltraCardConfig): void {
     // Our own config coming back: it was migrated and checked before we sent it, so
     // skip the migration pass and the two JSON.stringify diffs on every edit.
+    // this.config may already be newer (the layout tab reports typing straight
+    // away and only sends HA a debounced copy), so the echo must not replace it.
     if (config && config === this._lastEmittedConfig) {
-      this.config = config;
       return;
     }
     const incomingConfig =
@@ -605,6 +606,16 @@ export class UltraCardEditor extends LitElement {
         this.dispatchEvent(event);
       }
     }
+  }
+
+  /**
+   * The layout tab changed its config locally; HA gets a debounced copy later.
+   * Hold the same object here so re-renders pass the current config back down
+   * instead of the one from before the typing burst.
+   */
+  private _handleLayoutConfigLocal(ev: CustomEvent<{ config: UltraCardConfig }>): void {
+    ev.stopPropagation();
+    if (ev.detail?.config) this.config = ev.detail.config;
   }
 
   private _handleKeyDown(ev: KeyboardEvent): void {
@@ -1320,6 +1331,7 @@ export class UltraCardEditor extends LitElement {
                 .config=${this.config}
                 .isFullScreen=${this._isFullScreen}
                 .cloudUser=${this._cloudUser}
+                @uc-layout-config-local=${this._handleLayoutConfigLocal}
                 @switch-tab=${(e: CustomEvent) => (this._activeTab = e.detail.tab)}
                 @preview-breakpoint-changed=${this._handlePreviewBreakpointChanged}
                 @toggle-fullscreen=${this._toggleFullScreen}

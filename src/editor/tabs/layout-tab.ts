@@ -7617,6 +7617,15 @@ export class LayoutTab extends LitElement {
     // same-turn re-render read the updated layout (HA may re-assign config asynchronously).
     this.config = newConfig;
 
+    // Tell the parent editor at once (no outgoing HA event). Its template passes
+    // .config back down on every re-render, and Lit always re-assigns object
+    // bindings, so a parent that still held the pre-burst config would push it
+    // back here on any unrelated re-render (hass updates) and the field being
+    // typed in would jump back to old text until the debounce flushed.
+    this.dispatchEvent(
+      new CustomEvent('uc-layout-config-local', { detail: { config: newConfig } })
+    );
+
     // Typing used to send config-changed on every keystroke, and each one made HA,
     // the editor and every card on the dashboard redo their work. Coalesce bursts;
     // focusout and disconnect flush so Save never misses the last edit.
