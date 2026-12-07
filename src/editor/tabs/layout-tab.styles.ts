@@ -3233,17 +3233,22 @@ export const layoutTabStyles = css`
         z-index: ${Z_INDEX.MODULE_CONTENT};
       }
 
+      /* Sub-tabs share the full width and centre their labels, like the
+         Standard / PRO switch below them. */
       .selector-subtabs {
         display: flex;
-        gap: 6px;
+        gap: 8px;
         padding: 12px 0 4px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
       }
       .selector-subtab {
         display: inline-flex;
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
         align-items: center;
         gap: 6px;
-        padding: 6px 14px;
+        padding: 8px 14px;
         border-radius: 999px;
         border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.35));
         background: transparent;
