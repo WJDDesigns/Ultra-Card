@@ -18,6 +18,7 @@ Install Ultra Card Connect (HACS → Integrations). That's it: FreeSpace is on f
 4. In edit mode:
    - **Click** a card to select it (highlight + handles).
    - **Shift-, Ctrl- or Cmd-click** to add or remove cards from the selection, or **drag on empty space** to draw a selection box (mouse and pen). **Cmd/Ctrl+A** selects every card.
+   - On a touch screen, turn on **Select several** in the toolbar: taps add or remove cards, and dragging on empty space draws a selection box.
    - **Double-click** to open HA’s card editor.
    - **Right-click** (or the ⋮ button) for edit / duplicate / layer / pin / delete.
    - **Click empty space** to deselect.
@@ -26,13 +27,20 @@ Install Ultra Card Connect (HACS → Integrations). That's it: FreeSpace is on f
    - Rotate with the **top-left** rotate icon (only when selected; hold **Shift** to snap 15°).
    - Hold **Shift** while resizing to keep the card's proportions.
    - **Ctrl+Z** (Cmd+Z) undoes, **Ctrl+Shift+Z** or **Ctrl+Y** redoes.
-   - While you drag or resize one card, orange lines show the distance to the nearest cards.
+   - **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste the selected cards, also into another FreeSpace view or dashboard in the same browser. Pasted cards land where they were copied from, or 16px down and right when a copy already sits there. **Ctrl+D** duplicates them right next to the originals.
+   - While you drag or resize one card, orange lines show the distance to the nearest cards. While dragging, the card also snaps to equal spacing: the same gap on both sides when it sits between two cards, or a gap already used between other cards. Matched gaps turn blue.
+   - **Ctrl + scroll** (or pinch on a trackpad), **Ctrl +** and **Ctrl -** zoom the canvas while editing. **Ctrl+0** fits the window again, **Ctrl+1** shows true size.
+   - Press **?** for the list of keyboard shortcuts.
 
 On an empty FreeSpace view, edit mode offers three **starter layouts** (Wall tablet, Phone home, Desktop overview). They fill the view with cards for your first matching entities (lights, weather, camera, thermostat, media player); slots with no match get a placeholder card to edit.
 
 ### Toolbar
 
-The toolbar at the top of the view in edit mode always shows **Undo / Redo** and the breakpoints, plus **Use Desktop / Custom** on Laptop, Tablet and Phone (see Breakpoints). With nothing selected it shows **Snap to grid** (remembered in this browser) and **Add card**.
+The toolbar at the top of the view in edit mode always shows **Undo / Redo**, **Select several**, **Layers**, the zoom controls, **Keyboard shortcuts** and the breakpoints, plus **Use Desktop / Custom** on Laptop, Tablet and Phone and **Copy layout from** (see Breakpoints). With nothing selected it shows **Snap to grid** (remembered in this browser), **Add card**, and **Paste** when cards have been copied.
+
+### Layers
+
+**Layers** opens a list of every card from the top layer down, named after the card's name, title or entity. Click a row to select the card (Shift-click to add it to the selection), double-click to edit it. Drag the grip (or focus it and press the up and down arrows) to change the stacking order. Each row has **Hide on this screen** and **Lock** buttons, and a card that sits off the canvas gets a button that moves it back on. The panel stays open between visits in this browser.
 
 Undo covers every change to this view while you edit it, including Use Desktop, deletes and edits made in Home Assistant's card editor. It only rolls back this view, and the history is cleared when you leave edit mode.
 
@@ -46,7 +54,7 @@ With **one card** selected:
 - **Align**: left, center, right or top of the canvas (16px inset)
 - **Layer**: bring to front, forward, backward, send to back
 - **Reset to Desktop** (Laptop, Tablet, Phone): put the card back where Desktop has it, shrunk to fit this screen size
-- **Edit**, **Duplicate**, **Delete**
+- **Edit**, **Duplicate**, **Copy**, **Delete**
 
 With **two or more** selected:
 
@@ -56,6 +64,7 @@ With **two or more** selected:
 - **Pin** all selected cards at once
 - **Lock**, **Hide on this screen**, **Group** or **Ungroup** all selected cards
 - **Reset to Desktop** (Laptop, Tablet, Phone) for all selected cards
+- **Duplicate** or **Copy** all selected cards
 - **Delete** all selected cards (asks first)
 
 ### Auto height
@@ -79,7 +88,7 @@ A pin controls what happens to a card when the screen is wider or narrower than 
 | Left (default) | Keeps its distance from the left edge |
 | Right | Keeps its distance from the right edge |
 | Center | Stays the same distance from the middle |
-| Left & right | Keeps both edge distances and stretches (never below 80px) |
+| Left & right (stretch) | Grows and shrinks with the screen: its position and width scale by the same amount, so it keeps its share of the width (never below 80px) |
 
 Pins only change anything when **Full width** is on (Hub → Home → Layout width), because that is when the canvas width follows the screen. With Full width off the canvas has a fixed width and every pin looks the same. While editing, a dashed line connects the selected card to the edge it is pinned to. Pinned cards can overlap on a much narrower screen; they are not reflowed.
 
@@ -92,6 +101,7 @@ Edit mode shows a **Desktop / Laptop / Tablet / Phone** bar. Each breakpoint has
 - **Use Desktop** (default): Laptop and Tablet show the Desktop layout shrunk to fit the screen and centered. Cards are never enlarged. While editing, this is a preview: choose **Custom** to move cards.
 - **Custom**: the breakpoint has its own positions. Choosing Custom copies the shrunk, centered Desktop picture for every card, so nothing jumps.
 - Choosing **Use Desktop** again (it asks first) removes that breakpoint's positions so it follows Desktop again.
+- **Copy layout from** gives the breakpoint you are editing the same arrangement as another one (Desktop, or any Custom breakpoint), for example Tablet to Phone. Cards are shrunk and centred when the source is wider, never enlarged. If the breakpoint already has its own layout it asks first; Undo brings it back.
 
 A card with no layout for a breakpoint always falls back to its Desktop layout, never to another breakpoint.
 
@@ -115,8 +125,8 @@ On phones, while Phone uses Desktop and `narrow: stack` is set (the default), ca
 
 **FreeSpace view specific settings → Canvas background** draws an image and/or colour behind the cards. Unlike the view's own Background setting, it is part of the canvas: it moves and scales with the cards, so a floorplan or house photo stays lined up with the cards placed on it.
 
-- **Image URL**: e.g. `/local/floorplan.png` (a file in `config/www`). **Image per screen size** can set a different image for Laptop, Tablet or Phone.
-- **Colour or gradient**: any CSS value, e.g. `#1c1c1c` or `linear-gradient(#123, #345)`.
+- **Image**: upload an image or pick one from Media with Home Assistant's media picker (the same one the Picture card uses). In YAML a plain URL such as `/local/floorplan.png` (a file in `config/www`) works too. **Image per screen size** can set a different image for Laptop, Tablet or Phone.
+- **Color**: pick a theme color from Home Assistant's color picker, or type any CSS value, e.g. `#1c1c1c` or `linear-gradient(#123, #345)`.
 - **Image size**: Fit canvas width (default), Cover, Contain, Stretch, Tile or Original size. **Image position** and **Image opacity** fine-tune it.
 
 ## Config

@@ -24,8 +24,13 @@ import {
   mdiAspectRatio,
   mdiCellphone,
   mdiCellphoneScreenshot,
+  mdiCheckboxMultipleMarkedOutline,
+  mdiClose,
   mdiContentCopy,
+  mdiContentCut,
   mdiContentDuplicate,
+  mdiContentPaste,
+  mdiDragVertical,
   mdiDelete,
   mdiDistributeHorizontalCenter,
   mdiDistributeVerticalCenter,
@@ -35,10 +40,15 @@ import {
   mdiFormatHorizontalAlignLeft,
   mdiFormatHorizontalAlignRight,
   mdiGroup,
+  mdiImageFilterCenterFocus,
+  mdiKeyboardOutline,
   mdiLaptop,
+  mdiLayersOutline,
   mdiLock,
   mdiLockOpenVariantOutline,
   mdiMagnet,
+  mdiMagnifyMinusOutline,
+  mdiMagnifyPlusOutline,
   mdiMonitor,
   mdiPencil,
   mdiPlus,
@@ -71,27 +81,34 @@ import {
   type ResizeHandle,
 } from './types';
 import {
+  appendCards,
   applyLayoutsToView,
   applyZOrder,
   assignDefaultLayouts,
   backgroundImageFor,
+  cardLabel,
   clearBreakpointLayouts,
   computeArtboardHeight,
   copyDesktopLayoutsFitted,
+  copyLayoutsFrom,
   countSectionCards,
+  cssColor,
   fittedDesktopLayouts,
   effectiveCanvasWidth,
   expandToGroups,
   flattenSectionsToCards,
   groupMembers,
   isBreakpointCustom,
+  isMediaSourceId,
   newGroupId,
+  pasteCardConfigs,
   readFreeSpaceOptions,
   removeCards,
   setCardLayout,
   setFlag,
   setGroup,
   shouldStackPhone,
+  type FreeSpaceClipboard,
   type ZOrderAction,
 } from './uc-freespace-config';
 import {
@@ -111,10 +128,13 @@ import {
   distributeGroup,
   fitLayoutsToWidth,
   fitToScreenScale,
+  layerOrder,
   neighbourGaps,
+  reorderZ,
   resolvePinnedLayout,
   resolvePinnedLayouts,
   snapLayout,
+  snapToEqualGaps,
   snapToGuides,
   stackOrder,
   visibleLayouts,
@@ -143,6 +163,72 @@ function writeSnapPreference(on: boolean): void {
     // Private mode or blocked storage: the toggle still works for this session.
   }
 }
+
+const LAYERS_STORAGE_KEY = 'ultra-card:freespace:layers';
+const CLIPBOARD_STORAGE_KEY = 'ultra-card:freespace:clipboard';
+
+function readFlag(key: string): boolean {
+  try {
+    return window.localStorage?.getItem(key) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+function writeFlag(key: string, on: boolean): void {
+  try {
+    window.localStorage?.setItem(key, on ? 'on' : 'off');
+  } catch {
+    // Blocked storage: the setting still applies for this session.
+  }
+}
+
+/**
+ * FreeSpace clipboard, shared by every FreeSpace view in this browser (kept in
+ * localStorage so cards can be pasted into another view or dashboard).
+ */
+let clipboardCache: FreeSpaceClipboard | null | undefined;
+
+function readClipboard(): FreeSpaceClipboard | null {
+  if (clipboardCache !== undefined) return clipboardCache;
+  let clip: FreeSpaceClipboard | null = null;
+  try {
+    const raw = window.localStorage?.getItem(CLIPBOARD_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && Array.isArray(parsed.cards) && parsed.cards.length) clip = parsed;
+  } catch {
+    // Unreadable clipboard: treat as empty.
+  }
+  clipboardCache = clip;
+  return clip;
+}
+
+if (typeof window !== 'undefined') {
+  // Another tab copied cards: read the clipboard again next time.
+  window.addEventListener('storage', ev => {
+    if (ev.key === CLIPBOARD_STORAGE_KEY) clipboardCache = undefined;
+  });
+}
+
+function writeClipboard(clip: FreeSpaceClipboard): void {
+  clipboardCache = clip;
+  try {
+    window.localStorage?.setItem(CLIPBOARD_STORAGE_KEY, JSON.stringify(clip));
+  } catch {
+    // Too big or blocked: the clipboard still works until the page reloads.
+  }
+}
+
+/** One place for FreeSpace's console warnings (failed saves and lookups). */
+function fsWarn(...args: unknown[]): void {
+  // eslint-disable-next-line no-console
+  console.warn(...args);
+}
+
+/** Zoom steps go up or down by this factor. */
+const ZOOM_STEP = 1.25;
+const ZOOM_MIN = 0.1;
+const ZOOM_MAX = 4;
 
 const BG_SIZE: Record<FreeSpaceBackgroundSize, { size: string; repeat: string }> = {
   fit_width: { size: '100% auto', repeat: 'no-repeat' },
@@ -190,6 +276,34 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   /** Bumped when undo/redo availability changes so the toolbar re-renders. */
   @state() private _historyTick = 0;
   @state() private _scale = 1;
+  /** Edit-mode zoom on top of the fitted scale (1 = fit, this session only). */
+  @state() private _zoom = 1;
+  /** Scale before zoom, so zoom steps can be measured in real size. */
+  private _baseScale = 1;
+  /** "Select several": taps add cards to the selection (for touch screens). */
+  @state() private _multiMode = false;
+  /** Layers panel open (remembered in this browser). */
+  @state() private _layersOpen = readFlag(LAYERS_STORAGE_KEY);
+  /** Card being dragged in the Layers list, and where it would drop. */
+  @state() private _layerDrag: {
+    card: number;
+    pointerId: number;
+    startY: number;
+    rowH: number;
+    from: number;
+    over: number;
+  } | null = null;
+  /** Keyboard shortcuts sheet open. */
+  @state() private _shortcutsOpen = false;
+  /** "Copy layout from" choices shown in the toolbar. */
+  @state() private _copyFromOpen = false;
+  /** Bumped when the FreeSpace clipboard changes (Paste button). */
+  @state() private _clipTick = 0;
+  /** Gap lengths an equal-spacing snap matched while dragging (highlighted). */
+  @state() private _equalGaps: { x?: number; y?: number } = {};
+  /** Media-source background images resolved to URLs. */
+  private _mediaUrls: Map<string, string> = new Map();
+  private _mediaPending: Set<string> = new Set();
   /** Painted artboard width in design px (may fill the viewport like Sections). */
   @state() private _artboardWidth = 1200;
   @state() private _artboardHeight = 800;
@@ -220,6 +334,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     x: number;
     y: number;
     additive: boolean;
+    /** A modifier key was held (a plain click or tap clears the selection). */
+    keys: boolean;
     base: number[];
     pointerId: number;
     moved: boolean;
@@ -486,9 +602,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       color: var(--secondary-text-color);
     }
     .toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 6;
+      position: relative;
       container-type: inline-size;
       display: flex;
       flex-wrap: wrap;
@@ -720,6 +834,207 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       font-size: 12px;
       color: var(--secondary-text-color);
     }
+    :host(:focus) {
+      outline: none;
+    }
+    /* Select several on touch: drag on empty space draws a selection box. */
+    :host([multi-select]) .artboard {
+      touch-action: none;
+    }
+    .gap-line.equal {
+      border-color: var(--primary-color);
+    }
+    .gap-label.equal {
+      background: var(--primary-color);
+      color: var(--text-primary-color, #fff);
+    }
+    .tb-zoom {
+      min-width: 48px;
+      font-variant-numeric: tabular-nums;
+    }
+    .layers {
+      position: absolute;
+      top: 100%;
+      right: 16px;
+      margin-top: 8px;
+      width: min(300px, calc(100vw - 32px));
+      max-height: min(60vh, 520px);
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid var(--divider-color);
+      background: var(--card-background-color, var(--ha-card-background, #1c1c1c));
+      box-shadow: var(--ha-card-box-shadow, 0 2px 8px rgba(0, 0, 0, 0.25));
+      color: var(--primary-text-color);
+      font-size: 13px;
+      z-index: 7;
+    }
+    .layers-head {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 8px 8px 12px;
+      font-weight: 600;
+      background: inherit;
+      border-bottom: 1px solid var(--divider-color);
+      z-index: 1;
+    }
+    .layers-head span {
+      flex: 1;
+    }
+    .layers ol {
+      list-style: none;
+      margin: 0;
+      padding: 4px;
+    }
+    .layer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 40px;
+      padding: 0 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .layer:hover {
+      background: rgba(127, 127, 127, 0.1);
+    }
+    .layer.selected {
+      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.16);
+    }
+    .layer.dragging {
+      opacity: 0.6;
+      outline: 1px dashed var(--primary-color);
+    }
+    .layer.faded .layer-text {
+      opacity: 0.55;
+    }
+    .layer-grip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 32px;
+      color: var(--secondary-text-color);
+      cursor: grab;
+      touch-action: none;
+    }
+    .layer-grip svg,
+    .layer-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    .layer-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+    .layer-name,
+    .layer-type {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .layer-type {
+      font-size: 11px;
+      color: var(--secondary-text-color);
+    }
+    .layer-tag {
+      color: var(--warning-color, #ffa600);
+    }
+    .layer-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--secondary-text-color);
+      cursor: pointer;
+    }
+    .layer-btn:hover {
+      background: rgba(127, 127, 127, 0.14);
+    }
+    .layer-btn.on {
+      color: var(--primary-color);
+    }
+    .layer-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .layer-btn:focus-visible,
+    .layer-grip:focus-visible {
+      outline: 2px solid var(--primary-color);
+    }
+    .shortcuts-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .shortcuts {
+      width: min(560px, 100%);
+      max-height: 85vh;
+      overflow: auto;
+      border-radius: 16px;
+      background: var(--card-background-color, var(--ha-card-background, #1c1c1c));
+      color: var(--primary-text-color);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .shortcuts-head {
+      display: flex;
+      align-items: center;
+      padding: 12px 12px 12px 20px;
+      font-size: 18px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--divider-color);
+    }
+    .shortcuts-head span {
+      flex: 1;
+    }
+    .shortcuts dl {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 8px 16px;
+      margin: 0;
+      padding: 16px 20px 20px;
+      font-size: 14px;
+    }
+    .shortcuts dt {
+      white-space: nowrap;
+    }
+    .shortcuts dd {
+      margin: 0;
+      color: var(--secondary-text-color);
+    }
+    .shortcuts kbd {
+      display: inline-block;
+      min-width: 18px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--divider-color);
+      background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .tb-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+    }
   `;
 
   setConfig(config: unknown): void {
@@ -812,9 +1127,16 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       const editing = !!this.lovelace?.editMode;
       const toggled = editing !== this.hasAttribute('edit');
       this.toggleAttribute('edit', editing);
+      // Focusable while editing, so keyboard shortcuts work after a click on the canvas.
+      if (editing) this.setAttribute('tabindex', '-1');
+      else this.removeAttribute('tabindex');
       if (!editing) {
         this._selected = null;
         this._guides = { vertical: [], horizontal: [] };
+        this._setMultiMode(false);
+        this._shortcutsOpen = false;
+        this._copyFromOpen = false;
+        this._zoom = 1;
       }
       // Edit mode shows the toolbar's breakpoint, live shows the screen's.
       if (toggled) this._rebuildLayouts();
@@ -877,7 +1199,12 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
-    if (changed.has('_options') || changed.has('_layouts') || changed.has('_editBreakpoint')) {
+    if (
+      changed.has('_options') ||
+      changed.has('_layouts') ||
+      changed.has('_editBreakpoint') ||
+      changed.has('_zoom')
+    ) {
       this._updateScale();
     }
   }
@@ -1078,10 +1405,13 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       captureTarget: Element;
     };
     if (!this._editingAllowed()) return;
+    // Keyboard shortcuts need focus inside the view (pointer handling blocks the default focus).
+    if (!this.matches(':focus-within')) this.focus({ preventScroll: true });
+    this._copyFromOpen = false;
     const rect = this._artboardRect();
     if (rect) this._engine.setArtboardOrigin(rect.left, rect.top);
     const pe = detail.pointerEvent;
-    const additive = pe.shiftKey || pe.ctrlKey || pe.metaKey;
+    const additive = pe.shiftKey || pe.ctrlKey || pe.metaKey || this._multiMode;
     const inSelection = this._selection.includes(detail.cardIndex);
     // Modifier clicks toggle on release; pressing an unselected card selects it
     // alone (with the rest of its group).
@@ -1122,6 +1452,9 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       this._measuredH.delete(state.cardIndex);
     }
     const group = state.mode === 'move' ? this._groupOrigins : null;
+    // Axes already lined up with another card keep that position over the grid.
+    let lockX = false;
+    let lockY = false;
     if (state.mode === 'move') {
       // Other selected cards move with this one, so they are not snap targets.
       const others = this._layouts.filter((_, i) => i === state.cardIndex || !group?.has(i));
@@ -1129,12 +1462,26 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       const guides = alignmentGuides(others, self);
       const snapped = snapToGuides(layout, guides);
       layout = snapped.layout;
+      lockX = snapped.activeV.length > 0;
+      lockY = snapped.activeH.length > 0;
       this._guides = { vertical: snapped.activeV, horizontal: snapped.activeH };
+      // Equal spacing: same gap both sides, or a gap used elsewhere.
+      const eq = snapToEqualGaps(
+        layout,
+        others.filter((_, i) => i !== self),
+        { x: lockX, y: lockY }
+      );
+      layout = eq.layout;
+      if (eq.x !== undefined) lockX = true;
+      if (eq.y !== undefined) lockY = true;
+      this._equalGaps = { ...(eq.x !== undefined ? { x: eq.x } : {}), ...(eq.y !== undefined ? { y: eq.y } : {}) };
     } else {
       this._guides = { vertical: [], horizontal: [] };
+      this._equalGaps = {};
     }
     if (this._grid() > 0 && state.mode !== 'rotate') {
-      layout = snapLayout(layout, this._grid());
+      const g = snapLayout(layout, this._grid());
+      layout = { ...g, x: lockX ? layout.x : g.x, y: lockY ? layout.y : g.y };
     }
     if (!group) {
       this._commitLayout(state.cardIndex, layout);
@@ -1156,6 +1503,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   private async _onInteractionEnd(state: InteractionState, cancelled: boolean): Promise<void> {
     this._guides = { vertical: [], horizontal: [] };
     this._gaps = [];
+    this._equalGaps = {};
     const group = this._groupOrigins;
     this._groupOrigins = null;
     if (this._layouts[state.cardIndex]?.locked) return;
@@ -1169,10 +1517,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       await this._persistAllLayouts(this._layouts);
       return;
     }
-    let layout = this._layouts[state.cardIndex] ?? state.current;
-    if (this._grid() > 0 && state.mode !== 'rotate') {
-      layout = snapLayout(layout, this._grid());
-    }
+    // The last move already snapped to the grid (except axes lined up with a card).
+    const layout = this._layouts[state.cardIndex] ?? state.current;
     this._commitLayout(state.cardIndex, layout);
     await this._persistLayout(state.cardIndex, layout);
   }
@@ -1212,7 +1558,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this._marqueeStart = null;
     this._marquee = null;
     // A plain click on empty space clears the selection.
-    if (!s.moved && !s.additive) this._selection = [];
+    if (!s.moved && !s.keys) this._selection = [];
   };
 
   private async _persistLayout(cardIndex: number, layout: FreeSpaceCardLayout): Promise<void> {
@@ -1235,7 +1581,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           this.index,
           cardIndex,
           layout,
-          this._grid(),
+          0,
           breakpoint
         );
         await this.lovelace.saveConfig(next);
@@ -1243,7 +1589,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
         pending = this._pendingSave;
       }
     } catch (err) {
-      console.warn('[FreeSpace] save failed', err);
+      fsWarn('[FreeSpace] save failed', err);
       this._optimistic.delete(this._optKey(cardIndex, breakpoint));
       this._rebuildLayouts();
     } finally {
@@ -1271,7 +1617,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           await this.lovelace.saveConfig(applyLayoutsToView(base, this.index, job.layouts, job.bp));
           job.layouts.forEach((l, i) => this._dropOptimistic(this._optKey(i, job.bp), l));
         } catch (err) {
-          console.warn('[FreeSpace] save failed', err);
+          fsWarn('[FreeSpace] save failed', err);
           job.layouts.forEach((l, i) => this._dropOptimistic(this._optKey(i, job.bp), l));
           this._rebuildLayouts();
         }
@@ -1334,7 +1680,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       await this.lovelace.saveConfig(next);
       this._rebuildLayouts();
     } catch (err) {
-      console.warn('[FreeSpace] breakpoint layout change failed', err);
+      fsWarn('[FreeSpace] breakpoint layout change failed', err);
     }
   }
 
@@ -1352,7 +1698,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       this._optimistic.clear();
       await this.lovelace.saveConfig(removeCards(this.lovelace.config, this.index, indices));
     } catch (err) {
-      console.warn('[FreeSpace] delete failed', err);
+      fsWarn('[FreeSpace] delete failed', err);
     }
   }
 
@@ -1404,6 +1750,156 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     void this._persistAllLayouts(
       this._layouts.map((l, i) => (sel.has(i) ? withPin(l, pin, this._artboardWidth) : l))
     );
+  }
+
+  // ------------------------------------------------------------ view tools
+
+  /** Zoom so the canvas shows at `scale` (1 = true size). */
+  private _zoomTo(scale: number): void {
+    const base = this._baseScale > 0 ? this._baseScale : 1;
+    const target = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, scale));
+    this._zoom = Math.abs(target - base) < 0.001 ? 1 : target / base;
+    this._fillHeightPx = 0;
+  }
+
+  private _zoomBy(factor: number): void {
+    this._zoomTo(this._scale * factor);
+  }
+
+  /** Ctrl/Cmd + wheel (and trackpad pinch) zooms while editing. */
+  private _onViewportWheel = (ev: WheelEvent): void => {
+    if (!ev.ctrlKey && !ev.metaKey) return;
+    if (!this._editMode() || !this._discoverable || this._useStacked() || this._following) return;
+    ev.preventDefault();
+    this._zoomBy(Math.exp(-ev.deltaY * 0.01));
+  };
+
+  private _setMultiMode(on: boolean): void {
+    this._multiMode = on;
+    this._engine.setForceAdditive(on);
+    this.toggleAttribute('multi-select', on);
+  }
+
+  private _toggleLayers(): void {
+    this._layersOpen = !this._layersOpen;
+    writeFlag(LAYERS_STORAGE_KEY, this._layersOpen);
+  }
+
+  /** Breakpoints whose layout can be copied onto the one being edited. */
+  private _copySources(): FreeSpaceBreakpoint[] {
+    const active = this._editBreakpoint;
+    return FREESPACE_BREAKPOINTS.filter(bp => bp !== active && (bp === 'desktop' || this._isCustom(bp)));
+  }
+
+  private async _copyLayoutFrom(from: FreeSpaceBreakpoint): Promise<void> {
+    this._copyFromOpen = false;
+    const to = this._editBreakpoint;
+    if (!this.lovelace?.saveConfig || from === to) return;
+    const fromLabel = this._t(`bp_${from}`, BREAKPOINT_SPECS[from].label);
+    const toLabel = this._t(`bp_${to}`, BREAKPOINT_SPECS[to].label);
+    if (this._isCustom(to)) {
+      const ok = await ucConfirmService.confirm(
+        this._t('copy_from_title', 'Copy the {from} layout to {to}?')
+          .replace('{from}', fromLabel)
+          .replace('{to}', toLabel),
+        this._t(
+          'copy_from_body',
+          'Every card on {to} moves to where {from} has it, shrunk to fit if {from} is wider. Undo brings your {to} layout back.'
+        )
+          .replace(/\{from\}/g, fromLabel)
+          .replace(/\{to\}/g, toLabel),
+        { confirmText: this._t('copy_from_confirm', 'Copy layout') }
+      );
+      if (!ok) return;
+    }
+    try {
+      this._selection = [];
+      this._optimistic.clear();
+      await this.lovelace.saveConfig(copyLayoutsFrom(this.lovelace.config, this.index, from, to));
+      this._rebuildLayouts();
+    } catch (err) {
+      fsWarn('[FreeSpace] copy layout failed', err);
+    }
+  }
+
+  /** Select a card from the Layers list (Shift/Ctrl/Cmd or Select several add to it). */
+  private _selectFromLayers(cardIndex: number, ev: MouseEvent): void {
+    const additive = ev.shiftKey || ev.ctrlKey || ev.metaKey || this._multiMode;
+    if (additive) {
+      this._selection = this._selection.includes(cardIndex)
+        ? this._selection.filter(i => i !== cardIndex)
+        : [...this._selection, cardIndex];
+    } else {
+      this._selection = groupMembers(this._layouts, cardIndex);
+    }
+    const item = [...(this.renderRoot?.querySelectorAll(FREESPACE_ITEM_TAG) ?? [])].find(
+      el => (el as unknown as { cardIndex: number }).cardIndex === cardIndex
+    ) as HTMLElement | undefined;
+    item?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }
+
+  /** True when no part of the card is on the canvas (it cannot be clicked). */
+  private _offCanvas(l: FreeSpaceCardLayout): boolean {
+    return l.x + l.w <= 0 || l.x >= this._artboardWidth || l.y >= this._artboardHeight;
+  }
+
+  /** Move a card that sits off the canvas back onto it. */
+  private _bringIntoView(cardIndex: number): void {
+    const l = this._layouts[cardIndex];
+    if (!l || !this._editingAllowed()) return;
+    const x = Math.min(Math.max(0, l.x), Math.max(0, this._artboardWidth - l.w));
+    void this._updateCardLayout(cardIndex, clampLayout({ ...l, x }));
+  }
+
+  private _onLayerGripDown(ev: PointerEvent, cardIndex: number, pos: number): void {
+    if (!this._editingAllowed() || ev.button !== 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const row = (ev.currentTarget as HTMLElement).closest('.layer') as HTMLElement | null;
+    try {
+      (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
+    } catch {
+      // ignore
+    }
+    this._layerDrag = {
+      card: cardIndex,
+      pointerId: ev.pointerId,
+      startY: ev.clientY,
+      rowH: row?.getBoundingClientRect().height || 40,
+      from: pos,
+      over: pos,
+    };
+  }
+
+  private _onLayerGripMove(ev: PointerEvent): void {
+    const d = this._layerDrag;
+    if (!d || ev.pointerId !== d.pointerId) return;
+    const count = this._layouts.length;
+    const over = Math.min(count - 1, Math.max(0, d.from + Math.round((ev.clientY - d.startY) / d.rowH)));
+    if (over !== d.over) this._layerDrag = { ...d, over };
+  }
+
+  private _onLayerGripUp(ev: PointerEvent): void {
+    const d = this._layerDrag;
+    if (!d || ev.pointerId !== d.pointerId) return;
+    this._layerDrag = null;
+    if (ev.type === 'pointercancel' || d.over === d.from) return;
+    const order = layerOrder(this._layouts).filter(i => i !== d.card);
+    order.splice(d.over, 0, d.card);
+    void this._persistAllLayouts(reorderZ(this._layouts, order));
+  }
+
+  /** Move a card one step up or down the Layers list (keyboard on the grip). */
+  private _onLayerGripKey(ev: KeyboardEvent, cardIndex: number, pos: number): void {
+    if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (!this._editingAllowed()) return;
+    const order = layerOrder(this._layouts).filter(i => i !== cardIndex);
+    const to = Math.min(order.length, Math.max(0, pos + (ev.key === 'ArrowUp' ? -1 : 1)));
+    if (to === pos) return;
+    order.splice(to, 0, cardIndex);
+    void this._persistAllLayouts(reorderZ(this._layouts, order));
   }
 
   private _editCard(cardIndex: number): void {
@@ -1458,6 +1954,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     }
     if (this._useStacked()) {
       this._scale = 1;
+      this._baseScale = 1;
+      viewport.style.overflowX = '';
       this._artboardWidth = width;
       this._artboardOffsetX = 0;
       this._devicePreview = false;
@@ -1549,6 +2047,15 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       this._scale = 1;
       this._artboardOffsetX = 0;
     }
+    this._baseScale = this._scale;
+    viewport.style.overflowX = '';
+    if (this._editMode() && !this._following && this._zoom !== 1) {
+      this._scale = this._baseScale * this._zoom;
+      const scaledW = this._artboardWidth * this._scale;
+      this._artboardOffsetX = Math.max(0, Math.round((width - scaledW) / 2));
+      // Zoomed past the window: scroll sideways inside the view.
+      if (scaledW > width + 1) viewport.style.overflowX = 'auto';
+    }
     if (!this._following) {
       this._frameLeft = this._artboardOffsetX;
       this._frameWidth = Math.round(this._artboardWidth * this._scale);
@@ -1560,8 +2067,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     }
 
     if (fitScreen) {
-      this._artboardHeight = Math.max(Math.ceil(screenHeightPx / this._scale), 1);
-      viewport.style.height = `${screenHeightPx}px`;
+      this._artboardHeight = Math.max(Math.ceil(screenHeightPx / this._baseScale), 1);
+      viewport.style.height = `${Math.round(this._artboardHeight * this._scale)}px`;
       viewport.style.minHeight = '';
       return;
     }
@@ -1588,15 +2095,23 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     );
     if (onItem) return;
     const p = this._artboardPoint(ev.clientX, ev.clientY);
-    if (!this._editingAllowed() || ev.pointerType === 'touch' || ev.button !== 0 || !p) {
+    if (
+      !this._editingAllowed() ||
+      (ev.pointerType === 'touch' && !this._multiMode) ||
+      ev.button !== 0 ||
+      !p
+    ) {
       this._selected = null;
       return;
     }
     ev.preventDefault();
+    this.focus({ preventScroll: true });
+    this._copyFromOpen = false;
     this._marqueeStart = {
       x: p.x,
       y: p.y,
-      additive: ev.shiftKey || ev.ctrlKey || ev.metaKey,
+      additive: ev.shiftKey || ev.ctrlKey || ev.metaKey || this._multiMode,
+      keys: ev.shiftKey || ev.ctrlKey || ev.metaKey,
       base: [...this._selection],
       pointerId: ev.pointerId,
       moved: false,
@@ -1613,45 +2128,102 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this._editCard(cardIndex);
   };
 
+  /** The selection when `cardIndex` is part of it, else just that card. */
+  private _targets(cardIndex: number): number[] {
+    return this._selection.includes(cardIndex) ? [...this._selection] : groupMembers(this._layouts, cardIndex);
+  }
+
   private _onFsDuplicate = (ev: Event): void => {
     const { cardIndex } = (ev as CustomEvent).detail;
-    this.dispatchEvent(
-      new CustomEvent('ll-duplicate-card', {
-        detail: { path: [this.index, cardIndex] },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    void this._duplicate(this._targets(cardIndex));
   };
 
   private _onFsCopy = (ev: Event): void => {
     const { cardIndex } = (ev as CustomEvent).detail;
-    this.dispatchEvent(
-      new CustomEvent('ll-copy-card', {
-        detail: { path: [this.index, cardIndex] },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this._copy(this._targets(cardIndex));
   };
 
   private _onFsCut = (ev: Event): void => {
     const { cardIndex } = (ev as CustomEvent).detail;
-    this.dispatchEvent(
-      new CustomEvent('ll-copy-card', {
-        detail: { path: [this.index, cardIndex] },
-        bubbles: true,
-        composed: true,
-      })
-    );
-    this.dispatchEvent(
-      new CustomEvent('ll-delete-card', {
-        detail: { path: [this.index, cardIndex], silent: true },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    void this._cut(this._targets(cardIndex));
   };
+
+  /** Clipboard entries for the cards at `indices`, as they sit on screen now. */
+  private _clipFor(indices: number[]): FreeSpaceClipboard {
+    const cards = this._viewConfig().cards;
+    const list = Array.isArray(cards) ? cards : [];
+    return {
+      cards: [...new Set(indices)]
+        .sort((a, b) => a - b)
+        .flatMap(i => {
+          const layout = this._layouts[i];
+          if (!list[i] || !layout) return [];
+          return [
+            {
+              config: JSON.parse(JSON.stringify(list[i])) as Record<string, unknown>,
+              layout: { ...layout },
+            },
+          ];
+        }),
+    };
+  }
+
+  /** Copy cards to the FreeSpace clipboard (and one card to Home Assistant's too). */
+  private _copy(indices: number[]): void {
+    const clip = this._clipFor(indices);
+    if (!clip.cards.length) return;
+    writeClipboard(clip);
+    this._clipTick++;
+    // Home Assistant's own clipboard keeps working for its Add card → Paste.
+    if (indices.length === 1) {
+      this.dispatchEvent(
+        new CustomEvent('ll-copy-card', {
+          detail: { path: [this.index, indices[0]] },
+          bubbles: true,
+          composed: true,
+        })
+      );
+    }
+  }
+
+  private async _cut(indices: number[]): Promise<void> {
+    if (!indices.length || !this.lovelace?.saveConfig || !this._editingAllowed()) return;
+    this._copy(indices);
+    try {
+      this._selection = [];
+      this._optimistic.clear();
+      await this.lovelace.saveConfig(removeCards(this.lovelace.config, this.index, indices));
+    } catch (err) {
+      fsWarn('[FreeSpace] cut failed', err);
+    }
+  }
+
+  /** Add the clipboard's cards to this view and select them. */
+  private async _pasteClip(clip: FreeSpaceClipboard | null): Promise<void> {
+    if (!clip?.cards.length || !this.lovelace?.saveConfig || !this._editingAllowed()) return;
+    const config = this._breakpointBase(this.lovelace.config, this._activeBreakpoint());
+    const view = config?.views?.[this.index] ?? {};
+    const cards = Array.isArray(view.cards) ? view.cards : [];
+    const added = pasteCardConfigs(clip, cards, this._activeBreakpoint(), this._layouts);
+    if (!added.length) return;
+    const first = cards.length;
+    try {
+      this._optimistic.clear();
+      await this.lovelace.saveConfig(appendCards(config, this.index, added));
+      this._selection = added.map((_, i) => first + i);
+    } catch (err) {
+      fsWarn('[FreeSpace] paste failed', err);
+    }
+  }
+
+  private async _paste(): Promise<void> {
+    await this._pasteClip(readClipboard());
+  }
+
+  /** Copies of the cards right next to the originals, without touching the clipboard. */
+  private async _duplicate(indices: number[]): Promise<void> {
+    await this._pasteClip(this._clipFor(indices));
+  }
 
   private _onFsDelete = (ev: Event): void => {
     const { cardIndex } = (ev as CustomEvent).detail;
@@ -1759,7 +2331,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       this._optimistic.clear();
       this.setConfig(flattened);
     } catch (err) {
-      console.warn('[FreeSpace] import sections failed', err);
+      fsWarn('[FreeSpace] import sections failed', err);
     }
   }
 
@@ -1768,23 +2340,62 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     // ev.target is retargeted to this host for events from our shadow DOM
     // (toolbar inputs), so check the real origin.
     const target = ev.composedPath()[0] as HTMLElement | undefined;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-
-    // Undo / redo work on every breakpoint, including ones that use Desktop.
+    if (
+      target &&
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+    ) {
+      return;
+    }
+    const mod = ev.metaKey || ev.ctrlKey;
     const key = ev.key.toLowerCase();
-    if ((ev.metaKey || ev.ctrlKey) && (key === 'z' || key === 'y')) {
+
+    if (ev.key === 'Escape' && (this._shortcutsOpen || this._copyFromOpen)) {
+      ev.preventDefault();
+      this._shortcutsOpen = false;
+      this._copyFromOpen = false;
+      return;
+    }
+    if (ev.key === '?' && !mod) {
+      ev.preventDefault();
+      this._shortcutsOpen = !this._shortcutsOpen;
+      return;
+    }
+    // Undo / redo work on every breakpoint, including ones that use Desktop.
+    if (mod && (key === 'z' || key === 'y')) {
       ev.preventDefault();
       void this._undoRedo(key === 'y' || ev.shiftKey ? 'redo' : 'undo');
       return;
     }
+    // Zoom: Ctrl/Cmd + plus / minus, 0 fits the window, 1 is true size.
+    if (mod && !ev.altKey && (key === '=' || key === '+' || key === '-' || key === '0' || key === '1')) {
+      if (this._useStacked()) return;
+      ev.preventDefault();
+      if (key === '0') this._zoom = 1;
+      else if (key === '1') this._zoomTo(1);
+      else this._zoomBy(key === '-' ? 1 / ZOOM_STEP : ZOOM_STEP);
+      return;
+    }
     if (!this._editingAllowed()) return;
 
-    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'a') {
+    if (mod && key === 'a') {
       ev.preventDefault();
       this._selection = this._layouts.map((_, i) => i);
       return;
     }
+    if (mod && key === 'v') {
+      ev.preventDefault();
+      void this._paste();
+      return;
+    }
     if (this._selected === null) return;
+    if (mod && (key === 'c' || key === 'x' || key === 'd')) {
+      ev.preventDefault();
+      const sel = [...this._selection];
+      if (key === 'c') this._copy(sel);
+      else if (key === 'x') void this._cut(sel);
+      else void this._duplicate(sel);
+      return;
+    }
 
     const idx = this._selected;
     const layout = this._layouts[idx];
@@ -1993,7 +2604,14 @@ export class UltraFreeSpaceViewImpl extends LitElement {
         ${this._tbButton({
           icon: mdiContentDuplicate,
           label: this._t('tb_duplicate', 'Duplicate'),
-          onClick: () => this._onFsDuplicate(new CustomEvent('fs-duplicate-card', { detail: { cardIndex: idx } })),
+          title: this._t('tb_duplicate_hint', 'Duplicate (Ctrl+D)'),
+          onClick: () => void this._duplicate(this._targets(idx)),
+        })}
+        ${this._tbButton({
+          icon: mdiContentCopy,
+          label: this._t('tb_copy', 'Copy'),
+          title: this._t('tb_copy_hint', 'Copy (Ctrl+C). Paste with Ctrl+V, also in another FreeSpace view.'),
+          onClick: () => this._copy(this._targets(idx)),
         })}
         ${this._tbButton({
           icon: mdiDelete,
@@ -2062,7 +2680,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       right: { icon: mdiFormatHorizontalAlignRight, label: this._t('tb_pin_right', 'Pin right') },
       stretch: {
         icon: mdiArrowExpandHorizontal,
-        label: this._t('tb_pin_stretch', 'Pin left & right (stretch)'),
+        label: this._t('tb_pin_stretch', 'Stretch with the screen'),
       },
     };
   }
@@ -2160,6 +2778,18 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       <div class="tb-group">
         ${this._resetDesktopButton()}
         ${this._tbButton({
+          icon: mdiContentDuplicate,
+          label: this._t('tb_duplicate', 'Duplicate'),
+          title: this._t('tb_duplicate_hint', 'Duplicate (Ctrl+D)'),
+          onClick: () => void this._duplicate([...this._selection]),
+        })}
+        ${this._tbButton({
+          icon: mdiContentCopy,
+          label: this._t('tb_copy', 'Copy'),
+          title: this._t('tb_copy_hint', 'Copy (Ctrl+C). Paste with Ctrl+V, also in another FreeSpace view.'),
+          onClick: () => this._copy([...this._selection]),
+        })}
+        ${this._tbButton({
           icon: mdiDelete,
           label: this._t('tb_delete', 'Delete'),
           danger: true,
@@ -2189,6 +2819,106 @@ export class UltraFreeSpaceViewImpl extends LitElement {
         })}
       </div>
       <span class="tb-sep"></span>
+      ${this._viewTools()}
+    `;
+  }
+
+  /** Select several, Layers, zoom and the shortcuts sheet: always in the toolbar. */
+  private _viewTools() {
+    const canZoom = !this._useStacked() && !this._following;
+    return html`
+      <div class="tb-group" aria-label=${this._t('tb_view_tools', 'View')}>
+        ${this._editingAllowed()
+          ? this._tbButton({
+              icon: mdiCheckboxMultipleMarkedOutline,
+              label: this._t('tb_multi_select', 'Select several'),
+              title: this._t(
+                'tb_multi_select_hint',
+                'Select several: tap cards to add or remove them, or drag on empty space to draw a box. Handy on touch screens.'
+              ),
+              active: this._multiMode,
+              onClick: () => this._setMultiMode(!this._multiMode),
+            })
+          : nothing}
+        ${this._tbButton({
+          icon: mdiLayersOutline,
+          label: this._t('tb_layers', 'Layers'),
+          title: this._t('tb_layers_hint', 'Layers: every card in stacking order'),
+          active: this._layersOpen,
+          onClick: () => this._toggleLayers(),
+        })}
+        ${canZoom
+          ? html`
+              ${this._tbButton({
+                icon: mdiMagnifyMinusOutline,
+                label: this._t('tb_zoom_out', 'Zoom out'),
+                title: this._t('tb_zoom_out_hint', 'Zoom out (Ctrl+-)'),
+                disabled: this._scale <= ZOOM_MIN + 0.001,
+                onClick: () => this._zoomBy(1 / ZOOM_STEP),
+              })}
+              <button
+                type="button"
+                class="tb-btn tb-zoom ${this._zoom !== 1 ? 'active' : ''}"
+                title=${this._t('tb_zoom_fit_hint', 'Fit to the window (Ctrl+0). Ctrl+1 shows true size.')}
+                aria-label=${this._t('tb_zoom_fit', 'Fit to window')}
+                @click=${() => (this._zoom = 1)}
+              >
+                ${Math.round(this._scale * 100)}%
+              </button>
+              ${this._tbButton({
+                icon: mdiMagnifyPlusOutline,
+                label: this._t('tb_zoom_in', 'Zoom in'),
+                title: this._t('tb_zoom_in_hint', 'Zoom in (Ctrl++). Ctrl + scroll or pinch also zooms.'),
+                disabled: this._scale >= ZOOM_MAX - 0.001,
+                onClick: () => this._zoomBy(ZOOM_STEP),
+              })}
+            `
+          : nothing}
+        ${this._tbButton({
+          icon: mdiKeyboardOutline,
+          label: this._t('tb_shortcuts', 'Keyboard shortcuts'),
+          title: this._t('tb_shortcuts_hint', 'Keyboard shortcuts (?)'),
+          active: this._shortcutsOpen,
+          onClick: () => (this._shortcutsOpen = !this._shortcutsOpen),
+        })}
+      </div>
+      <span class="tb-sep"></span>
+    `;
+  }
+
+  /** "Copy layout from": a button that opens one chip per other screen size. */
+  private _copyFromTools() {
+    const sources = this._copySources();
+    if (!sources.length || !this._discoverable || !this.lovelace?.saveConfig) return nothing;
+    const toLabel = this._t(`bp_${this._editBreakpoint}`, BREAKPOINT_SPECS[this._editBreakpoint].label);
+    return html`
+      <span class="tb-sep"></span>
+      <div class="tb-group" aria-label=${this._t('copy_from', 'Copy layout from')}>
+        ${this._tbButton({
+          icon: mdiContentCopy,
+          label: this._t('copy_from', 'Copy layout from'),
+          title: this._t('copy_from_hint', 'Give {bp} the same layout as another screen size').replace(
+            '{bp}',
+            toLabel
+          ),
+          active: this._copyFromOpen,
+          showLabel: !this._copyFromOpen,
+          onClick: () => (this._copyFromOpen = !this._copyFromOpen),
+        })}
+        ${this._copyFromOpen
+          ? sources.map(bp =>
+              this._tbButton({
+                icon: BP_ICONS[bp],
+                label: this._t(`bp_${bp}`, BREAKPOINT_SPECS[bp].label),
+                title: this._t('copy_from_choice', 'Copy the {from} layout to {to}')
+                  .replace('{from}', this._t(`bp_${bp}`, BREAKPOINT_SPECS[bp].label))
+                  .replace('{to}', toLabel),
+                showLabel: true,
+                onClick: () => void this._copyLayoutFrom(bp),
+              })
+            )
+          : nothing}
+      </div>
     `;
   }
 
@@ -2202,6 +2932,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     const custom = this._isCustom(active);
 
     return html`
+      <div class="tb-wrap">
       <div class="toolbar" role="toolbar" aria-label=${this._t('toolbar', 'FreeSpace tools')}>
         ${this._historyButtons()}
         <div class="tb-group" role="radiogroup" aria-label=${this._t('breakpoints', 'Breakpoints')}>
@@ -2247,6 +2978,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
               </div>
             `
           : nothing}
+        ${this._copyFromTools()}
         ${multi
           ? this._renderMultiTools()
           : idx !== null && selectedLayout
@@ -2274,15 +3006,201 @@ export class UltraFreeSpaceViewImpl extends LitElement {
                       onClick: () => this._addCard(),
                     })
                   : nothing}
+                ${this._editingAllowed() && (void this._clipTick, readClipboard())
+                  ? this._tbButton({
+                      icon: mdiContentPaste,
+                      label: this._t('tb_paste', 'Paste'),
+                      title: this._t('tb_paste_hint', 'Paste the copied cards (Ctrl+V)'),
+                      showLabel: true,
+                      onClick: () => void this._paste(),
+                    })
+                  : nothing}
               </div>
               ${editing
                 ? html`<span class="tb-meta">
-                    ${this._t('tb_multi_hint', 'Shift-click or drag on empty space to select several')}
+                    ${this._multiMode
+                      ? this._t('tb_multi_mode_hint', 'Tap cards to add them, or drag on empty space')
+                      : this._t('tb_multi_hint', 'Shift-click or drag on empty space to select several')}
                   </span>`
                 : nothing}
             `}
       </div>
+      ${this._layersOpen ? this._renderLayers() : nothing}
+      </div>
     `;
+  }
+
+  /** Layers panel: every card from the top layer down, with hide and lock. */
+  private _renderLayers() {
+    const editing = this._editingAllowed();
+    const view = this._viewConfig();
+    const configs = Array.isArray(view.cards) ? view.cards : [];
+    let order = layerOrder(this._layouts);
+    const drag = this._layerDrag;
+    if (drag) {
+      order = order.filter(i => i !== drag.card);
+      order.splice(drag.over, 0, drag.card);
+    }
+    const bp = BREAKPOINT_SPECS[this._activeBreakpoint()].label;
+    return html`
+      <div class="layers" role="region" aria-label=${this._t('tb_layers', 'Layers')}>
+        <div class="layers-head">
+          <span>${this._t('tb_layers', 'Layers')}</span>
+          <button
+            type="button"
+            class="layer-btn"
+            aria-label=${this._t('close', 'Close')}
+            title=${this._t('close', 'Close')}
+            @click=${() => this._toggleLayers()}
+          >
+            ${this._icon(mdiClose)}
+          </button>
+        </div>
+        ${order.length
+          ? html`<ol>
+              ${order.map((i, pos) => {
+                const l = this._layouts[i];
+                if (!l) return nothing;
+                const label = cardLabel(configs[i], this.hass?.states);
+                const off = this._offCanvas(l);
+                const tags = [
+                  l.hidden ? this._t('badge_hidden', 'Hidden') : '',
+                  off ? this._t('layer_off_canvas', 'Off canvas') : '',
+                  l.group ? this._t('layer_grouped', 'Grouped') : '',
+                ].filter(Boolean);
+                return html`<li
+                  class="layer ${this._selection.includes(i) ? 'selected' : ''} ${drag?.card === i
+                    ? 'dragging'
+                    : ''} ${l.hidden ? 'faded' : ''}"
+                  @click=${(e: MouseEvent) => this._selectFromLayers(i, e)}
+                  @dblclick=${() => editing && this._editCard(i)}
+                >
+                  ${editing
+                    ? html`<span
+                        class="layer-grip"
+                        role="button"
+                        tabindex="0"
+                        aria-label=${this._t('layer_move', 'Drag to change the layer order (or use the arrow keys)')}
+                        title=${this._t('layer_move', 'Drag to change the layer order (or use the arrow keys)')}
+                        @pointerdown=${(e: PointerEvent) => this._onLayerGripDown(e, i, pos)}
+                        @pointermove=${(e: PointerEvent) => this._onLayerGripMove(e)}
+                        @pointerup=${(e: PointerEvent) => this._onLayerGripUp(e)}
+                        @pointercancel=${(e: PointerEvent) => this._onLayerGripUp(e)}
+                        @keydown=${(e: KeyboardEvent) => this._onLayerGripKey(e, i, pos)}
+                        @click=${(e: Event) => e.stopPropagation()}
+                        >${this._icon(mdiDragVertical)}</span
+                      >`
+                    : nothing}
+                  <span class="layer-text">
+                    <span class="layer-name">${label.name}</span>
+                    <span class="layer-type"
+                      >${label.type}${tags.length
+                        ? html`${label.type ? ' · ' : ''}<span class="layer-tag">${tags.join(' · ')}</span>`
+                        : nothing}</span
+                    >
+                  </span>
+                  ${off && editing
+                    ? html`<button
+                        type="button"
+                        class="layer-btn"
+                        title=${this._t('layer_bring_back', 'Move onto the canvas')}
+                        aria-label=${this._t('layer_bring_back', 'Move onto the canvas')}
+                        @click=${(e: Event) => {
+                          e.stopPropagation();
+                          this._bringIntoView(i);
+                        }}
+                      >
+                        ${this._icon(mdiImageFilterCenterFocus)}
+                      </button>`
+                    : nothing}
+                  <button
+                    type="button"
+                    class="layer-btn ${l.hidden ? 'on' : ''}"
+                    ?disabled=${!editing}
+                    aria-pressed=${l.hidden ? 'true' : 'false'}
+                    title=${l.hidden
+                      ? this._t('tb_show_here', 'Show on {bp}').replace('{bp}', bp)
+                      : this._t('tb_hide_here', 'Hide on {bp}').replace('{bp}', bp)}
+                    aria-label=${l.hidden
+                      ? this._t('tb_show_here', 'Show on {bp}').replace('{bp}', bp)
+                      : this._t('tb_hide_here', 'Hide on {bp}').replace('{bp}', bp)}
+                    @click=${(e: Event) => {
+                      e.stopPropagation();
+                      this._toggleFlag([i], 'hidden');
+                    }}
+                  >
+                    ${this._icon(l.hidden ? mdiEyeOffOutline : mdiEyeOutline)}
+                  </button>
+                  <button
+                    type="button"
+                    class="layer-btn ${l.locked ? 'on' : ''}"
+                    ?disabled=${!editing}
+                    aria-pressed=${l.locked ? 'true' : 'false'}
+                    title=${l.locked ? this._t('tb_unlock', 'Unlock') : this._t('tb_lock', 'Lock')}
+                    aria-label=${l.locked ? this._t('tb_unlock', 'Unlock') : this._t('tb_lock', 'Lock')}
+                    @click=${(e: Event) => {
+                      e.stopPropagation();
+                      this._toggleFlag([i], 'locked');
+                    }}
+                  >
+                    ${this._icon(l.locked ? mdiLock : mdiLockOpenVariantOutline)}
+                  </button>
+                </li>`;
+              })}
+            </ol>`
+          : html`<p class="hint">${this._t('empty', 'Add a card to start building.')}</p>`}
+      </div>
+    `;
+  }
+
+  /** Keyboard shortcuts sheet (? key or the toolbar button). */
+  private _renderShortcuts() {
+    if (!this._shortcutsOpen || !this._editMode()) return nothing;
+    const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const mod = mac ? '⌘' : 'Ctrl';
+    const k = (...keys: string[]) => keys.map((key, n) => html`${n ? ' + ' : ''}<kbd>${key}</kbd>`);
+    const rows: Array<[unknown, string]> = [
+      [k(mod, 'Z'), this._t('sc_undo', 'Undo')],
+      [html`${k(mod, 'Shift', 'Z')} / ${k(mod, 'Y')}`, this._t('sc_redo', 'Redo')],
+      [k(mod, 'C'), this._t('sc_copy', 'Copy the selected cards')],
+      [k(mod, 'X'), this._t('sc_cut', 'Cut the selected cards')],
+      [k(mod, 'V'), this._t('sc_paste', 'Paste (also works in another FreeSpace view)')],
+      [k(mod, 'D'), this._t('sc_duplicate', 'Duplicate the selected cards')],
+      [k(mod, 'A'), this._t('sc_select_all', 'Select every card')],
+      [k('Shift'), this._t('sc_shift_click', 'Hold while clicking to add or remove a card')],
+      [k('Delete'), this._t('sc_delete', 'Delete the selected cards')],
+      [html`${k('←')} ${k('↑')} ${k('→')} ${k('↓')}`, this._t('sc_nudge', 'Nudge 1px (hold Shift for 10px)')],
+      [html`${k('[')} / ${k(']')}`, this._t('sc_layer', 'Send backward / bring forward')],
+      [k('Enter'), this._t('sc_edit', 'Edit the selected card')],
+      [k('Esc'), this._t('sc_escape', 'Deselect')],
+      [html`${k(mod, '+')} / ${k(mod, '-')}`, this._t('sc_zoom', 'Zoom in / out (or Ctrl + scroll)')],
+      [k(mod, '0'), this._t('sc_zoom_fit', 'Fit to the window')],
+      [k(mod, '1'), this._t('sc_zoom_100', 'True size (100%)')],
+      [k('?'), this._t('sc_help', 'Show this list')],
+    ];
+    return html`<div
+      class="shortcuts-backdrop"
+      @click=${(e: Event) => {
+        if (e.target === e.currentTarget) this._shortcutsOpen = false;
+      }}
+    >
+      <div class="shortcuts" role="dialog" aria-modal="true" aria-label=${this._t('tb_shortcuts', 'Keyboard shortcuts')}>
+        <div class="shortcuts-head">
+          <span>${this._t('tb_shortcuts', 'Keyboard shortcuts')}</span>
+          <button
+            type="button"
+            class="layer-btn"
+            aria-label=${this._t('close', 'Close')}
+            @click=${() => (this._shortcutsOpen = false)}
+          >
+            ${this._icon(mdiClose)}
+          </button>
+        </div>
+        <dl>
+          ${rows.map(([keys, what]) => html`<dt>${keys}</dt><dd>${what}</dd>`)}
+        </dl>
+      </div>
+    </div>`;
   }
 
   /** Dashed lines from the selected card to the edge(s) it is pinned to. */
@@ -2305,20 +3223,46 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     ></div>`;
   }
 
+  /**
+   * URL for a background image setting. Images picked or uploaded through Home
+   * Assistant's media picker are `media-source://` ids and are resolved once.
+   */
+  private _backgroundUrl(image: string | undefined): string | undefined {
+    if (!image || !isMediaSourceId(image)) return image;
+    const known = this._mediaUrls.get(image);
+    if (known) return known;
+    if (!this._mediaPending.has(image) && this.hass?.callWS) {
+      this._mediaPending.add(image);
+      this.hass
+        .callWS({ type: 'media_source/resolve_media', media_content_id: image })
+        .then((res: { url?: string }) => {
+          if (res?.url) {
+            const url = this.hass?.hassUrl ? this.hass.hassUrl(res.url) : res.url;
+            this._mediaUrls.set(image, url);
+            this.requestUpdate();
+          }
+        })
+        .catch((err: unknown) => fsWarn('[FreeSpace] background image not found', image, err))
+        .finally(() => this._mediaPending.delete(image));
+    }
+    return undefined;
+  }
+
   /** Canvas background (`freespace.background`), drawn behind every card. */
   private _renderBackground() {
     const bg = this._options.background;
     if (!bg) return nothing;
     const bp = this._following ? 'desktop' : this._activeBreakpoint();
-    const image = backgroundImageFor(bg, bp);
+    const image = this._backgroundUrl(backgroundImageFor(bg, bp));
+    const color = cssColor(bg.color);
     // Following breakpoints draw Desktop coordinates, so use the Desktop canvas.
     const width = `${this._following ? effectiveCanvasWidth(this._options, 'desktop') : this._artboardWidth}px`;
     const size = BG_SIZE[bg.size];
     // Quotes and line breaks cannot break out of url("…").
     const safe = image?.replace(/["\\\n\r]/g, c => encodeURIComponent(c));
     return html`
-      ${bg.color
-        ? html`<div class="canvas-bg" style=${styleMap({ width, background: bg.color })}></div>`
+      ${color
+        ? html`<div class="canvas-bg" style=${styleMap({ width, background: color })}></div>`
         : nothing}
       ${safe
         ? html`<div
@@ -2342,16 +3286,18 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     const font = `${Math.round(11 / (this._scale || 1))}px`;
     return this._gaps.map(g => {
       const mid = (g.from + g.to) / 2;
+      const matched = this._equalGaps[g.axis];
+      const eq = matched !== undefined && Math.abs(g.to - g.from - matched) < 1 ? 'equal' : '';
       const label = html`<div
-        class="gap-label"
+        class="gap-label ${eq}"
         style="left:${g.axis === 'x' ? mid : g.at}px;top:${g.axis === 'x' ? g.at : mid}px;font-size:${font}"
       >
         ${Math.round(g.to - g.from)}
       </div>`;
       return g.axis === 'x'
-        ? html`<div class="gap-line x" style="left:${g.from}px;top:${g.at}px;width:${g.to - g.from}px"></div>
+        ? html`<div class="gap-line x ${eq}" style="left:${g.from}px;top:${g.at}px;width:${g.to - g.from}px"></div>
             ${label}`
-        : html`<div class="gap-line y" style="left:${g.at}px;top:${g.from}px;height:${g.to - g.from}px"></div>
+        : html`<div class="gap-line y ${eq}" style="left:${g.at}px;top:${g.from}px;height:${g.to - g.from}px"></div>
             ${label}`;
     });
   }
@@ -2485,7 +3431,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           `
         : nothing}
 
-      <div class="viewport">
+      <div class="viewport" @wheel=${this._onViewportWheel}>
         ${editMode && this._showWidthBounds
           ? html`
               <div
@@ -2568,6 +3514,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
             </button>
           `
         : nothing}
+      ${this._renderShortcuts()}
     `;
   }
 }

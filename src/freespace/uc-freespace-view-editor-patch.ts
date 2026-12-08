@@ -49,7 +49,7 @@ function backgroundLabel(name: string): string | undefined {
     case 'background':
       return t('editor_background', 'Canvas background');
     case 'image':
-      return t('editor_bg_image', 'Image URL');
+      return t('editor_bg_image', 'Image');
     case 'images':
       return t('editor_bg_images', 'Image per screen size (optional)');
     case 'laptop':
@@ -57,7 +57,7 @@ function backgroundLabel(name: string): string | undefined {
     case 'phone':
       return bpLabel(name);
     case 'color':
-      return t('editor_bg_color', 'Color or gradient');
+      return t('editor_bg_color', 'Color');
     case 'size':
       return t('editor_bg_size', 'Image size');
     case 'position':
@@ -77,11 +77,17 @@ function backgroundHelper(name: string): string | undefined {
         'Drawn behind the cards and moves and scales with them, for floorplans or photos. For a wallpaper behind the whole view, use the view’s own Background setting.'
       );
     case 'image':
-      return t('editor_bg_image_help', 'For example /local/floorplan.png (a file in your config/www folder).');
+      return t(
+        'editor_bg_image_help',
+        'Upload an image or pick one from Media. A URL set in YAML, like /local/floorplan.png, keeps working.'
+      );
     case 'images':
       return t('editor_bg_images_help', 'Screen sizes left empty use the image above.');
     case 'color':
-      return t('editor_bg_color_help', 'Any CSS color or gradient, e.g. #1c1c1c or linear-gradient(#123, #345).');
+      return t(
+        'editor_bg_color_help',
+        'Pick a theme color, or type any CSS color or gradient, e.g. #1c1c1c or linear-gradient(#123, #345).'
+      );
     default:
       return undefined;
   }
@@ -159,6 +165,31 @@ function helper(name: string): string | undefined {
 }
 
 let installed = false;
+
+type Obj = Record<string, unknown>;
+
+function isObj(v: unknown): v is Obj {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+
+/**
+ * The media picker expects `{ media_content_id }`; older FreeSpace views (and
+ * YAML) store a plain URL. Show those in the picker the way the Picture card
+ * editor does. The view reads either form.
+ */
+export function viewConfigForEditor(config: unknown): unknown {
+  if (!isObj(config) || config.type !== FREESPACE_VIEW_TYPE) return config;
+  const fs = isObj(config.freespace) ? config.freespace : undefined;
+  const bg = fs?.background;
+  if (!fs || !isObj(bg)) return config;
+  const wrap = (v: unknown) => (typeof v === 'string' && v.trim() ? { media_content_id: v.trim() } : v);
+  const images = isObj(bg.images)
+    ? Object.fromEntries(Object.entries(bg.images).map(([k, v]) => [k, wrap(v)]))
+    : bg.images;
+  const nextBg = { ...bg, image: wrap(bg.image), ...(images !== undefined ? { images } : {}) };
+  if (nextBg.image === undefined) delete nextBg.image;
+  return { ...config, freespace: { ...fs, background: nextBg } };
+}
 
 function findTypeSelector(schema: unknown[]): any | undefined {
   return schema.find(
@@ -264,14 +295,20 @@ function bgField(entry: Record<string, unknown>): Record<string, unknown> {
   return { ...entry, [BG_MARK]: true };
 }
 
+/**
+ * Home Assistant's media picker with upload (same as the Picture card), so an
+ * image can be uploaded or picked from Media instead of typing a URL.
+ */
+const IMAGE_SELECTOR = { media: { accept: ['image/*'], image_upload: true, clearable: true } };
+
 function buildBackgroundSchema(): Record<string, unknown> {
-  const text = { text: {} };
   return bgField({
     name: 'background',
     type: 'expandable',
     schema: [
-      bgField({ name: 'image', selector: text }),
-      bgField({ name: 'color', selector: text }),
+      bgField({ name: 'image', selector: IMAGE_SELECTOR }),
+      // Theme colours from the list, or type any CSS colour or gradient.
+      bgField({ name: 'color', selector: { ui_color: {} } }),
       bgField({
         name: 'size',
         default: 'fit_width',
@@ -310,7 +347,9 @@ function buildBackgroundSchema(): Record<string, unknown> {
       bgField({
         name: 'images',
         type: 'expandable',
-        schema: (['laptop', 'tablet', 'phone'] as const).map(bp => bgField({ name: bp, selector: text })),
+        schema: (['laptop', 'tablet', 'phone'] as const).map(bp =>
+          bgField({ name: bp, selector: IMAGE_SELECTOR })
+        ),
       }),
     ],
   });
@@ -393,6 +432,25 @@ export function installFreeSpaceViewEditorPatch(): void {
     try {
       const Ctor = customElements.get('hui-view-editor') as any;
       if (!Ctor?.prototype) return;
+
+      // Show plain image URLs in the media picker.
+      const configDesc = Object.getOwnPropertyDescriptor(Ctor.prototype, 'config');
+      const setConfig = configDesc?.set;
+      if (configDesc && setConfig && !Ctor.prototype.__ucFreeSpaceConfigPatched) {
+        Ctor.prototype.__ucFreeSpaceConfigPatched = true;
+        Object.defineProperty(Ctor.prototype, 'config', {
+          ...configDesc,
+          set(this: unknown, value: unknown) {
+            let next = value;
+            try {
+              next = viewConfigForEditor(value);
+            } catch {
+              // Unexpected shape: pass it through untouched.
+            }
+            setConfig.call(this, next);
+          },
+        });
+      }
 
       const originalFirstUpdated = Ctor.prototype.firstUpdated;
       Ctor.prototype.firstUpdated = function ucFreeSpaceFirstUpdated(...args: unknown[]) {

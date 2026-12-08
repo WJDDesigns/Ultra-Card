@@ -94,7 +94,7 @@ describe('Use Desktop / Custom breakpoints', () => {
     const [shown] = assignDefaultLayouts(pinned.views[0].cards, DEFAULT_FREESPACE_OPTIONS, undefined, 'tablet');
     expect(shown.ref_w).toBe(768);
     expect(resolvePinnedLayout(shown, 768).w).toBe(1800);
-    expect(resolvePinnedLayout(shown, 868).w).toBe(1900);
+    expect(resolvePinnedLayout(shown, 1536).w).toBe(3600);
 
     const custom = copyBreakpointLayouts(pinned, 0, 'desktop', 'tablet');
     expect(parseViewLayoutStore(custom.views[0].cards[0].view_layout).tablet?.ref_w).toBe(768);
