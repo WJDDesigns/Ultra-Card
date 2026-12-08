@@ -1,5 +1,39 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta4
+
+The fourth 3.14.7 beta is a big upgrade to the FreeSpace editor. You can copy, paste and duplicate cards, see every card in a Layers list, zoom in and out, drag the canvas with a hand tool, and see your view's wallpaper while you edit. This beta also fixes editor fields that jumped back while you typed. This is a pre-release for testing, so please report anything odd on GitHub or Discord.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+### 🚀 New Features
+
+- **Copy, paste and duplicate in FreeSpace** - Use Ctrl/Cmd + C, X, V and D, or the new toolbar buttons. Copied cards can be pasted into another FreeSpace view or dashboard, and pasted cards step aside so they don't land on top of the originals
+- **Layers** - A list of every card from top to bottom. Click a card to select it, drag the grip (or press Alt + Up/Down) to change which card sits on top, and hide or lock cards from the list. Cards that have ended up off the canvas are flagged and can be brought back in one tap
+- **Zoom while editing** - Zoom in and out with the toolbar, Ctrl/Cmd + scroll or pinch, or Ctrl/Cmd + plus/minus. Ctrl/Cmd + 0 fits the window and Ctrl/Cmd + 1 shows true size
+- **Hand tool** - Turn on the hand in the toolbar (or press H, or hold Space) to drag around the canvas without moving cards
+- **Select several on touch screens** - A toolbar toggle so you can tap cards to add them to a selection, or drag a box around them, without a keyboard
+- **Copy layout from another screen size** - Give Laptop, Tablet or Phone the same layout as another screen size, shrunk to fit
+- **Canvas settings** - A new Canvas panel lets you pick dots, lines or no guides, change the grid size and dot size, and choose how much of the view's wallpaper shows while you edit
+- **Equal spacing guides** - While you drag a card, it snaps to match the gaps between the cards around it
+- **Keyboard shortcuts sheet** - Press ? in the FreeSpace editor to see every shortcut
+
+### 🔧 Improvements
+
+- **Wallpaper in the editor** - The view's background now shows under the guides while you edit FreeSpace, instead of a plain dark canvas
+- **Easier FreeSpace view settings** - The settings in the view dialog are grouped into Canvas size, Layout and Canvas background, with shorter labels and help text
+- **Pick images and colours** - The FreeSpace canvas background now uses Home Assistant's image picker (with upload) and colour picker instead of typing a URL
+- **Stretch pin scales evenly** - Cards pinned to "Stretch with the screen" now keep their proportions instead of getting skinny on smaller screens
+- **Exact positions** - Typed values and arrow-key nudges are no longer pulled back onto the grid
+- **Add Module tabs** - On desktop, the card-type tabs in Add Module now share the row evenly with centred labels
+
+### 🐛 Bug Fixes
+
+- **Editor fields jumped back while typing** - Text and colour fields in the module editor (like a module's name or an icon colour) could flick back to an older value while you typed. They now keep exactly what you type
+- **FreeSpace view settings were empty** - On Home Assistant 2026.12 the "FreeSpace view specific settings" section in the view dialog showed nothing. All the settings are back
+- **Toolbar covered the view tabs** - When you scrolled, the FreeSpace toolbar slid over Home Assistant's header and tabs. It now stays just below them
+- **False "Cut off" badge** - Transparent cards (like the Bambu printer card) showed "Cut off" even when nothing was hidden. The badge now only shows when content really is cut off
+
 ## Version 3.14.7-beta3
 
 The third 3.14.7 beta makes the card editor much easier to use on a phone. Delete is now easy to find, menus no longer hide behind the editor's buttons, and Add Module gets out of the way so you see modules sooner. This is a pre-release for testing — please report anything odd on GitHub or Discord.
