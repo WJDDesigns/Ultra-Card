@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**86.9% translated** — 7,159 of 8,229 entries. **1,070 still in English.**
+**94.6% translated** — 7,790 of 8,229 entries. **439 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,697 +19,9 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (1,070)
+## Still in English (439)
 
 Biggest sections first. Click a section to open it.
-
-<details>
-<summary><strong>Camera grid (editor)</strong> — 131 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Auto-cycle spotlight | `editor.camera_grid.behaviour.cycle` |
-| Rotate the featured camera on an interval. Pauses while motion is holding the spotlight. | `editor.camera_grid.behaviour.cycle_desc` |
-| Cycle interval | `editor.camera_grid.behaviour.cycle_interval` |
-| Seconds each camera stays in the spotlight. | `editor.camera_grid.behaviour.cycle_interval_desc` |
-| What happens when you tap or hold a camera tile, plus auto-cycle and motion spotlight. | `editor.camera_grid.behaviour.desc` |
-| Fullscreen | `editor.camera_grid.behaviour.fullscreen` |
-| Hold action | `editor.camera_grid.behaviour.hold` |
-| Action used when a camera tile is pressed and held. | `editor.camera_grid.behaviour.hold_desc` |
-| Motion spotlight | `editor.camera_grid.behaviour.motion` |
-| Motion highlight | `editor.camera_grid.behaviour.motion_color` |
-| Outline color for tiles that currently have motion. | `editor.camera_grid.behaviour.motion_color_desc` |
-| When a tile motion sensor turns on, that camera jumps to the spotlight and stays there for the hold time. | `editor.camera_grid.behaviour.motion_desc` |
-| Motion hold | `editor.camera_grid.behaviour.motion_hold` |
-| Seconds to keep a motion camera in the spotlight after it triggers. | `editor.camera_grid.behaviour.motion_hold_desc` |
-| Nothing | `editor.camera_grid.behaviour.nothing` |
-| Spotlight | `editor.camera_grid.behaviour.spotlight` |
-| Tap action | `editor.camera_grid.behaviour.tap` |
-| Spotlight swaps the featured camera. Fullscreen opens the live feed. More info opens the entity dialog. | `editor.camera_grid.behaviour.tap_desc` |
-| Behaviour | `editor.camera_grid.behaviour.title` |
-| Add cameras | `editor.camera_grid.empty` |
-| Choose camera entities in the General tab to build the grid | `editor.camera_grid.empty_desc` |
-| Tile aspect ratio | `editor.camera_grid.layout.aspect` |
-| Custom | `editor.camera_grid.layout.aspect_custom` |
-| Default shape for camera tiles. Masonry can override this per tile. | `editor.camera_grid.layout.aspect_desc` |
-| Custom ratio | `editor.camera_grid.layout.aspect_value` |
-| Width divided by height. 1.78 is 16:9. | `editor.camera_grid.layout.aspect_value_desc` |
-| Auto-fit | `editor.camera_grid.layout.auto_fit` |
-| Columns | `editor.camera_grid.layout.columns` |
-| Number of columns in the grid. | `editor.camera_grid.layout.columns_desc` |
-| Custom | `editor.camera_grid.layout.custom` |
-| Choose how tiles are arranged and sized. | `editor.camera_grid.layout.desc` |
-| Gap | `editor.camera_grid.layout.gap` |
-| Space between tiles. | `editor.camera_grid.layout.gap_desc` |
-| Masonry | `editor.camera_grid.layout.masonry` |
-| Minimum tile width | `editor.camera_grid.layout.min_tile_width` |
-| Tiles wrap onto new rows when the card is narrower than this width. | `editor.camera_grid.layout.min_tile_width_desc` |
-| Grid style | `editor.camera_grid.layout.mode` |
-| Regular keeps even cells. Auto-fit wraps by width. Masonry stacks mixed ratios. Spotlight enlarges one tile. Custom uses per-tile spans. | `editor.camera_grid.layout.mode_desc` |
-| Tile corner radius | `editor.camera_grid.layout.radius` |
-| Round the corners of each tile. | `editor.camera_grid.layout.radius_desc` |
-| Regular | `editor.camera_grid.layout.regular` |
-| Spotlight | `editor.camera_grid.layout.spotlight` |
-| Layout | `editor.camera_grid.layout.title` |
-| Status badges | `editor.camera_grid.overlays.badges` |
-| Show motion, recording, and offline indicators on tiles. | `editor.camera_grid.overlays.badges_desc` |
-| Bottom middle | `editor.camera_grid.overlays.bottom_middle` |
-| Name labels, motion and recording badges, and fallback imagery. | `editor.camera_grid.overlays.desc` |
-| Fallback image | `editor.camera_grid.overlays.fallback` |
-| Shown when a camera is unavailable or a snapshot fails. | `editor.camera_grid.overlays.fallback_desc` |
-| Name position | `editor.camera_grid.overlays.name_position` |
-| Where the name overlay sits on each tile. | `editor.camera_grid.overlays.name_position_desc` |
-| Show names | `editor.camera_grid.overlays.show_names` |
-| Overlay the camera or tile name on each feed. | `editor.camera_grid.overlays.show_names_desc` |
-| Snapshot time | `editor.camera_grid.overlays.snapshot_time` |
-| Show when the last snapshot was taken on snapshot tiles. | `editor.camera_grid.overlays.snapshot_time_desc` |
-| Overlays and badges | `editor.camera_grid.overlays.title` |
-| Top middle | `editor.camera_grid.overlays.top_middle` |
-| Arrows | `editor.camera_grid.pagination.arrows` |
-| Auto-page | `editor.camera_grid.pagination.auto` |
-| Advance pages automatically on an interval. | `editor.camera_grid.pagination.auto_desc` |
-| Page interval | `editor.camera_grid.pagination.auto_interval` |
-| Seconds between automatic page changes. | `editor.camera_grid.pagination.auto_interval_desc` |
-| Arrows and dots | `editor.camera_grid.pagination.both` |
-| Split large camera lists across pages. | `editor.camera_grid.pagination.desc` |
-| Dots | `editor.camera_grid.pagination.dots` |
-| Next page | `editor.camera_grid.pagination.next` |
-| Hidden | `editor.camera_grid.pagination.none` |
-| Page {n} | `editor.camera_grid.pagination.page` |
-| Tiles per page | `editor.camera_grid.pagination.per_page` |
-| 0 shows every tile. Set a number to page through larger sets. | `editor.camera_grid.pagination.per_page_desc` |
-| Previous page | `editor.camera_grid.pagination.prev` |
-| Pager style | `editor.camera_grid.pagination.style` |
-| How page navigation is shown under the grid. | `editor.camera_grid.pagination.style_desc` |
-| Pagination | `editor.camera_grid.pagination.title` |
-| Center | `editor.camera_grid.spotlight.center` |
-| Left | `editor.camera_grid.spotlight.left` |
-| Spotlight position | `editor.camera_grid.spotlight.position` |
-| Where the featured tile sits in the grid. | `editor.camera_grid.spotlight.position_desc` |
-| Right | `editor.camera_grid.spotlight.right` |
-| Spotlight size | `editor.camera_grid.spotlight.span` |
-| How many columns and rows the featured tile occupies. | `editor.camera_grid.spotlight.span_desc` |
-| Tap to spotlight | `editor.camera_grid.spotlight.tap_to_spotlight` |
-| Tap a smaller camera to swap it into the featured slot. | `editor.camera_grid.spotlight.tap_to_spotlight_desc` |
-| Spotlight | `editor.camera_grid.spotlight.title` |
-| Top left | `editor.camera_grid.spotlight.top_left` |
-| Top right | `editor.camera_grid.spotlight.top_right` |
-| Adaptive streaming | `editor.camera_grid.stream.adaptive` |
-| Live stream only the spotlight or large tiles. Small tiles use snapshots to save bandwidth. | `editor.camera_grid.stream.adaptive_desc` |
-| How camera tiles fetch video. Adaptive keeps live video on the featured tile only. | `editor.camera_grid.stream.desc` |
-| Image fit | `editor.camera_grid.stream.fit` |
-| How the feed fills each tile. Cover crops, contain letterboxes, fill stretches. | `editor.camera_grid.stream.fit_desc` |
-| Snapshot refresh | `editor.camera_grid.stream.refresh` |
-| Seconds between still-image refreshes in snapshot mode. | `editor.camera_grid.stream.refresh_desc` |
-| Stream | `editor.camera_grid.stream.title` |
-| Stream mode | `editor.camera_grid.stream.view_mode` |
-| Auto uses Home Assistant snapshot polling. Live opens a continuous stream. Snapshot refreshes on your interval. | `editor.camera_grid.stream.view_mode_desc` |
-| Tile ratio | `editor.camera_grid.tile.aspect` |
-| Used by masonry to estimate tile height. | `editor.camera_grid.tile.aspect_desc` |
-| Clock format | `editor.camera_grid.tile.clock_format` |
-| 12-hour or 24-hour time. | `editor.camera_grid.tile.clock_format_desc` |
-| Column span | `editor.camera_grid.tile.col_span` |
-| How many columns this tile occupies. | `editor.camera_grid.tile.col_span_desc` |
-| Camera entity | `editor.camera_grid.tile.entity` |
-| Entity | `editor.camera_grid.tile.entity_pic` |
-| Image | `editor.camera_grid.tile.image` |
-| Logo or still image shown in this tile. | `editor.camera_grid.tile.image_desc` |
-| Image entity | `editor.camera_grid.tile.image_entity` |
-| Image fit | `editor.camera_grid.tile.image_fit` |
-| Cover crops the image. Contain shows the whole logo. | `editor.camera_grid.tile.image_fit_desc` |
-| Image source | `editor.camera_grid.tile.image_source` |
-| Upload a logo, paste a URL, or use an entity picture. | `editor.camera_grid.tile.image_source_desc` |
-| Inherit | `editor.camera_grid.tile.inherit` |
-| Motion sensor | `editor.camera_grid.tile.motion` |
-| Name | `editor.camera_grid.tile.name` |
-| Optional label. Leave blank to use the entity name. | `editor.camera_grid.tile.name_desc` |
-| Recording entity | `editor.camera_grid.tile.recording` |
-| Row span | `editor.camera_grid.tile.row_span` |
-| How many rows this tile occupies. | `editor.camera_grid.tile.row_span_desc` |
-| Show date | `editor.camera_grid.tile.show_date` |
-| Show the current date under the time. | `editor.camera_grid.tile.show_date_desc` |
-| Text | `editor.camera_grid.tile.text` |
-| Shown in the centre of this tile. | `editor.camera_grid.tile.text_desc` |
-| Upload | `editor.camera_grid.tile.upload` |
-| Tile stream mode | `editor.camera_grid.tile.view_mode` |
-| Inherit uses the grid default. Override for this tile only. | `editor.camera_grid.tile.view_mode_desc` |
-| Add cameras | `editor.camera_grid.tiles.add_cameras` |
-| Pick camera entities to add as tiles. Drag the list below to change order. | `editor.camera_grid.tiles.add_cameras_desc` |
-| Choose a camera | `editor.camera_grid.tiles.camera_placeholder` |
-| Add cameras and extra tiles, then drag to rearrange the grid. | `editor.camera_grid.tiles.desc` |
-| Tiles | `editor.camera_grid.tiles.title` |
-| Camera | `editor.camera_grid.tiles.type_camera` |
-
-</details>
-
-<details>
-<summary><strong>Train (editor)</strong> — 89 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Enable animations | `editor.train.animations` |
-| Headlights, rolling track, and the imminent-departure pulse | `editor.train.animations_desc` |
-| Route | `editor.train.appearance_section` |
-| How the board is titled and laid out. | `editor.train.appearance_section_desc` |
-| Thresholds | `editor.train.behaviour_section` |
-| When a train counts as delayed and when the next one lights up. | `editor.train.behaviour_section_desc` |
-| Style | `editor.train.board_style` |
-| Modern follows your theme. LED board is a dark dot-matrix departure display. | `editor.train.board_style_desc` |
-| Cancelled | `editor.train.cancelled_color` |
-| Cancelled | `editor.train.cancelled_entity` |
-| On when the next train is cancelled | `editor.train.cancelled_entity_desc` |
-| Card background | `editor.train.card_bg` |
-| Colors | `editor.train.colors_section` |
-| Each train takes the color of its status. | `editor.train.colors_section_desc` |
-| Add a departure sensor | `editor.train.config_needed` |
-| Pick your train sensors or a template in the General tab | `editor.train.config_needed_desc` |
-| Next departures | `editor.train.default_name` |
-| Delay | `editor.train.delay_entity` |
-| Minutes or seconds late; the unit is read from the sensor | `editor.train.delay_entity_desc` |
-| Delayed from (minutes) | `editor.train.delay_threshold` |
-| Shorter delays are still shown as on time | `editor.train.delay_threshold_desc` |
-| Delayed | `editor.train.delayed_color` |
-| Departed | `editor.train.departed` |
-| Departing now | `editor.train.departing_now` |
-| Departs in {n} min | `editor.train.departs_in` |
-| Departs in {h}h {m}m | `editor.train.departs_in_hours` |
-| Departure sensors | `editor.train.departure_entities` |
-| One sensor per train, next train first. A sensor whose attributes carry a list of departures is expanded automatically. | `editor.train.departure_entities_desc` |
-| Add a departure sensor | `editor.train.departure_entities_placeholder` |
-| Display | `editor.train.display_section` |
-| Choose what the board shows. | `editor.train.display_section_desc` |
-| Icon override | `editor.train.icon` |
-| Shown next to the countdown. Leave blank for the timer icon. | `editor.train.icon_desc` |
-| Leaving soon (minutes) | `editor.train.imminent_minutes` |
-| Within this window the next train pulses and its headlights come on | `editor.train.imminent_minutes_desc` |
-| Deviations / info | `editor.train.info_entity` |
-| Free-text sensor shown as a ticker under the board | `editor.train.info_entity_desc` |
-| Layout | `editor.train.layout` |
-| Compact | `editor.train.layout_compact` |
-| Standard puts the route on the left and the trains on the right; compact is a single row. | `editor.train.layout_desc` |
-| Standard | `editor.train.layout_standard` |
-| LED text color | `editor.train.led_color` |
-| Reading timetable | `editor.train.loading` |
-| Waiting for the template result | `editor.train.loading_desc` |
-| Trains to show | `editor.train.max_departures` |
-| The next train is always the largest | `editor.train.max_departures_desc` |
-| Route name | `editor.train.name` |
-| For example "Triangeln – Trelleborg C". Leave blank to use the first sensor name. | `editor.train.name_desc` |
-| No departures right now | `editor.train.no_departures` |
-| On time | `editor.train.on_time_color` |
-| Platform {p} | `editor.train.platform` |
-| The Train module turns your departure sensors into an animated departure board: the next trains as status-colored icons, a live countdown, delays and cancellations, and an LED dot-matrix style. | `editor.train.pro_description` |
-| Next Train Realtime | `editor.train.realtime_section` |
-| All optional. Some integrations publish the next train's realtime state as separate sensors (Trafikverket, for example). Link them here and they color the first train. | `editor.train.realtime_section_desc` |
-| Secondary text color | `editor.train.secondary_text_color` |
-| Show countdown | `editor.train.show_countdown` |
-| "Departs in 23 min" for the next train that is running | `editor.train.show_countdown_desc` |
-| Show details | `editor.train.show_details` |
-| Line, destination, and platform when the sensor provides them | `editor.train.show_details_desc` |
-| Show deviations ticker | `editor.train.show_info` |
-| Show route name | `editor.train.show_name` |
-| Show status | `editor.train.show_status` |
-| On time, delayed by, or cancelled | `editor.train.show_status_desc` |
-| Show departure times | `editor.train.show_times` |
-| Show track | `editor.train.show_track` |
-| Railway track under the trains | `editor.train.show_track_desc` |
-| Source | `editor.train.source` |
-| Entities reads departure sensors directly. Template lets you shape the departures yourself. | `editor.train.source_desc` |
-| Entities | `editor.train.source_entities` |
-| Departures | `editor.train.source_section` |
-| Pick the sensors that hold your departures, or write a template that returns them as JSON. | `editor.train.source_section_desc` |
-| Template | `editor.train.source_template` |
-| Cancelled | `editor.train.state_cancelled` |
-| Delayed | `editor.train.state_delayed` |
-| Delayed {n} min | `editor.train.state_delayed_by` |
-| On time | `editor.train.state_on_time` |
-| Scheduled | `editor.train.state_scheduled` |
-| Departure state | `editor.train.status_entity` |
-| Sensor reporting on time, delayed, or cancelled | `editor.train.status_entity_desc` |
-| LED board | `editor.train.style_led` |
-| Modern | `editor.train.style_modern` |
-| Departures template | `editor.train.template` |
-| Template cheatsheet | `editor.train.template_cheatsheet` |
-| Return a JSON array, next train first. Each item may have time, expected, delay (minutes), status (on_time / delayed / cancelled), destination, line, platform, note, and color. | `editor.train.template_desc` |
-| Template must return JSON | `editor.train.template_error` |
-| Return an array of departures, for example [{"time": "11:11", "status": "on_time"}] | `editor.train.template_error_desc` |
-| Text color | `editor.train.text_color` |
-| Auto | `editor.train.time_auto` |
-| Time format | `editor.train.time_format` |
-
-</details>
-
-<details>
-<summary><strong>Solar analytics (editor)</strong> — 46 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Battery | `editor.solar_analytics.battery` |
-| Battery SoC (%) | `editor.solar_analytics.battery_entity` |
-| State of charge percentage | `editor.solar_analytics.battery_entity_desc` |
-| Select a solar sensor | `editor.solar_analytics.config_needed` |
-| Choose a solar power sensor in the General tab | `editor.solar_analytics.config_needed_desc` |
-| Choose what to show. | `editor.solar_analytics.display_desc` |
-| Display | `editor.solar_analytics.display_section` |
-| Sensors accumulating today's totals in kWh (optional). | `editor.solar_analytics.energy_desc` |
-| Today's Energy Sensors | `editor.solar_analytics.energy_section` |
-| Exported | `editor.solar_analytics.exported` |
-| Exporting | `editor.solar_analytics.exporting` |
-| Grid power (W/kW) | `editor.solar_analytics.grid_entity` |
-| Positive = importing, negative = exporting | `editor.solar_analytics.grid_entity_desc` |
-| Grid export today (kWh) | `editor.solar_analytics.grid_export_entity` |
-| Energy sent to grid today | `editor.solar_analytics.grid_export_entity_desc` |
-| Grid import today (kWh) | `editor.solar_analytics.grid_import_entity` |
-| Energy pulled from grid today | `editor.solar_analytics.grid_import_entity_desc` |
-| Solar Overview | `editor.solar_analytics.header` |
-| Home consumption (W/kW) | `editor.solar_analytics.home_entity` |
-| Total home load | `editor.solar_analytics.home_entity_desc` |
-| Imported | `editor.solar_analytics.imported` |
-| Importing | `editor.solar_analytics.importing` |
-| Layout | `editor.solar_analytics.layout` |
-| Compact | `editor.solar_analytics.layout_compact` |
-| Full includes all gauges; compact shows a single row | `editor.solar_analytics.layout_desc` |
-| Full | `editor.solar_analytics.layout_full` |
-| Layout | `editor.solar_analytics.layout_section` |
-| Sensors reporting current power in W or kW. | `editor.solar_analytics.live_desc` |
-| Live Power Sensors | `editor.solar_analytics.live_section` |
-| Produced | `editor.solar_analytics.produced` |
-| Self | `editor.solar_analytics.self` |
-| Self-Sufficiency | `editor.solar_analytics.self_sufficiency` |
-| Show battery | `editor.solar_analytics.show_battery` |
-| Battery SoC ring and value | `editor.solar_analytics.show_battery_desc` |
-| Show grid | `editor.solar_analytics.show_grid` |
-| Grid import/export power | `editor.solar_analytics.show_grid_desc` |
-| Show self-sufficiency | `editor.solar_analytics.show_self_sufficiency` |
-| Percentage of home load met by solar | `editor.solar_analytics.show_self_sufficiency_desc` |
-| Show today's totals | `editor.solar_analytics.show_today_totals` |
-| Daily kWh summary row | `editor.solar_analytics.show_today_totals_desc` |
-| Solar | `editor.solar_analytics.solar` |
-| Solar today (kWh) | `editor.solar_analytics.solar_energy_entity` |
-| Daily solar production | `editor.solar_analytics.solar_energy_entity_desc` |
-| Solar power (W/kW) | `editor.solar_analytics.solar_entity` |
-| Current solar panel output | `editor.solar_analytics.solar_entity_desc` |
-| Today | `editor.solar_analytics.today` |
-
-</details>
-
-<details>
-<summary><strong>Time machine (editor)</strong> — 43 left</summary>
-
-| English text | Key |
-| --- | --- |
-| {time} ago | `editor.time_machine.ago` |
-| Auto-return to live | `editor.time_machine.auto_return` |
-| Seconds of inactivity before snapping back to live. 0 disables auto-return. | `editor.time_machine.auto_return_desc` |
-| Default time range | `editor.time_machine.default_span` |
-| How far back the timeline reaches when the card loads. | `editor.time_machine.default_span_desc` |
-| Scrubber controls | `editor.time_machine.display_section` |
-| Choose which controls appear on the timeline. | `editor.time_machine.display_section_desc` |
-| Entities | `editor.time_machine.entities` |
-| Pick the entities to graph and track on the timeline. Numeric sensors are drawn as graphs; everything else shows its state at the scrub position. | `editor.time_machine.entities_card_desc` |
-| The dashboard timeline automatically rewinds every entity used by the Ultra Cards in the view — no selection needed. Add extra entities here to also draw their event markers on the track. | `editor.time_machine.entities_dashboard_desc` |
-| Their history powers the graphs, details, and event markers. | `editor.time_machine.entities_desc` |
-| Entities | `editor.time_machine.entities_section` |
-| Extra entities | `editor.time_machine.extra_entities` |
-| Tracked in addition to the auto-discovered view entities. | `editor.time_machine.extra_entities_desc` |
-| Live | `editor.time_machine.live` |
-| Showing current state | `editor.time_machine.live_desc` |
-| Card Timeline | `editor.time_machine.mode_card` |
-| An independent history scrubber. Pick the entities you care about and explore their state history with built-in graphs, highs and lows, and details that follow the playhead. Nothing else on the page is affected. | `editor.time_machine.mode_card_desc` |
-| Dashboard Timeline | `editor.time_machine.mode_dashboard` |
-| Scrub the timeline and watch your dashboard rewind in real time — every Ultra Card in the current view follows, showing its history as you drag. | `editor.time_machine.mode_dashboard_desc` |
-| Pick entities in the Time Machine settings to build a timeline with graphs and event markers. | `editor.time_machine.no_entities_card_hint` |
-| Nothing to rewind yet — no entities found in this view. Add Ultra Cards with entity modules, or pick extra entities in the Time Machine settings. | `editor.time_machine.no_entities_hint` |
-| Now | `editor.time_machine.now` |
-| Replay history | `editor.time_machine.replay` |
-| Return to live | `editor.time_machine.return_to_live` |
-| Line graph | `editor.time_machine.show_chart` |
-| Card Timeline: plot numeric entities as lines across the window. | `editor.time_machine.show_chart_desc` |
-| Entity details | `editor.time_machine.show_details` |
-| Card Timeline: show the per-entity value list under the graph. | `editor.time_machine.show_details_desc` |
-| Event markers | `editor.time_machine.show_event_markers` |
-| Draw a tick on the track for every entity state change. | `editor.time_machine.show_event_markers_desc` |
-| State ribbons | `editor.time_machine.show_lanes` |
-| Card Timeline: show on/off ribbons for non-numeric entities. | `editor.time_machine.show_lanes_desc` |
-| Replay controls | `editor.time_machine.show_playback` |
-| Show play/pause and step buttons to replay history. | `editor.time_machine.show_playback_desc` |
-| Time range presets | `editor.time_machine.show_span_presets` |
-| Show the 1h / 6h / 24h / 7d range pills. | `editor.time_machine.show_span_presets_desc` |
-| Step back | `editor.time_machine.step_back` |
-| Step forward | `editor.time_machine.step_forward` |
-| Today | `editor.time_machine.today` |
-| Place Time Machine directly in a card column (not nested inside a layout module) to enable card-wide rewind. | `editor.time_machine.top_level_hint` |
-| Tracking {count} entities | `editor.time_machine.tracking` |
-| Yesterday | `editor.time_machine.yesterday` |
-
-</details>
-
-<details>
-<summary><strong>Update monitor (editor)</strong> — 38 left</summary>
-
-| English text | Key |
-| --- | --- |
-| All up to date | `editor.update_monitor.all_ok` |
-| Updates | `editor.update_monitor.default_title` |
-| No update entities found | `editor.update_monitor.err_empty` |
-| Enable "Show up-to-date entities" or adjust exclude filters in the General tab. | `editor.update_monitor.err_empty_desc` |
-| Waiting for Home Assistant | `editor.update_monitor.err_ha` |
-| Connecting to entity states… | `editor.update_monitor.err_ha_desc` |
-| Exclude patterns | `editor.update_monitor.exclude_patterns` |
-| Entity ids containing these substrings are ignored. | `editor.update_monitor.exclude_patterns_desc` |
-| Hidden entities | `editor.update_monitor.hidden_entities` |
-| Specific update entities to hide from the list. | `editor.update_monitor.hidden_entities_desc` |
-| Pick an update entity | `editor.update_monitor.hidden_ph` |
-| Hide when up to date | `editor.update_monitor.hide_when_empty` |
-| On the dashboard, hide this module when no updates are pending. A column, row or card left empty hides too. | `editor.update_monitor.hide_when_empty_desc` |
-| Install | `editor.update_monitor.install` |
-| Max items | `editor.update_monitor.max_items` |
-| Maximum entities to show. | `editor.update_monitor.max_items_desc` |
-| e.g. beta, test | `editor.update_monitor.pattern_ph` |
-| pending | `editor.update_monitor.pending` |
-| Colors | `editor.update_monitor.section_colors` |
-| Display | `editor.update_monitor.section_display` |
-| What the module shows. | `editor.update_monitor.section_display_desc` |
-| Show install button | `editor.update_monitor.show_install` |
-| One-tap install when the integration supports it. | `editor.update_monitor.show_install_desc` |
-| Show entity picture | `editor.update_monitor.show_picture` |
-| Use the integration logo when available. | `editor.update_monitor.show_picture_desc` |
-| Show title | `editor.update_monitor.show_title` |
-| Display the header. | `editor.update_monitor.show_title_desc` |
-| Show up-to-date entities | `editor.update_monitor.show_up_to_date` |
-| Also list entities without a pending update. | `editor.update_monitor.show_up_to_date_desc` |
-| Show version info | `editor.update_monitor.show_version` |
-| Installed and latest version under each name. | `editor.update_monitor.show_version_desc` |
-| Sort | `editor.update_monitor.sort` |
-| Order of entities. | `editor.update_monitor.sort_desc` |
-| Name A–Z | `editor.update_monitor.sort_name` |
-| Unchanged | `editor.update_monitor.sort_raw` |
-| Updates first | `editor.update_monitor.sort_updates` |
-| Title | `editor.update_monitor.title` |
-| Header above the list. | `editor.update_monitor.title_desc` |
-
-</details>
-
-<details>
-<summary><strong>Grid layout (editor)</strong> — 33 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Auto Fit | `editor.grid_layout.config.auto_fit` |
-| Column Mode | `editor.grid_layout.config.column_mode` |
-| Fixed uses an exact column count. Auto Fit fills the width with as many columns as fit. | `editor.grid_layout.config.column_mode_desc` |
-| Columns | `editor.grid_layout.config.columns` |
-| Number of equal-width columns in the grid. | `editor.grid_layout.config.columns_desc` |
-| Dense Packing | `editor.grid_layout.config.dense` |
-| Backfill gaps left by spanning items (masonry-like packing). | `editor.grid_layout.config.dense_desc` |
-| Configure the grid tracks. Children placed in this container flow into the grid cells. | `editor.grid_layout.config.desc` |
-| Fixed Columns | `editor.grid_layout.config.fixed` |
-| Item Alignment | `editor.grid_layout.config.item_alignment` |
-| Vertical alignment of items within their grid cell. | `editor.grid_layout.config.item_alignment_desc` |
-| Minimum Column Width | `editor.grid_layout.config.min_width` |
-| Smallest allowed column width (e.g. 140px). Columns are added or removed to fit. | `editor.grid_layout.config.min_width_desc` |
-| Grid Configuration | `editor.grid_layout.config.title` |
-| Add modules in the layout builder to see them in the grid | `editor.grid_layout.empty.add_modules` |
-| All modules hidden by logic | `editor.grid_layout.empty.all_hidden` |
-| No modules added yet | `editor.grid_layout.empty.no_modules` |
-| Mobile Breakpoint (px) | `editor.grid_layout.responsive.breakpoint` |
-| Viewport width below which the mobile column count applies. | `editor.grid_layout.responsive.breakpoint_desc` |
-| Collapse the grid on small screens. | `editor.grid_layout.responsive.desc` |
-| Mobile Columns | `editor.grid_layout.responsive.mobile_columns` |
-| Column count used below the breakpoint. Item spans are reset on mobile. | `editor.grid_layout.responsive.mobile_columns_desc` |
-| Off | `editor.grid_layout.responsive.off` |
-| Responsive | `editor.grid_layout.responsive.title` |
-| Gaps between grid cells. | `editor.grid_layout.spacing.desc` |
-| Column Gap | `editor.grid_layout.spacing.gap` |
-| Row Gap | `editor.grid_layout.spacing.row_gap` |
-| Follows the column gap until changed. | `editor.grid_layout.spacing.row_gap_desc` |
-| Spacing | `editor.grid_layout.spacing.title` |
-| Let individual children span multiple columns or rows. | `editor.grid_layout.spans.desc` |
-| Add modules to this grid in the layout builder first, then configure their spans here. | `editor.grid_layout.spans.empty` |
-| The first select is column span, the second is row span. | `editor.grid_layout.spans.hint` |
-| Item Spans | `editor.grid_layout.spans.title` |
-
-</details>
-
-<details>
-<summary><strong>Screensaver (editor)</strong> — 33 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Activation entity (optional) | `editor.screensaver.activation_entity` |
-| Screensaver active | `editor.screensaver.active_label` |
-| 24-hour format | `editor.screensaver.clock_24h` |
-| Use 24h time instead of AM/PM | `editor.screensaver.clock_24h_desc` |
-| Clock & Date | `editor.screensaver.clock_section` |
-| Dismiss | `editor.screensaver.dismiss` |
-| A binary_sensor that forces the screensaver on when its state is "on". | `editor.screensaver.entity_desc` |
-| Activation Entity (optional) | `editor.screensaver.entity_section` |
-| Idle timeout | `editor.screensaver.idle_timeout` |
-| Seconds of inactivity before activating | `editor.screensaver.idle_timeout_desc` |
-| Image interval | `editor.screensaver.image_interval` |
-| Image URLs | `editor.screensaver.image_urls` |
-| https:// or /local/ paths, one per line | `editor.screensaver.image_urls_desc` |
-| One URL per line to cycle as the screensaver background. | `editor.screensaver.images_desc` |
-| Image Slideshow (optional) | `editor.screensaver.images_section` |
-| Overlay color | `editor.screensaver.overlay_color` |
-| Background colour and opacity. | `editor.screensaver.overlay_desc` |
-| Screensaver — tap to dismiss | `editor.screensaver.overlay_label` |
-| Overlay opacity | `editor.screensaver.overlay_opacity` |
-| Overlay | `editor.screensaver.overlay_section` |
-| Style | `editor.screensaver.overlay_style` |
-| Show clock | `editor.screensaver.show_clock` |
-| Show date | `editor.screensaver.show_date` |
-| Show weather | `editor.screensaver.show_weather` |
-| Visual theme for the screensaver overlay. | `editor.screensaver.style_desc` |
-| Style | `editor.screensaver.style_section` |
-| Tap anywhere to dismiss | `editor.screensaver.tap_to_dismiss` |
-| When the screensaver should appear. | `editor.screensaver.timing_desc` |
-| Activation | `editor.screensaver.timing_section` |
-| Trigger buffer | `editor.screensaver.trigger_buffer` |
-| Seconds to wait after a manual dismiss before the entity can re-trigger | `editor.screensaver.trigger_buffer_desc` |
-| Weather entity | `editor.screensaver.weather_entity` |
-| Weather | `editor.screensaver.weather_section` |
-
-</details>
-
-<details>
-<summary><strong>Clock (editor)</strong> — 31 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Center | `editor.clock.align_center` |
-| Left | `editor.clock.align_left` |
-| Right | `editor.clock.align_right` |
-| Alignment | `editor.clock.alignment` |
-| Date color | `editor.clock.date_color` |
-| Friday, June 12 | `editor.clock.date_long` |
-| Fri, Jun 12 | `editor.clock.date_short` |
-| Date size | `editor.clock.date_size` |
-| Date style | `editor.clock.date_style` |
-| How the date is written. | `editor.clock.date_style_desc` |
-| Time from entity | `editor.clock.entity` |
-| Optional. Show the date and time an entity holds, such as when the dishwasher finishes, instead of the current time. Works with timestamp sensors, date/time helpers and date/time entities. | `editor.clock.entity_desc` |
-| 12-hour | `editor.clock.format_12` |
-| 24-hour | `editor.clock.format_24` |
-| Display | `editor.clock.section_display` |
-| What the clock shows. | `editor.clock.section_display_desc` |
-| Show AM/PM | `editor.clock.show_ampm` |
-| Only applies to the 12-hour format. | `editor.clock.show_ampm_desc` |
-| Show date | `editor.clock.show_date` |
-| Date line under the time. | `editor.clock.show_date_desc` |
-| Show seconds | `editor.clock.show_seconds` |
-| Tick every second. | `editor.clock.show_seconds_desc` |
-| Time color | `editor.clock.time_color` |
-| Time format | `editor.clock.time_format` |
-| Time size | `editor.clock.time_size` |
-| Time weight | `editor.clock.time_weight` |
-| Timezone | `editor.clock.timezone` |
-| Optional IANA timezone (e.g. Europe/London). Leave blank for local time. | `editor.clock.timezone_desc` |
-| Bold | `editor.clock.weight_bold` |
-| Medium | `editor.clock.weight_medium` |
-| Normal | `editor.clock.weight_normal` |
-
-</details>
-
-<details>
-<summary><strong>Humidifier (editor)</strong> — 30 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Active color | `editor.humidifier.active_color` |
-| Accent used when the device is on. | `editor.humidifier.active_color_desc` |
-| Card background | `editor.humidifier.card_bg` |
-| Select a humidifier | `editor.humidifier.config_needed` |
-| Choose an entity in the General tab | `editor.humidifier.config_needed_desc` |
-| Display | `editor.humidifier.display_section` |
-| Choose which controls to show. | `editor.humidifier.display_section_desc` |
-| Drying | `editor.humidifier.drying` |
-| Entity | `editor.humidifier.entity` |
-| A humidifier or dehumidifier entity. | `editor.humidifier.entity_desc` |
-| Entity | `editor.humidifier.entity_section` |
-| Choose the humidifier to control. | `editor.humidifier.entity_section_desc` |
-| Humidifying | `editor.humidifier.humidifying` |
-| Icon override | `editor.humidifier.icon` |
-| Leave blank to use the entity icon. | `editor.humidifier.icon_desc` |
-| Name override | `editor.humidifier.name` |
-| Leave blank to use the entity friendly name. | `editor.humidifier.name_desc` |
-| Off | `editor.humidifier.off` |
-| On | `editor.humidifier.on` |
-| Show current humidity | `editor.humidifier.show_current` |
-| Large reading when the device reports it. | `editor.humidifier.show_current_desc` |
-| Show modes | `editor.humidifier.show_modes` |
-| Mode buttons when the device supports them. | `editor.humidifier.show_modes_desc` |
-| Show name | `editor.humidifier.show_name` |
-| Show power button | `editor.humidifier.show_power` |
-| Show target slider | `editor.humidifier.show_slider` |
-| Target humidity | `editor.humidifier.target` |
-| Text color | `editor.humidifier.text_color` |
-| Toggle power | `editor.humidifier.toggle_power` |
-| Unavailable | `editor.humidifier.unavailable` |
-
-</details>
-
-<details>
-<summary><strong>Weather (editor)</strong> — 30 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Card background | `editor.weather.card_bg` |
-| Select a weather entity | `editor.weather.config_needed` |
-| Choose an entity in the General tab | `editor.weather.config_needed_desc` |
-| Current conditions | `editor.weather.current_section` |
-| The large current weather block. | `editor.weather.current_section_desc` |
-| Daily | `editor.weather.daily` |
-| Extra details | `editor.weather.details_section` |
-| Small values under the condition. Each turns on by itself when you pick its station sensor. | `editor.weather.details_section_desc` |
-| Weather entity | `editor.weather.entity` |
-| Entity | `editor.weather.entity_section` |
-| Choose the weather source. | `editor.weather.entity_section_desc` |
-| Forecast items | `editor.weather.forecast_count` |
-| Days or hours to show. | `editor.weather.forecast_count_desc` |
-| Forecast | `editor.weather.forecast_section` |
-| The forecast strip below. | `editor.weather.forecast_section_desc` |
-| Forecast type | `editor.weather.forecast_type` |
-| Hourly | `editor.weather.hourly` |
-| Icon color | `editor.weather.icon_color` |
-| Location name | `editor.weather.name` |
-| Leave blank to use the entity name. | `editor.weather.name_desc` |
-| Show current conditions | `editor.weather.show_current` |
-| Show forecast | `editor.weather.show_forecast` |
-| Show humidity | `editor.weather.show_humidity` |
-| Show condition label | `editor.weather.show_label` |
-| Show wind | `editor.weather.show_wind` |
-| Show wind direction | `editor.weather.show_wind_direction` |
-| An arrow showing which way the wind blows. | `editor.weather.show_wind_direction_desc` |
-| Weather station sensors | `editor.weather.station_section` |
-| Optional. Use your own weather station for the current values. The icon and forecast still come from the weather entity. | `editor.weather.station_section_desc` |
-| Temperature color | `editor.weather.temp_color` |
-
-</details>
-
-<details>
-<summary><strong>Drawer (editor)</strong> — 28 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Panel Background | `editor.drawer.panel.background` |
-| Show Close Button | `editor.drawer.panel.close_button` |
-| Where the drawer slides in from and how it looks. Modules added to this container appear inside the drawer. | `editor.drawer.panel.desc` |
-| Close On Overlay Click | `editor.drawer.panel.overlay_close` |
-| Position | `editor.drawer.panel.position` |
-| Panel Size | `editor.drawer.panel.size` |
-| Width for left/right drawers, height for top/bottom (e.g. 340px, 50vh, 80%). Leave empty for the default. | `editor.drawer.panel.size_desc` |
-| Drawer Panel | `editor.drawer.panel.title` |
-| Drawer Title | `editor.drawer.panel.title_field` |
-| No modules added. Add modules to this drawer in the layout builder. | `editor.drawer.preview.no_modules` |
-| Trigger Background | `editor.drawer.trigger.bg` |
-| Button | `editor.drawer.trigger.button` |
-| Trigger Text/Icon Color | `editor.drawer.trigger.color` |
-| The button rendered in the card that opens the drawer. | `editor.drawer.trigger.desc` |
-| Icon Only | `editor.drawer.trigger.icon` |
-| Icon Background | `editor.drawer.trigger.icon_background` |
-| Circle | `editor.drawer.trigger.icon_background_circle` |
-| Shape drawn behind the icon, like the Icon module. | `editor.drawer.trigger.icon_background_desc` |
-| None | `editor.drawer.trigger.icon_background_none` |
-| Icon Background Padding (1px) | `editor.drawer.trigger.icon_background_padding` |
-| Space between the icon and the edge of its background. | `editor.drawer.trigger.icon_background_padding_desc` |
-| Rounded | `editor.drawer.trigger.icon_background_rounded` |
-| Trigger Icon | `editor.drawer.trigger.icon_field` |
-| Icon Size | `editor.drawer.trigger.icon_size` |
-| Size of the trigger icon. | `editor.drawer.trigger.icon_size_desc` |
-| Trigger Label | `editor.drawer.trigger.label` |
-| Trigger Style | `editor.drawer.trigger.style` |
-| Trigger | `editor.drawer.trigger.title` |
-
-</details>
-
-<details>
-<summary><strong>State switcher (editor)</strong> — 26 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Add modules in the layout builder, then set each one’s display conditions in its Logic tab | `editor.state_switcher.empty.add_modules` |
-| No child conditions match right now | `editor.state_switcher.empty.no_match` |
-| Set Fallback Mode to show a default, or add a child without conditions as the last item | `editor.state_switcher.empty.no_match_hint` |
-| No modules added yet | `editor.state_switcher.empty.no_modules` |
-| What to show when no child conditions match. | `editor.state_switcher.fallback.desc` |
-| Show first child | `editor.state_switcher.fallback.first` |
-| Show last child | `editor.state_switcher.fallback.last` |
-| Fallback Mode | `editor.state_switcher.fallback.mode` |
-| Show nothing | `editor.state_switcher.fallback.none` |
-| Fallback | `editor.state_switcher.fallback.title` |
-| Add modules to this container, then give each one display conditions in its Logic tab. The switcher shows only the FIRST child whose conditions match — top to bottom. A child without conditions always matches, so put … | `editor.state_switcher.how.desc` |
-| How It Works | `editor.state_switcher.how.title` |
-| Always matches | `editor.state_switcher.order.always` |
-| Has conditions | `editor.state_switcher.order.has_conditions` |
-| Match Order | `editor.state_switcher.order.title` |
-| No modules added yet. Add them in the layout builder and they will be listed here in match order. | `editor.state_switcher.order.empty` |
-| Animation when the visible child changes. | `editor.state_switcher.transition.desc` |
-| Transition Duration | `editor.state_switcher.transition.duration` |
-| Fade | `editor.state_switcher.transition.fade` |
-| Scale | `editor.state_switcher.transition.scale` |
-| Slide Down | `editor.state_switcher.transition.slide_down` |
-| Slide Left | `editor.state_switcher.transition.slide_left` |
-| Slide Right | `editor.state_switcher.transition.slide_right` |
-| Slide Up | `editor.state_switcher.transition.slide_up` |
-| Transition | `editor.state_switcher.transition.title` |
-| Transition | `editor.state_switcher.transition.type` |
-
-</details>
-
-<details>
-<summary><strong>Todo list (editor)</strong> — 26 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Accent color | `editor.todo_list.accent_color` |
-| Checkboxes and the add button. | `editor.todo_list.accent_color_desc` |
-| Add | `editor.todo_list.add` |
-| Add item… | `editor.todo_list.add_ph` |
-| Card background | `editor.todo_list.card_bg` |
-| Select a to-do list | `editor.todo_list.config_needed` |
-| Choose a todo entity in the General tab | `editor.todo_list.config_needed_desc` |
-| Display | `editor.todo_list.display_section` |
-| Choose what to show. | `editor.todo_list.display_section_desc` |
-| Nothing to do — list is empty | `editor.todo_list.empty` |
-| Enable adding items | `editor.todo_list.enable_add` |
-| Input field at the bottom when the list supports it. | `editor.todo_list.enable_add_desc` |
-| To-do entity | `editor.todo_list.entity` |
-| Any todo entity — shopping lists, tasks, etc. | `editor.todo_list.entity_desc` |
-| List | `editor.todo_list.entity_section` |
-| Choose the to-do list to display. | `editor.todo_list.entity_section_desc` |
-| left | `editor.todo_list.items_left` |
-| Max items | `editor.todo_list.max_items` |
-| Maximum items to show. | `editor.todo_list.max_items_desc` |
-| Show completed items | `editor.todo_list.show_completed` |
-| Completed items appear crossed out below active ones. | `editor.todo_list.show_completed_desc` |
-| Show due dates | `editor.todo_list.show_due` |
-| Show title | `editor.todo_list.show_title` |
-| Text color | `editor.todo_list.text_color` |
-| Title override | `editor.todo_list.title` |
-| Leave blank to use the list name. | `editor.todo_list.title_desc` |
-
-</details>
 
 <details>
 <summary><strong>Design (editor)</strong> — 21 left</summary>
@@ -737,35 +49,6 @@ Biggest sections first. Click a section to open it.
 | Extra CSS classes | `editor.design.extra_class` |
 | Element ID | `editor.design.element_id` |
 | Optional HTML id on the module root (use sparingly; must be unique on the page). | `editor.design.element_id_desc` |
-
-</details>
-
-<details>
-<summary><strong>Flip card (editor)</strong> — 21 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Style and speed of the flip. | `editor.flip_card.animation.desc` |
-| Flip Direction | `editor.flip_card.animation.direction` |
-| Flip Duration | `editor.flip_card.animation.duration` |
-| Horizontal | `editor.flip_card.animation.horizontal` |
-| Animation | `editor.flip_card.animation.title` |
-| Vertical | `editor.flip_card.animation.vertical` |
-| Attribute (optional) | `editor.flip_card.behavior.attribute` |
-| Leave empty to match against the entity state. | `editor.flip_card.behavior.attribute_desc` |
-| Choose what causes the card to flip to its back face. | `editor.flip_card.behavior.desc` |
-| Entity | `editor.flip_card.behavior.entity` |
-| Entity | `editor.flip_card.behavior.entity_field` |
-| The card shows the back face while this entity matches the value below. | `editor.flip_card.behavior.entity_field_desc` |
-| Hover | `editor.flip_card.behavior.hover` |
-| Tap | `editor.flip_card.behavior.tap` |
-| Flip Behavior | `editor.flip_card.behavior.title` |
-| Flip Trigger | `editor.flip_card.behavior.trigger` |
-| Show Back When Value Is | `editor.flip_card.behavior.value` |
-| Add a second module for the back face | `editor.flip_card.empty.back` |
-| Add a module for the front face | `editor.flip_card.empty.front` |
-| The first module added to this container is the front face; the second is the back face. Use a Vertical Layout as a face to show multiple modules on one side. | `editor.flip_card.faces.desc` |
-| Card Faces | `editor.flip_card.faces.title` |
 
 </details>
 
@@ -846,31 +129,6 @@ Biggest sections first. Click a section to open it.
 | Ports | `editor.unifi.view_ports` |
 | Rack | `editor.unifi.view_rack` |
 | UniFi setup | `editor.unifi.wizard_title` |
-
-</details>
-
-<details>
-<summary><strong>Scroll row (editor)</strong> — 17 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Show Scroll Arrows | `editor.scroll_row.appearance.arrows` |
-| Overlay arrows for scrolling with a mouse. | `editor.scroll_row.appearance.arrows_desc` |
-| Fade Edges | `editor.scroll_row.appearance.fade` |
-| Fade out content at the row edges to hint at more items. | `editor.scroll_row.appearance.fade_desc` |
-| Show Scrollbar | `editor.scroll_row.appearance.scrollbar` |
-| Appearance | `editor.scroll_row.appearance.title` |
-| Add modules in the layout builder to see them in this row | `editor.scroll_row.empty.add_modules` |
-| All modules hidden by logic | `editor.scroll_row.empty.all_hidden` |
-| No modules added yet | `editor.scroll_row.empty.no_modules` |
-| Sizing and spacing of the items in the row. Widths under 100% let the next item peek in from the edge. | `editor.scroll_row.items.desc` |
-| Gap Between Items | `editor.scroll_row.items.gap` |
-| No Snap | `editor.scroll_row.items.no_snap` |
-| Snap Alignment | `editor.scroll_row.items.snap` |
-| Where items settle when scrolling stops. | `editor.scroll_row.items.snap_desc` |
-| Items | `editor.scroll_row.items.title` |
-| Item Width | `editor.scroll_row.items.width` |
-| Percentage of the row (e.g. 42%) or a fixed width (e.g. 140px). | `editor.scroll_row.items.width_desc` |
 
 </details>
 
@@ -963,27 +221,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Slider (editor)</strong> — 13 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Auto Height | `editor.slider.auto_height` |
-| Not available for vertical sliders. Vertical sliders scroll within the fixed Slider Height set below. | `editor.slider.auto_height_vertical_note` |
-| Gap | `editor.slider.gap` |
-| Fallback spacing between slides in pixels, used when Space Between is 0 | `editor.slider.gap_desc` |
-| Modules | `editor.slider.modules_label` |
-| Pages | `editor.slider.pages_label` |
-| NAVIGATION ARROWS | `editor.slider.section_arrows` |
-| AUTO-PLAY | `editor.slider.section_autoplay` |
-| INTERACTION | `editor.slider.section_interaction` |
-| SLIDER LAYOUT | `editor.slider.section_layout` |
-| LINK CONFIGURATION | `editor.slider.section_link_config` |
-| PAGINATION | `editor.slider.section_pagination` |
-| TRANSITION & ANIMATION | `editor.slider.section_transition` |
-
-</details>
-
-<details>
 <summary><strong>Battery fleet (editor)</strong> — 11 left</summary>
 
 | English text | Key |
@@ -1017,24 +254,6 @@ Biggest sections first. Click a section to open it.
 | d | `editor.laundry_tracker.unit_day` |
 | h | `editor.laundry_tracker.unit_hour` |
 | m | `editor.laundry_tracker.unit_minute` |
-
-</details>
-
-<details>
-<summary><strong>Navigation (editor)</strong> — 10 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Begin collapsed when no saved preference exists. | `editor.navigation.start_collapsed_desc` |
-| Desktop | `editor.navigation.visibility.desktop` |
-| Start | `editor.navigation.align_start` |
-| Desktop Offset | `editor.navigation.desktop_offset` |
-| URL Navigation | `editor.navigation.haptics_url` |
-| Media Player | `editor.navigation.media_player` |
-| Mobile Offset | `editor.navigation.mobile_offset` |
-| Docked | `editor.navigation.mode_docked` |
-| Position | `editor.navigation.position` |
-| NAVBAR STYLE | `editor.navigation.section_style` |
 
 </details>
 
@@ -1073,19 +292,19 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Bar (editor)</strong> — 9 left</summary>
+<summary><strong>Navigation (editor)</strong> — 9 left</summary>
 
 | English text | Key |
 | --- | --- |
-| Current Attribute (Optional) | `editor.bar.range_config.current_attribute` |
-| If the value is in an attribute, enter the attribute name here. | `editor.bar.range_config.current_attribute_desc` |
-| Optionally show a marker indicating the current/average value within the range. | `editor.bar.range_config.current_marker_desc` |
-| Current Value Marker (Optional) | `editor.bar.range_config.current_marker_title` |
-| Minimum | `editor.bar.range.min` |
-| Maximum | `editor.bar.range.max` |
-| Glass Blur | `editor.bar.appearance.glass_blur` |
-| Minimal | `editor.bar.appearance.style_minimal` |
-| Normal | `editor.bar.animation.direction_modes.normal` |
+| Desktop | `editor.navigation.visibility.desktop` |
+| Start | `editor.navigation.align_start` |
+| Desktop Offset | `editor.navigation.desktop_offset` |
+| URL Navigation | `editor.navigation.haptics_url` |
+| Media Player | `editor.navigation.media_player` |
+| Mobile Offset | `editor.navigation.mobile_offset` |
+| Docked | `editor.navigation.mode_docked` |
+| Position | `editor.navigation.position` |
+| NAVBAR STYLE | `editor.navigation.section_style` |
 
 </details>
 
@@ -1140,6 +359,22 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Camera grid (editor)</strong> — 8 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Spotlight | `editor.camera_grid.behaviour.spotlight` |
+| Masonry | `editor.camera_grid.layout.masonry` |
+| Spotlight | `editor.camera_grid.layout.spotlight` |
+| Layout | `editor.camera_grid.layout.title` |
+| Spotlight | `editor.camera_grid.spotlight.title` |
+| Stream | `editor.camera_grid.stream.title` |
+| Name | `editor.camera_grid.tile.name` |
+| Text | `editor.camera_grid.tile.text` |
+
+</details>
+
+<details>
 <summary><strong>Cleaning zones (editor)</strong> — 8 left</summary>
 
 | English text | Key |
@@ -1152,22 +387,6 @@ Biggest sections first. Click a section to open it.
 | Outline | `editor.cleaning_zones.style_outline` |
 | Text | `editor.cleaning_zones.text_color` |
 | Name | `editor.cleaning_zones.zone_name` |
-
-</details>
-
-<details>
-<summary><strong>Icon (editor)</strong> — 8 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Show Entity Picture | `editor.icon.icon_section.show_entity_picture` |
-| When enabled, entity_picture replaces the configured icon when available. | `editor.icon.icon_section.show_entity_picture_desc` |
-| Tada | `editor.icon.animation_tada` |
-| Animation | `editor.icon.animation` |
-| Name | `editor.icon.internal_name` |
-| Normal | `editor.icon.layout.dist_normal` |
-| Start | `editor.icon.layout.text_start` |
-| LAYOUT | `editor.icon.layout.title` |
 
 </details>
 
@@ -1187,21 +406,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Timer (editor)</strong> — 7 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Digital | `editor.timer.style.digital` |
-| Timer | `editor.timer.default_title` |
-| Start | `editor.timer.start` |
-| Pause | `editor.timer.pause` |
-| Preset durations (minutes) | `editor.timer.preset_durations` |
-| Quick-start buttons shown when the timer is idle. | `editor.timer.preset_durations_desc` |
-| Minutes (e.g. 10) | `editor.timer.preset_placeholder` |
-
-</details>
-
-<details>
 <summary><strong>Freespace</strong> — 6 left</summary>
 
 | English text | Key |
@@ -1212,6 +416,20 @@ Biggest sections first. Click a section to open it.
 | {bp} layout | `freespace.bp_layout` |
 | Hand | `freespace.tb_hand` |
 | Layout | `freespace.editor_group_layout` |
+
+</details>
+
+<details>
+<summary><strong>Icon (editor)</strong> — 6 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Tada | `editor.icon.animation_tada` |
+| Animation | `editor.icon.animation` |
+| Name | `editor.icon.internal_name` |
+| Normal | `editor.icon.layout.dist_normal` |
+| Start | `editor.icon.layout.text_start` |
+| LAYOUT | `editor.icon.layout.title` |
 
 </details>
 
@@ -1379,19 +597,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Graphs (editor)</strong> — 5 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Chance of Rain | `editor.graphs.forecast.precip_probability` |
-| UV Index | `editor.graphs.forecast.uv_index` |
-| Minimum | `editor.graphs.agg.min` |
-| Maximum | `editor.graphs.agg.max` |
-| Median | `editor.graphs.agg.median` |
-
-</details>
-
-<details>
 <summary><strong>Plant care (editor)</strong> — 5 left</summary>
 
 | English text | Key |
@@ -1426,6 +631,18 @@ Biggest sections first. Click a section to open it.
 | Transparent | `editor.badge.bg_transparent` |
 | Text | `editor.badge.inner_text` |
 | Text | `editor.badge.type_text` |
+
+</details>
+
+<details>
+<summary><strong>Bar (editor)</strong> — 4 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Minimum | `editor.bar.range.min` |
+| Maximum | `editor.bar.range.max` |
+| Minimal | `editor.bar.appearance.style_minimal` |
+| Normal | `editor.bar.animation.direction_modes.normal` |
 
 </details>
 
@@ -1478,6 +695,18 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Graphs (editor)</strong> — 4 left</summary>
+
+| English text | Key |
+| --- | --- |
+| UV Index | `editor.graphs.forecast.uv_index` |
+| Minimum | `editor.graphs.agg.min` |
+| Maximum | `editor.graphs.agg.max` |
+| Median | `editor.graphs.agg.median` |
+
+</details>
+
+<details>
 <summary><strong>Submit theme (ultra card hub)</strong> — 4 left</summary>
 
 | English text | Key |
@@ -1502,6 +731,30 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Timer (editor)</strong> — 4 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Digital | `editor.timer.style.digital` |
+| Timer | `editor.timer.default_title` |
+| Start | `editor.timer.start` |
+| Pause | `editor.timer.pause` |
+
+</details>
+
+<details>
+<summary><strong>Train (editor)</strong> — 4 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Layout | `editor.train.layout` |
+| Standard | `editor.train.layout_standard` |
+| Template | `editor.train.source_template` |
+| Modern | `editor.train.style_modern` |
+
+</details>
+
+<details>
 <summary><strong>Animated weather (editor)</strong> — 3 left</summary>
 
 | English text | Key |
@@ -1513,17 +766,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Appearance (editor)</strong> — 3 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Transparent Card | `editor.appearance.transparent_card` |
-| Home Assistant Theme | `editor.appearance.ha_theme` |
-| Ultra Card Theme | `editor.appearance.uc_theme` |
-
-</details>
-
-<details>
 <summary><strong>Fan (editor)</strong> — 3 left</summary>
 
 | English text | Key |
@@ -1531,6 +773,17 @@ Biggest sections first. Click a section to open it.
 | Layout | `editor.fan.layout_section` |
 | Layout | `editor.fan.layout` |
 | Standard | `editor.fan.layout_standard` |
+
+</details>
+
+<details>
+<summary><strong>Flip card (editor)</strong> — 3 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Horizontal | `editor.flip_card.animation.horizontal` |
+| Animation | `editor.flip_card.animation.title` |
+| Hover | `editor.flip_card.behavior.hover` |
 
 </details>
 
@@ -1568,6 +821,17 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Solar analytics (editor)</strong> — 3 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Layout | `editor.solar_analytics.layout` |
+| Layout | `editor.solar_analytics.layout_section` |
+| Solar | `editor.solar_analytics.solar` |
+
+</details>
+
+<details>
 <summary><strong>Spinbox (editor)</strong> — 3 left</summary>
 
 | English text | Key |
@@ -1589,12 +853,12 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Animated forecast (editor)</strong> — 2 left</summary>
+<summary><strong>Appearance (editor)</strong> — 2 left</summary>
 
 | English text | Key |
 | --- | --- |
-| Bars | `editor.animated_forecast.chart_style_bar` |
-| Daily | `editor.animated_forecast.daily` |
+| Home Assistant Theme | `editor.appearance.ha_theme` |
+| Ultra Card Theme | `editor.appearance.uc_theme` |
 
 </details>
 
@@ -1619,32 +883,12 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Fields (editor)</strong> — 2 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Background Image Type | `editor.fields.card_background_image_type` |
-| Auto | `editor.fields.overflow_auto` |
-
-</details>
-
-<details>
 <summary><strong>Layout logic (editor)</strong> — 2 left</summary>
 
 | English text | Key |
 | --- | --- |
 | Operator | `editor.layout_logic.condition_fields.operator` |
 | Variable | `editor.layout_logic.condition_fields.variable` |
-
-</details>
-
-<details>
-<summary><strong>Pagebreak (editor)</strong> — 2 left</summary>
-
-| English text | Key |
-| --- | --- |
-| How Page Breaks Work: | `editor.pagebreak.info_title` |
-| Page Break | `editor.pagebreak.preview_label` |
 
 </details>
 
@@ -1689,6 +933,16 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Update monitor (editor)</strong> — 2 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Updates | `editor.update_monitor.default_title` |
+| Name A–Z | `editor.update_monitor.sort_name` |
+
+</details>
+
+<details>
 <summary><strong>Video bg (editor)</strong> — 2 left</summary>
 
 | English text | Key |
@@ -1704,6 +958,15 @@ Biggest sections first. Click a section to open it.
 | English text | Key |
 | --- | --- |
 | Version | `editor.about.version` |
+
+</details>
+
+<details>
+<summary><strong>Animated forecast (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Daily | `editor.animated_forecast.daily` |
 
 </details>
 
@@ -1744,6 +1007,15 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Clock (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Normal | `editor.clock.weight_normal` |
+
+</details>
+
+<details>
 <summary><strong>Counter input (editor)</strong> — 1 left</summary>
 
 | English text | Key |
@@ -1771,11 +1043,20 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Editor</strong> — 1 left</summary>
+<summary><strong>Drawer (editor)</strong> — 1 left</summary>
 
 | English text | Key |
 | --- | --- |
-| Pro Feature | `editor.pro_feature` |
+| Position | `editor.drawer.panel.position` |
+
+</details>
+
+<details>
+<summary><strong>Fields (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Auto | `editor.fields.overflow_auto` |
 
 </details>
 
@@ -1785,15 +1066,6 @@ Biggest sections first. Click a section to open it.
 | English text | Key |
 | --- | --- |
 | ANIMATION | `editor.gauge.section_animation` |
-
-</details>
-
-<details>
-<summary><strong>Info (editor)</strong> — 1 left</summary>
-
-| English text | Key |
-| --- | --- |
-| These controls affect the selected entity only. | `editor.info.size_section.desc` |
 
 </details>
 
@@ -1852,6 +1124,15 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Screensaver (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Overlay | `editor.screensaver.overlay_section` |
+
+</details>
+
+<details>
 <summary><strong>Separator (editor)</strong> — 1 left</summary>
 
 | English text | Key |
@@ -1888,20 +1169,20 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>State switcher (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Fallback | `editor.state_switcher.fallback.title` |
+
+</details>
+
+<details>
 <summary><strong>Tabs (ultra card hub)</strong> — 1 left</summary>
 
 | English text | Key |
 | --- | --- |
 | Themes | `hub.tabs.themes` |
-
-</details>
-
-<details>
-<summary><strong>Text (editor)</strong> — 1 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Icon Size | `editor.text.icon_size` |
 
 </details>
 
@@ -1924,19 +1205,19 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Time machine (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Live | `editor.time_machine.live` |
+
+</details>
+
+<details>
 <summary><strong>Ultra Card Hub</strong> — 1 left</summary>
 
 | English text | Key |
 | --- | --- |
 | Hub | `hub.subtitle` |
-
-</details>
-
-<details>
-<summary><strong>Vertical (editor)</strong> — 1 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Horizontal Alignment | `editor.vertical.alignment.horizontal` |
 
 </details>
