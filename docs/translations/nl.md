@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**43.5% translated** — 3,571 of 8,202 entries. **4,631 still in English.**
+**43.5% translated** — 3,575 of 8,207 entries. **4,632 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (4,631)
+## Still in English (4,632)
 
 Biggest sections first. Click a section to open it.
 
@@ -2540,7 +2540,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Freespace</strong> — 92 left</summary>
+<summary><strong>Freespace</strong> — 93 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -2636,6 +2636,7 @@ Biggest sections first. Click a section to open it.
 | Move the cards together against the canvas, keeping their spacing | `freespace.tb_align_canvas_hint` |
 | Reset to Desktop | `freespace.tb_reset_desktop` |
 | Put the selected cards back where Desktop has them, shrunk to fit {bp} | `freespace.tb_reset_desktop_hint` |
+| Hand | `freespace.tb_hand` |
 
 </details>
 

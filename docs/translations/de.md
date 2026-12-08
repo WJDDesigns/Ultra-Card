@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**86.9% translated** — 7,134 of 8,202 entries. **1,068 still in English.**
+**86.9% translated** — 7,138 of 8,207 entries. **1,069 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (1,068)
+## Still in English (1,069)
 
 Biggest sections first. Click a section to open it.
 
@@ -1365,6 +1365,19 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Freespace</strong> — 5 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Desktop | `freespace.bp_desktop` |
+| Laptop | `freespace.bp_laptop` |
+| Tablet | `freespace.bp_tablet` |
+| {bp} layout | `freespace.bp_layout` |
+| Hand | `freespace.tb_hand` |
+
+</details>
+
+<details>
 <summary><strong>Graphs (editor)</strong> — 5 left</summary>
 
 | English text | Key |
@@ -1460,18 +1473,6 @@ Biggest sections first. Click a section to open it.
 | Normal | `editor.energy_display.speed_normal` |
 | Layout Style | `editor.energy_display.style` |
 | Sankey | `editor.energy_display.style_sankey` |
-
-</details>
-
-<details>
-<summary><strong>Freespace</strong> — 4 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Desktop | `freespace.bp_desktop` |
-| Laptop | `freespace.bp_laptop` |
-| Tablet | `freespace.bp_tablet` |
-| {bp} layout | `freespace.bp_layout` |
 
 </details>
 
