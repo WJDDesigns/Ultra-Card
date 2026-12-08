@@ -182,26 +182,49 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
+      # Assets are uploaded one at a time. The softprops action uploads all
+      # ~190 files at once, which trips GitHub's secondary rate limit
+      # (3.14.7-beta6 failed twice that way). Files already attached by an
+      # earlier, interrupted run are skipped, so a re-run picks up where the
+      # last one stopped.
       - name: Create draft release and upload assets
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          tag_name: ${{ env.TAG }}
-          name: What's New in ${{ steps.version.outputs.VERSION }}
-          draft: true
-          prerelease: ${{ contains(env.TAG, 'alpha') || contains(env.TAG, 'beta') || contains(env.TAG, 'rc') }}
-          generate_release_notes: false
-          body: ${{ steps.release_notes.outputs.RELEASE_NOTES }}
-          fail_on_unmatched_files: true
-          # Every asset listed here is downloaded flat into each user's
-          # www/community/Ultra-Card/ by HACS (content_in_root=false ->
-          # release mode). Ship only files the browser needs; no zip.
-          files: |
-            ultra-card.js
-            ultra-card.js.LICENSE.txt
-            ultra-card-panel.js
-            ultra-card-panel.js.LICENSE.txt
-            uc-*.js
-            uc-*.js.LICENSE.txt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ contains(env.TAG, 'alpha') || contains(env.TAG, 'beta') || contains(env.TAG, 'rc') }}
+        run: |
+          set -euo pipefail
+          REPO="${{ github.repository }}"
+          if ! gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            PRE_FLAG=""
+            [ "$PRERELEASE" = "true" ] && PRE_FLAG="--prerelease"
+            gh release create "$TAG" --repo "$REPO" --draft $PRE_FLAG --verify-tag \
+              --title "What's New in ${{ steps.version.outputs.VERSION }}" --notes-file release_notes.md
+          else
+            gh release edit "$TAG" --repo "$REPO" --notes-file release_notes.md
+          fi
+          shopt -s nullglob
+          FILES=(ultra-card.js ultra-card.js.LICENSE.txt ultra-card-panel.js ultra-card-panel.js.LICENSE.txt uc-*.js uc-*.js.LICENSE.txt)
+          for f in ultra-card.js ultra-card.js.LICENSE.txt ultra-card-panel.js ultra-card-panel.js.LICENSE.txt; do
+            [ -f "$f" ] || { echo "::error::missing $f"; exit 1; }
+          done
+          HAVE=$(gh api "repos/$REPO/releases/tags/$TAG" --jq '.assets[] | select(.state == "uploaded") | .name' || true)
+          # A failed upload can leave a broken asset behind; drop those first.
+          gh api "repos/$REPO/releases/tags/$TAG" --jq '.assets[] | select(.state != "uploaded") | .id' | while read -r id; do
+            gh api -X DELETE "repos/$REPO/releases/assets/$id" || true
+          done
+          n=0
+          for f in "${FILES[@]}"; do
+            if printf '%s\n' "$HAVE" | grep -qxF "$f"; then continue; fi
+            for attempt in 1 2 3 4 5; do
+              if gh release upload "$TAG" "$f" --repo "$REPO" --clobber; then break; fi
+              [ "$attempt" = 5 ] && { echo "::error::upload of $f failed"; exit 1; }
+              echo "Upload of $f failed, waiting before retry $attempt"
+              sleep $((attempt * 30))
+            done
+            n=$((n + 1))
+            sleep 1
+          done
+          echo "Uploaded $n new assets"
 
       # Belt and braces: refuse to publish unless the entry file and at least
       # one chunk are actually attached. A draft that fails here stays a draft
