@@ -9259,6 +9259,11 @@
     "sc_zoom": "Ingrandisci / riduci (o Ctrl + rotellina)",
     "sc_zoom_fit": "Adatta alla finestra",
     "sc_zoom_100": "Dimensioni reali (100%)",
-    "sc_help": "Mostra questo elenco"
+    "sc_help": "Mostra questo elenco",
+    "tb_hand": "Mano",
+    "tb_hand_hint": "Mano (H): trascina per spostarti nell'area senza spostare le schede. Oppure tieni premuto Spazio mentre trascini.",
+    "sc_hand": "Strumento mano on / off: trascina per spostarti nell'area",
+    "sc_drag": "trascina",
+    "sc_space_pan": "Spostati nell'area finché è premuto"
   }
 }

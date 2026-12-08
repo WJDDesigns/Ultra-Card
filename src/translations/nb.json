@@ -9259,6 +9259,11 @@
     "sc_zoom": "Zoom inn / ut (eller Ctrl + rulling)",
     "sc_zoom_fit": "Tilpass til vinduet",
     "sc_zoom_100": "Faktisk størrelse (100 %)",
-    "sc_help": "Vis denne listen"
+    "sc_help": "Vis denne listen",
+    "tb_hand": "Hånd",
+    "tb_hand_hint": "Hånd (H): dra for å flytte rundt på lerretet uten å flytte kort. Eller hold mellomrom nede mens du drar.",
+    "sc_hand": "Håndverktøy av / på: dra for å flytte rundt på lerretet",
+    "sc_drag": "dra",
+    "sc_space_pan": "Flytt rundt på lerretet mens den holdes nede"
   }
 }

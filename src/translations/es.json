@@ -9259,6 +9259,11 @@
     "sc_zoom": "Acercar / alejar (o Ctrl + rueda)",
     "sc_zoom_fit": "Ajustar a la ventana",
     "sc_zoom_100": "Tamaño real (100%)",
-    "sc_help": "Mostrar esta lista"
+    "sc_help": "Mostrar esta lista",
+    "tb_hand": "Mano",
+    "tb_hand_hint": "Mano (H): arrastra para moverte por el lienzo sin mover las tarjetas. O mantén pulsada la barra espaciadora mientras arrastras.",
+    "sc_hand": "Herramienta mano sí / no: arrastra para moverte por el lienzo",
+    "sc_drag": "arrastrar",
+    "sc_space_pan": "Moverse por el lienzo mientras se mantiene pulsada"
   }
 }

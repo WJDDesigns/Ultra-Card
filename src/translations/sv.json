@@ -9259,6 +9259,11 @@
     "sc_zoom": "Zooma in / ut (eller Ctrl + scroll)",
     "sc_zoom_fit": "Anpassa till fönstret",
     "sc_zoom_100": "Verklig storlek (100 %)",
-    "sc_help": "Visa den här listan"
+    "sc_help": "Visa den här listan",
+    "tb_hand": "Hand",
+    "tb_hand_hint": "Hand (H): dra för att flytta runt på arbetsytan utan att flytta kort. Eller håll ned mellanslag medan du drar.",
+    "sc_hand": "Handverktyg av / på: dra för att flytta runt på arbetsytan",
+    "sc_drag": "dra",
+    "sc_space_pan": "Flytta runt på arbetsytan medan den hålls nere"
   }
 }

@@ -10,6 +10,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import {
   mdiAlignHorizontalCenter,
+  mdiHandBackRightOutline,
   mdiAlignHorizontalLeft,
   mdiAlignHorizontalRight,
   mdiAlignVerticalBottom,
@@ -230,6 +231,23 @@ const ZOOM_STEP = 1.25;
 const ZOOM_MIN = 0.1;
 const ZOOM_MAX = 4;
 
+/** Scroll whatever holds the view (the page, or a scrolling ancestor) by dy. */
+function panVertically(from: Element, dy: number): void {
+  let node: Node | null = from;
+  for (let i = 0; node && i < 60; i++) {
+    if (node instanceof HTMLElement && node !== document.body && node !== document.documentElement) {
+      const oy = getComputedStyle(node).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight + 1) {
+        node.scrollTop += dy;
+        return;
+      }
+    }
+    const parent: Node | null = node.parentNode;
+    node = parent instanceof ShadowRoot ? parent.host : parent;
+  }
+  (document.scrollingElement ?? document.documentElement).scrollTop += dy;
+}
+
 const BG_SIZE: Record<FreeSpaceBackgroundSize, { size: string; repeat: string }> = {
   fit_width: { size: '100% auto', repeat: 'no-repeat' },
   cover: { size: 'cover', repeat: 'no-repeat' },
@@ -282,6 +300,13 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   private _baseScale = 1;
   /** "Select several": taps add cards to the selection (for touch screens). */
   @state() private _multiMode = false;
+  /** Hand tool: drag anywhere to move around the canvas (toolbar toggle). */
+  @state() private _handMode = false;
+  /** Space held down: the hand tool for as long as it is held. */
+  @state() private _spaceHeld = false;
+  private _pan: { id: number; x: number; y: number; moved: boolean } | null = null;
+  private _headerObserver: ResizeObserver | null = null;
+  private _observedHeader: Element | null = null;
   /** Layers panel open (remembered in this browser). */
   @state() private _layersOpen = readFlag(LAYERS_STORAGE_KEY);
   /** Card being dragged in the Layers list, and where it would drop. */
@@ -387,6 +412,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   private _pinWidth = -1;
   private _unsubSectionsWidth: (() => void) | null = null;
   private _onWindowResize = (): void => {
+    this._measureHeader();
     this._fillHeightPx = 0;
     this._updateScale();
   };
@@ -1032,8 +1058,22 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     }
     .tb-wrap {
       position: sticky;
-      top: 0;
-      z-index: 6;
+      /* Below Home Assistant's fixed header and view tabs (measured in JS). */
+      top: var(--uc-fs-sticky-top, 0px);
+      z-index: 3;
+    }
+    :host([hand]) .viewport {
+      cursor: grab;
+      touch-action: none;
+    }
+    :host([hand]) .viewport * {
+      cursor: inherit !important;
+    }
+    :host([panning]) .viewport {
+      cursor: grabbing;
+    }
+    :host([panning]) {
+      user-select: none;
     }
   `;
 
@@ -1070,6 +1110,9 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this.addEventListener('fs-toggle-flag', this._onFsToggleFlag as EventListener);
     this.addEventListener('fs-measured', this._onFsMeasured as EventListener);
     this.addEventListener('keydown', this._onKeyDown);
+    this.addEventListener('keyup', this._onKeyUp);
+    window.addEventListener('blur', this._onWindowBlur);
+    requestAnimationFrame(() => this._measureHeader());
   }
 
   override disconnectedCallback(): void {
@@ -1100,6 +1143,12 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this.removeEventListener('fs-toggle-flag', this._onFsToggleFlag as EventListener);
     this.removeEventListener('fs-measured', this._onFsMeasured as EventListener);
     this.removeEventListener('keydown', this._onKeyDown);
+    this.removeEventListener('keyup', this._onKeyUp);
+    window.removeEventListener('blur', this._onWindowBlur);
+    this._headerObserver?.disconnect();
+    this._headerObserver = null;
+    this._observedHeader = null;
+    this._endPan();
   }
 
   protected override firstUpdated(): void {
@@ -1127,6 +1176,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       const editing = !!this.lovelace?.editMode;
       const toggled = editing !== this.hasAttribute('edit');
       this.toggleAttribute('edit', editing);
+      // The header grows when the dashboard enters edit mode.
+      if (toggled) requestAnimationFrame(() => this._measureHeader());
       // Focusable while editing, so keyboard shortcuts work after a click on the canvas.
       if (editing) this.setAttribute('tabindex', '-1');
       else this.removeAttribute('tabindex');
@@ -1134,6 +1185,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
         this._selected = null;
         this._guides = { vertical: [], horizontal: [] };
         this._setMultiMode(false);
+        this._setHandMode(false);
+        this._spaceHeld = false;
         this._shortcutsOpen = false;
         this._copyFromOpen = false;
         this._zoom = 1;
@@ -1199,6 +1252,11 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
+    const hand = this._handActive();
+    if (hand !== this.hasAttribute('hand')) {
+      this.toggleAttribute('hand', hand);
+      if (!hand) this._endPan();
+    }
     if (
       changed.has('_options') ||
       changed.has('_layouts') ||
@@ -1774,7 +1832,102 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this._zoomBy(Math.exp(-ev.deltaY * 0.01));
   };
 
+  /**
+   * Home Assistant's header (toolbar + view tabs) is position: fixed over the
+   * page. Keep the sticky toolbar just under it instead of on top of it.
+   */
+  private _measureHeader = (): void => {
+    let node: Node | null = this as Node;
+    let header: Element | null = null;
+    for (let i = 0; node && i < 40 && !header; i++) {
+      const root: Node = node.getRootNode();
+      const host: Element | null = root instanceof ShadowRoot ? root.host : null;
+      if (host?.localName === 'hui-root') header = host.shadowRoot?.querySelector('.header') ?? null;
+      node = host;
+    }
+    let offset = 0;
+    if (header) {
+      const pos = getComputedStyle(header).position;
+      if (pos === 'fixed' || pos === 'sticky') offset = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
+      if (header !== this._observedHeader && typeof ResizeObserver !== 'undefined') {
+        this._headerObserver?.disconnect();
+        this._headerObserver = new ResizeObserver(() => this._measureHeader());
+        this._headerObserver.observe(header);
+        this._observedHeader = header;
+      }
+    }
+    this.style.setProperty('--uc-fs-sticky-top', `${offset}px`);
+  };
+
+  private _handActive(): boolean {
+    return (this._handMode || this._spaceHeld) && this._editMode() && !this._useStacked();
+  }
+
+  private _setHandMode(on: boolean): void {
+    this._handMode = on;
+    if (on && this._multiMode) this._setMultiMode(false);
+  }
+
+  /** Hand tool: capture-phase so cards never see the drag. */
+  private _onViewportPointerDownCapture = (ev: PointerEvent): void => {
+    if (!this._handActive() || ev.button > 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    this._pan = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false };
+    this.toggleAttribute('panning', true);
+    window.addEventListener('pointermove', this._onPanMove);
+    window.addEventListener('pointerup', this._onPanEnd);
+    window.addEventListener('pointercancel', this._onPanEnd);
+  };
+
+  private _onPanMove = (ev: PointerEvent): void => {
+    const pan = this._pan;
+    if (!pan || ev.pointerId !== pan.id) return;
+    ev.preventDefault();
+    const dx = ev.clientX - pan.x;
+    const dy = ev.clientY - pan.y;
+    pan.x = ev.clientX;
+    pan.y = ev.clientY;
+    if (dx || dy) pan.moved = true;
+    const viewport = this.renderRoot.querySelector('.viewport') as HTMLElement | null;
+    if (viewport && dx) viewport.scrollLeft -= dx;
+    if (dy) panVertically(this, -dy);
+  };
+
+  private _onPanEnd = (ev: PointerEvent): void => {
+    if (this._pan && ev.pointerId !== this._pan.id) return;
+    this._endPan();
+  };
+
+  private _endPan(): void {
+    this._pan = null;
+    this.removeAttribute('panning');
+    window.removeEventListener('pointermove', this._onPanMove);
+    window.removeEventListener('pointerup', this._onPanEnd);
+    window.removeEventListener('pointercancel', this._onPanEnd);
+  }
+
+  /** While the hand tool is on, clicks never reach the cards. */
+  private _onViewportClickCapture = (ev: Event): void => {
+    if (!this._handActive()) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  };
+
+  private _onKeyUp = (ev: KeyboardEvent): void => {
+    if (ev.key === ' ' && this._spaceHeld) {
+      this._spaceHeld = false;
+      this._endPan();
+    }
+  };
+
+  private _onWindowBlur = (): void => {
+    this._spaceHeld = false;
+    this._endPan();
+  };
+
   private _setMultiMode(on: boolean): void {
+    if (on && this._handMode) this._handMode = false;
     this._multiMode = on;
     this._engine.setForceAdditive(on);
     this.toggleAttribute('multi-select', on);
@@ -2355,6 +2508,16 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       this._copyFromOpen = false;
       return;
     }
+    if (ev.key === ' ' && !mod && !this._useStacked()) {
+      ev.preventDefault();
+      if (!ev.repeat) this._spaceHeld = true;
+      return;
+    }
+    if ((key === 'h') && !mod && !ev.altKey && !this._useStacked()) {
+      ev.preventDefault();
+      this._setHandMode(!this._handMode);
+      return;
+    }
     if (ev.key === '?' && !mod) {
       ev.preventDefault();
       this._shortcutsOpen = !this._shortcutsOpen;
@@ -2828,6 +2991,18 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     const canZoom = !this._useStacked() && !this._following;
     return html`
       <div class="tb-group" aria-label=${this._t('tb_view_tools', 'View')}>
+        ${!this._useStacked()
+          ? this._tbButton({
+              icon: mdiHandBackRightOutline,
+              label: this._t('tb_hand', 'Hand'),
+              title: this._t(
+                'tb_hand_hint',
+                'Hand (H): drag to move around the canvas without moving cards. Or hold Space while dragging.'
+              ),
+              active: this._handMode,
+              onClick: () => this._setHandMode(!this._handMode),
+            })
+          : nothing}
         ${this._editingAllowed()
           ? this._tbButton({
               icon: mdiCheckboxMultipleMarkedOutline,
@@ -3176,6 +3351,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       [html`${k(mod, '+')} / ${k(mod, '-')}`, this._t('sc_zoom', 'Zoom in / out (or Ctrl + scroll)')],
       [k(mod, '0'), this._t('sc_zoom_fit', 'Fit to the window')],
       [k(mod, '1'), this._t('sc_zoom_100', 'True size (100%)')],
+      [k('H'), this._t('sc_hand', 'Hand tool on / off: drag to move around the canvas')],
+      [html`${k('Space')} + ${this._t('sc_drag', 'drag')}`, this._t('sc_space_pan', 'Move around the canvas while held')],
       [k('?'), this._t('sc_help', 'Show this list')],
     ];
     return html`<div
@@ -3431,7 +3608,12 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           `
         : nothing}
 
-      <div class="viewport" @wheel=${this._onViewportWheel}>
+      <div
+        class="viewport"
+        @wheel=${this._onViewportWheel}
+        @pointerdown=${{ handleEvent: this._onViewportPointerDownCapture, capture: true }}
+        @click=${{ handleEvent: this._onViewportClickCapture, capture: true }}
+      >
         ${editMode && this._showWidthBounds
           ? html`
               <div

@@ -9223,6 +9223,11 @@
     "sc_zoom": "Zoom in / out (or Ctrl + scroll)",
     "sc_zoom_fit": "Fit to the window",
     "sc_zoom_100": "True size (100%)",
-    "sc_help": "Show this list"
+    "sc_help": "Show this list",
+    "tb_hand": "Hand",
+    "tb_hand_hint": "Hand (H): drag to move around the canvas without moving cards. Or hold Space while dragging.",
+    "sc_hand": "Hand tool on / off: drag to move around the canvas",
+    "sc_drag": "drag",
+    "sc_space_pan": "Move around the canvas while held"
   }
 }

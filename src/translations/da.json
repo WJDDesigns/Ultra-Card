@@ -9259,6 +9259,11 @@
     "sc_zoom": "Zoom ind / ud (eller Ctrl + rul)",
     "sc_zoom_fit": "Tilpas til vinduet",
     "sc_zoom_100": "Faktisk størrelse (100 %)",
-    "sc_help": "Vis denne liste"
+    "sc_help": "Vis denne liste",
+    "tb_hand": "Hånd",
+    "tb_hand_hint": "Hånd (H): træk for at flytte rundt på lærredet uden at flytte kort. Eller hold mellemrum nede, mens du trækker.",
+    "sc_hand": "Håndværktøj til / fra: træk for at flytte rundt på lærredet",
+    "sc_drag": "træk",
+    "sc_space_pan": "Flyt rundt på lærredet, mens den holdes nede"
   }
 }

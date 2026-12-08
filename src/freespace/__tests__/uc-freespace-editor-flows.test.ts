@@ -149,3 +149,74 @@ describe('FreeSpace zoom', () => {
     expect(el._scale).toBeCloseTo(before, 5);
   });
 });
+
+describe('FreeSpace hand tool', () => {
+  it('H toggles the hand, and Select several turns it off', async () => {
+    const { el } = await mount([{ type: 'tile', entity: 'light.a', view_layout: at(0, 0) }]);
+    key(el, 'h');
+    await el.updateComplete;
+    expect(el._handMode).toBe(true);
+    expect(el.hasAttribute('hand')).toBe(true);
+    el._setMultiMode(true);
+    await el.updateComplete;
+    expect(el._handMode).toBe(false);
+    expect(el.hasAttribute('hand')).toBe(false);
+  });
+
+  it('holding Space turns the hand on until it is released', async () => {
+    const { el } = await mount([{ type: 'tile', entity: 'light.a', view_layout: at(0, 0) }]);
+    key(el, ' ');
+    await el.updateComplete;
+    expect(el.hasAttribute('hand')).toBe(true);
+    el.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(el.hasAttribute('hand')).toBe(false);
+  });
+
+  it('drags pan the page and never reach the cards', async () => {
+    const { el } = await mount([{ type: 'tile', entity: 'light.a', view_layout: at(0, 0) }]);
+    el._setHandMode(true);
+    await el.updateComplete;
+    const scroller = document.scrollingElement ?? document.documentElement;
+    scroller.scrollTop = 0;
+    const setTop = vi.spyOn(scroller, 'scrollTop', 'set');
+    const artboard = el.shadowRoot.querySelector('.artboard') as HTMLElement;
+    const reached = vi.fn();
+    artboard.addEventListener('pointerdown', reached);
+    const pe = (type: string, x: number, y: number) =>
+      new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, bubbles: true, composed: true });
+    artboard.dispatchEvent(pe('pointerdown', 100, 300));
+    expect(reached).not.toHaveBeenCalled();
+    expect(el.hasAttribute('panning')).toBe(true);
+    window.dispatchEvent(pe('pointermove', 100, 250));
+    expect(setTop).toHaveBeenCalledWith(50);
+    window.dispatchEvent(pe('pointerup', 100, 250));
+    expect(el.hasAttribute('panning')).toBe(false);
+    setTop.mockRestore();
+  });
+});
+
+describe('FreeSpace toolbar under the Home Assistant header', () => {
+  it('sticks just below a fixed hui-root header', async () => {
+    if (!customElements.get('hui-root')) {
+      customElements.define('hui-root', class extends HTMLElement {});
+    }
+    const root = document.createElement('hui-root');
+    const sr = root.attachShadow({ mode: 'open' });
+    const header = document.createElement('div');
+    header.className = 'header';
+    header.style.position = 'fixed';
+    header.getBoundingClientRect = () => ({ top: 0, bottom: 112, left: 0, right: 0, width: 0, height: 112, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    sr.appendChild(header);
+    document.body.appendChild(root);
+    const el = document.createElement('ultra-freespace-view-impl') as any;
+    (el as any).hass = hass;
+    el.lovelace = { editMode: true, config: { views: [{ cards: [] }] } };
+    el.index = 0;
+    el.cards = [];
+    sr.appendChild(el);
+    await el.updateComplete;
+    el._measureHeader();
+    expect(el.style.getPropertyValue('--uc-fs-sticky-top')).toBe('112px');
+  });
+});

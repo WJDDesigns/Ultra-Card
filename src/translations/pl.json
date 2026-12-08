@@ -9259,6 +9259,11 @@
     "sc_zoom": "Powiększ / pomniejsz (lub Ctrl + kółko)",
     "sc_zoom_fit": "Dopasuj do okna",
     "sc_zoom_100": "Rzeczywisty rozmiar (100%)",
-    "sc_help": "Pokaż tę listę"
+    "sc_help": "Pokaż tę listę",
+    "tb_hand": "Rączka",
+    "tb_hand_hint": "Rączka (H): przeciągnij, aby poruszać się po obszarze bez przesuwania kart. Albo przytrzymaj spację podczas przeciągania.",
+    "sc_hand": "Narzędzie rączka wł. / wył.: przeciągnij, aby poruszać się po obszarze",
+    "sc_drag": "przeciągnij",
+    "sc_space_pan": "Poruszanie się po obszarze, dopóki jest przytrzymana"
   }
 }

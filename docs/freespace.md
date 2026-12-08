@@ -18,6 +18,7 @@ Install Ultra Card Connect (HACS → Integrations). That's it: FreeSpace is on f
 4. In edit mode:
    - **Click** a card to select it (highlight + handles).
    - **Shift-, Ctrl- or Cmd-click** to add or remove cards from the selection, or **drag on empty space** to draw a selection box (mouse and pen). **Cmd/Ctrl+A** selects every card.
+   - To move around a large or zoomed canvas, turn on **Hand** in the toolbar (or press H, or hold Space) and drag. Cards don't move while it's on.
    - On a touch screen, turn on **Select several** in the toolbar: taps add or remove cards, and dragging on empty space draws a selection box.
    - **Double-click** to open HA’s card editor.
    - **Right-click** (or the ⋮ button) for edit / duplicate / layer / pin / delete.
@@ -36,7 +37,7 @@ On an empty FreeSpace view, edit mode offers three **starter layouts** (Wall tab
 
 ### Toolbar
 
-The toolbar at the top of the view in edit mode always shows **Undo / Redo**, **Select several**, **Layers**, the zoom controls, **Keyboard shortcuts** and the breakpoints, plus **Use Desktop / Custom** on Laptop, Tablet and Phone and **Copy layout from** (see Breakpoints). With nothing selected it shows **Snap to grid** (remembered in this browser), **Add card**, and **Paste** when cards have been copied.
+The toolbar at the top of the view in edit mode always shows **Undo / Redo**, **Hand**, **Select several**, **Layers**, the zoom controls, **Keyboard shortcuts** and the breakpoints, plus **Use Desktop / Custom** on Laptop, Tablet and Phone and **Copy layout from** (see Breakpoints). With nothing selected it shows **Snap to grid** (remembered in this browser), **Add card**, and **Paste** when cards have been copied.
 
 ### Layers
 
