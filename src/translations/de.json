@@ -9259,6 +9259,11 @@
     "sc_zoom": "Vergrößern / verkleinern (oder Strg + Scrollen)",
     "sc_zoom_fit": "An Fenster anpassen",
     "sc_zoom_100": "Tatsächliche Größe (100%)",
-    "sc_help": "Diese Liste anzeigen"
+    "sc_help": "Diese Liste anzeigen",
+    "tb_hand": "Hand",
+    "tb_hand_hint": "Hand (H): Ziehen Sie, um sich auf der Fläche zu bewegen, ohne Karten zu verschieben. Oder halten Sie beim Ziehen die Leertaste gedrückt.",
+    "sc_hand": "Hand-Werkzeug an / aus: ziehen, um sich auf der Fläche zu bewegen",
+    "sc_drag": "ziehen",
+    "sc_space_pan": "Auf der Fläche bewegen, solange gedrückt"
   }
 }

@@ -9259,6 +9259,11 @@
     "sc_zoom": "Apropa / allunya (o Ctrl + roda)",
     "sc_zoom_fit": "Ajusta a la finestra",
     "sc_zoom_100": "Mida real (100%)",
-    "sc_help": "Mostra aquesta llista"
+    "sc_help": "Mostra aquesta llista",
+    "tb_hand": "Mà",
+    "tb_hand_hint": "Mà (H): arrossega per moure't pel llenç sense moure les targetes. O mantén premut Espai mentre arrossegues.",
+    "sc_hand": "Eina mà sí / no: arrossega per moure't pel llenç",
+    "sc_drag": "arrossegar",
+    "sc_space_pan": "Moure's pel llenç mentre es manté premut"
   }
 }

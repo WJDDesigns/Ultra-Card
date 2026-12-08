@@ -9259,6 +9259,11 @@
     "sc_zoom": "In- / uitzoomen (of Ctrl + scrollen)",
     "sc_zoom_fit": "Passend in venster",
     "sc_zoom_100": "Ware grootte (100%)",
-    "sc_help": "Deze lijst tonen"
+    "sc_help": "Deze lijst tonen",
+    "tb_hand": "Hand",
+    "tb_hand_hint": "Hand (H): sleep om over het canvas te bewegen zonder kaarten te verplaatsen. Of houd Spatie ingedrukt tijdens het slepen.",
+    "sc_hand": "Handgereedschap aan / uit: sleep om over het canvas te bewegen",
+    "sc_drag": "slepen",
+    "sc_space_pan": "Over het canvas bewegen zolang ingedrukt"
   }
 }

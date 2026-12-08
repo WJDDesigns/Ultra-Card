@@ -9259,6 +9259,11 @@
     "sc_zoom": "Přiblížit / oddálit (nebo Ctrl + kolečko)",
     "sc_zoom_fit": "Přizpůsobit oknu",
     "sc_zoom_100": "Skutečná velikost (100 %)",
-    "sc_help": "Zobrazit tento seznam"
+    "sc_help": "Zobrazit tento seznam",
+    "tb_hand": "Ruka",
+    "tb_hand_hint": "Ruka (H): tažením se pohybujte po ploše bez posouvání karet. Nebo při tažení držte mezerník.",
+    "sc_hand": "Nástroj ruka zap / vyp: tažením se pohybujte po ploše",
+    "sc_drag": "táhnout",
+    "sc_space_pan": "Pohyb po ploše, dokud je držen"
   }
 }

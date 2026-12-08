@@ -9259,6 +9259,11 @@
     "sc_zoom": "Zoom avant / arrière (ou Ctrl + molette)",
     "sc_zoom_fit": "Ajuster à la fenêtre",
     "sc_zoom_100": "Taille réelle (100 %)",
-    "sc_help": "Afficher cette liste"
+    "sc_help": "Afficher cette liste",
+    "tb_hand": "Main",
+    "tb_hand_hint": "Main (H) : faites glisser pour vous déplacer sur le canevas sans déplacer les cartes. Ou maintenez Espace en faisant glisser.",
+    "sc_hand": "Outil main activé / désactivé : glisser pour se déplacer sur le canevas",
+    "sc_drag": "glisser",
+    "sc_space_pan": "Se déplacer sur le canevas tant que la touche est maintenue"
   }
 }
