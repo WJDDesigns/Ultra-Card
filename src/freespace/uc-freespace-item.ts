@@ -49,6 +49,43 @@ const MENU_OPEN_Z = 9000;
 
 const RESIZE_HANDLES: ResizeHandle[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
+/** First ha-card inside the slot, looking through shadow roots (bounded). */
+function findHaCard(root: Element): HTMLElement | null {
+  const queue: Array<Element | ShadowRoot> = [root];
+  for (let seen = 0; queue.length && seen < 400; seen++) {
+    const node = queue.shift() as Element | ShadowRoot;
+    if (node instanceof HTMLElement && node.localName === 'ha-card') return node;
+    if (node instanceof Element && node.shadowRoot) queue.push(node.shadowRoot);
+    queue.push(...Array.from(node.children));
+  }
+  return null;
+}
+
+function isTransparent(color: string): boolean {
+  if (!color || color === 'transparent') return true;
+  const m = color.match(/rgba?\(([^)]+)\)/);
+  if (!m) return false;
+  const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+  return parts.length === 4 && parseFloat(parts[3]) === 0;
+}
+
+/**
+ * Bottom padding of the slotted card when its box is invisible (see-through
+ * background, no bottom border, no shadow): overflow up to that much hides
+ * nothing the user can see.
+ */
+export function invisibleBottomPadding(slot: Element): number {
+  const card = findHaCard(slot);
+  if (!card) return 0;
+  const cs = getComputedStyle(card);
+  const invisible =
+    isTransparent(cs.backgroundColor) &&
+    (cs.backgroundImage === 'none' || !cs.backgroundImage) &&
+    (parseFloat(cs.borderBottomWidth) || 0) === 0 &&
+    !/\d/.test(cs.boxShadow || ''); // no shadow lengths = no shadow
+  return invisible ? parseFloat(cs.paddingBottom) || 0 : 0;
+}
+
 @customElement(FREESPACE_ITEM_TAG)
 export class UcFreeSpaceItem extends LitElement {
   @property({ attribute: false }) public card: HTMLElement | null = null;
@@ -489,7 +526,9 @@ export class UcFreeSpaceItem extends LitElement {
       slot.scrollHeight,
       ...Array.from(slot.children).map(c => (c as HTMLElement).scrollHeight || 0)
     );
-    this._clipped = content > slot.clientHeight + 2;
+    // A see-through card (no background, border or shadow) can overflow by its
+    // own bottom padding without anything visible being cut off.
+    this._clipped = content > slot.clientHeight + 2 + invisibleBottomPadding(slot);
   }
 
   private _applyPosition(): void {
