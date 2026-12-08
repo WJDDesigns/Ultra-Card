@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**43% translated** — 3,509 of 8,155 entries. **4,646 still in English.**
+**43.3% translated** — 3,557 of 8,202 entries. **4,645 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (4,646)
+## Still in English (4,645)
 
 Biggest sections first. Click a section to open it.
 
@@ -2538,7 +2538,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Freespace</strong> — 94 left</summary>
+<summary><strong>Freespace</strong> — 93 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -2568,7 +2568,6 @@ Biggest sections first. Click a section to open it.
 | Pin left | `freespace.tb_pin_left` |
 | Pin center | `freespace.tb_pin_center` |
 | Pin right | `freespace.tb_pin_right` |
-| Pin left & right (stretch) | `freespace.tb_pin_stretch` |
 | (takes effect when Full width is on in Hub → Home) | `freespace.tb_pin_inactive` |
 | Align | `freespace.tb_align` |
 | Align left | `freespace.tb_align_left` |
@@ -2612,7 +2611,6 @@ Biggest sections first. Click a section to open it.
 | Left | `freespace.menu_pin_left` |
 | Center | `freespace.menu_pin_center` |
 | Right | `freespace.menu_pin_right` |
-| Left & right | `freespace.menu_pin_stretch` |
 | FreeSpace view specific settings | `freespace.editor_section` |
 | Breakpoint canvas sizes | `freespace.editor_canvas_widths` |
 | Artboard design width per breakpoint (defaults: Desktop {desktop}, Laptop {laptop}, Tablet {tablet}, Phone {phone}). On screen, FreeSpace fills the view at 1:1 like Sections. It does not stretch a small canvas to enla… | `freespace.editor_canvas_widths_help` |
@@ -2636,6 +2634,7 @@ Biggest sections first. Click a section to open it.
 | Move the cards together against the canvas, keeping their spacing | `freespace.tb_align_canvas_hint` |
 | Reset to Desktop | `freespace.tb_reset_desktop` |
 | Put the selected cards back where Desktop has them, shrunk to fit {bp} | `freespace.tb_reset_desktop_hint` |
+| Image | `freespace.editor_bg_image` |
 
 </details>
 
