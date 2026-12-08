@@ -95,27 +95,25 @@ function backgroundHelper(name: string): string | undefined {
 
 function label(name: string): string | undefined {
   switch (name) {
-    case 'freespace_specifics':
-      return t('editor_section', 'FreeSpace view specific settings');
     case 'freespace':
-      return 'FreeSpace';
-    case 'canvas_widths':
-      return t('editor_canvas_widths', 'Breakpoint canvas sizes');
+      return t('editor_section', 'FreeSpace view specific settings');
+    case 'fs_group_size':
+      return t('editor_group_size', 'Canvas size');
+    case 'fs_group_layout':
+      return t('editor_group_layout', 'Layout');
     case 'desktop':
     case 'laptop':
     case 'tablet':
     case 'phone':
       return bpLabel(name);
     case 'min_height':
-      return t('editor_min_height', 'Minimum artboard height');
+      return t('editor_min_height_label', 'Minimum height');
     case 'grid':
-      return t('editor_grid', 'Snap grid (0 = off)');
+      return t('editor_grid_label', 'Snap grid (px)');
     case 'narrow':
-      return t('editor_narrow', 'Phone without layout');
+      return t('editor_narrow_label', 'Phones without their own layout');
     case 'fit':
       return t('editor_fit', 'Fit');
-    case 'canvas_width':
-      return t('editor_canvas_width_legacy', 'Desktop canvas width (legacy)');
     default:
       return undefined;
   }
@@ -123,36 +121,23 @@ function label(name: string): string | undefined {
 
 function helper(name: string): string | undefined {
   switch (name) {
-    case 'canvas_widths':
-      return t(
-        'editor_canvas_widths_help',
-        'Artboard design width per breakpoint (defaults: Desktop {desktop}, Laptop {laptop}, Tablet {tablet}, Phone {phone}). On screen, FreeSpace fills the view at 1:1 like Sections. It does not stretch a small canvas to enlarge cards.'
-      )
-        .replace('{desktop}', String(BREAKPOINT_SPECS.desktop.canvasWidth))
-        .replace('{laptop}', String(BREAKPOINT_SPECS.laptop.canvasWidth))
-        .replace('{tablet}', String(BREAKPOINT_SPECS.tablet.canvasWidth))
-        .replace('{phone}', String(BREAKPOINT_SPECS.phone.canvasWidth));
     case 'desktop':
-      return `${defaultNote('desktop')} ${t('editor_desktop_help', 'Cards use this layout on wide screens.')}`;
+      return `${t('editor_desktop_width_help', 'Width you design at.')} ${defaultNote('desktop')}`;
     case 'laptop':
     case 'tablet':
-      return defaultNote(name);
     case 'phone':
-      return `${defaultNote('phone')} ${t(
-        'editor_phone_help',
-        'If Phone uses Desktop and “stack” is on, cards stack until you choose Custom and arrange a Phone layout.'
-      )}`;
+      return defaultNote(name);
     case 'min_height':
-      return t(
-        'editor_min_height_help',
-        'Artboard grows with content; this is the floor (default {value}).'
-      ).replace('{value}', String(DEFAULT_MIN_HEIGHT));
+      return t('editor_min_height_help2', 'The canvas grows with your cards. Default {value}.').replace(
+        '{value}',
+        String(DEFAULT_MIN_HEIGHT)
+      );
     case 'grid':
-      return t('editor_grid_help', 'Snap step in artboard units while dragging and resizing.');
+      return t('editor_grid_help2', 'Step that cards move and resize in. 0 turns snapping off.');
     case 'narrow':
       return t(
-        'editor_narrow_help',
-        'When Phone uses the Desktop layout: stack cards for readability, or keep scaling the artboard.'
+        'editor_narrow_help2',
+        'Stack the cards in one column, or shrink the Desktop layout to fit.'
       );
     case 'fit':
       return t(
@@ -208,70 +193,51 @@ function numberSelector(min: number, max: number) {
   };
 }
 
+/** Marks our own (non-background) fields, so HA's fields keep their labels. */
+const FS_MARK = '__ucFreeSpaceField';
+
+function fsField(entry: Record<string, unknown>): Record<string, unknown> {
+  return { ...entry, [FS_MARK]: true };
+}
+
 /**
- * One outer expandable (HA’s “view specific settings” pattern). Fields inside
- * are flat — no nested accordions for FreeSpace / canvas sizes.
+ * The FreeSpace section of the view dialog, in three groups: Canvas size,
+ * Layout, Canvas background. Every nested group has a form type: Home
+ * Assistant 2026.12 renders nothing for an untyped { name, schema } entry.
+ * The outer expandable carries `freespace`; the groups inside are flattened
+ * so their fields stay directly under it.
  */
 function buildFreeSpaceExpandable(): Record<string, unknown> {
-  return {
-    name: 'freespace_specifics',
+  const width = (bp: FreeSpaceBreakpoint, max: number) =>
+    fsField({ name: bp, default: BREAKPOINT_SPECS[bp].canvasWidth, selector: numberSelector(280, max) });
+  return fsField({
+    name: 'freespace',
     type: 'expandable',
-    flatten: true,
     expanded: true,
     visible: { field: 'type', value: FREESPACE_VIEW_TYPE },
     schema: [
-      {
-        name: 'freespace',
+      fsField({
+        name: 'fs_group_size',
+        type: 'expandable',
+        flatten: true,
+        expanded: true,
         schema: [
-          {
+          fsField({
             name: 'canvas_widths',
-            schema: [
-              {
-                name: 'desktop',
-                default: BREAKPOINT_SPECS.desktop.canvasWidth,
-                selector: numberSelector(280, 4000),
-              },
-              {
-                name: 'laptop',
-                default: BREAKPOINT_SPECS.laptop.canvasWidth,
-                selector: numberSelector(280, 4000),
-              },
-              {
-                name: 'tablet',
-                default: BREAKPOINT_SPECS.tablet.canvasWidth,
-                selector: numberSelector(280, 2000),
-              },
-              {
-                name: 'phone',
-                default: BREAKPOINT_SPECS.phone.canvasWidth,
-                selector: numberSelector(280, 1000),
-              },
-            ],
-          },
-          {
-            name: 'min_height',
-            default: DEFAULT_MIN_HEIGHT,
-            selector: numberSelector(200, 8000),
-          },
-          {
-            name: 'grid',
-            default: DEFAULT_GRID,
-            selector: numberSelector(0, 64),
-          },
-          {
-            name: 'narrow',
-            default: 'stack',
-            selector: {
-              select: {
-                mode: 'dropdown',
-                options: [
-                  { value: 'stack', label: t('editor_narrow_stack', 'Stack cards (recommended)') },
-                  { value: 'scale', label: t('editor_narrow_scale', 'Keep scaled artboard') },
-                ],
-              },
-            },
-          },
-          {
+            type: 'grid',
+            column_min_width: '160px',
+            schema: [width('desktop', 4000), width('laptop', 4000), width('tablet', 2000), width('phone', 1000)],
+          }),
+          fsField({ name: 'min_height', default: DEFAULT_MIN_HEIGHT, selector: numberSelector(200, 8000) }),
+        ],
+      }),
+      fsField({
+        name: 'fs_group_layout',
+        type: 'expandable',
+        flatten: true,
+        expanded: true,
+        schema: [
+          fsField({
             name: 'fit',
             default: 'width',
             selector: {
@@ -283,12 +249,26 @@ function buildFreeSpaceExpandable(): Record<string, unknown> {
                 ],
               },
             },
-          },
-          buildBackgroundSchema(),
+          }),
+          fsField({
+            name: 'narrow',
+            default: 'stack',
+            selector: {
+              select: {
+                mode: 'dropdown',
+                options: [
+                  { value: 'stack', label: t('editor_narrow_stack', 'Stack cards (recommended)') },
+                  { value: 'scale', label: t('editor_narrow_scale', 'Keep scaled artboard') },
+                ],
+              },
+            },
+          }),
+          fsField({ name: 'grid', default: DEFAULT_GRID, selector: numberSelector(0, 64) }),
         ],
-      },
+      }),
+      buildBackgroundSchema(),
     ],
-  };
+  });
 }
 
 function bgField(entry: Record<string, unknown>): Record<string, unknown> {
@@ -307,8 +287,6 @@ function buildBackgroundSchema(): Record<string, unknown> {
     type: 'expandable',
     schema: [
       bgField({ name: 'image', selector: IMAGE_SELECTOR }),
-      // Theme colours from the list, or type any CSS colour or gradient.
-      bgField({ name: 'color', selector: { ui_color: {} } }),
       bgField({
         name: 'size',
         default: 'fit_width',
@@ -344,6 +322,8 @@ function buildBackgroundSchema(): Record<string, unknown> {
         default: 100,
         selector: { number: { min: 0, max: 100, mode: 'slider', step: 5 } },
       }),
+      // Theme colours from the list, or type any CSS colour or gradient.
+      bgField({ name: 'color', selector: { ui_color: {} } }),
       bgField({
         name: 'images',
         type: 'expandable',
@@ -385,7 +365,7 @@ function patchEditorInstance(editor: any): void {
         options.push({ ...FREESPACE_OPTION });
       }
 
-      if (!retval.find((e: any) => e?.name === 'freespace_specifics')) {
+      if (!retval.find((e: any) => e?.name === 'freespace' || e?.name === 'freespace_specifics')) {
         retval.push(buildFreeSpaceExpandable());
       }
     } catch {
@@ -396,21 +376,25 @@ function patchEditorInstance(editor: any): void {
 
   // Labels / helpers for our custom schema names
   const origLabel = editor._computeLabel?.bind(editor);
-  editor._computeLabel = (schema: { name?: string; [BG_MARK]?: boolean }) => {
+  editor._computeLabel = (schema: { name?: string; [BG_MARK]?: boolean; [FS_MARK]?: boolean }) => {
     const ours = schema?.name
       ? schema[BG_MARK]
         ? backgroundLabel(schema.name)
-        : label(schema.name)
+        : schema[FS_MARK]
+          ? label(schema.name)
+          : undefined
       : undefined;
     if (ours) return ours;
     return origLabel?.(schema) ?? schema?.name;
   };
   const origHelper = editor._computeHelper?.bind(editor);
-  editor._computeHelper = (schema: { name?: string; [BG_MARK]?: boolean }) => {
+  editor._computeHelper = (schema: { name?: string; [BG_MARK]?: boolean; [FS_MARK]?: boolean }) => {
     const ours = schema?.name
       ? schema[BG_MARK]
         ? backgroundHelper(schema.name)
-        : helper(schema.name)
+        : schema[FS_MARK]
+          ? helper(schema.name)
+          : undefined
       : undefined;
     if (ours) return ours;
     return origHelper?.(schema);
@@ -476,3 +460,6 @@ export function installFreeSpaceViewEditorPatch(): void {
     });
   }
 }
+
+/** For tests: the FreeSpace section added to the view editor. */
+export const buildFreeSpaceSchemaForTest = (): Record<string, unknown> => buildFreeSpaceExpandable();

@@ -941,3 +941,85 @@ export function newGroupId(layouts: FreeSpaceCardLayout[]): string {
   while (used.has(`g${n}`)) n++;
   return `g${n}`;
 }
+
+/* ── Editor canvas look (this browser only) ─────────────────────────── */
+
+export type FreeSpaceGuideStyle = 'dots' | 'lines' | 'none';
+
+export interface FreeSpaceCanvasLook {
+  /** Dots, grid lines, or no guides at all. */
+  style: FreeSpaceGuideStyle;
+  /** Dot radius / line width in px (1–4). */
+  dot: number;
+  /** How much of the view's wallpaper shows while editing (0–100 %). */
+  wallpaper: number;
+}
+
+export const DEFAULT_CANVAS_LOOK: FreeSpaceCanvasLook = { style: 'dots', dot: 1, wallpaper: 100 };
+
+export function normalizeCanvasLook(input: unknown): FreeSpaceCanvasLook {
+  const raw = isRecord(input) ? input : {};
+  const style: FreeSpaceGuideStyle =
+    raw.style === 'lines' || raw.style === 'none' ? raw.style : 'dots';
+  const dot = Math.min(4, Math.max(1, Math.round(num(raw.dot, DEFAULT_CANVAS_LOOK.dot))));
+  const wallpaper = Math.min(
+    100,
+    Math.max(0, Math.round(num(raw.wallpaper, DEFAULT_CANVAS_LOOK.wallpaper)))
+  );
+  return { style, dot, wallpaper };
+}
+
+/** Smallest on-screen spacing for guides; finer grids show every 2nd/4th… line. */
+const MIN_GUIDE_PX = 12;
+
+/**
+ * Inline style for the edit grid layer. Guides sit on multiples of the snap
+ * grid from the artboard's top-left corner, at the current zoom. A wallpaper
+ * value under 100 % lays the theme background over the view's wallpaper.
+ */
+export function canvasGuideStyle(
+  look: FreeSpaceCanvasLook,
+  gridPx: number,
+  scale: number,
+  originX: number,
+  originY: number
+): Record<string, string> {
+  let cell = Math.max(1, gridPx > 0 ? gridPx : 16) * (scale > 0 ? scale : 1);
+  while (cell < MIN_GUIDE_PX) cell *= 2;
+  const color = 'var(--uc-fs-guide-color, var(--divider-color, rgba(127, 127, 127, 0.45)))';
+  const d = look.dot;
+  const out: Record<string, string> = {
+    backgroundColor:
+      look.wallpaper >= 100
+        ? 'transparent'
+        : `color-mix(in srgb, var(--primary-background-color, #111) ${100 - look.wallpaper}%, transparent)`,
+    backgroundImage: 'none',
+  };
+  if (look.style === 'none') return out;
+  const size = `${cell}px ${cell}px`;
+  if (look.style === 'dots') {
+    out.backgroundImage = `radial-gradient(circle, ${color} ${d}px, transparent ${d}px)`;
+    out.backgroundSize = size;
+    // A radial gradient is centred in its tile: shift it so dots land on the grid.
+    out.backgroundPosition = `${originX - cell / 2}px ${originY - cell / 2}px`;
+  } else {
+    out.backgroundImage = `linear-gradient(to right, ${color} ${d}px, transparent ${d}px), linear-gradient(to bottom, ${color} ${d}px, transparent ${d}px)`;
+    out.backgroundSize = `${size}, ${size}`;
+    const pos = `${originX - d / 2}px ${originY - d / 2}px`;
+    out.backgroundPosition = `${pos}, ${pos}`;
+  }
+  return out;
+}
+
+/** The view config with `freespace.grid` (the snap grid) changed. */
+export function withGridSize<T>(config: T, viewIndex: number, grid: number): T {
+  const c = config as unknown as { views?: Array<Record<string, unknown>> };
+  if (!Array.isArray(c?.views) || !c.views[viewIndex]) return config;
+  const views = c.views.slice();
+  const view = { ...views[viewIndex] };
+  const fs = isRecord(view.freespace) ? { ...view.freespace } : {};
+  fs.grid = Math.max(0, Math.round(grid));
+  view.freespace = fs;
+  views[viewIndex] = view;
+  return { ...(config as object), views } as T;
+}

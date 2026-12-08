@@ -37,7 +37,7 @@ On an empty FreeSpace view, edit mode offers three **starter layouts** (Wall tab
 
 ### Toolbar
 
-The toolbar at the top of the view in edit mode always shows **Undo / Redo**, **Hand**, **Select several**, **Layers**, the zoom controls, **Keyboard shortcuts** and the breakpoints, plus **Use Desktop / Custom** on Laptop, Tablet and Phone and **Copy layout from** (see Breakpoints). With nothing selected it shows **Snap to grid** (remembered in this browser), **Add card**, and **Paste** when cards have been copied.
+The toolbar at the top of the view in edit mode always shows **Undo / Redo**, **Hand**, **Canvas** (dots, lines or no guides, grid size, dot size and how much of the view's wallpaper shows while editing), **Select several**, **Layers**, the zoom controls, **Keyboard shortcuts** and the breakpoints, plus **Use Desktop / Custom** on Laptop, Tablet and Phone and **Copy layout from** (see Breakpoints). With nothing selected it shows **Snap to grid** (remembered in this browser), **Add card**, and **Paste** when cards have been copied.
 
 ### Layers
 
