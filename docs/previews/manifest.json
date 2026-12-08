@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T17:27:58.762Z",
-  "ultraCardVersion": "3.14.7-beta5",
+  "generatedAt": "2026-12-08T22:38:02.299Z",
+  "ultraCardVersion": "3.14.7-beta6",
   "counts": {
-    "total": 105,
-    "free": 72,
-    "pro": 33
+    "total": 116,
+    "free": 76,
+    "pro": 40
   },
   "modules": [
     {
@@ -169,6 +169,28 @@
       "status": "ok"
     },
     {
+      "type": "anomaly_watch",
+      "title": "Anomaly Watch",
+      "description": "Learns what is normal in your home and flags the odd stuff: power spikes, doors left open, water at 3 AM",
+      "category": "data",
+      "icon": "mdi:radar",
+      "pro": true,
+      "tags": [
+        "pro",
+        "premium",
+        "anomaly",
+        "unusual",
+        "alerts",
+        "insights",
+        "history",
+        "energy",
+        "doors",
+        "monitor"
+      ],
+      "preview": "previews/anomaly_watch.png",
+      "status": "ok"
+    },
+    {
       "type": "area_summary",
       "title": "Area / Room Summary",
       "description": "Smart room tile that auto-pulls lights, climate, motion, doors, media, humidity, and presence by Home Assistant area",
@@ -185,6 +207,26 @@
         "dashboard"
       ],
       "preview": "previews/area_summary.png",
+      "status": "ok"
+    },
+    {
+      "type": "assist_chat",
+      "title": "Assist Chat",
+      "description": "Type or talk to Home Assistant Assist from the dashboard, with quick prompts and spoken replies",
+      "category": "interactive",
+      "icon": "mdi:message-processing-outline",
+      "pro": false,
+      "tags": [
+        "assist",
+        "voice",
+        "chat",
+        "conversation",
+        "ai",
+        "llm",
+        "speech",
+        "interactive"
+      ],
+      "preview": "previews/assist_chat.png",
       "status": "ok"
     },
     {
@@ -314,6 +356,26 @@
         "auto"
       ],
       "preview": "previews/battery_monitor.png",
+      "status": "ok"
+    },
+    {
+      "type": "bin_collection",
+      "title": "Bin Collection",
+      "description": "Which bin goes out next: recycling, garden, general waste and more, with days to go",
+      "category": "data",
+      "icon": "mdi:trash-can-outline",
+      "pro": false,
+      "tags": [
+        "bin",
+        "waste",
+        "garbage",
+        "trash",
+        "recycling",
+        "collection",
+        "waste collection schedule",
+        "rubbish"
+      ],
+      "preview": "previews/bin_collection.png",
       "status": "ok"
     },
     {
@@ -557,6 +619,27 @@
       "status": "ok"
     },
     {
+      "type": "daily_briefing",
+      "title": "Daily Briefing",
+      "description": "Your AI writes a short morning or evening summary of your home: plans, weather and anything that needs attention",
+      "category": "content",
+      "icon": "mdi:newspaper-variant-outline",
+      "pro": true,
+      "tags": [
+        "pro",
+        "premium",
+        "ai",
+        "briefing",
+        "summary",
+        "assistant",
+        "morning",
+        "llm",
+        "ai task"
+      ],
+      "preview": "previews/daily_briefing.png",
+      "status": "ok"
+    },
+    {
       "type": "datetime_input",
       "title": "Date/Time Input",
       "description": "Date and time picker linked to input_datetime helpers",
@@ -574,6 +657,28 @@
         "calendar"
       ],
       "preview": "previews/datetime_input.png",
+      "status": "ok"
+    },
+    {
+      "type": "detection_events",
+      "title": "Detection Events",
+      "description": "Latest person, car, animal and package detections with snapshots, \"last seen\" times and clips",
+      "category": "content",
+      "icon": "mdi:cctv",
+      "pro": true,
+      "tags": [
+        "pro",
+        "premium",
+        "frigate",
+        "detection",
+        "events",
+        "person",
+        "camera",
+        "security",
+        "snapshots",
+        "clips"
+      ],
+      "preview": "previews/detection_events.png",
       "status": "ok"
     },
     {
@@ -786,6 +891,29 @@
         "display"
       ],
       "preview": "previews/grid.png",
+      "status": "ok"
+    },
+    {
+      "type": "family_board",
+      "title": "Family Board",
+      "description": "The fridge door for your dashboard: notes, chores with points and a weekly leaderboard, and the meal plan",
+      "category": "interactive",
+      "icon": "mdi:account-group",
+      "pro": true,
+      "tags": [
+        "pro",
+        "premium",
+        "family",
+        "chores",
+        "notes",
+        "meals",
+        "meal plan",
+        "kids",
+        "points",
+        "leaderboard",
+        "wall tablet"
+      ],
+      "preview": "previews/family_board.png",
       "status": "ok"
     },
     {
@@ -1041,6 +1169,28 @@
         "appliance"
       ],
       "preview": "previews/laundry_tracker.png",
+      "status": "ok"
+    },
+    {
+      "type": "lawn_mower",
+      "title": "Lawn Mower",
+      "description": "Robot lawn mower control with live status, battery, start / pause / dock and blade stats",
+      "category": "interactive",
+      "icon": "mdi:robot-mower",
+      "pro": true,
+      "tags": [
+        "pro",
+        "premium",
+        "lawn mower",
+        "mower",
+        "robot",
+        "garden",
+        "husqvarna",
+        "automower",
+        "worx",
+        "interactive"
+      ],
+      "preview": "previews/lawn_mower.png",
       "status": "ok"
     },
     {
@@ -1371,6 +1521,27 @@
       "status": "ok"
     },
     {
+      "type": "right_now",
+      "title": "Right Now",
+      "description": "A card that rearranges itself: it shows only what matters in your home at this moment, most urgent first",
+      "category": "interactive",
+      "icon": "mdi:lightning-bolt-circle",
+      "pro": true,
+      "tags": [
+        "pro",
+        "premium",
+        "right now",
+        "smart",
+        "contextual",
+        "alerts",
+        "priority",
+        "dynamic",
+        "home status"
+      ],
+      "preview": "previews/right_now.png",
+      "status": "ok"
+    },
+    {
       "type": "rss_feed",
       "title": "RSS Feed",
       "description": "Latest headlines from RSS, Atom or JSON feeds, merged newest first",
@@ -1388,6 +1559,28 @@
         "content"
       ],
       "preview": "previews/rss_feed.png",
+      "status": "ok"
+    },
+    {
+      "type": "scheduler",
+      "title": "Scheduler",
+      "description": "See and edit weekly schedules (heating, lights, anything) right on the dashboard",
+      "category": "interactive",
+      "icon": "mdi:calendar-clock",
+      "pro": true,
+      "tags": [
+        "pro",
+        "premium",
+        "scheduler",
+        "schedule",
+        "timer",
+        "heating",
+        "thermostat",
+        "weekly",
+        "timeline",
+        "interactive"
+      ],
+      "preview": "previews/scheduler.png",
       "status": "ok"
     },
     {
@@ -1743,6 +1936,28 @@
       "status": "ok"
     },
     {
+      "type": "tv_remote",
+      "title": "TV Remote",
+      "description": "Full TV remote: d-pad, back and home, volume, channels, inputs and app shortcuts",
+      "category": "interactive",
+      "icon": "mdi:remote-tv",
+      "pro": false,
+      "tags": [
+        "remote",
+        "tv",
+        "android tv",
+        "apple tv",
+        "roku",
+        "samsung",
+        "lg",
+        "harmony",
+        "media",
+        "interactive"
+      ],
+      "preview": "previews/tv_remote.png",
+      "status": "ok"
+    },
+    {
       "type": "unifi",
       "title": "UniFi Network",
       "description": "Virtual rack, live ports, topology and clients for UniFi gear",
@@ -1816,6 +2031,27 @@
         "savings"
       ],
       "preview": "previews/vampire_power.png",
+      "status": "ok"
+    },
+    {
+      "type": "vehicle",
+      "title": "Vehicle",
+      "description": "Car or EV status: battery or fuel, range, charging with a charge limit, lock, climate and location",
+      "category": "interactive",
+      "icon": "mdi:car-electric",
+      "pro": false,
+      "tags": [
+        "vehicle",
+        "car",
+        "ev",
+        "tesla",
+        "charging",
+        "battery",
+        "range",
+        "fuel",
+        "interactive"
+      ],
+      "preview": "previews/vehicle.png",
       "status": "ok"
     },
     {

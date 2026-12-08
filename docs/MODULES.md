@@ -1,8 +1,8 @@
 # Ultra Card module gallery
 
-_Generated from v3.14.7-beta5 on 2026-12-08 — do not edit by hand._
+_Generated from v3.14.7-beta6 on 2026-12-08 — do not edit by hand._
 
-**105 modules** · 72 free · 33 PRO
+**116 modules** · 76 free · 40 PRO
 
 ## content
 
@@ -14,6 +14,8 @@ _Generated from v3.14.7-beta5 on 2026-12-08 — do not edit by hand._
 <tr><td width="220"><img src="previews/badge_of_honor.png" width="200" alt="Badge of Honor"></td><td><b>Badge of Honor</b> · <sub>PRO</sub><br>Animated Pro membership badge with rotating text and gradient effects</td></tr>
 <tr><td width="220"><img src="previews/camera.png" width="200" alt="Camera"></td><td><b>Camera</b><br>Display live camera feeds with comprehensive control options</td></tr>
 <tr><td width="220"><img src="previews/camera_grid.png" width="200" alt="Camera Grid"></td><td><b>Camera Grid</b><br>NVR-style multi-camera grid with live tiles, logos, and flexible layouts</td></tr>
+<tr><td width="220"><img src="previews/daily_briefing.png" width="200" alt="Daily Briefing"></td><td><b>Daily Briefing</b> · <sub>PRO</sub><br>Your AI writes a short morning or evening summary of your home: plans, weather and anything that needs attention</td></tr>
+<tr><td width="220"><img src="previews/detection_events.png" width="200" alt="Detection Events"></td><td><b>Detection Events</b> · <sub>PRO</sub><br>Latest person, car, animal and package detections with snapshots, "last seen" times and clips</td></tr>
 <tr><td width="220"><img src="previews/clock.png" width="200" alt="Digital Clock"></td><td><b>Digital Clock</b><br>Clean digital clock with date, 12/24h formats, and timezone support</td></tr>
 <tr><td width="220"><img src="previews/lunar_phase.png" width="200" alt="Lunar Phase"></td><td><b>Lunar Phase</b> · <sub>PRO</sub><br>Animated lunar phase tracker with live moon data, month calendar, and horizon graph</td></tr>
 <tr><td width="220"><img src="previews/map.png" width="200" alt="Map"></td><td><b>Map</b><br>Interactive map with custom markers and location tracking</td></tr>
@@ -30,12 +32,14 @@ _Generated from v3.14.7-beta5 on 2026-12-08 — do not edit by hand._
 <table>
 <tr><td width="220"><img src="previews/activity_feed.png" width="200" alt="Activity Feed"></td><td><b>Activity Feed</b> · <sub>PRO</sub><br>Real-time home activity feed with timeline and social views</td></tr>
 <tr><td width="220"><img src="previews/alert_center.png" width="200" alt="Alert Center"></td><td><b>Alert Center</b><br>Monitor and prioritize active Home Assistant alerts in one place</td></tr>
+<tr><td width="220"><img src="previews/anomaly_watch.png" width="200" alt="Anomaly Watch"></td><td><b>Anomaly Watch</b> · <sub>PRO</sub><br>Learns what is normal in your home and flags the odd stuff: power spikes, doors left open, water at 3 AM</td></tr>
 <tr><td width="220"><img src="previews/area_summary.png" width="200" alt="Area / Room Summary"></td><td><b>Area / Room Summary</b><br>Smart room tile that auto-pulls lights, climate, motion, doors, media, humidity, and presence by Home Assistant area</td></tr>
 <tr><td width="220"><img src="previews/auto_entity_list.png" width="200" alt="Auto Entities List"></td><td><b>Auto Entities List</b><br>Dynamically list entities using domain, device_class, area, label, state, and keyword filters</td></tr>
 <tr><td width="220"><img src="previews/bambu.png" width="200" alt="Bambu Lab"></td><td><b>Bambu Lab</b> · <sub>PRO</sub><br>Live Bambu Lab printer card with AMS, camera, controls, and farm view</td></tr>
 <tr><td width="220"><img src="previews/bar.png" width="200" alt="Bars"></td><td><b>Bars</b><br>Progress bars for values</td></tr>
 <tr><td width="220"><img src="previews/battery_fleet.png" width="200" alt="Battery Fleet"></td><td><b>Battery Fleet</b> · <sub>PRO</sub><br>Ranked battery health with drain-rate analysis and replacement predictions</td></tr>
 <tr><td width="220"><img src="previews/battery_monitor.png" width="200" alt="Battery Monitor"></td><td><b>Battery Monitor</b><br>Auto-discover battery sensors and highlight low / critical devices with 5 visual styles</td></tr>
+<tr><td width="220"><img src="previews/bin_collection.png" width="200" alt="Bin Collection"></td><td><b>Bin Collection</b><br>Which bin goes out next: recycling, garden, general waste and more, with days to go</td></tr>
 <tr><td width="220"><img src="previews/calendar.png" width="200" alt="Calendar"></td><td><b>Calendar</b> · <sub>PRO</sub><br>Display calendar events with multiple view options</td></tr>
 <tr><td width="220"><img src="previews/cleaning_zones.png" width="200" alt="Cleaning Zones"></td><td><b>Cleaning Zones</b> · <sub>PRO</sub><br>Floorplan with per-room cleaning schedules and staleness heatmap</td></tr>
 <tr><td width="220"><img src="previews/dog_duty.png" width="200" alt="Dog Duty"></td><td><b>Dog Duty</b> · <sub>PRO</sub><br>Yard map with AI-detected dog waste markers, time scrubber, and cleanup tracking</td></tr>
@@ -82,6 +86,7 @@ _Generated from v3.14.7-beta5 on 2026-12-08 — do not edit by hand._
 <table>
 <tr><td width="220"><img src="previews/printer_3d.png" width="200" alt="3D Printer"></td><td><b>3D Printer</b><br>Generic 3D printer card with temps, progress, camera, and controls for any integration</td></tr>
 <tr><td width="220"><img src="previews/alarm_panel.png" width="200" alt="Alarm Panel"></td><td><b>Alarm Panel</b> · <sub>PRO</sub><br>Arm, disarm, and monitor your security alarm with a PIN pad and status ring</td></tr>
+<tr><td width="220"><img src="previews/assist_chat.png" width="200" alt="Assist Chat"></td><td><b>Assist Chat</b><br>Type or talk to Home Assistant Assist from the dashboard, with quick prompts and spoken replies</td></tr>
 <tr><td width="220"><img src="previews/boiler.png" width="200" alt="Boiler"></td><td><b>Boiler</b> · <sub>PRO</sub><br>Animated boiler card with temperature-driven colors, flame and pipe animations, pressure, and target control</td></tr>
 <tr><td width="220"><img src="previews/button.png" width="200" alt="Button"></td><td><b>Button</b><br>Interactive buttons with actions</td></tr>
 <tr><td width="220"><img src="previews/climate.png" width="200" alt="Climate Control"></td><td><b>Climate Control</b> · <sub>PRO</sub><br>Interactive circular thermostat control for climate entities</td></tr>
@@ -89,21 +94,27 @@ _Generated from v3.14.7-beta5 on 2026-12-08 — do not edit by hand._
 <tr><td width="220"><img src="previews/dishwasher.png" width="200" alt="Dishwasher"></td><td><b>Dishwasher</b><br>Animated dishwasher card with cycle status, remaining time, controls, and wash options</td></tr>
 <tr><td width="220"><img src="previews/dropdown.png" width="200" alt="Dropdown"></td><td><b>Dropdown</b><br>Interactive dropdown selector with Home Assistant actions</td></tr>
 <tr><td width="220"><img src="previews/dryer.png" width="200" alt="Dryer"></td><td><b>Dryer</b><br>Animated dryer card with cycle status, remaining time, controls, and energy use</td></tr>
+<tr><td width="220"><img src="previews/family_board.png" width="200" alt="Family Board"></td><td><b>Family Board</b> · <sub>PRO</sub><br>The fridge door for your dashboard: notes, chores with points and a weekly leaderboard, and the meal plan</td></tr>
 <tr><td width="220"><img src="previews/fan.png" width="200" alt="Fan Control"></td><td><b>Fan Control</b><br>Modern fan control with speed, presets, oscillation, and direction</td></tr>
 <tr><td width="220"><img src="previews/floorplan.png" width="200" alt="Floorplan"></td><td><b>Floorplan</b><br>A picture of your home with live entity markers, glowing lights and room zones — a friendly Picture Elements</td></tr>
 <tr><td width="220"><img src="previews/humidifier.png" width="200" alt="Humidifier Control"></td><td><b>Humidifier Control</b><br>Control humidifiers and dehumidifiers with target humidity, power, and modes</td></tr>
 <tr><td width="220"><img src="previews/icon.png" width="200" alt="Icons"></td><td><b>Icons</b><br>Interactive icon buttons</td></tr>
 <tr><td width="220"><img src="previews/irrigation.png" width="200" alt="Irrigation"></td><td><b>Irrigation</b><br>Sprinkler and valve zones for any integration with timed runs, rain delay, and moisture</td></tr>
+<tr><td width="220"><img src="previews/lawn_mower.png" width="200" alt="Lawn Mower"></td><td><b>Lawn Mower</b> · <sub>PRO</sub><br>Robot lawn mower control with live status, battery, start / pause / dock and blade stats</td></tr>
 <tr><td width="220"><img src="previews/light.png" width="200" alt="Light Control"></td><td><b>Light Control</b><br>Advanced light control with color, brightness, and effects</td></tr>
 <tr><td width="220"><img src="previews/lock.png" width="200" alt="Lock Control"></td><td><b>Lock Control</b><br>Modern lock control with lock, unlock, and open when supported</td></tr>
 <tr><td width="220"><img src="previews/media_player.png" width="200" alt="Media Player"></td><td><b>Media Player</b><br>Control media players with album art, progress bar, and playback controls</td></tr>
 <tr><td width="220"><img src="previews/range.png" width="200" alt="Range & Oven"></td><td><b>Range & Oven</b><br>Range card with live cooktop burner indicators, oven status and temperature, dual-oven support, and light control</td></tr>
 <tr><td width="220"><img src="previews/fridge.png" width="200" alt="Refrigerator"></td><td><b>Refrigerator</b><br>Refrigerator card with temperatures, setpoints, door alerts, and ice/cooling controls</td></tr>
+<tr><td width="220"><img src="previews/right_now.png" width="200" alt="Right Now"></td><td><b>Right Now</b> · <sub>PRO</sub><br>A card that rearranges itself: it shows only what matters in your home at this moment, most urgent first</td></tr>
+<tr><td width="220"><img src="previews/scheduler.png" width="200" alt="Scheduler"></td><td><b>Scheduler</b> · <sub>PRO</sub><br>See and edit weekly schedules (heating, lights, anything) right on the dashboard</td></tr>
 <tr><td width="220"><img src="previews/slider_control.png" width="200" alt="Slider"></td><td><b>Slider</b><br>Interactive slider for controlling entity values</td></tr>
 <tr><td width="220"><img src="previews/spinbox.png" width="200" alt="Spinbox"></td><td><b>Spinbox</b><br>Number input with increment/decrement buttons</td></tr>
 <tr><td width="220"><img src="previews/timer.png" width="200" alt="Timer"></td><td><b>Timer</b><br>Countdown timer with optional action when time runs out</td></tr>
 <tr><td width="220"><img src="previews/toggle.png" width="200" alt="Toggle"></td><td><b>Toggle</b><br>Interactive toggles and multi-state switchers with custom actions</td></tr>
+<tr><td width="220"><img src="previews/tv_remote.png" width="200" alt="TV Remote"></td><td><b>TV Remote</b><br>Full TV remote: d-pad, back and home, volume, channels, inputs and app shortcuts</td></tr>
 <tr><td width="220"><img src="previews/vacuum.png" width="200" alt="Vacuum Control"></td><td><b>Vacuum Control</b> · <sub>PRO</sub><br>Interactive vacuum cleaner control with map, stats, and animations</td></tr>
+<tr><td width="220"><img src="previews/vehicle.png" width="200" alt="Vehicle"></td><td><b>Vehicle</b><br>Car or EV status: battery or fuel, range, charging with a charge limit, lock, climate and location</td></tr>
 <tr><td width="220"><img src="previews/virtual_pet.png" width="200" alt="Virtual Pet"></td><td><b>Virtual Pet</b> · <sub>PRO</sub><br>A digital pet whose mood is driven by your smart home data</td></tr>
 <tr><td width="220"><img src="previews/washer.png" width="200" alt="Washer"></td><td><b>Washer</b><br>Animated washing machine card with cycle status, remaining time, controls, and energy use</td></tr>
 </table>
