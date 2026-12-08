@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**41.7% translated** — 3,623 of 8,684 entries. **5,061 still in English.**
+**41.4% translated** — 3,623 of 8,745 entries. **5,122 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,061)
+## Still in English (5,122)
 
 Biggest sections first. Click a section to open it.
 
@@ -1984,6 +1984,124 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Vehicle (editor)</strong> — 110 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Home | `editor.vehicle.at_home` |
+| Fill in from the same car | `editor.vehicle.autofill` |
+| Away | `editor.vehicle.away` |
+| Battery or fuel level | `editor.vehicle.battery_entity` |
+| A sensor in percent, e.g. sensor.model_y_battery. | `editor.vehicle.battery_entity_desc` |
+| Battery high | `editor.vehicle.battery_high` |
+| Battery low | `editor.vehicle.battery_low` |
+| Battery medium | `editor.vehicle.battery_medium` |
+| Car | `editor.vehicle.car_section` |
+| Pick the battery (or fuel) level sensor. Range, charging, lock and the rest fill in from the same car. | `editor.vehicle.car_section_desc` |
+| Charge limit | `editor.vehicle.charge_limit` |
+| A number entity; drag the marker on the bar to change it. | `editor.vehicle.charge_limit_desc` |
+| Start / stop charging | `editor.vehicle.charge_switch` |
+| Charging power | `editor.vehicle.charger_power` |
+| Charging state | `editor.vehicle.charging` |
+| Charging color | `editor.vehicle.charging_color` |
+| On, or a state like "charging". | `editor.vehicle.charging_desc` |
+| Climate | `editor.vehicle.climate` |
+| Pick your car | `editor.vehicle.config_needed` |
+| Choose its battery or fuel level sensor in the General tab | `editor.vehicle.config_needed_desc` |
+| Display | `editor.vehicle.display_section` |
+| Doors | `editor.vehicle.doors` |
+| Doors closed | `editor.vehicle.doors_closed` |
+| Door open | `editor.vehicle.doors_open` |
+| Icon | `editor.vehicle.icon` |
+| Shown when there is no picture. | `editor.vehicle.icon_desc` |
+| Car picture | `editor.vehicle.image` |
+| Optional photo or render of your car (transparent PNG looks best). | `editor.vehicle.image_desc` |
+| Layout | `editor.vehicle.layout` |
+| Compact | `editor.vehicle.layout_compact` |
+| Standard | `editor.vehicle.layout_standard` |
+| Linked entities | `editor.vehicle.links_section` |
+| All optional. Anything left empty is simply not shown. | `editor.vehicle.links_section_desc` |
+| Location | `editor.vehicle.location` |
+| Lock | `editor.vehicle.lock` |
+| Locked | `editor.vehicle.locked` |
+| Name | `editor.vehicle.name` |
+| Leave blank to use the car name. | `editor.vehicle.name_desc` |
+| Odometer | `editor.vehicle.odometer` |
+| Range | `editor.vehicle.range` |
+| Show charge limit | `editor.vehicle.show_charge_limit` |
+| Show lock, climate and charge buttons | `editor.vehicle.show_controls` |
+| Show odometer, power and doors | `editor.vehicle.show_details` |
+| Show picture | `editor.vehicle.show_image` |
+| Show range | `editor.vehicle.show_range` |
+| Start charging | `editor.vehicle.start_charging` |
+| Charging | `editor.vehicle.status_charging` |
+| Not charging | `editor.vehicle.status_not_charging` |
+| Stop charging | `editor.vehicle.stop_charging` |
+| Time to full | `editor.vehicle.time_to_full` |
+| Unlocked | `editor.vehicle.unlocked` |
+| More picture options | `editor.vehicle.picture_more` |
+| Picture from an entity | `editor.vehicle.image_entity` |
+| Used when no picture is uploaded, e.g. an image or camera entity from your car integration. | `editor.vehicle.image_entity_desc` |
+| Picture width | `editor.vehicle.image_width` |
+| Pictures by state | `editor.vehicle.state_images` |
+| Swap the picture while an entity is in a state, e.g. charging or a door open. Several states can be separated with commas. The first match wins. | `editor.vehicle.state_images_desc` |
+| When this entity | `editor.vehicle.when_entity` |
+| Is in state | `editor.vehicle.is_state` |
+| Show this picture | `editor.vehicle.show_picture` |
+| Or a picture from an entity | `editor.vehicle.or_picture_entity` |
+| Add state picture | `editor.vehicle.add_state_image` |
+| Car state | `editor.vehicle.car_state` |
+| Shown under the name, e.g. Parked or Driving. | `editor.vehicle.car_state_desc` |
+| Side by side | `editor.vehicle.layout_side` |
+| Extra bars | `editor.vehicle.bars_section` |
+| More progress bars under the battery, e.g. fuel, a second battery or tyre pressure. | `editor.vehicle.bars_section_desc` |
+| Value (percent) | `editor.vehicle.bar_entity` |
+| Label | `editor.vehicle.bar_label` |
+| Percent from | `editor.vehicle.bar_percent` |
+| The value | `editor.vehicle.bar_percent_entity` |
+| Amount ÷ total | `editor.vehicle.bar_percent_diff` |
+| Amount | `editor.vehicle.bar_amount` |
+| Total | `editor.vehicle.bar_total` |
+| Limit marker | `editor.vehicle.bar_limit` |
+| Left value | `editor.vehicle.bar_left` |
+| Left title | `editor.vehicle.bar_left_title` |
+| Right value | `editor.vehicle.bar_right` |
+| Right title | `editor.vehicle.bar_right_title` |
+| Thickness | `editor.vehicle.bar_size` |
+| Thin | `editor.vehicle.bar_thin` |
+| Regular | `editor.vehicle.bar_regular` |
+| Thick | `editor.vehicle.bar_thick` |
+| Color by level | `editor.vehicle.bar_gradient` |
+| Uses the battery colors (red, orange, green). | `editor.vehicle.bar_gradient_desc` |
+| Bar color | `editor.vehicle.bar_color` |
+| Show percent | `editor.vehicle.bar_show_pct` |
+| Add bar | `editor.vehicle.add_bar` |
+| Status icons | `editor.vehicle.icons_section` |
+| A row of icons that light up when active, e.g. doors, windows, trunk, sentry mode or tyre warnings. Tap one to run its action. | `editor.vehicle.icons_section_desc` |
+| Entity | `editor.vehicle.icon_entity` |
+| Icon | `editor.vehicle.icon_inactive` |
+| Icon when active | `editor.vehicle.icon_active` |
+| Active when state is (optional) | `editor.vehicle.active_state` |
+| Color | `editor.vehicle.color` |
+| Color when active | `editor.vehicle.color_active` |
+| Show name | `editor.vehicle.show_name` |
+| Show state | `editor.vehicle.show_state` |
+| Tap action | `editor.vehicle.icon_tap` |
+| Default opens the entity details. | `editor.vehicle.icon_tap_desc` |
+| Add icon | `editor.vehicle.add_icon` |
+| Icons per row (0 = auto) | `editor.vehicle.icon_columns` |
+| Extra info | `editor.vehicle.info_section` |
+| More values shown as chips with the details, e.g. tyre pressure or inside temperature. | `editor.vehicle.info_section_desc` |
+| Add info | `editor.vehicle.add_info` |
+| Import from Ultra Vehicle Card | `editor.vehicle.import_section` |
+| Paste the YAML of an Ultra Vehicle Card (from its code editor) to bring over its entities, picture, bars, icons and info. | `editor.vehicle.import_section_desc` |
+| That does not look like an Ultra Vehicle Card config. Copy it from the card code editor and try again. | `editor.vehicle.import_failed` |
+| Imported. {n} bars, icons and info items were added. | `editor.vehicle.import_done` |
+| Import | `editor.vehicle.import_button` |
+
+</details>
+
+<details>
 <summary><strong>Vampire power (editor)</strong> — 109 left</summary>
 
 | English text | Key |
@@ -3539,65 +3657,6 @@ Biggest sections first. Click a section to open it.
 | Up | `editor.tv_remote.up` |
 | Volume down | `editor.tv_remote.volume_down` |
 | Volume up | `editor.tv_remote.volume_up` |
-
-</details>
-
-<details>
-<summary><strong>Vehicle (editor)</strong> — 51 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Home | `editor.vehicle.at_home` |
-| Fill in from the same car | `editor.vehicle.autofill` |
-| Away | `editor.vehicle.away` |
-| Battery or fuel level | `editor.vehicle.battery_entity` |
-| A sensor in percent, e.g. sensor.model_y_battery. | `editor.vehicle.battery_entity_desc` |
-| Battery high | `editor.vehicle.battery_high` |
-| Battery low | `editor.vehicle.battery_low` |
-| Battery medium | `editor.vehicle.battery_medium` |
-| Car | `editor.vehicle.car_section` |
-| Pick the battery (or fuel) level sensor. Range, charging, lock and the rest fill in from the same car. | `editor.vehicle.car_section_desc` |
-| Charge limit | `editor.vehicle.charge_limit` |
-| A number entity; drag the marker on the bar to change it. | `editor.vehicle.charge_limit_desc` |
-| Start / stop charging | `editor.vehicle.charge_switch` |
-| Charging power | `editor.vehicle.charger_power` |
-| Charging state | `editor.vehicle.charging` |
-| Charging color | `editor.vehicle.charging_color` |
-| On, or a state like "charging". | `editor.vehicle.charging_desc` |
-| Climate | `editor.vehicle.climate` |
-| Pick your car | `editor.vehicle.config_needed` |
-| Choose its battery or fuel level sensor in the General tab | `editor.vehicle.config_needed_desc` |
-| Display | `editor.vehicle.display_section` |
-| Doors | `editor.vehicle.doors` |
-| Doors closed | `editor.vehicle.doors_closed` |
-| Door open | `editor.vehicle.doors_open` |
-| Icon | `editor.vehicle.icon` |
-| Shown when there is no picture. | `editor.vehicle.icon_desc` |
-| Car picture | `editor.vehicle.image` |
-| Optional photo or render of your car (transparent PNG looks best). | `editor.vehicle.image_desc` |
-| Layout | `editor.vehicle.layout` |
-| Compact | `editor.vehicle.layout_compact` |
-| Standard | `editor.vehicle.layout_standard` |
-| Linked entities | `editor.vehicle.links_section` |
-| All optional. Anything left empty is simply not shown. | `editor.vehicle.links_section_desc` |
-| Location | `editor.vehicle.location` |
-| Lock | `editor.vehicle.lock` |
-| Locked | `editor.vehicle.locked` |
-| Name | `editor.vehicle.name` |
-| Leave blank to use the car name. | `editor.vehicle.name_desc` |
-| Odometer | `editor.vehicle.odometer` |
-| Range | `editor.vehicle.range` |
-| Show charge limit | `editor.vehicle.show_charge_limit` |
-| Show lock, climate and charge buttons | `editor.vehicle.show_controls` |
-| Show odometer, power and doors | `editor.vehicle.show_details` |
-| Show picture | `editor.vehicle.show_image` |
-| Show range | `editor.vehicle.show_range` |
-| Start charging | `editor.vehicle.start_charging` |
-| Charging | `editor.vehicle.status_charging` |
-| Not charging | `editor.vehicle.status_not_charging` |
-| Stop charging | `editor.vehicle.stop_charging` |
-| Time to full | `editor.vehicle.time_to_full` |
-| Unlocked | `editor.vehicle.unlocked` |
 
 </details>
 
@@ -5360,6 +5419,30 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Uc kit (editor)</strong> — 16 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Accent color | `editor.uc_kit.active_color` |
+| Used for active states and buttons. | `editor.uc_kit.active_color_desc` |
+| Cancel | `editor.uc_kit.cancel` |
+| Card background | `editor.uc_kit.card_bg` |
+| Close | `editor.uc_kit.close` |
+| Colors | `editor.uc_kit.colors` |
+| Leave a colour empty to follow your Home Assistant theme. | `editor.uc_kit.colors_desc` |
+| {n} days ago | `editor.uc_kit.days_ago` |
+| {n} h ago | `editor.uc_kit.hours_ago` |
+| just now | `editor.uc_kit.just_now` |
+| {n} min ago | `editor.uc_kit.min_ago` |
+| Remove | `editor.uc_kit.remove` |
+| Secondary text color | `editor.uc_kit.secondary_text_color` |
+| Text color | `editor.uc_kit.text_color` |
+| Up | `editor.uc_kit.move_up` |
+| Down | `editor.uc_kit.move_down` |
+
+</details>
+
+<details>
 <summary><strong>Sports (editor)</strong> — 15 left</summary>
 
 | English text | Key |
@@ -5423,28 +5506,6 @@ Biggest sections first. Click a section to open it.
 | Could not load the full user list (admin permission may be required). Add other users by ID: | `editor.logic.user_visibility.manual_id_desc` |
 | Add | `editor.logic.user_visibility.add` |
 | You will not see this on the live dashboard while signed in as this user. Card Settings still keep the editor preview visible so you can keep editing. | `editor.logic.user_visibility.self_hidden_warning` |
-
-</details>
-
-<details>
-<summary><strong>Uc kit (editor)</strong> — 14 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Accent color | `editor.uc_kit.active_color` |
-| Used for active states and buttons. | `editor.uc_kit.active_color_desc` |
-| Cancel | `editor.uc_kit.cancel` |
-| Card background | `editor.uc_kit.card_bg` |
-| Close | `editor.uc_kit.close` |
-| Colors | `editor.uc_kit.colors` |
-| Leave a colour empty to follow your Home Assistant theme. | `editor.uc_kit.colors_desc` |
-| {n} days ago | `editor.uc_kit.days_ago` |
-| {n} h ago | `editor.uc_kit.hours_ago` |
-| just now | `editor.uc_kit.just_now` |
-| {n} min ago | `editor.uc_kit.min_ago` |
-| Remove | `editor.uc_kit.remove` |
-| Secondary text color | `editor.uc_kit.secondary_text_color` |
-| Text color | `editor.uc_kit.text_color` |
 
 </details>
 
