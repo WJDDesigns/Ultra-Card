@@ -43,7 +43,13 @@ jobs:
           VERSION=$(grep -oE "VERSION = '[^']+'" src/version.ts | head -1 | cut -d"'" -f2)
           [ "v$VERSION" = "$TAG" ] || { echo "::error::src/version.ts says $VERSION, not ${TAG#v}"; exit 1; }
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
-            echo "::error::Tag $TAG already exists"; exit 1
+            # A rerun after a failed upload: reuse the tag if it is on this commit.
+            git fetch --quiet origin "refs/tags/$TAG:refs/tags/$TAG"
+            if [ "$(git rev-parse "$TAG^{commit}")" = "$(git rev-parse HEAD)" ]; then
+              echo "Tag $TAG already points at $(git rev-parse HEAD); reusing it"
+              exit 0
+            fi
+            echo "::error::Tag $TAG already exists on another commit"; exit 1
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
