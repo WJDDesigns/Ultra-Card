@@ -329,12 +329,19 @@ export class UcCollapsibleSections extends LitElement {
     const hiddenNow = new Set<Element>();
     const shownNow = new Set<Element>();
 
+    // Sections marked data-uc-start-collapsed (e.g. an import tool) start closed and don't
+    // count as "the first section", so the next real section is the one that opens.
+    const startsClosed = (el: Element) => !!el.closest('[data-uc-start-collapsed]');
+    const firstOpenIndex = sections.findIndex(x => !startsClosed(x.section));
+
     sections.forEach(({ section, head }, index) => {
       this._decorate(head);
       const key =
         head.dataset.ucSecKey || sectionKeyFromTitle(this._titleText(head)) || `#${index}`;
       head.dataset.ucSecKey = key;
-      const open = this._isOpen(key, index, sections.length);
+      const open = startsClosed(section)
+        ? this._isOpen(key, -1, Number.MAX_SAFE_INTEGER)
+        : this._isOpen(key, index === firstOpenIndex ? 0 : Math.max(1, index), sections.length);
       if (!open) anyCollapsed = true;
 
       if (section.hasAttribute('data-uc-collapsed') === open) {
