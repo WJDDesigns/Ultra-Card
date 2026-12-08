@@ -11,6 +11,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import {
   mdiAlignHorizontalCenter,
   mdiHandBackRightOutline,
+  mdiGrid,
   mdiAlignHorizontalLeft,
   mdiAlignHorizontalRight,
   mdiAlignVerticalBottom,
@@ -83,6 +84,11 @@ import {
 } from './types';
 import {
   appendCards,
+  canvasGuideStyle,
+  normalizeCanvasLook,
+  withGridSize,
+  type FreeSpaceCanvasLook,
+  type FreeSpaceGuideStyle,
   applyLayoutsToView,
   applyZOrder,
   assignDefaultLayouts,
@@ -166,6 +172,23 @@ function writeSnapPreference(on: boolean): void {
 }
 
 const LAYERS_STORAGE_KEY = 'ultra-card:freespace:layers';
+const CANVAS_LOOK_KEY = 'ultra-card:freespace:canvas-look';
+
+function readCanvasLook(): FreeSpaceCanvasLook {
+  try {
+    return normalizeCanvasLook(JSON.parse(window.localStorage?.getItem(CANVAS_LOOK_KEY) || 'null'));
+  } catch {
+    return normalizeCanvasLook(null);
+  }
+}
+
+function writeCanvasLook(look: FreeSpaceCanvasLook): void {
+  try {
+    window.localStorage?.setItem(CANVAS_LOOK_KEY, JSON.stringify(look));
+  } catch {
+    // Blocked storage: the look still applies for this session.
+  }
+}
 const CLIPBOARD_STORAGE_KEY = 'ultra-card:freespace:clipboard';
 
 function readFlag(key: string): boolean {
@@ -322,6 +345,11 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   @state() private _shortcutsOpen = false;
   /** "Copy layout from" choices shown in the toolbar. */
   @state() private _copyFromOpen = false;
+  /** Editor canvas look: guides, dot size, wallpaper (this browser). */
+  @state() private _canvasLook: FreeSpaceCanvasLook = readCanvasLook();
+  @state() private _canvasOpen = false;
+  /** Artboard top inside the host, so guides line up with the snap grid. */
+  @state() private _guideOriginY = 0;
   /** Bumped when the FreeSpace clipboard changes (Paste button). */
   @state() private _clipTick = 0;
   /** Gap lengths an equal-spacing snap matched while dragging (highlighted). */
@@ -481,15 +509,66 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background-color: var(--primary-background-color, #111);
-      background-image: radial-gradient(
-        circle,
-        var(--divider-color, rgba(127, 127, 127, 0.45)) 1px,
-        transparent 1px
-      );
-      background-size: 16px 16px;
+      /* Guides and wallpaper fade come from canvasGuideStyle() (inline). */
       background-repeat: repeat;
-      background-position: 0 0;
+    }
+    .canvas-panel {
+      position: absolute;
+      top: 100%;
+      left: 16px;
+      margin-top: 8px;
+      width: min(300px, calc(100vw - 32px));
+      box-sizing: border-box;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--divider-color);
+      background: var(--card-background-color, var(--ha-card-background, #1c1c1c));
+      box-shadow: var(--ha-card-box-shadow, 0 2px 8px rgba(0, 0, 0, 0.25));
+      color: var(--primary-text-color);
+      font-size: 13px;
+      z-index: 7;
+    }
+    .canvas-panel .cp-row {
+      display: grid;
+      gap: 6px;
+    }
+    .canvas-panel .cp-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 500;
+    }
+    .canvas-panel .cp-label span:last-child {
+      color: var(--secondary-text-color);
+      font-variant-numeric: tabular-nums;
+    }
+    .canvas-panel .cp-seg {
+      display: flex;
+      gap: 4px;
+    }
+    .canvas-panel .cp-seg button {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--divider-color);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .canvas-panel .cp-seg button.active {
+      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.18);
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+    .canvas-panel input[type='range'] {
+      width: 100%;
+      accent-color: var(--primary-color);
+    }
+    .canvas-panel .cp-help {
+      color: var(--secondary-text-color);
+      font-size: 12px;
     }
     :host([edit]) .grid-layer {
       display: block;
@@ -1189,6 +1268,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
         this._spaceHeld = false;
         this._shortcutsOpen = false;
         this._copyFromOpen = false;
+        this._canvasOpen = false;
         this._zoom = 1;
       }
       // Edit mode shows the toolbar's breakpoint, live shows the screen's.
@@ -1863,6 +1943,120 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     return (this._handMode || this._spaceHeld) && this._editMode() && !this._useStacked();
   }
 
+  private _guideStyle(): Record<string, string> {
+    return canvasGuideStyle(
+      this._canvasLook,
+      this._options.grid,
+      this._scale,
+      this._artboardOffsetX,
+      this._guideOriginY
+    );
+  }
+
+  private _setCanvasLook(patch: Partial<FreeSpaceCanvasLook>): void {
+    this._canvasLook = normalizeCanvasLook({ ...this._canvasLook, ...patch });
+    writeCanvasLook(this._canvasLook);
+  }
+
+  /** Grid size is the view's snap grid, so it is saved with the dashboard. */
+  private async _setGridSize(grid: number): Promise<void> {
+    if (!this.lovelace?.saveConfig || grid === this._options.grid) return;
+    try {
+      await this.lovelace.saveConfig(withGridSize(this.lovelace.config, this.index, grid));
+    } catch (err) {
+      fsWarn('[FreeSpace] grid size save failed', err);
+    }
+  }
+
+  private _renderCanvasPanel() {
+    const look = this._canvasLook;
+    const styles: Array<[FreeSpaceGuideStyle, string]> = [
+      ['dots', this._t('canvas_dots', 'Dots')],
+      ['lines', this._t('canvas_lines', 'Lines')],
+      ['none', this._t('canvas_none', 'None')],
+    ];
+    const canSaveGrid = !!this.lovelace?.saveConfig && this._editingAllowed();
+    const grid = this._options.grid;
+    const range = (e: Event) => Number((e.target as HTMLInputElement).value);
+    return html`<div class="canvas-panel" role="dialog" aria-label=${this._t('tb_canvas', 'Canvas')}>
+      <div class="cp-row">
+        <div class="cp-label"><span>${this._t('canvas_guides', 'Guides')}</span></div>
+        <div class="cp-seg" role="radiogroup">
+          ${styles.map(
+            ([value, label]) => html`<button
+              type="button"
+              role="radio"
+              aria-checked=${look.style === value ? 'true' : 'false'}
+              class=${look.style === value ? 'active' : ''}
+              @click=${() => this._setCanvasLook({ style: value })}
+            >
+              ${label}
+            </button>`
+          )}
+        </div>
+      </div>
+      ${canSaveGrid
+        ? html`<div class="cp-row">
+            <div class="cp-label">
+              <span>${this._t('canvas_grid_size', 'Grid size')}</span>
+              <span>${grid > 0 ? `${grid}px` : this._t('canvas_grid_off', 'Off')}</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="64"
+              step="4"
+              .value=${String(grid)}
+              aria-label=${this._t('canvas_grid_size', 'Grid size')}
+              @change=${(e: Event) => void this._setGridSize(range(e))}
+            />
+            <div class="cp-help">
+              ${this._t('canvas_grid_help', 'Cards snap to this grid when Snap to grid is on. Saved with the view.')}
+            </div>
+          </div>`
+        : nothing}
+      ${look.style !== 'none'
+        ? html`<div class="cp-row">
+            <div class="cp-label">
+              <span>${look.style === 'lines'
+                ? this._t('canvas_line_width', 'Line width')
+                : this._t('canvas_dot_size', 'Dot size')}</span>
+              <span>${look.dot}px</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="4"
+              step="1"
+              .value=${String(look.dot)}
+              aria-label=${look.style === 'lines'
+                ? this._t('canvas_line_width', 'Line width')
+                : this._t('canvas_dot_size', 'Dot size')}
+              @input=${(e: Event) => this._setCanvasLook({ dot: range(e) })}
+            />
+          </div>`
+        : nothing}
+      <div class="cp-row">
+        <div class="cp-label">
+          <span>${this._t('canvas_wallpaper', 'Wallpaper')}</span>
+          <span>${look.wallpaper}%</span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          .value=${String(look.wallpaper)}
+          aria-label=${this._t('canvas_wallpaper', 'Wallpaper')}
+          @input=${(e: Event) => this._setCanvasLook({ wallpaper: range(e) })}
+        />
+        <div class="cp-help">
+          ${this._t('canvas_wallpaper_help', "How much of the view's background shows while editing. Only on this browser.")}
+        </div>
+      </div>
+    </div>`;
+  }
+
   private _setHandMode(on: boolean): void {
     this._handMode = on;
     if (on && this._multiMode) this._setMultiMode(false);
@@ -2090,6 +2284,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
    */
   private _updateScale(): void {
     const viewport = this.renderRoot?.querySelector('.viewport') as HTMLElement | null;
+    const top = viewport ? Math.round(viewport.offsetTop) : 0;
+    if (top !== this._guideOriginY) this._guideOriginY = top;
     if (!viewport) {
       this._scale = 1;
       this._artboardOffsetX = 0;
@@ -2502,10 +2698,11 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     const mod = ev.metaKey || ev.ctrlKey;
     const key = ev.key.toLowerCase();
 
-    if (ev.key === 'Escape' && (this._shortcutsOpen || this._copyFromOpen)) {
+    if (ev.key === 'Escape' && (this._shortcutsOpen || this._copyFromOpen || this._canvasOpen)) {
       ev.preventDefault();
       this._shortcutsOpen = false;
       this._copyFromOpen = false;
+      this._canvasOpen = false;
       return;
     }
     if (ev.key === ' ' && !mod && !this._useStacked()) {
@@ -3016,6 +3213,13 @@ export class UltraFreeSpaceViewImpl extends LitElement {
             })
           : nothing}
         ${this._tbButton({
+          icon: mdiGrid,
+          label: this._t('tb_canvas', 'Canvas'),
+          title: this._t('tb_canvas_hint', 'Canvas: guides, grid size and wallpaper while editing'),
+          active: this._canvasOpen,
+          onClick: () => (this._canvasOpen = !this._canvasOpen),
+        })}
+        ${this._tbButton({
           icon: mdiLayersOutline,
           label: this._t('tb_layers', 'Layers'),
           title: this._t('tb_layers_hint', 'Layers: every card in stacking order'),
@@ -3201,6 +3405,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
             `}
       </div>
       ${this._layersOpen ? this._renderLayers() : nothing}
+      ${this._canvasOpen ? this._renderCanvasPanel() : nothing}
       </div>
     `;
   }
@@ -3523,7 +3728,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     const order = stacked ? stackOrder(this._layouts) : this._layouts.map((_, i) => i);
 
     return html`
-      <div class="grid-layer" aria-hidden="true"></div>
+      <div class="grid-layer" aria-hidden="true" style=${styleMap(this._guideStyle())}></div>
       ${this.badges?.length
         ? html`<div class="badges">${this.badges.map(b => b)}</div>`
         : nothing}
