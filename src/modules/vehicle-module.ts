@@ -295,7 +295,7 @@ export class UltraVehicleModule extends UcKitModule {
     return html`
       ${this.injectUcFormStyles()}
       <div class="module-general-settings">
-        ${this._renderImportSection(m, lang, set)}
+        <div data-uc-start-collapsed>${this._renderImportSection(m, lang, set)}</div>
         ${this.renderSettingsSection(
           localize('editor.vehicle.car_section', lang, 'Car'),
           localize(
