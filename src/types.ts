@@ -8606,11 +8606,78 @@ export interface VehicleModule extends BaseModule, UcModuleLookKeys, UcBatteryBa
   show_charge_limit?: boolean | undefined;
   show_controls?: boolean | undefined;
   show_details?: boolean | undefined;
-  layout?: 'standard' | 'compact' | undefined;
+  /** standard (stacked), side (picture left, details right) or compact (one line). */
+  layout?: 'standard' | 'side' | 'compact' | undefined;
   charging_color?: string | undefined;
+  /** Picture from an entity (image.*, camera.* or anything with entity_picture) when no upload is set. */
+  image_entity?: string | undefined;
+  /** Picture width in percent of the card (standard layout) or of the left column (side layout). */
+  image_width?: number | undefined;
+  /** Pictures that replace the main one while an entity is in a given state. First match wins. */
+  state_images?: VehicleStateImage[] | undefined;
+  /** Free-text status (e.g. "Parked", "Driving") shown under the name. */
+  car_state_entity?: string | undefined;
+  /** Extra progress bars (fuel, tyre pressure, a second battery...). */
+  bars?: VehicleBar[] | undefined;
+  /** A row of status icons (doors, windows, sentry, frunk...). */
+  icons?: VehicleIcon[] | undefined;
+  /** Icons per row (0 = fit as many as possible). */
+  icon_columns?: number | undefined;
+  /** Extra info chips shown with the details. */
+  info_entities?: VehicleInfoEntity[] | undefined;
   tap_action?: ModuleActionConfig | undefined;
   hold_action?: ModuleActionConfig | undefined;
   double_tap_action?: ModuleActionConfig | undefined;
+}
+export interface VehicleStateImage {
+  id: string;
+  entity: string;
+  /** State to match; several can be separated with commas. */
+  state: string;
+  image?: string | undefined;
+  image_entity?: string | undefined;
+}
+export interface VehicleBar {
+  id: string;
+  entity: string;
+  label?: string | undefined;
+  icon?: string | undefined;
+  /** Optional value shown on the left under the bar. */
+  left_entity?: string | undefined;
+  left_title?: string | undefined;
+  right_entity?: string | undefined;
+  right_title?: string | undefined;
+  /** number.* / sensor.* drawn as a marker on the bar. */
+  limit_entity?: string | undefined;
+  color?: string | undefined;
+  /** Color by level using the battery colors instead of one color. */
+  gradient?: boolean | undefined;
+  size?: 'thin' | 'regular' | 'thick' | undefined;
+  /** entity: the entity is already a percent. difference: amount / total. */
+  percentage_type?: 'entity' | 'difference' | undefined;
+  amount_entity?: string | undefined;
+  total_entity?: string | undefined;
+  show_percentage?: boolean | undefined;
+}
+export interface VehicleIcon {
+  id: string;
+  entity: string;
+  name?: string | undefined;
+  icon?: string | undefined;
+  icon_active?: string | undefined;
+  color?: string | undefined;
+  color_active?: string | undefined;
+  /** State that counts as active; several can be separated with commas. Empty = on/open/unlocked... */
+  active_state?: string | undefined;
+  show_name?: boolean | undefined;
+  show_state?: boolean | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+}
+export interface VehicleInfoEntity {
+  id: string;
+  entity: string;
+  name?: string | undefined;
+  icon?: string | undefined;
 }
 
 // TV Remote (free)

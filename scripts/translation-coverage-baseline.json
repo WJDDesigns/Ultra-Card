@@ -1,41 +1,41 @@
 {
-  "generatedAt": "2026-12-08T18:07:32.828Z",
+  "generatedAt": "2026-12-08T21:49:04.600Z",
   "locales": {
     "ca": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3625,
-      "realPct": 41.6,
+      "realPct": 41.3,
       "sameAsEn": 5090,
       "extraKeys": 34
     },
     "cs": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3641,
-      "realPct": 41.8,
+      "realPct": 41.5,
       "sameAsEn": 5074,
       "extraKeys": 34
     },
     "da": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3541,
-      "realPct": 40.6,
+      "realPct": 40.3,
       "sameAsEn": 5174,
       "extraKeys": 34
     },
     "de": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 7795,
-      "realPct": 89.4,
+      "realPct": 88.8,
       "sameAsEn": 920,
       "extraKeys": 34
     },
     "en-GB": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 203,
       "realPct": 2.3,
       "sameAsEn": 8512,
@@ -43,81 +43,81 @@
     },
     "es": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3659,
-      "realPct": 42,
+      "realPct": 41.7,
       "sameAsEn": 5056,
       "extraKeys": 34
     },
     "fr": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3585,
-      "realPct": 41.1,
+      "realPct": 40.9,
       "sameAsEn": 5130,
       "extraKeys": 34
     },
     "it": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 8076,
-      "realPct": 92.7,
+      "realPct": 92,
       "sameAsEn": 639,
       "extraKeys": 34
     },
     "nb": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3600,
-      "realPct": 41.3,
+      "realPct": 41,
       "sameAsEn": 5115,
       "extraKeys": 34
     },
     "nl": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3597,
-      "realPct": 41.3,
+      "realPct": 41,
       "sameAsEn": 5118,
       "extraKeys": 34
     },
     "nn": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3612,
-      "realPct": 41.4,
+      "realPct": 41.2,
       "sameAsEn": 5103,
       "extraKeys": 34
     },
     "no": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3602,
-      "realPct": 41.3,
+      "realPct": 41,
       "sameAsEn": 5113,
       "extraKeys": 34
     },
     "pl": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3644,
-      "realPct": 41.8,
+      "realPct": 41.5,
       "sameAsEn": 5071,
       "extraKeys": 34
     },
     "sv": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 3586,
-      "realPct": 41.1,
+      "realPct": 40.9,
       "sameAsEn": 5129,
       "extraKeys": 34
     },
     "zh": {
       "structuralPresent": 8715,
-      "structuralPct": 100,
+      "structuralPct": 99.3,
       "translated": 5847,
-      "realPct": 67.1,
+      "realPct": 66.6,
       "sameAsEn": 2868,
       "extraKeys": 0
     }
