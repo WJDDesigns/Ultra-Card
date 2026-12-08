@@ -69,7 +69,13 @@ export function resolvePinnedLayout(
   const next: FreeSpaceCardLayout = { ...layout, ref_w: Math.round(width) };
   if (layout.pin === 'right') next.x = layout.x + delta;
   else if (layout.pin === 'center') next.x = layout.x + delta / 2;
-  else if (layout.pin === 'stretch') next.w = Math.max(MIN_CARD_W, layout.w + delta);
+  else if (layout.pin === 'stretch') {
+    // Grow and shrink in proportion: the card keeps its share of the width
+    // and its place, so a narrower screen never leaves a skinny sliver.
+    const ratio = width / layout.ref_w;
+    next.x = Math.round(layout.x * ratio);
+    next.w = Math.max(MIN_CARD_W, Math.round(layout.w * ratio));
+  }
   return next;
 }
 
@@ -618,4 +624,137 @@ export function neighbourGaps(
     }
   });
   return Object.values(best).filter((g): g is SpacingGap => !!g && g.to - g.from > 0);
+}
+
+
+/**
+ * Give the cards new layer numbers from a top-to-bottom list of card indices
+ * (the Layers panel order). Cards missing from the list keep their order,
+ * below the listed ones.
+ */
+export function reorderZ(layouts: FreeSpaceCardLayout[], topFirst: number[]): FreeSpaceCardLayout[] {
+  const listed = topFirst.filter((i, pos) => layouts[i] && topFirst.indexOf(i) === pos);
+  const rest = layouts
+    .map((l, i) => ({ i, z: l.z }))
+    .filter(e => !listed.includes(e.i))
+    .sort((a, b) => b.z - a.z || b.i - a.i)
+    .map(e => e.i);
+  const order = [...listed, ...rest];
+  const next = layouts.map(l => ({ ...l }));
+  order.forEach((i, pos) => {
+    const l = next[i];
+    if (l) l.z = order.length - 1 - pos;
+  });
+  return next;
+}
+
+/** Card indices from the top layer to the bottom one. */
+export function layerOrder(layouts: FreeSpaceCardLayout[]): number[] {
+  return layouts
+    .map((l, i) => ({ i, z: l.z }))
+    .sort((a, b) => b.z - a.z || b.i - a.i)
+    .map(e => e.i);
+}
+
+const EQUAL_GAP_THRESHOLD = 6;
+
+/** Horizontal (`x`) or vertical (`y`) gaps between neighbouring cards. */
+function gapsBetween(boxes: Array<ReturnType<typeof layoutAabb>>, axis: 'x' | 'y'): number[] {
+  const out: number[] = [];
+  boxes.forEach((a, i) => {
+    let best = Infinity;
+    boxes.forEach((b, j) => {
+      if (i === j) return;
+      const overlap =
+        axis === 'x'
+          ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+          : Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      if (overlap <= 0) return;
+      const gap = axis === 'x' ? b.left - a.right : b.top - a.bottom;
+      if (gap > 0 && gap < best) best = gap;
+    });
+    if (Number.isFinite(best)) out.push(best);
+  });
+  return out;
+}
+
+export interface EqualGapSnap {
+  layout: FreeSpaceCardLayout;
+  /** Gap length matched on each axis (for highlighting), if any. */
+  x?: number;
+  y?: number;
+}
+
+/**
+ * Snap a dragged card so its spacing matches: the same gap on both sides when
+ * it sits between two cards, or a gap that already exists between other cards
+ * in the layout. `others` must not include the dragged card. Axes listed in
+ * `lockedAxes` (already snapped to an alignment guide) are left alone.
+ */
+export function snapToEqualGaps(
+  layout: FreeSpaceCardLayout,
+  others: FreeSpaceCardLayout[],
+  lockedAxes: { x?: boolean; y?: boolean } = {},
+  threshold = EQUAL_GAP_THRESHOLD
+): EqualGapSnap {
+  const boxes = others.filter(o => !o.hidden).map(layoutAabb);
+  const self = layoutAabb(layout);
+  const result: EqualGapSnap = { layout };
+  let dx = 0;
+  let dy = 0;
+
+  const axisSnap = (axis: 'x' | 'y'): { d: number; gap: number } | null => {
+    const lo = axis === 'x' ? self.left : self.top;
+    const hi = axis === 'x' ? self.right : self.bottom;
+    let before: number | null = null; // far edge of the nearest card before
+    let after: number | null = null; // near edge of the nearest card after
+    for (const b of boxes) {
+      const overlap =
+        axis === 'x'
+          ? Math.min(self.bottom, b.bottom) - Math.max(self.top, b.top)
+          : Math.min(self.right, b.right) - Math.max(self.left, b.left);
+      if (overlap <= 0) continue;
+      const bLo = axis === 'x' ? b.left : b.top;
+      const bHi = axis === 'x' ? b.right : b.bottom;
+      if (bHi <= lo + threshold && (before === null || bHi > before)) before = bHi;
+      if (bLo >= hi - threshold && (after === null || bLo < after)) after = bLo;
+    }
+    const candidates: Array<{ d: number; gap: number }> = [];
+    if (before !== null && after !== null) {
+      const gap = (after - before - (hi - lo)) / 2;
+      if (gap > 0) candidates.push({ d: before + gap - lo, gap });
+    }
+    for (const gap of gapsBetween(boxes, axis)) {
+      if (before !== null) candidates.push({ d: before + gap - lo, gap });
+      if (after !== null) candidates.push({ d: after - gap - hi, gap });
+    }
+    let best: { d: number; gap: number } | null = null;
+    for (const c of candidates) {
+      if (Math.abs(c.d) <= threshold && (!best || Math.abs(c.d) < Math.abs(best.d))) best = c;
+    }
+    return best;
+  };
+
+  if (!lockedAxes.x) {
+    const s = axisSnap('x');
+    if (s) {
+      dx = s.d;
+      result.x = Math.round(s.gap);
+    }
+  }
+  if (!lockedAxes.y) {
+    const s = axisSnap('y');
+    if (s) {
+      dy = s.d;
+      result.y = Math.round(s.gap);
+    }
+  }
+  if (dx || dy) {
+    result.layout = clampLayout({
+      ...layout,
+      x: Math.round(layout.x + dx),
+      y: Math.round(layout.y + dy),
+    });
+  }
+  return result;
 }

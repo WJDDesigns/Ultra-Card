@@ -30,6 +30,7 @@ import {
   autoPlace,
   clampLayout,
   fitLayoutsToWidth,
+  resolvePinnedLayout,
   snapLayout,
   visibleLayouts,
 } from './uc-freespace-geometry';
@@ -72,15 +73,70 @@ function str(v: unknown): string | undefined {
   return typeof v === 'string' && v.trim() ? v.trim() : undefined;
 }
 
+/**
+ * An image setting: a plain URL, or what Home Assistant's media picker stores
+ * (`{ media_content_id: … }`, for example an uploaded image).
+ */
+function imageValue(v: unknown): string | undefined {
+  if (isRecord(v)) return str(v.media_content_id);
+  return str(v);
+}
+
+/** Home Assistant's named theme colours (the colour picker's list). */
+const THEME_COLORS = new Set([
+  'primary',
+  'accent',
+  'disabled',
+  'red',
+  'pink',
+  'purple',
+  'deep-purple',
+  'indigo',
+  'blue',
+  'light-blue',
+  'cyan',
+  'teal',
+  'green',
+  'light-green',
+  'lime',
+  'yellow',
+  'amber',
+  'orange',
+  'deep-orange',
+  'brown',
+  'light-grey',
+  'grey',
+  'dark-grey',
+  'blue-grey',
+  'black',
+  'white',
+]);
+
+/**
+ * CSS for a background colour setting: a theme colour name from Home
+ * Assistant's colour picker becomes its theme variable; anything else (hex,
+ * rgb(), a gradient) is used as typed.
+ */
+export function cssColor(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  if (value === 'none') return undefined;
+  return THEME_COLORS.has(value) ? `var(--${value}-color)` : value;
+}
+
+/** True for an image picked from Home Assistant's media (needs resolving to a URL). */
+export function isMediaSourceId(value: string | undefined): boolean {
+  return !!value && value.startsWith('media-source://');
+}
+
 /** Sanitise `freespace.background`. Returns undefined when nothing would be drawn. */
 export function normalizeBackground(input: unknown): FreeSpaceBackground | undefined {
   if (!isRecord(input)) return undefined;
-  const image = str(input.image);
+  const image = imageValue(input.image);
   const color = str(input.color);
   const images: FreeSpaceBackground['images'] = {};
   if (isRecord(input.images)) {
     for (const bp of ['laptop', 'tablet', 'phone'] as const) {
-      const v = str(input.images[bp]);
+      const v = imageValue(input.images[bp]);
       if (v) images[bp] = v;
     }
   }
@@ -442,6 +498,208 @@ export function copyDesktopLayoutsFitted(
   view.cards = cards;
   views[viewIndex] = view;
   return { ...config, views };
+}
+
+/**
+ * Every card's layout the way `bp` shows it, in `bp` canvas coordinates: its
+ * own layout when it is Custom, otherwise the Desktop layout shrunk to fit.
+ */
+export function shownLayouts(viewConfig: unknown, bp: FreeSpaceBreakpoint): FreeSpaceCardLayout[] {
+  const view = isRecord(viewConfig) ? viewConfig : {};
+  const cards = Array.isArray(view.cards) ? view.cards : [];
+  if (bp !== 'desktop' && !isBreakpointCustom(cards, bp)) return fittedDesktopLayouts(view, bp);
+  const options = readFreeSpaceOptions(view);
+  const width = effectiveCanvasWidth(options, bp);
+  return assignDefaultLayouts(cards, options, undefined, bp).map(l => resolvePinnedLayout(l, width));
+}
+
+/**
+ * Every card's layout from `from`, shrunk and centred to `to`'s canvas width
+ * when it is wider (never enlarged), in `to` canvas coordinates.
+ */
+export function fittedLayoutsFrom(
+  viewConfig: unknown,
+  from: FreeSpaceBreakpoint,
+  to: FreeSpaceBreakpoint
+): FreeSpaceCardLayout[] {
+  const view = isRecord(viewConfig) ? viewConfig : {};
+  const width = effectiveCanvasWidth(readFreeSpaceOptions(view), to);
+  const source = shownLayouts(view, from);
+  const fit = fitLayoutsToWidth(visibleLayouts(source), width);
+  return source.map(l => applyFit(l, fit, width));
+}
+
+/**
+ * Replace `to`'s layout for every card with `from`'s (fitted to `to`'s
+ * width), so `to` becomes Custom with the same arrangement as `from`.
+ */
+export function copyLayoutsFrom<T extends { views?: unknown }>(
+  config: T,
+  viewIndex: number,
+  from: FreeSpaceBreakpoint,
+  to: FreeSpaceBreakpoint
+): T {
+  if (from === to || !isFreeSpaceBreakpoint(from) || !isFreeSpaceBreakpoint(to)) return config;
+  const views: unknown[] = Array.isArray(config?.views) ? [...config.views] : [];
+  const view = isRecord(views[viewIndex]) ? { ...views[viewIndex] } : {};
+  const cards = Array.isArray(view.cards) ? [...view.cards] : [];
+  const fitted = fittedLayoutsFrom(view, from, to);
+  for (let i = 0; i < cards.length; i++) {
+    const card = isRecord(cards[i]) ? { ...cards[i] } : {};
+    const store = parseViewLayoutStore(card.view_layout);
+    const layout = fitted[i];
+    if (!layout) continue;
+    store[to] = layout;
+    card.view_layout = serializeViewLayoutStore(store);
+    cards[i] = card;
+  }
+  view.cards = cards;
+  views[viewIndex] = view;
+  return { ...config, views };
+}
+
+/** What Copy / Cut put on the FreeSpace clipboard: each card and how it sat on screen. */
+export interface FreeSpaceClipboard {
+  cards: Array<{ config: Record<string, unknown>; layout: FreeSpaceCardLayout }>;
+}
+
+/** Step between a pasted card and the one it would otherwise land on. */
+export const PASTE_OFFSET = 16;
+
+/**
+ * Card configs for pasting `clip` into a view. Pasted cards land where they
+ * were copied from, or 16px further down and right for each copy already in
+ * that spot. They go on top of every other card, keep their stacking order
+ * among themselves, and groups become new groups (never joined to the
+ * originals). `bp` gets the on-screen layout from the clipboard; the cards'
+ * other stored screen sizes move by the same offset.
+ */
+export function pasteCardConfigs(
+  clip: FreeSpaceClipboard,
+  viewCards: unknown[],
+  bp: FreeSpaceBreakpoint,
+  shown: FreeSpaceCardLayout[]
+): Record<string, unknown>[] {
+  if (!clip.cards.length) return [];
+  const taken = new Set(shown.map(l => `${Math.round(l.x)},${Math.round(l.y)}`));
+  let d = 0;
+  for (let k = 0; k < 64; k++) {
+    d = k * PASTE_OFFSET;
+    const hit = clip.cards.some(c =>
+      taken.has(`${Math.round(c.layout.x + d)},${Math.round(c.layout.y + d)}`)
+    );
+    if (!hit) break;
+  }
+
+  const stores = viewCards.map(c => parseViewLayoutStore(isRecord(c) ? c.view_layout : undefined));
+  const topZ: Record<FreeSpaceBreakpoint, number> = { desktop: -1, laptop: -1, tablet: -1, phone: -1 };
+  for (const store of stores) {
+    for (const b of FREESPACE_BREAKPOINTS) {
+      const z = store[b]?.z;
+      if (z !== undefined && z > topZ[b]) topZ[b] = z;
+    }
+  }
+  for (const l of shown) if (l.z > topZ[bp]) topZ[bp] = l.z;
+
+  const usedGroups = new Set<string>();
+  for (const store of stores) {
+    for (const b of FREESPACE_BREAKPOINTS) {
+      const g = store[b]?.group;
+      if (g) usedGroups.add(g);
+    }
+  }
+  for (const l of shown) if (l.group) usedGroups.add(l.group);
+  const groupMap = new Map<string, string>();
+  const regroup = (g: string | undefined): string | undefined => {
+    if (!g) return undefined;
+    let next = groupMap.get(g);
+    if (!next) {
+      let n = 1;
+      while (usedGroups.has(`g${n}`)) n++;
+      next = `g${n}`;
+      usedGroups.add(next);
+      groupMap.set(g, next);
+    }
+    return next;
+  };
+
+  // Stacking rank among the pasted cards (bottom first).
+  const rank = clip.cards
+    .map((c, i) => ({ i, z: c.layout.z }))
+    .sort((a, b) => a.z - b.z || a.i - b.i)
+    .reduce<number[]>((acc, e, pos) => {
+      acc[e.i] = pos;
+      return acc;
+    }, []);
+
+  const shift = (l: FreeSpaceCardLayout, b: FreeSpaceBreakpoint, i: number): FreeSpaceCardLayout => {
+    const { group: _g, ...rest } = l;
+    const group = regroup(l.group);
+    const next: FreeSpaceCardLayout = { ...rest, x: l.x + d, y: l.y + d, z: topZ[b] + 1 + (rank[i] ?? i) };
+    if (group) next.group = group;
+    return clampLayout(next);
+  };
+
+  return clip.cards.map((c, i) => {
+    const store = parseViewLayoutStore(c.config.view_layout);
+    for (const b of FREESPACE_BREAKPOINTS) {
+      const own = store[b];
+      if (b !== bp && own) store[b] = shift(own, b, i);
+    }
+    store[bp] = shift(c.layout, bp, i);
+    return { ...c.config, view_layout: serializeViewLayoutStore(store) };
+  });
+}
+
+/** Add cards to the end of a view in one config change. */
+export function appendCards<T extends { views?: unknown }>(config: T, viewIndex: number, add: unknown[]): T {
+  const views: unknown[] = Array.isArray(config?.views) ? [...config.views] : [];
+  const view = isRecord(views[viewIndex]) ? { ...views[viewIndex] } : {};
+  const cards = Array.isArray(view.cards) ? view.cards : [];
+  view.cards = [...cards, ...add];
+  views[viewIndex] = view;
+  return { ...config, views };
+}
+
+function words(type: string): string {
+  const base = type.replace(/^custom:/, '').replace(/-card$/, '');
+  const spaced = base.replace(/[-_]+/g, ' ').trim();
+  return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : type;
+}
+
+function firstEntity(card: Record<string, unknown>): string | undefined {
+  if (typeof card.entity === 'string') return card.entity;
+  if (Array.isArray(card.entities)) {
+    for (const e of card.entities) {
+      if (typeof e === 'string') return e;
+      if (isRecord(e) && typeof e.entity === 'string') return e.entity;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * A short name for a card in the Layers list: its own name or title, else its
+ * entity's friendly name, else the card type in words.
+ */
+export function cardLabel(
+  cardConfig: unknown,
+  states?: Record<string, { attributes?: Record<string, unknown> } | undefined>
+): { name: string; type: string } {
+  const card = isRecord(cardConfig) ? cardConfig : {};
+  const type = typeof card.type === 'string' ? words(card.type) : '';
+  for (const key of ['name', 'title', 'card_name', 'header'] as const) {
+    const v = card[key];
+    if (typeof v === 'string' && v.trim() && !v.includes('{{') && !v.includes('[[[')) {
+      return { name: v.trim(), type };
+    }
+  }
+  const entity = firstEntity(card);
+  if (entity) {
+    const friendly = states?.[entity]?.attributes?.friendly_name;
+    return { name: typeof friendly === 'string' && friendly ? friendly : entity, type };
+  }
+  return { name: type || '?', type: '' };
 }
 
 /**

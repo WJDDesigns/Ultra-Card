@@ -41,7 +41,7 @@ const PIN_MENU: Record<FreeSpacePin, { icon: string; key: string; label: string 
   left: { icon: mdiFormatHorizontalAlignLeft, key: 'menu_pin_left', label: 'Left' },
   center: { icon: mdiFormatHorizontalAlignCenter, key: 'menu_pin_center', label: 'Center' },
   right: { icon: mdiFormatHorizontalAlignRight, key: 'menu_pin_right', label: 'Right' },
-  stretch: { icon: mdiArrowExpandHorizontal, key: 'menu_pin_stretch', label: 'Left & right' },
+  stretch: { icon: mdiArrowExpandHorizontal, key: 'menu_pin_stretch', label: 'Stretch with the screen' },
 };
 
 /** Stacking order for an item whose options menu is open: above every card, below the marquee and guides. */

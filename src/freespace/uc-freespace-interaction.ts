@@ -47,6 +47,8 @@ export class FreeSpaceInteractionEngine {
   private _onKeyUp: (ev: KeyboardEvent) => void;
   private _lastClick: { index: number; time: number } | null = null;
   private _additive = false;
+  /** "Select several" mode: plain taps add to or remove from the selection. */
+  private _forceAdditive = false;
 
   constructor(callbacks: InteractionCallbacks) {
     this._callbacks = callbacks;
@@ -63,6 +65,11 @@ export class FreeSpaceInteractionEngine {
 
   get state(): InteractionState | null {
     return this._state;
+  }
+
+  /** Turn "Select several" on or off (taps toggle cards in the selection). */
+  setForceAdditive(on: boolean): void {
+    this._forceAdditive = on;
   }
 
   setScale(scale: number): void {
@@ -98,7 +105,7 @@ export class FreeSpaceInteractionEngine {
     if (this._state) return;
     const isTouch = ev.pointerType === 'touch';
     this._shiftKey = ev.shiftKey;
-    this._additive = ev.shiftKey || ev.ctrlKey || ev.metaKey;
+    this._additive = ev.shiftKey || ev.ctrlKey || ev.metaKey || this._forceAdditive;
 
     const start = (): void => {
       const centre = cardCentre(opts.origin);

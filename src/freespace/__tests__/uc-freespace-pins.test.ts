@@ -31,10 +31,17 @@ describe('FreeSpace pins', () => {
     expect(wide.x).toBe(1600);
   });
 
-  it('stretches with the screen for left & right pins, never below the minimum', () => {
+  it('scales position and width in proportion for stretch pins, never below the minimum', () => {
     const pinned = withPin(base, 'stretch', 1900);
-    expect(resolvePinnedLayout(pinned, 2100).w).toBe(500);
-    expect(resolvePinnedLayout(pinned, 1000).w).toBe(80);
+    const wide = resolvePinnedLayout(pinned, 3800);
+    expect(wide.x).toBe(3000);
+    expect(wide.w).toBe(600);
+    const narrow = resolvePinnedLayout(pinned, 950);
+    expect(narrow.x).toBe(750);
+    expect(narrow.w).toBe(150);
+    // Never a sliver: the share of the width stays the same.
+    expect(narrow.w / 950).toBeCloseTo(base.w / 1900, 2);
+    expect(resolvePinnedLayout(pinned, 200).w).toBe(80);
   });
 
   it('clears pin fields when pinned left', () => {
