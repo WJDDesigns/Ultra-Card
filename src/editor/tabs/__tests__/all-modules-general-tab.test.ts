@@ -31,6 +31,8 @@ const EMPTY_GENERAL_TAB = new Set<string>([
   'dynamic-list',
   'alarm_panel',
   'solar_analytics',
+  // Opens with the AI entity picker (ha-form), which the stubs do not expand.
+  'daily_briefing',
   // Static: nothing to configure.
   'pagebreak',
   // The first control is editor-local state (marker draft / timer test controls),

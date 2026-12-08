@@ -132,6 +132,18 @@ const CANONICAL_ENFORCED_MODULES = new Set([
   'scroll-row-module.ts',
   'state-switcher-module.ts',
   'linked-row-module.ts',
+  // Dec 2026 modules
+  'vehicle-module.ts',
+  'tv-remote-module.ts',
+  'lawn-mower-module.ts',
+  'bin-collection-module.ts',
+  'scheduler-module.ts',
+  'detection-events-module.ts',
+  'assist-chat-module.ts',
+  'daily-briefing-module.ts',
+  'anomaly-watch-module.ts',
+  'right-now-module.ts',
+  'family-board-module.ts',
 ]);
 
 /**

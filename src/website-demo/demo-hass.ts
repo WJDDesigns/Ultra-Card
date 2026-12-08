@@ -464,6 +464,63 @@ export function createDemoStates(): Record<string, any> {
       supported_features: 79, // includes SET_DESCRIPTION_ON_ITEM (64)
     }),
 
+    // ---- Dec 2026 modules ----
+    'sensor.model_y_battery': st('sensor.model_y_battery', '74', {
+      friendly_name: 'Model Y Battery',
+      device_class: 'battery',
+      unit_of_measurement: '%',
+    }),
+    'sensor.model_y_range': st('sensor.model_y_range', '238', {
+      friendly_name: 'Model Y Range',
+      device_class: 'distance',
+      unit_of_measurement: 'mi',
+    }),
+    'binary_sensor.model_y_charging': st('binary_sensor.model_y_charging', 'on', {
+      friendly_name: 'Model Y Charging',
+      device_class: 'battery_charging',
+    }),
+    'sensor.model_y_charger_power': st('sensor.model_y_charger_power', '7.2', {
+      friendly_name: 'Model Y Charger Power',
+      device_class: 'power',
+      unit_of_measurement: 'kW',
+    }),
+    'number.model_y_charge_limit': st('number.model_y_charge_limit', '80', {
+      friendly_name: 'Model Y Charge Limit',
+      min: 50,
+      max: 100,
+      step: 1,
+      unit_of_measurement: '%',
+    }),
+    'lock.model_y_doors': st('lock.model_y_doors', 'locked', { friendly_name: 'Model Y Doors' }),
+    'remote.living_room_tv': st('remote.living_room_tv', 'on', {
+      friendly_name: 'Living Room TV',
+      activity_list: ['Netflix', 'YouTube', 'Plex'],
+    }),
+    'media_player.living_room_tv': st('media_player.living_room_tv', 'on', {
+      friendly_name: 'Living Room TV',
+      volume_level: 0.22,
+      source: 'HDMI 1',
+      source_list: ['HDMI 1', 'HDMI 2', 'Live TV'],
+      supported_features: 152461,
+    }),
+    'lawn_mower.automower': st('lawn_mower.automower', 'mowing', {
+      friendly_name: 'Automower',
+      supported_features: 7,
+    }),
+    'sensor.automower_battery': st('sensor.automower_battery', '82', {
+      friendly_name: 'Automower Battery',
+      device_class: 'battery',
+      unit_of_measurement: '%',
+    }),
+    'sensor.recycling': st('sensor.recycling', '1', { friendly_name: 'Recycling', unit_of_measurement: 'days' }),
+    'sensor.general_waste': st('sensor.general_waste', '4', { friendly_name: 'General Waste', unit_of_measurement: 'days' }),
+    'sensor.garden_waste': st('sensor.garden_waste', '8', { friendly_name: 'Garden Waste', unit_of_measurement: 'days' }),
+    'schedule.heating': st('schedule.heating', 'on', { friendly_name: 'Heating', icon: 'mdi:radiator' }),
+    'todo.family_board': st('todo.family_board', '3', {
+      friendly_name: 'Family Board',
+      supported_features: 79,
+    }),
+
     // ---- timer / counter ----
     'timer.pizza': st('timer.pizza', 'active', {
       friendly_name: 'Pizza Timer',
@@ -1835,6 +1892,36 @@ export function createDemoHass() {
         data?.entity_id || _target?.entity_id || (Array.isArray(data?.entity_id) && data.entity_id[0]);
       const entity = id && states[id];
       const d = (v: any, f: any) => (v === undefined ? f : v);
+      if (domain === 'todo' && service === 'get_items' && id === 'todo.family_board') {
+        const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString();
+        const day = (offset: number) => {
+          const d = new Date();
+          d.setDate(d.getDate() + offset);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+        const rec = (uid: string, summary: string, data: Record<string, unknown>) => ({
+          uid,
+          summary,
+          status: 'needs_action',
+          description: JSON.stringify({ _ns: 'family_board', _v: 1, data }),
+        });
+        return {
+          response: {
+            'todo.family_board': {
+              items: [
+                rec('fb1', 'Note', { kind: 'note', text: 'Piano lesson moved to 5pm Thursday 🎹', color: '#FFF59D', by: 'person.sarah', pinned: true, at: ago(5) }),
+                rec('fb2', 'Note', { kind: 'note', text: 'We are out of milk!', color: '#90CAF9', by: 'person.tony', at: ago(2) }),
+                rec('fb3', 'Note', { kind: 'note', text: 'Movie night Friday 🍿', color: '#F48FB1', at: ago(20) }),
+                rec('fb4', 'Chore', { kind: 'chore', title: 'Empty the dishwasher', points: 5, repeat: 'daily', done: [{ by: 'person.tony', at: ago(1) }] }),
+                rec('fb5', 'Chore', { kind: 'chore', title: 'Take the bins out', points: 10, repeat: 'weekly', assignee: 'person.wayne', done: [] }),
+                rec('fb6', 'Chore', { kind: 'chore', title: 'Feed the dog', points: 3, repeat: 'daily', done: [{ by: 'person.sarah', at: ago(30) }, { by: 'person.sarah', at: ago(52) }] }),
+                rec('fb7', 'Meal', { kind: 'meal', date: day(0), text: 'Tacos 🌮' }),
+                rec('fb8', 'Meal', { kind: 'meal', date: day(1), text: 'Spaghetti bolognese' }),
+              ],
+            },
+          },
+        };
+      }
       if (domain === 'todo' && service === 'get_items') {
         if (id === 'todo.plant_care') {
           const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString();
@@ -2060,6 +2147,30 @@ export function createDemoHass() {
     },
 
     async callWS(msg: any) {
+      if (msg?.type === 'schedule/list') {
+        const blocks = [
+          { from: '06:30:00', to: '08:30:00' },
+          { from: '17:00:00', to: '22:00:00' },
+        ];
+        const weekend = [{ from: '08:00:00', to: '23:00:00' }];
+        return [
+          {
+            id: 'heating',
+            name: 'Heating',
+            icon: 'mdi:radiator',
+            monday: blocks,
+            tuesday: blocks,
+            wednesday: blocks,
+            thursday: blocks,
+            friday: blocks,
+            saturday: weekend,
+            sunday: weekend,
+          },
+        ];
+      }
+      if (msg?.type === 'config/entity_registry/get') {
+        return { entity_id: msg.entity_id, unique_id: String(msg.entity_id || '').split('.')[1] || '' };
+      }
       if (msg?.type === 'history/history_during_period') {
         // Synthesize a plausible 24h wave per entity (WS compressed format).
         const ids: string[] = msg.entity_ids || [];

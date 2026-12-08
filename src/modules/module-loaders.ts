@@ -385,4 +385,49 @@ export const coreLoaders: Record<string, ModuleLoader> = {
     import(/* webpackChunkName: "m-rss-feed" */ './rss-feed-module').then(
       m => new m.UltraRssFeedModule()
     ),
+  // Dec 2026 modules
+  vehicle: () =>
+    import(/* webpackChunkName: "m-vehicle" */ './vehicle-module').then(
+      m => new m.UltraVehicleModule()
+    ),
+  tv_remote: () =>
+    import(/* webpackChunkName: "m-tv-remote" */ './tv-remote-module').then(
+      m => new m.UltraTvRemoteModule()
+    ),
+  lawn_mower: () =>
+    import(/* webpackChunkName: "m-lawn-mower" */ './lawn-mower-module').then(
+      m => new m.UltraLawnMowerModule()
+    ),
+  bin_collection: () =>
+    import(/* webpackChunkName: "m-bin-collection" */ './bin-collection-module').then(
+      m => new m.UltraBinCollectionModule()
+    ),
+  scheduler: () =>
+    import(/* webpackChunkName: "m-scheduler" */ './scheduler-module').then(
+      m => new m.UltraSchedulerModule()
+    ),
+  detection_events: () =>
+    import(/* webpackChunkName: "m-detection-events" */ './detection-events-module').then(
+      m => new m.UltraDetectionEventsModule()
+    ),
+  assist_chat: () =>
+    import(/* webpackChunkName: "m-assist-chat" */ './assist-chat-module').then(
+      m => new m.UltraAssistChatModule()
+    ),
+  daily_briefing: () =>
+    import(/* webpackChunkName: "m-daily-briefing" */ './daily-briefing-module').then(
+      m => new m.UltraDailyBriefingModule()
+    ),
+  anomaly_watch: () =>
+    import(/* webpackChunkName: "m-anomaly-watch" */ './anomaly-watch-module').then(
+      m => new m.UltraAnomalyWatchModule()
+    ),
+  right_now: () =>
+    import(/* webpackChunkName: "m-right-now" */ './right-now-module').then(
+      m => new m.UltraRightNowModule()
+    ),
+  family_board: () =>
+    import(/* webpackChunkName: "m-family-board" */ './family-board-module').then(
+      m => new m.UltraFamilyBoardModule()
+    ),
 };
