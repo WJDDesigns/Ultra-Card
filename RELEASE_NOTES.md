@@ -1,5 +1,16 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta5
+
+The fifth 3.14.7 beta brings a big batch of German translations from larrysansan, plus routine dependency updates. This is a pre-release for testing, so please report anything odd on GitHub or Discord.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+### 🔧 Improvements
+
+- **German translations** - 665 more German strings, covering the Weather, Train departures, Time Machine, Camera Grid, Flip, Grid, Switcher, Solar, Todo, Update Monitor and Humidifier editors and more. Thank you, larrysansan
+- **Dependency updates** - The rich text editor (Tiptap), code editor and build tools are on their latest versions
+
 ## Version 3.14.7-beta4
 
 The fourth 3.14.7 beta is a big upgrade to the FreeSpace editor. You can copy, paste and duplicate cards, see every card in a Layers list, zoom in and out, drag the canvas with a hand tool, and see your view's wallpaper while you edit. This beta also fixes editor fields that jumped back while you typed. This is a pre-release for testing, so please report anything odd on GitHub or Discord.
