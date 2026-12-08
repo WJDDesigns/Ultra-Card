@@ -3,6 +3,7 @@ import type { HomeAssistant } from '../ha/types';
 import type { ModuleMetadata } from './base-module';
 import type { CardModule, UltraCardConfig, VehicleModule } from '../types';
 import { localize } from '../localize/localize';
+import { getImageUrl } from '../utils/image-upload';
 import { UcKitModule } from './shared/uc-kit-module';
 import {
   batteryColor,
@@ -346,7 +347,7 @@ export class UltraVehicleModule extends UcKitModule {
 
     const pictureOrIcon =
       m.show_image !== false && m.image
-        ? html`<img class="uc-veh-img" src=${m.image} alt="" loading="lazy" />`
+        ? html`<img class="uc-veh-img" src=${getImageUrl(hass, m.image)} alt="" loading="lazy" />`
         : html`<ha-icon
             icon=${m.icon || (charging ? 'mdi:car-electric' : 'mdi:car')}
             style="color:${charging ? chargingColor : look.accent};--mdc-icon-size:${compact ? 26 : 30}px;"
