@@ -198,8 +198,9 @@ jobs:
           REPO="${{ github.repository }}"
           # Drafts can't be looked up by tag (the tag endpoints only see published
           # releases), so find them by listing and work with the release id.
+          # A draft can also come back with an "untagged-..." tag_name, so match it by title too.
           DRAFTS=$(gh api "repos/$REPO/releases?per_page=50" \
-            --jq "[.[] | select(.tag_name == \"$TAG\" and .draft)] | sort_by(-(.assets | length)) | .[].id")
+            --jq "[.[] | select(.tag_name == \"$TAG\" or (.name == \"$TITLE\" and (.tag_name | startswith(\"untagged-\"))))] | sort_by(-(.assets | length)) | .[].id")
           RID=$(printf '%s\n' "$DRAFTS" | head -n1)
           # Leftover duplicate drafts from earlier failed runs.
           printf '%s\n' "$DRAFTS" | tail -n +2 | while read -r id; do
@@ -211,8 +212,8 @@ jobs:
               | gh api -X POST "repos/$REPO/releases" --input - --jq .id)
             echo "Created draft $RID"
           else
-            jq -n --arg name "$TITLE" --rawfile body release_notes.md --argjson pre "$PRERELEASE" \
-              '{name:$name, body:$body, prerelease:$pre}' \
+            jq -n --arg tag "$TAG" --arg name "$TITLE" --rawfile body release_notes.md --argjson pre "$PRERELEASE" \
+              '{tag_name:$tag, name:$name, body:$body, prerelease:$pre}' \
               | gh api -X PATCH "repos/$REPO/releases/$RID" --input - > /dev/null
             echo "Reusing draft $RID"
           fi
@@ -266,7 +267,7 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api -X PATCH "repos/${{ github.repository }}/releases/${{ steps.draft.outputs.id }}" -F draft=false --jq '.html_url' 
+        run: gh api -X PATCH "repos/${{ github.repository }}/releases/${{ steps.draft.outputs.id }}" -F draft=false -f tag_name="${{ env.TAG }}" --jq '.html_url' 
 
       # `announce-release.yml` is the single source of truth for the Discord
       # announcement. Publishing with GITHUB_TOKEN does not fire the
