@@ -131,6 +131,13 @@ describe('FreeSpace layers', () => {
     ).toBe('Sofa lamp');
     expect(cardLabel({ type: 'custom:mushroom-light-card' }).name).toBe('Mushroom light');
     expect(cardLabel({ type: 'entities', entities: [{ entity: 'sensor.t' }] }).name).toBe('sensor.t');
+    expect(
+      cardLabel({
+        type: 'custom:ultra-card',
+        layout: { rows: [{ columns: [{ modules: [{ type: 'text' }, { type: 'icon' }, { type: 'text' }] }] }] },
+      })
+    ).toEqual({ name: 'Text, Icon', type: 'Ultra Card' });
+    expect(cardLabel({ type: 'custom:ultra-card' }).name).toBe('Ultra Card');
   });
 });
 
