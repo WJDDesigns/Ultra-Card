@@ -34,6 +34,7 @@ const ALWAYS_SCANS_ALL_STATES = new Set([
   'update_monitor',
   'appliance',
   'area_summary',
+  'right_now',
 ]);
 
 /** Modules that scan the full state machine only when auto-discovery is on. */
@@ -45,6 +46,7 @@ function scansAllStatesWhenConfigured(mod: Record<string, unknown>): boolean {
     case 'battery_monitor':
     case 'battery_fleet':
     case 'vampire_power':
+    case 'anomaly_watch':
       return (mod.discovery_mode ?? 'auto') !== 'manual';
     case 'dynamic-list':
       // Resolves the "first available" todo entity by scanning for `todo.*`.

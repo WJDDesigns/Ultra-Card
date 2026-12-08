@@ -231,7 +231,18 @@ export interface BaseModule {
     | 'linked_row'
     | 'energy_price'
     | 'rain_radar'
-    | 'rss_feed';
+    | 'rss_feed'
+    | 'vehicle'
+    | 'tv_remote'
+    | 'lawn_mower'
+    | 'bin_collection'
+    | 'scheduler'
+    | 'detection_events'
+    | 'assist_chat'
+    | 'daily_briefing'
+    | 'anomaly_watch'
+    | 'right_now'
+    | 'family_board';
   name?: string | undefined;
   // Display conditions - when to show/hide this module
   display_mode?: 'always' | 'every' | 'any' | 'never' | undefined;
@@ -4532,7 +4543,18 @@ export type CardModule =
   | LinkedRowModule
   | EnergyPriceModule
   | RainRadarModule
-  | RssFeedModule;
+  | RssFeedModule
+  | VehicleModule
+  | TvRemoteModule
+  | LawnMowerModule
+  | BinCollectionModule
+  | SchedulerModule
+  | DetectionEventsModule
+  | AssistChatModule
+  | DailyBriefingModule
+  | AnomalyWatchModule
+  | RightNowModule
+  | FamilyBoardModule;
 
 // Dog Duty (Pro) — yard map with AI-detected dog waste markers
 /** Normalized detect-zone rectangle (full-frame coordinates, 0–1). */
@@ -8531,6 +8553,324 @@ export interface RainRadarModule extends BaseModule {
   /** Open-Meteo weather model domain, or 'auto' to pick one from the map center. */
   weather_model?: string | undefined;
 
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// ============================================
+// DEC 2026 MODULES: gaps + new ideas
+// ============================================
+
+/** Shared look keys the Dec 2026 modules reuse (same names and defaults as Humidifier / Vacuum). */
+export interface UcModuleLookKeys {
+  active_color?: string | undefined;
+  text_color?: string | undefined;
+  secondary_text_color?: string | undefined;
+  card_background_color?: string | undefined;
+}
+
+/** Battery colour bands, same keys and defaults as the Vacuum module. */
+export interface UcBatteryBandKeys {
+  battery_color_high?: string | undefined;
+  battery_color_medium?: string | undefined;
+  battery_color_low?: string | undefined;
+  battery_threshold_low?: number | undefined;
+  battery_threshold_medium?: number | undefined;
+}
+
+// Vehicle (free): EV / car status
+export interface VehicleModule extends BaseModule, UcModuleLookKeys, UcBatteryBandKeys {
+  type: 'vehicle';
+  name?: string | undefined;
+  icon?: string | undefined;
+  image?: string | undefined;
+  /** Battery state of charge (%) or fuel level (%). */
+  battery_entity?: string | undefined;
+  range_entity?: string | undefined;
+  /** binary_sensor / sensor / switch that says the car is charging. */
+  charging_entity?: string | undefined;
+  charger_power_entity?: string | undefined;
+  /** number.* charge limit (%), shown as a draggable marker. */
+  charge_limit_entity?: string | undefined;
+  /** switch.* / button.* that starts or stops charging. */
+  charge_switch_entity?: string | undefined;
+  lock_entity?: string | undefined;
+  climate_entity?: string | undefined;
+  location_entity?: string | undefined;
+  odometer_entity?: string | undefined;
+  doors_entity?: string | undefined;
+  time_to_full_entity?: string | undefined;
+  show_image?: boolean | undefined;
+  show_range?: boolean | undefined;
+  show_charge_limit?: boolean | undefined;
+  show_controls?: boolean | undefined;
+  show_details?: boolean | undefined;
+  layout?: 'standard' | 'compact' | undefined;
+  charging_color?: string | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// TV Remote (free)
+export interface TvRemoteAppShortcut {
+  id: string;
+  name: string;
+  icon?: string | undefined;
+  /** media_player source / remote activity / app id, depending on platform. */
+  target: string;
+}
+export interface TvRemoteModule extends BaseModule, UcModuleLookKeys {
+  type: 'tv_remote';
+  /** remote.* entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media_player. */
+  entity: string;
+  /** Optional media_player for volume, sources and now playing. */
+  media_player_entity?: string | undefined;
+  name?: string | undefined;
+  /** Key names to send; auto picks from the remote's integration. */
+  command_set?:
+    | 'auto'
+    | 'android_tv'
+    | 'apple_tv'
+    | 'roku'
+    | 'samsung'
+    | 'lg_webos'
+    | 'harmony'
+    | 'generic'
+    | undefined;
+  show_name?: boolean | undefined;
+  show_now_playing?: boolean | undefined;
+  show_dpad?: boolean | undefined;
+  show_navigation?: boolean | undefined;
+  show_volume?: boolean | undefined;
+  show_channels?: boolean | undefined;
+  show_sources?: boolean | undefined;
+  apps?: TvRemoteAppShortcut[] | undefined;
+  dpad_style?: 'circle' | 'buttons' | undefined;
+  haptics?: boolean | undefined;
+  button_color?: string | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Lawn Mower (Pro)
+export interface LawnMowerStat {
+  id: string;
+  entity: string;
+  label?: string | undefined;
+  icon?: string | undefined;
+}
+export interface LawnMowerModule extends BaseModule, UcModuleLookKeys, UcBatteryBandKeys {
+  type: 'lawn_mower';
+  entity: string;
+  name?: string | undefined;
+  battery_entity?: string | undefined;
+  error_entity?: string | undefined;
+  next_start_entity?: string | undefined;
+  stats?: LawnMowerStat[] | undefined;
+  layout?: 'standard' | 'compact' | undefined;
+  show_name?: boolean | undefined;
+  show_status?: boolean | undefined;
+  show_battery?: boolean | undefined;
+  show_controls?: boolean | undefined;
+  show_stats?: boolean | undefined;
+  enable_animations?: boolean | undefined;
+  status_color_mowing?: string | undefined;
+  status_color_docked?: string | undefined;
+  status_color_returning?: string | undefined;
+  status_color_paused?: string | undefined;
+  status_color_error?: string | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Bin Collection (free)
+export interface BinCollectionBin {
+  id: string;
+  name?: string | undefined;
+  /** sensor (days, date, Waste Collection Schedule) or calendar entity. */
+  entity: string;
+  /** For calendar entities: only events whose title contains this text. */
+  match?: string | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
+}
+export interface BinCollectionModule extends BaseModule, UcModuleLookKeys {
+  type: 'bin_collection';
+  title?: string | undefined;
+  show_title?: boolean | undefined;
+  bins?: BinCollectionBin[] | undefined;
+  layout?: 'tiles' | 'list' | 'next' | undefined;
+  /** Hide bins collected further out than this many days (0 = show all). */
+  hide_after_days?: number | undefined;
+  /** Highlight bins due within this many days. */
+  highlight_days?: number | undefined;
+  show_date?: boolean | undefined;
+  icon_size?: number | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Scheduler (Pro): edits Home Assistant Schedule helpers
+export interface SchedulerModule extends BaseModule, UcModuleLookKeys {
+  type: 'scheduler';
+  title?: string | undefined;
+  show_title?: boolean | undefined;
+  /** schedule.* helper entities. */
+  entities?: string[] | undefined;
+  first_day?: 'monday' | 'sunday' | undefined;
+  show_now_line?: boolean | undefined;
+  show_next_change?: boolean | undefined;
+  allow_edit?: boolean | undefined;
+  block_color?: string | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Detection Events (Pro): Frigate events or any detection sensors
+export interface DetectionSource {
+  id: string;
+  name?: string | undefined;
+  /** binary_sensor (occupancy / motion / person) that marks a detection. */
+  entity: string;
+  /** camera.* or image.* entity whose picture is shown. */
+  image_entity?: string | undefined;
+  icon?: string | undefined;
+}
+export interface DetectionEventsModule extends BaseModule, UcModuleLookKeys {
+  type: 'detection_events';
+  title?: string | undefined;
+  show_title?: boolean | undefined;
+  source?: 'auto' | 'frigate' | 'sensors' | undefined;
+  /** Frigate instance id ('frigate' for most installs). */
+  frigate_instance?: string | undefined;
+  /** Frigate camera names to include; empty = all. */
+  cameras?: string[] | undefined;
+  /** Object labels to include, e.g. person, car, package; empty = all. */
+  labels?: string[] | undefined;
+  sensors?: DetectionSource[] | undefined;
+  max_events?: number | undefined;
+  /** Only show events from the last N hours. */
+  hours?: number | undefined;
+  layout?: 'grid' | 'list' | 'strip' | undefined;
+  show_label?: boolean | undefined;
+  show_time?: boolean | undefined;
+  show_camera?: boolean | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Assist chat (free)
+export interface AssistChatModule extends BaseModule, UcModuleLookKeys {
+  type: 'assist_chat';
+  title?: string | undefined;
+  show_title?: boolean | undefined;
+  /** conversation.* agent; empty = Home Assistant default. */
+  agent_entity?: string | undefined;
+  placeholder?: string | undefined;
+  suggestions?: string[] | undefined;
+  show_voice?: boolean | undefined;
+  speak_replies?: boolean | undefined;
+  /** 'full' shows the history, 'bar' only the input and the last reply. */
+  layout?: 'full' | 'bar' | undefined;
+  max_height?: number | undefined;
+  user_bubble_color?: string | undefined;
+  assistant_bubble_color?: string | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Daily Briefing (Pro)
+export interface DailyBriefingModule extends BaseModule, UcModuleLookKeys {
+  type: 'daily_briefing';
+  title?: string | undefined;
+  show_title?: boolean | undefined;
+  /** ai_task.* or conversation.* entity; empty = first available, else built locally. */
+  ai_entity?: string | undefined;
+  /** Entities to brief on; empty = pick useful ones automatically. */
+  entities?: string[] | undefined;
+  weather_entity?: string | undefined;
+  calendar_entities?: string[] | undefined;
+  /** Local times the briefing refreshes, e.g. ["06:00", "17:00"]. */
+  refresh_times?: string[] | undefined;
+  tone?: 'friendly' | 'concise' | 'playful' | 'butler' | undefined;
+  length?: 'short' | 'medium' | undefined;
+  extra_instructions?: string | undefined;
+  show_refresh?: boolean | undefined;
+  show_greeting?: boolean | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Anomaly Watch (Pro)
+export interface AnomalyWatchModule extends BaseModule, UcModuleLookKeys {
+  type: 'anomaly_watch';
+  title?: string | undefined;
+  show_title?: boolean | undefined;
+  discovery_mode?: 'auto' | 'manual' | undefined;
+  entities?: string[] | undefined;
+  exclude_entities?: string[] | undefined;
+  /** Days of history that define "normal". */
+  learning_days?: number | undefined;
+  sensitivity?: 'low' | 'medium' | 'high' | undefined;
+  max_items?: number | undefined;
+  show_all_clear?: boolean | undefined;
+  warning_color?: string | undefined;
+  alert_color?: string | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Right Now (Pro)
+export interface RightNowRule {
+  id: string;
+  entity: string;
+  /** State that makes this rule fire (e.g. "on", "open", ">30"). */
+  state: string;
+  message?: string | undefined;
+  icon?: string | undefined;
+  priority?: number | undefined;
+}
+export interface RightNowModule extends BaseModule, UcModuleLookKeys {
+  type: 'right_now';
+  title?: string | undefined;
+  show_title?: boolean | undefined;
+  max_items?: number | undefined;
+  /** Built-in situations to watch for. */
+  watch?: string[] | undefined;
+  rules?: RightNowRule[] | undefined;
+  exclude_entities?: string[] | undefined;
+  layout?: 'cards' | 'list' | undefined;
+  show_all_clear?: boolean | undefined;
+  urgent_color?: string | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+// Family Board (Pro)
+export interface FamilyBoardModule extends BaseModule, UcModuleLookKeys {
+  type: 'family_board';
+  title?: string | undefined;
+  show_title?: boolean | undefined;
+  /** To-do list that stores notes, chores and meals. */
+  todo_entity: string;
+  /** person.* entities on the board; empty = everyone. */
+  people?: string[] | undefined;
+  sections?: Array<'notes' | 'chores' | 'meals'> | undefined;
+  default_section?: 'notes' | 'chores' | 'meals' | undefined;
+  default_points?: number | undefined;
+  week_starts?: 'monday' | 'sunday' | undefined;
+  note_colors?: string[] | undefined;
   tap_action?: ModuleActionConfig | undefined;
   hold_action?: ModuleActionConfig | undefined;
   double_tap_action?: ModuleActionConfig | undefined;

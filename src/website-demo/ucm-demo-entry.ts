@@ -581,6 +581,40 @@ const DEMO_TWEAKS: Record<string, (cfg: any) => void> = {
   time_machine: c => {
     c.default_span_hours = 24;
   },
+  vehicle: c => {
+    c.name = 'Model Y';
+    c.battery_entity = 'sensor.model_y_battery';
+    c.range_entity = 'sensor.model_y_range';
+    c.charging_entity = 'binary_sensor.model_y_charging';
+    c.charger_power_entity = 'sensor.model_y_charger_power';
+    c.charge_limit_entity = 'number.model_y_charge_limit';
+    c.lock_entity = 'lock.model_y_doors';
+    c.location_entity = 'device_tracker.model_y';
+    c.odometer_entity = 'sensor.ev_odometer';
+  },
+  tv_remote: c => {
+    c.entity = 'remote.living_room_tv';
+    c.media_player_entity = 'media_player.living_room_tv';
+  },
+  lawn_mower: c => {
+    c.entity = 'lawn_mower.automower';
+    c.battery_entity = 'sensor.automower_battery';
+  },
+  bin_collection: c => {
+    c.bins = [
+      { id: 'demo_bin1', entity: 'sensor.recycling', name: 'Recycling', icon: 'mdi:recycle', color: '#2196F3' },
+      { id: 'demo_bin2', entity: 'sensor.general_waste', name: 'General', icon: 'mdi:trash-can', color: '#616161' },
+      { id: 'demo_bin3', entity: 'sensor.garden_waste', name: 'Garden', icon: 'mdi:leaf', color: '#4CAF50' },
+    ];
+  },
+  scheduler: c => {
+    c.entities = ['schedule.heating'];
+  },
+  family_board: c => {
+    c.todo_entity = 'todo.family_board';
+    c.people = ['person.tony', 'person.wayne', 'person.sarah'];
+    c.default_section = 'chores';
+  },
   energy_price: c => {
     c.price_entity = 'sensor.electricity_price';
     c.title = 'Electricity price';

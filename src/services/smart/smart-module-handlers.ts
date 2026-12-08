@@ -9,6 +9,7 @@ import {
   type SmartModule,
 } from './smart-sanitize-utils';
 import type { SmartBuildContext, SmartSanitizeModuleContext } from './smart-module-types';
+import { dec2026SmartModuleHandlers } from './smart-dec2026-handlers';
 
 type EntityDomainRule = string | string[];
 
@@ -1273,6 +1274,7 @@ function sanitizeEnergyPriceModule(
 }
 
 export const supplementalSmartModuleHandlers = {
+  ...dec2026SmartModuleHandlers,
   bar: {
     sanitize: wrapSanitize(sanitizeBarModule),
     defaultBuilder: buildBarModuleFromContext,
