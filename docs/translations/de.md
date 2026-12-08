@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**86.9% translated** — 7,138 of 8,207 entries. **1,069 still in English.**
+**86.9% translated** — 7,159 of 8,229 entries. **1,070 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (1,069)
+## Still in English (1,070)
 
 Biggest sections first. Click a section to open it.
 
@@ -1202,6 +1202,20 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Freespace</strong> — 6 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Desktop | `freespace.bp_desktop` |
+| Laptop | `freespace.bp_laptop` |
+| Tablet | `freespace.bp_tablet` |
+| {bp} layout | `freespace.bp_layout` |
+| Hand | `freespace.tb_hand` |
+| Layout | `freespace.editor_group_layout` |
+
+</details>
+
+<details>
 <summary><strong>Layout (editor)</strong> — 6 left</summary>
 
 | English text | Key |
@@ -1361,19 +1375,6 @@ Biggest sections first. Click a section to open it.
 | Badge | `editor.floorplan.style_badge` |
 | Polygon | `editor.floorplan.shape_polygon` |
 | Auto | `editor.floorplan.ratio_auto` |
-
-</details>
-
-<details>
-<summary><strong>Freespace</strong> — 5 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Desktop | `freespace.bp_desktop` |
-| Laptop | `freespace.bp_laptop` |
-| Tablet | `freespace.bp_tablet` |
-| {bp} layout | `freespace.bp_layout` |
-| Hand | `freespace.tb_hand` |
 
 </details>
 

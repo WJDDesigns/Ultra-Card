@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**98% translated** — 8,047 of 8,207 entries. **160 still in English.**
+**98% translated** — 8,067 of 8,229 entries. **162 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (160)
+## Still in English (162)
 
 Biggest sections first. Click a section to open it.
 
@@ -112,6 +112,19 @@ Biggest sections first. Click a section to open it.
 | Sydney | `editor.ui.snapshot_settings_dialog.sydney` |
 | Shanghai | `editor.ui.snapshot_settings_dialog.shanghai` |
 | Tokyo | `editor.ui.snapshot_settings_dialog.tokyo` |
+
+</details>
+
+<details>
+<summary><strong>Freespace</strong> — 5 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Desktop | `freespace.bp_desktop` |
+| Laptop | `freespace.bp_laptop` |
+| Tablet | `freespace.bp_tablet` |
+| Off | `freespace.canvas_grid_off` |
+| Layout | `freespace.editor_group_layout` |
 
 </details>
 
@@ -256,17 +269,6 @@ Biggest sections first. Click a section to open it.
 | Layout | `editor.boiler.layout` |
 | Standard | `editor.boiler.layout_standard` |
 | Standby | `editor.boiler.state_idle` |
-
-</details>
-
-<details>
-<summary><strong>Freespace</strong> — 3 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Desktop | `freespace.bp_desktop` |
-| Laptop | `freespace.bp_laptop` |
-| Tablet | `freespace.bp_tablet` |
 
 </details>
 
