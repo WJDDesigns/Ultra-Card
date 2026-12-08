@@ -678,6 +678,27 @@ function firstEntity(card: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
+/** Module types inside an Ultra Card layout, in words, first seen first. */
+function ultraModuleTypes(layout: unknown): string[] {
+  const out: string[] = [];
+  const walk = (node: unknown): void => {
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
+    if (!isRecord(node)) return;
+    if (typeof node.type === 'string' && node.type !== 'horizontal' && node.type !== 'vertical') {
+      const w = words(node.type);
+      if (!out.includes(w)) out.push(w);
+    }
+    for (const key of ['rows', 'columns', 'modules']) {
+      if (key in node) walk(node[key]);
+    }
+  };
+  walk(layout);
+  return out;
+}
+
 /**
  * A short name for a card in the Layers list: its own name or title, else its
  * entity's friendly name, else the card type in words.
@@ -693,6 +714,10 @@ export function cardLabel(
     if (typeof v === 'string' && v.trim() && !v.includes('{{') && !v.includes('[[[')) {
       return { name: v.trim(), type };
     }
+  }
+  if (card.type === 'custom:ultra-card') {
+    const mods = ultraModuleTypes(card.layout);
+    return { name: mods.length ? mods.slice(0, 3).join(', ') : 'Ultra Card', type: 'Ultra Card' };
   }
   const entity = firstEntity(card);
   if (entity) {
