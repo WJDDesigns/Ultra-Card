@@ -1,67 +1,188 @@
 <!--
-  Ultra Card: FreeSpace docs page embed.
+  Ultra Card: FreeSpace page embed (ultracard.io/freespace/).
 
-  Live delivery: paste [ultra_card_page id="freespace"] into a WPBakery
-  Text Block (or let the Website Harness auto-create /freespace/). The
-  plugin fetches this fragment from the repo.
+  Live delivery: [ultra_card_page id="freespace"] in a WPBakery Text Block.
+  The plugin fetches this fragment from the repo.
 
-  Source of truth for the content also lives in docs/freespace.md on GitHub.
+  Images and the editor clip live in website/freespace/ and load from
+  jsDelivr (not from ultracard.io), lazily, so the page stays light on the
+  shared server. Screenshots are the real FreeSpace editor (ultra-card.js)
+  rendered headless with sample cards.
+
+  The full reference is docs/freespace.md on GitHub.
 -->
 <style>
 .l-section:has(> .l-section-h .ucfs){padding-top:0!important;padding-bottom:0!important;background:#0e1015}
-.ucfs{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);background:#0e1015;color:#d6dbea;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+.ucfs{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);background:#0e1015;color:#d6dbea;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;overflow:hidden}
 .ucfs *{box-sizing:border-box}
 .ucfs a{color:#a5b4fc;text-decoration:underline}
 .ucfs a:hover{color:#fff}
-.ucfs .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+.ucfs img,.ucfs video{display:block;max-width:100%;height:auto}
+.ucfs .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.ucfs .wrap.narrow{max-width:920px}
 .ucfs .eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a5b4fc;margin-bottom:12px}
 .ucfs h1,.ucfs h2,.ucfs h3{color:#f4f6fb;font-family:inherit;margin:0}
 .ucfs p{margin:0 0 14px}
 .ucfs ul,.ucfs ol{margin:0 0 16px;padding-left:1.25em}
 .ucfs li{margin-bottom:7px}
-.ucfs code,.ucfs pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ucfs code,.ucfs pre,.ucfs kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .ucfs code{font-size:.88em;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:6px;color:#e8eaef}
+.ucfs kbd{display:inline-block;font-size:.8em;line-height:1;padding:4px 7px;border-radius:6px;background:#1b1f2a;border:1px solid rgba(255,255,255,.14);border-bottom-width:2px;color:#e8eaef;white-space:nowrap}
 .ucfs pre{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 18px;overflow:auto;font-size:.86rem;line-height:1.55;color:#dfe3ec;margin:0 0 18px}
 .ucfs pre code{background:transparent;padding:0;border-radius:0;font-size:inherit}
 .ucfs table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:.94rem}
 .ucfs th,.ucfs td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
 .ucfs th{color:#94a3b8;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;font-weight:700}
 .ucfs td{color:#c8ced9}
-.ucfs .hero{position:relative;padding:72px 0 48px;text-align:center;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(99,102,241,.28),transparent 60%),#0e1015}
-.ucfs .hero h1{font-size:clamp(2rem,4.4vw,3.1rem);font-weight:800;letter-spacing:-.03em;line-height:1.12;margin:0 0 14px}
-.ucfs .hero .grad{background:linear-gradient(135deg,#a5b4fc,#67e8f9 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ucfs .hero p{max-width:640px;margin:0 auto 22px;color:#a0a8b8;font-size:1.06rem}
-.ucfs .hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.ucfs .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;font-size:.95rem;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
+.ucfs .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;font-size:.95rem;text-decoration:none;transition:transform .15s,border-color .15s,background .15s;cursor:pointer}
 .ucfs .btn:hover{transform:translateY(-1px)}
 .ucfs .btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none}
 .ucfs .btn-ghost{background:transparent;color:#e8eaef;border:1px solid rgba(255,255,255,.18)}
-.ucfs .btn-ghost:hover{border-color:rgba(255,255,255,.4)}
-.ucfs .sec{padding:56px 0}
-.ucfs .sec + .sec{padding-top:0}
-.ucfs .sec-head{max-width:680px;margin:0 0 28px}
+.ucfs .btn-ghost:hover{border-color:rgba(255,255,255,.4);color:#fff}
+
+/* hero */
+.ucfs .hero{position:relative;padding:72px 0 28px;text-align:center;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(99,102,241,.30),transparent 60%),radial-gradient(ellipse 50% 40% at 85% 30%,rgba(34,211,238,.10),transparent 70%),#0e1015}
+.ucfs .hero h1{font-size:clamp(2.1rem,4.8vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 14px}
+.ucfs .grad{background:linear-gradient(135deg,#a5b4fc,#67e8f9 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ucfs .hero p.lead{max-width:680px;margin:0 auto 22px;color:#a0a8b8;font-size:1.08rem}
+.ucfs .hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+.ucfs .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 26px}
+.ucfs .chip{font-size:.82rem;color:#c7cdf7;background:rgba(99,102,241,.12);border:1px solid rgba(129,140,248,.28);padding:5px 11px;border-radius:999px}
+
+/* playground */
+.ucfs .pg{position:relative;max-width:1080px;margin:0 auto;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:#12151c;box-shadow:0 40px 120px -30px rgba(99,102,241,.45),0 0 0 1px rgba(0,0,0,.4);overflow:hidden;text-align:left;user-select:none;-webkit-user-select:none}
+.ucfs .pg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;background:#191c24;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+.ucfs .pg-sep{width:1px;height:22px;background:rgba(255,255,255,.1);margin:0 4px}
+.ucfs .pg-b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;border:0;background:transparent;color:#d6dbea;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.ucfs .pg-b:hover{background:rgba(255,255,255,.06)}
+.ucfs .pg-b[aria-pressed="true"]{background:rgba(3,169,244,.16);color:#38bdf8}
+.ucfs .pg-b:disabled{opacity:.35;cursor:default;background:transparent}
+.ucfs .pg-b svg{width:18px;height:18px;fill:currentColor;flex:none}
+.ucfs .pg-f{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 7px;border-radius:8px;background:rgba(255,255,255,.05);color:#9aa3b2;font:600 12px Inter,system-ui,sans-serif}
+.ucfs .pg-f input{width:36px;border:0;background:transparent;color:#e8eaef;font:600 13px Inter,system-ui,sans-serif;padding:0;outline:none;-moz-appearance:textfield}
+.ucfs .pg-f input::-webkit-inner-spin-button{display:none}
+.ucfs .pg-sel{display:none;align-items:center;gap:6px;flex-wrap:wrap}
+.ucfs .pg.has-sel .pg-sel{display:inline-flex}
+.ucfs .pg.has-sel .pg-nosel{display:none}
+.ucfs .pg-hint{margin-left:auto;color:#7d8696;font-size:12px;padding-right:4px}
+@media(max-width:720px){.ucfs .pg-hint{display:none}.ucfs .pg-b .lbl{display:none}}
+@media(max-width:1100px){.ucfs .pg.has-sel [data-bp] .lbl,.ucfs .pg.has-sel [data-act=reset] .lbl{display:none}}
+.ucfs .pg-stage{position:relative;overflow:hidden;background-color:#0f1117;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1.2px);background-size:16px 16px;touch-action:pan-y}
+.ucfs .pg-art{position:absolute;left:0;top:0;transform-origin:0 0}
+.ucfs .pg-art::before,.ucfs .pg-art::after{content:"";position:absolute;top:-2000px;bottom:-2000px;width:0;border-left:1px dashed rgba(56,189,248,.55);pointer-events:none}
+.ucfs .pg-art::before{left:0}.ucfs .pg-art::after{right:0}
+.ucfs .pg-art.anim .pg-card,.ucfs .pg-art.anim .pg-selbox{transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),transform .45s}
+.ucfs .pg-card{position:absolute;cursor:grab;touch-action:none}
+.ucfs .pg-card.drag{cursor:grabbing}
+.ucfs .pg-in{position:absolute;inset:0;border-radius:14px;background:#1c1f26;border:1px solid rgba(255,255,255,.08);overflow:hidden;color:#e6e8ee;font-family:Roboto,Inter,system-ui,sans-serif;pointer-events:none}
+.ucfs .pg-card.drag .pg-in{box-shadow:0 0 0 2px #03a9f4,0 20px 50px rgba(0,0,0,.55)}
+.ucfs .pg-h{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#03a9f4;border:2px solid #fff;border-radius:3px;display:none;z-index:2;touch-action:none}
+.ucfs .pg-selbox{position:absolute;pointer-events:none;z-index:9000;display:none;box-shadow:0 0 0 2px #03a9f4;border-radius:14px}
+.ucfs .pg-selbox .pg-h,.ucfs .pg-selbox .pg-rot{pointer-events:auto}
+.ucfs .pg-selbox .pg-h{display:block}
+.ucfs .pg.has-sel .pg-hint{display:none}
+.ucfs .pg-h.tl{left:0;top:0;cursor:nwse-resize}.ucfs .pg-h.tr{left:100%;top:0;cursor:nesw-resize}.ucfs .pg-h.bl{left:0;top:100%;cursor:nesw-resize}.ucfs .pg-h.br{left:100%;top:100%;cursor:nwse-resize}
+.ucfs .pg-rot{position:absolute;left:-30px;top:-30px;width:24px;height:24px;border-radius:50%;background:#191c24;border:1px solid #03a9f4;display:none;align-items:center;justify-content:center;cursor:grab;z-index:2;touch-action:none}
+.ucfs .pg-rot svg{width:15px;height:15px;fill:#38bdf8}
+.ucfs .pg-selbox .pg-rot{display:flex}
+.ucfs .pg-guide{position:absolute;background:#fb923c;pointer-events:none;z-index:999;display:none}
+.ucfs .pg-tip{position:absolute;z-index:1000;pointer-events:none;background:#03a9f4;color:#fff;font:700 12px Inter,system-ui,sans-serif;padding:3px 7px;border-radius:6px;white-space:nowrap;display:none}
+.ucfs .pg-coach{position:absolute;z-index:1001;pointer-events:none;display:flex;align-items:center;gap:8px;background:rgba(15,17,23,.92);border:1px solid rgba(129,140,248,.5);color:#e8eaef;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:ucfsBob 1.6s ease-in-out infinite;transition:opacity .3s}
+.ucfs .pg-coach svg{width:20px;height:20px;fill:#a5b4fc}
+@keyframes ucfsBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.ucfs .pg-coach{animation:none}.ucfs .pg-art.anim .pg-card,.ucfs .pg-art.anim .pg-selbox{transition:none}}
+.ucfs .pg-cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 14px;font-size:12.5px;color:#7d8696;background:#151820;border-top:1px solid rgba(255,255,255,.06)}
+/* sample cards */
+.ucfs .k-row{display:flex;align-items:center;gap:12px;height:100%;padding:0 14px}
+.ucfs .k-ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;transition:background .2s}
+.ucfs .k-ic svg{width:22px;height:22px}
+.ucfs .k-t{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ucfs .k-s{color:#9aa3b2;font-size:13px;white-space:nowrap}
+.ucfs .k-clock{height:100%;padding:0 24px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#1e2433,#1a1d25)}
+.ucfs .k-clock b{font-size:64px;font-weight:300;letter-spacing:-2px;line-height:1}
+.ucfs .k-clock b small{font-size:22px;color:#9aa3b2;margin-left:6px;letter-spacing:0}
+.ucfs .k-wx{height:100%;display:flex;align-items:center;gap:16px;padding:0 20px;background:linear-gradient(160deg,#25324a,#1c1f26 70%)}
+.ucfs .k-wx b{display:block;font-size:40px;font-weight:300;line-height:1}
+.ucfs .k-cam{position:absolute;inset:0}
+.ucfs .k-cam svg{width:100%;height:100%;display:block}
+.ucfs .k-live{position:absolute;left:12px;top:10px;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px;font-size:12px}
+.ucfs .k-live i{color:#ef4444;font-style:normal}
+.ucfs .k-th{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.ucfs .k-th svg{width:100%;max-width:200px;height:auto}
+.ucfs .k-media{height:100%;display:flex;align-items:center;gap:14px;padding:14px;background:linear-gradient(120deg,#3a1d4a,#1c1f26 75%)}
+.ucfs .k-art{width:72px;height:72px;border-radius:10px;background:linear-gradient(135deg,#f472b6,#8b5cf6);flex:none}
+.ucfs .k-bar{height:4px;background:#3a3f4a;border-radius:2px;margin-top:10px}
+.ucfs .k-bar span{display:block;width:42%;height:100%;background:#f472b6;border-radius:2px}
+.ucfs .k-en{height:100%;display:flex;flex-direction:column;padding:14px;gap:6px}
+.ucfs .k-en svg.g{flex:1;width:100%;min-height:0}
+
+/* sections */
+.ucfs .sec{padding:64px 0}
+.ucfs .sec.alt{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,0))}
+.ucfs .sec-head{max-width:700px;margin:0 0 28px}
 .ucfs .sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
-.ucfs .sec-head h2{font-size:clamp(1.45rem,2.8vw,2rem);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0 0 10px}
+.ucfs .sec-head h2{font-size:clamp(1.5rem,2.9vw,2.1rem);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0 0 10px}
 .ucfs .sec-head p{color:#94a3b8;font-size:1rem;margin:0}
+
+/* clip + gallery */
+.ucfs .clip{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#111318;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.ucfs .clip video{width:100%;aspect-ratio:1200/771}
+.ucfs .clip-cap{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:14px 0 0;color:#94a3b8;font-size:.9rem}
+.ucfs .clip-cap span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#818cf8;margin-right:7px;vertical-align:middle}
+.ucfs .gal-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 18px}
+.ucfs .gal-tab{border:1px solid rgba(255,255,255,.14);background:transparent;color:#c8ced9;font:600 .9rem Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer}
+.ucfs .gal-tab:hover{border-color:rgba(255,255,255,.35);color:#fff}
+.ucfs .gal-tab[aria-selected="true"]{background:#f4f6fb;color:#0e1015;border-color:#f4f6fb}
+.ucfs .gal-view{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;align-items:center}
+@media(max-width:820px){.ucfs .gal-view{grid-template-columns:1fr}}
+.ucfs .gal-img{border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#111318;cursor:zoom-in}
+.ucfs .gal-img img{width:100%;aspect-ratio:var(--ar,1200/664);object-fit:cover;object-position:top}
+.ucfs .gal-txt h3{font-size:1.2rem;margin:0 0 8px}
+.ucfs .gal-txt p{color:#94a3b8;margin:0 0 10px}
+.ucfs .gal-txt ul{color:#94a3b8;font-size:.94rem;padding-left:1.1em}
+.ucfs .lb{position:fixed;inset:0;z-index:100000;background:rgba(5,6,10,.92);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.ucfs .lb.open{display:flex}
+.ucfs .lb img{max-width:min(1400px,100%);max-height:100%;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+
+/* steps + features */
 .ucfs .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 8px}
 @media(max-width:800px){.ucfs .steps{grid-template-columns:1fr}}
 .ucfs .step{border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:22px 20px;background:rgba(255,255,255,.02)}
 .ucfs .step .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#6366f1;color:#fff;font-size:13px;font-weight:700;margin-bottom:12px}
 .ucfs .step h3{font-size:1.02rem;font-weight:700;margin:0 0 8px}
 .ucfs .step p{color:#94a3b8;font-size:.92rem;margin:0}
-.ucfs .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-@media(max-width:720px){.ucfs .grid{grid-template-columns:1fr}}
-.ucfs .card{border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:22px 20px;background:rgba(255,255,255,.03)}
-.ucfs .card h3{font-size:1.05rem;font-weight:700;margin:0 0 8px}
-.ucfs .card p,.ucfs .card li{color:#94a3b8;font-size:.92rem}
-.ucfs .card ul{margin:0;padding-left:1.15em}
+.ucfs .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.ucfs .feat{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.ucfs .feat{grid-template-columns:1fr}}
+.ucfs .f{border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;background:rgba(255,255,255,.025);transition:border-color .2s,transform .2s,background .2s}
+.ucfs .f:hover{border-color:rgba(129,140,248,.45);transform:translateY(-2px);background:rgba(99,102,241,.06)}
+.ucfs .f .ic{width:38px;height:38px;border-radius:10px;background:rgba(99,102,241,.16);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.ucfs .f .ic svg{width:21px;height:21px;fill:#a5b4fc}
+.ucfs .f h3{font-size:1rem;font-weight:700;margin:0 0 6px}
+.ucfs .f p{color:#94a3b8;font-size:.9rem;margin:0}
 .ucfs .note{border:1px solid rgba(129,140,248,.35);background:rgba(99,102,241,.1);border-radius:14px;padding:16px 18px;margin:0 0 22px;font-size:.95rem;color:#c8ced9}
 .ucfs .note strong{color:#f4f6fb}
-.ucfs .toc{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0 0 8px;padding:0;list-style:none}
-.ucfs .toc a{text-decoration:none;color:#c8ced9;font-size:.92rem}
-.ucfs .toc a:hover{color:#fff}
+
+/* pins demo */
+.ucfs .pins{border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(255,255,255,.02);padding:18px}
+.ucfs .pins-ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;color:#94a3b8;font-size:.9rem}
+.ucfs .pins-ctl input[type=range]{flex:1;min-width:180px;accent-color:#818cf8}
+.ucfs .pins-ctl b{color:#e8eaef;min-width:70px;display:inline-block}
+.ucfs .pins-track{position:relative;height:250px}
+.ucfs .pins-scr{position:absolute;left:0;top:0;bottom:0;border-radius:12px;border:1px solid rgba(56,189,248,.5);background:#0f1117 radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.2px) 0 0/14px 14px;transition:width .05s}
+.ucfs .pin-c{position:absolute;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 12.5px Inter,system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;transition:left .05s,width .05s}
+.ucfs .pin-ln{position:absolute;height:0;border-top:1px dashed rgba(255,255,255,.45)}
+.ucfs .pins-legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;font-size:.86rem;color:#94a3b8}
+@media(max-width:700px){.ucfs .pins-legend{grid-template-columns:repeat(2,1fr)}}
+.ucfs .pins-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.ucfs .two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+@media(max-width:820px){.ucfs .two{grid-template-columns:1fr}}
+.ucfs .keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:.92rem;color:#c8ced9}
 .ucfs .foot{padding:8px 0 72px;text-align:center;color:#6b7280;font-size:.9rem}
 .ucfs .foot a{color:#a5b4fc}
+.ucfs .cta{text-align:center;padding:56px 24px;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(99,102,241,.25),transparent 70%),rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.08)}
+.ucfs .cta h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;margin:0 0 10px}
+.ucfs .cta p{color:#94a3b8;margin:0 auto 22px;max-width:560px}
 </style>
 
 <!-- ======================= UCFS:EMBED-START ======================= -->
@@ -69,27 +190,100 @@
 
   <header class="hero">
     <div class="wrap">
-      <span class="eyebrow">View layout · Free with Ultra Card Connect</span>
+      <span class="eyebrow">Dashboard layout · Free with Ultra Card Connect</span>
       <h1>Place any card <span class="grad">anywhere.</span></h1>
-      <p>FreeSpace is Ultra Card’s free-form dashboard view. Drag, resize, rotate and layer any Lovelace card on a canvas — with Desktop, Laptop, Tablet and Phone layouts, pins, and a real editor toolbar.</p>
+      <p class="lead">FreeSpace turns a Home Assistant view into a canvas. Drag, resize, rotate and layer any Lovelace card exactly where you want it, with separate layouts for desktop, laptop, tablet and phone.</p>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="#ucfs-start">Get started</a>
-        <a class="btn btn-ghost" href="https://github.com/WJDDesigns/Ultra-Card/blob/main/docs/freespace.md" target="_blank" rel="noopener">GitHub docs</a>
+        <a class="btn btn-primary" href="#ucfs-start">Get started free</a>
+        <a class="btn btn-ghost" href="#ucfs-see">See it in Home Assistant</a>
+      </div>
+      <div class="chips">
+        <span class="chip">Works with any card</span>
+        <span class="chip">Drag · resize · rotate · layer</span>
+        <span class="chip">4 screen sizes</span>
+        <span class="chip">Undo, copy &amp; paste</span>
+        <span class="chip">Wall-tablet fit</span>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="pg" id="ucfs-pg" aria-label="FreeSpace playground: try dragging the cards">
+        <div class="pg-bar" role="toolbar" aria-label="Playground toolbar">
+          <button type="button" class="pg-b" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62A7.95 7.95 0 0 1 12.5 10.5c3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+          <span class="pg-sep"></span>
+          <button type="button" class="pg-b" data-bp="desktop" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 16H3V4h18m0-2H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7v2H8v2h8v-2h-2v-2h7a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg><span class="lbl">Desktop</span></button>
+          <button type="button" class="pg-b" data-bp="tablet" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M19 18H5V6h14m2-2H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/></svg><span class="lbl">Tablet</span></button>
+          <button type="button" class="pg-b" data-bp="phone" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 19H7V5h10m0-4H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2z"/></svg><span class="lbl">Phone</span></button>
+          <span class="pg-sep"></span>
+          <span class="pg-nosel">
+            <button type="button" class="pg-b" data-act="snap" aria-pressed="true" title="Snap to grid"><svg viewBox="0 0 24 24"><path d="M3 7v6a9 9 0 0 0 18 0V7h-4v6a5 5 0 0 1-10 0V7H3m14-4h4v3h-4V3M3 3h4v3H3V3z"/></svg><span class="lbl">Snap to grid</span></button>
+          </span>
+          <span class="pg-sel">
+            <label class="pg-f">X<input data-f="x" inputmode="numeric" aria-label="X position"></label>
+            <label class="pg-f">Y<input data-f="y" inputmode="numeric" aria-label="Y position"></label>
+            <label class="pg-f">W<input data-f="w" inputmode="numeric" aria-label="Width"></label>
+            <label class="pg-f">H<input data-f="h" inputmode="numeric" aria-label="Height"></label>
+            <label class="pg-f">°<input data-f="r" inputmode="numeric" aria-label="Rotation"></label>
+            <button type="button" class="pg-b" data-act="front" title="Bring to front" aria-label="Bring to front"><svg viewBox="0 0 24 24"><path d="M2 2h14v14H2V2m20 6v14H8v-4h2v2h10V10h-2V8h4z"/></svg></button>
+            <button type="button" class="pg-b" data-act="back" title="Send to back" aria-label="Send to back"><svg viewBox="0 0 24 24"><path d="M2 2h14v4h-2V4H4v10h2v2H2V2m6 6h14v14H8V8z"/></svg></button>
+            <button type="button" class="pg-b" data-act="dup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><svg viewBox="0 0 24 24"><path d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1z"/></svg></button>
+            <button type="button" class="pg-b" data-act="del" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" style="fill:#f87171"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12z"/></svg></button>
+          </span>
+          <button type="button" class="pg-b" data-act="reset" title="Reset the playground"><svg viewBox="0 0 24 24"><path d="M12 4C7.58 4 4 7.58 4 12s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18a6 6 0 1 1 0-12c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35A7.96 7.96 0 0 0 12 4z"/></svg><span class="lbl">Reset</span></button>
+          <span class="pg-hint">Drag to move · corners resize · ↻ rotates (Shift snaps 15°)</span>
+        </div>
+        <div class="pg-stage" tabindex="0" aria-label="Canvas. Select a card, then use the arrow keys to nudge it.">
+          <div class="pg-art"></div>
+          <div class="pg-coach"><svg viewBox="0 0 24 24"><path d="M10 9a1 1 0 0 1 1-1 1 1 0 0 1 1 1v4.47l1.21.13 4.94 2.19c.53.24.85.77.85 1.35v4.36c-.03.82-.68 1.47-1.5 1.5H11c-.38 0-.74-.15-1-.43l-4.9-4.2.74-.77c.19-.21.46-.32.74-.32h.22L10 19V9m1-4a4 4 0 0 1 4 4c0 1.5-.8 2.77-2 3.46v-1.22c.61-.55 1-1.35 1-2.24a3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .89.39 1.69 1 2.24v1.22C7.8 11.77 7 10.5 7 9a4 4 0 0 1 4-4z"/></svg>Try it: drag a card</div>
+        </div>
+        <div class="pg-cap"><span>A playground that works like the FreeSpace editor. Nothing here touches a real Home Assistant.</span><span class="pg-stat"></span></div>
       </div>
     </div>
   </header>
 
-  <section class="sec" id="ucfs-start">
-    <div class="wrap">
+  <section class="sec" id="ucfs-see">
+    <div class="wrap narrow">
+      <div class="sec-head center">
+        <span class="eyebrow">The real editor</span>
+        <h2>This is what editing looks like in Home Assistant</h2>
+        <p>Select a card, drag it over another, resize it, tilt it, then flip to the phone layout. Orange lines show the spacing to nearby cards as you move.</p>
+      </div>
+      <div class="clip">
+        <video id="ucfs-clip" muted loop playsinline preload="none" width="1200" height="771"
+          poster="https://cdn.jsdelivr.net/gh/WJDDesigns/Ultra-Card@main/website/freespace/fs-editor-poster.webp"
+          aria-label="Screen recording of the FreeSpace editor: moving, resizing and rotating a card, then switching to the phone layout">
+          <source data-src="https://cdn.jsdelivr.net/gh/WJDDesigns/Ultra-Card@main/website/freespace/fs-editor.webm" type="video/webm">
+          <source data-src="https://cdn.jsdelivr.net/gh/WJDDesigns/Ultra-Card@main/website/freespace/fs-editor.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="clip-cap"><span>Drag anywhere, even on top of other cards</span><span>Corner handles resize</span><span>Rotate from the corner</span><span>Own layout per screen size</span></div>
+    </div>
+
+    <div class="wrap" style="margin-top:56px">
+      <div class="gal-tabs" role="tablist" aria-label="FreeSpace screenshots">
+        <button type="button" class="gal-tab" role="tab" aria-selected="true" data-g="0">Finished dashboard</button>
+        <button type="button" class="gal-tab" role="tab" aria-selected="false" data-g="1">Exact toolbar</button>
+        <button type="button" class="gal-tab" role="tab" aria-selected="false" data-g="2">Layers</button>
+        <button type="button" class="gal-tab" role="tab" aria-selected="false" data-g="3">Phone layout</button>
+      </div>
+      <div class="gal-view" role="tabpanel">
+        <div class="gal-img" title="Click to enlarge"><img id="ucfs-gimg" loading="lazy" decoding="async" width="1200" height="569" alt="" src="https://cdn.jsdelivr.net/gh/WJDDesigns/Ultra-Card@main/website/freespace/fs-live.webp"></div>
+        <div class="gal-txt" id="ucfs-gtxt"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="ucfs-start">
+    <div class="wrap narrow">
       <div class="sec-head center">
         <h2>Turn it on in three steps</h2>
-        <p>No switch to hunt for. Install Connect, pick FreeSpace as the view layout, and start arranging cards.</p>
+        <p>There is no switch to hunt for. Install Connect, pick FreeSpace as the view layout, and start arranging.</p>
       </div>
       <div class="steps">
         <div class="step">
           <div class="n">1</div>
           <h3>Install Ultra Card Connect</h3>
-          <p>HACS → Integrations → Ultra Card Connect. Hub → Home then shows <strong>FreeSpace is ready</strong>.</p>
+          <p>HACS → Integrations → <strong>Ultra Card Connect</strong>. Hub → Home then shows <strong>FreeSpace is ready</strong>.</p>
         </div>
         <div class="step">
           <div class="n">2</div>
@@ -99,162 +293,144 @@
         <div class="step">
           <div class="n">3</div>
           <h3>Arrange freely</h3>
-          <p>Add cards with the FAB. Drag to move, use handles to resize, rotate from the top-left icon, and layer with the toolbar.</p>
+          <p>Start from a <strong>starter layout</strong> (Wall tablet, Phone home or Desktop overview) or add cards yourself, then drag them into place.</p>
         </div>
       </div>
       <div class="note" style="margin-top:22px">
-        <strong>Already using FreeSpace?</strong> Existing FreeSpace views keep rendering even without Connect. Connect unlocks the layout dropdown and edit tools.
+        <strong>Already using FreeSpace?</strong> Existing FreeSpace views keep rendering even without Connect. Connect adds the layout choice and the edit tools.
       </div>
     </div>
   </section>
 
-  <section class="sec" id="ucfs-edit">
+  <section class="sec" id="ucfs-features">
     <div class="wrap">
-      <div class="sec-head">
-        <h2>Edit like a canvas</h2>
-        <p>FreeSpace keeps Home Assistant’s native card editors and a Sections-like look, with free placement on top.</p>
+      <div class="sec-head center">
+        <h2>An editor that feels like a design tool</h2>
+        <p>FreeSpace keeps Home Assistant's own card editors and adds the tools you'd expect from a canvas app.</p>
       </div>
-      <ul class="toc">
-        <li><a href="#ucfs-toolbar">Toolbar</a></li>
-        <li><a href="#ucfs-pins">Pins</a></li>
-        <li><a href="#ucfs-breakpoints">Breakpoints</a></li>
-        <li><a href="#ucfs-config">YAML config</a></li>
-        <li><a href="#ucfs-import">Import from Sections</a></li>
-      </ul>
-      <div class="grid" style="margin-top:22px">
-        <div class="card">
-          <h3>Select &amp; move</h3>
-          <ul>
-            <li><strong>Click</strong> to select; empty space to deselect</li>
-            <li><strong>Shift / Ctrl / Cmd-click</strong> or drag a box for multi-select</li>
-            <li><strong>Cmd/Ctrl+A</strong> selects every card</li>
-            <li>Drag one selected card to move the whole group</li>
-            <li>Arrow keys nudge 1px (10px with Shift)</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Edit &amp; transform</h3>
-          <ul>
-            <li><strong>Double-click</strong> opens HA’s card editor</li>
-            <li><strong>Right-click</strong> or ⋮ for edit, duplicate, layer, pin, delete</li>
-            <li>Edge and corner handles resize</li>
-            <li>Top-left rotate icon (Shift snaps 15°)</li>
-            <li>On touch: press and hold a selected card to move it</li>
-          </ul>
-        </div>
+      <div class="feat">
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M13 6v5h5V7.75L22.25 12 18 16.25V13h-5v5h3.25L12 22.25 7.75 18H11v-5H6v3.25L1.75 12 6 7.75V11h5V6H7.75L12 1.75 16.25 6H13z"/></svg></div><h3>Move, resize, rotate</h3><p>Drag anywhere, resize from any edge or corner, rotate from the corner icon. Shift keeps proportions or snaps rotation to 15°.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 16 19.36 10.27 21 9l-9-7-9 7 1.63 1.27M12 18.54l-7.38-5.73L3 14.07l9 7 9-7-1.63-1.27L12 18.54z"/></svg></div><h3>Layers panel</h3><p>Every card in stacking order. Drag to reorder, click to select, hide or lock right from the list.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1z"/></svg></div><h3>Copy, paste, undo</h3><p><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> / <kbd>D</kbd> work across views and dashboards. Undo covers every change in the session.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5m-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14m.5-7H9v2H7v1h2v2h1v-2h2V9h-2V7z"/></svg></div><h3>Zoom and Hand tool</h3><p><kbd>Ctrl</kbd>+scroll or pinch to zoom, hold <kbd>Space</kbd> or press <kbd>H</kbd> to pan around big canvases.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 5v14h2V5H3m16 0v14h2V5h-2M7 11v2h10v-2H7z"/></svg></div><h3>Smart spacing</h3><p>Orange lines show the gap to nearby cards, and cards snap to equal spacing. Matching gaps turn blue.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m0 2v16h16V4H4m2 2h5v5H6V6m7 0h5v2h-5V6m0 4h5v2h-5v-2m-7 3h12v5H6v-5z"/></svg></div><h3>Align &amp; distribute</h3><p>Line up a selection or move it as a block to the canvas edge. Distribute three or more cards evenly.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 17a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2h1m-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3z"/></svg></div><h3>Lock, hide, group</h3><p>Lock cards against stray touches, hide a card on one screen size, or group cards so they move as one.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3V3m2 2v14h14V5H5m2 2h4v2H9v2H7V7m10 10h-4v-2h2v-2h2v4z"/></svg></div><h3>Auto height &amp; fit to screen</h3><p>Cards can grow with their content. <strong>Fit to screen</strong> scales the whole layout for wall tablets with no scrolling.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m0 16H3V5h18v14M5 17l3.5-4.5 2.5 3 3.5-4.5 4.5 6H5z"/></svg></div><h3>Canvas background</h3><p>Put a floorplan or photo behind the cards. It moves and scales with them, so everything stays lined up.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="ucfs-toolbar">
-    <div class="wrap">
+  <section class="sec alt" id="ucfs-pins">
+    <div class="wrap narrow">
       <div class="sec-head">
-        <h2>Toolbar</h2>
-        <p>Always shows Desktop / Laptop / Tablet / Phone, plus <strong>Use Desktop / Custom</strong> on the smaller sizes.</p>
+        <h2>Pins: decide what happens on wider screens</h2>
+        <p>Each card can be pinned left, right, center, or stretched between both edges. Drag the slider to change the screen width and watch each pin behave.</p>
       </div>
-      <div class="grid">
-        <div class="card">
-          <h3>Nothing selected</h3>
-          <p>Snap to grid (this session only) and Add card.</p>
-        </div>
-        <div class="card">
-          <h3>One card</h3>
-          <p>X / Y / W / H / ° fields, Pin, Align to canvas, Layer, Edit, Duplicate, Delete.</p>
-        </div>
-        <div class="card">
-          <h3>Two or more</h3>
-          <p>Align to the selection, Distribute (3+), Pin all, or Delete all (asks first).</p>
-        </div>
-        <div class="card">
-          <h3>Tight space</h3>
-          <p>Button labels collapse to icons with tooltips when the toolbar gets narrow.</p>
+      <div class="pins" id="ucfs-pins-demo">
+        <div class="pins-ctl"><span>Screen width</span><input type="range" min="55" max="100" value="100" aria-label="Screen width"><b class="pins-w">1920 px</b></div>
+        <div class="pins-track"><div class="pins-scr"></div></div>
+        <div class="pins-legend">
+          <span><i style="background:#6366f1"></i>Left: keeps its gap to the left edge</span>
+          <span><i style="background:#0ea5e9"></i>Center: stays centred</span>
+          <span><i style="background:#f59e0b"></i>Right: keeps its gap to the right edge</span>
+          <span><i style="background:#10b981"></i>Left &amp; right: scales with the screen (never under 80px)</span>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="ucfs-pins">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Pins</h2>
-        <p>Control what happens when the screen is wider or narrower than when you placed the card. Set per card, per breakpoint, from the toolbar or right-click menu.</p>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Pin</th><th>When the screen gets wider</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Left (default)</td><td>Keeps its distance from the left edge</td></tr>
-          <tr><td>Right</td><td>Keeps its distance from the right edge</td></tr>
-          <tr><td>Center</td><td>Stays the same distance from the middle</td></tr>
-          <tr><td>Left &amp; right</td><td>Keeps both edge distances and stretches (never below 80px)</td></tr>
-        </tbody>
-      </table>
-      <p>Pins only change the layout when <strong>Full width</strong> is on (Hub → Home → Layout width). With Full width off, the canvas width is fixed and every pin looks the same. While editing, a dashed line shows which edge the selected card is pinned to.</p>
+      <p style="margin-top:18px;color:#94a3b8;font-size:.94rem">Pins matter when <strong>Full width</strong> is on (Hub → Home → Layout width), because that is when the canvas follows the screen. While editing, a dashed line shows which edge the selected card is pinned to.</p>
     </div>
   </section>
 
   <section class="sec" id="ucfs-breakpoints">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Breakpoints</h2>
-        <p>Laptop, Tablet and Phone each start on <strong>Use Desktop</strong>. Move or resize a card there and that size switches to <strong>Custom</strong>, copying Desktop positions first so nothing else jumps.</p>
+    <div class="wrap narrow">
+      <div class="two">
+        <div>
+          <div class="sec-head" style="margin-bottom:18px">
+            <h2>One view, four screen sizes</h2>
+            <p>Laptop, Tablet and Phone start on <strong>Use Desktop</strong>, which shows the Desktop layout shrunk to fit. Choose <strong>Custom</strong> to arrange that size on its own; it starts from the Desktop picture so nothing jumps.</p>
+          </div>
+          <p style="color:#94a3b8;font-size:.94rem"><strong>Copy layout from</strong> gives one size the arrangement of another, for example Tablet to Phone. <strong>Reset to Desktop</strong> puts selected cards back where Desktop has them. On phones that still use Desktop, cards stack in reading order until you arrange a Phone layout.</p>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>Size</th><th>Screen</th><th>Canvas</th></tr></thead>
+            <tbody>
+              <tr><td>Desktop</td><td>≥ 1440px</td><td>1200</td></tr>
+              <tr><td>Laptop</td><td>≥ 1024px</td><td>1100</td></tr>
+              <tr><td>Tablet</td><td>≥ 768px</td><td>768</td></tr>
+              <tr><td>Phone</td><td>&lt; 768px</td><td>390</td></tr>
+            </tbody>
+          </table>
+          <p style="color:#7d8696;font-size:.86rem">Canvas widths can be changed per view in <strong>FreeSpace view specific settings</strong>.</p>
+        </div>
       </div>
-      <table>
-        <thead>
-          <tr><th>Breakpoint</th><th>Min width</th><th>Default artboard</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Desktop</td><td>≥ 1440px</td><td>1200</td></tr>
-          <tr><td>Laptop</td><td>≥ 1024px</td><td>1100</td></tr>
-          <tr><td>Tablet</td><td>≥ 768px</td><td>768</td></tr>
-          <tr><td>Phone</td><td>&lt; 768px</td><td>390</td></tr>
-        </tbody>
-      </table>
-      <p>A card with no layout for a breakpoint always falls back to its Desktop layout. On phones, while Phone uses Desktop and <code>narrow: stack</code> is set (the default), cards stack in reading order until you arrange a Phone layout.</p>
+    </div>
+  </section>
+
+  <section class="sec alt" id="ucfs-keys">
+    <div class="wrap narrow">
+      <div class="two">
+        <div>
+          <div class="sec-head" style="margin-bottom:18px">
+            <h2>Keyboard shortcuts</h2>
+            <p>Press <kbd>?</kbd> in the editor for the full list. On touch screens, <strong>Select several</strong> in the toolbar replaces the modifier keys.</p>
+          </div>
+          <div class="keys">
+            <span><kbd>Double-click</kbd></span><span>Open Home Assistant's card editor</span>
+            <span><kbd>Right-click</kbd></span><span>Card menu: edit, duplicate, layer, pin, delete</span>
+            <span><kbd>Shift</kbd>-click</span><span>Add to the selection (or drag a box)</span>
+            <span><kbd>Ctrl</kbd>+<kbd>A</kbd></span><span>Select every card</span>
+            <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>Nudge 1px (10px with Shift)</span>
+          </div>
+        </div>
+        <div class="keys" style="margin-top:6px">
+          <span><kbd>Ctrl</kbd>+<kbd>Z</kbd></span><span>Undo (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo)</span>
+          <span><kbd>Ctrl</kbd>+<kbd>C</kbd> <kbd>X</kbd> <kbd>V</kbd></span><span>Copy, cut, paste, even into another dashboard</span>
+          <span><kbd>Ctrl</kbd>+<kbd>D</kbd></span><span>Duplicate next to the original</span>
+          <span><kbd>H</kbd> / <kbd>Space</kbd></span><span>Hand tool to pan the canvas</span>
+          <span><kbd>Ctrl</kbd>+<kbd>0</kbd> / <kbd>1</kbd></span><span>Fit the window / true size</span>
+          <span><kbd>Delete</kbd></span><span>Remove the selected cards</span>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="sec" id="ucfs-config">
-    <div class="wrap">
+    <div class="wrap narrow">
       <div class="sec-head">
-        <h2>Config</h2>
-        <p>Most people never touch YAML — FreeSpace settings live under <strong>FreeSpace view specific settings</strong> in the view editor. The shape looks like this:</p>
+        <h2>Prefer YAML?</h2>
+        <p>Most people never need it: everything lives under <strong>FreeSpace view specific settings</strong> in the view editor. The saved config looks like this:</p>
       </div>
 <pre><code>type: custom:ultra-freespace-view
 title: Living room
 freespace:
-  canvas_widths:
-    desktop: 1200
-    laptop: 1100
-    tablet: 768
-    phone: 390
   min_height: 800
   grid: 8
-  narrow: stack # stack | scale
+  narrow: stack       # stack | scale
+  fit: width          # width | screen (wall tablets)
+  background:
+    image: /local/floorplan.png
+    size: fit_width
 cards:
   - type: tile
     entity: light.sofa
     view_layout:
-      desktop:
-        x: 96
-        y: 64
-        w: 320
-        h: 160
-        r: 0
-        z: 2</code></pre>
-      <p><strong>Sizing:</strong> Hub → Home → <strong>Layout width</strong> applies to FreeSpace and Sections. Full width fills the screen; otherwise the design canvas stays centred with dashed bounds in edit mode.</p>
+      desktop: { x: 96, y: 64, w: 320, h: 160, r: 0, z: 2 }
+      phone:   { x: 16, y: 16, w: 358, h: 120, r: 0, z: 2 }</code></pre>
+      <p style="color:#94a3b8">Switching a Sections view to FreeSpace? An <strong>Import sections</strong> banner flattens its cards onto the canvas in one save.</p>
     </div>
   </section>
 
-  <section class="sec" id="ucfs-import">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Import from Sections</h2>
-        <p>Switch a Sections view to FreeSpace and an <strong>Import sections</strong> banner can flatten those cards onto the canvas in one save.</p>
-      </div>
-      <div class="note">
-        <strong>This is the foundation.</strong> FreeSpace ships in Ultra Card 3.13.0 and will keep getting more amazing over time. Feedback welcome on <a href="https://discord.gg/6xVgHxzzBV">Discord</a> and <a href="https://github.com/WJDDesigns/Ultra-Card/issues">GitHub Issues</a>.
+  <section class="sec" style="padding-top:0">
+    <div class="wrap narrow">
+      <div class="cta">
+        <h2>Build the dashboard you actually pictured</h2>
+        <p>FreeSpace is free with Ultra Card and Ultra Card Connect. Ideas and feedback are welcome on Discord and GitHub.</p>
+        <div class="hero-ctas" style="margin:0">
+          <a class="btn btn-primary" href="https://github.com/WJDDesigns/ultra-card-connect" target="_blank" rel="noopener">Install Ultra Card Connect</a>
+          <a class="btn btn-ghost" href="https://discord.gg/6xVgHxzzBV" target="_blank" rel="noopener">Join the Discord</a>
+        </div>
       </div>
     </div>
   </section>
@@ -264,9 +440,246 @@ cards:
     <a href="https://github.com/WJDDesigns/Ultra-Card/blob/main/docs/freespace.md">GitHub</a>
     ·
     <a href="https://github.com/WJDDesigns/Ultra-Card/wiki/FreeSpace">Wiki</a>
-    · Needs
-    <a href="https://github.com/WJDDesigns/ultra-card-connect">Ultra Card Connect</a>
+    ·
+    <a href="https://github.com/WJDDesigns/Ultra-Card/issues">Report an issue</a>
   </div>
 
+  <div class="lb" id="ucfs-lb" role="dialog" aria-label="Enlarged screenshot"><img alt=""></div>
 </div>
+
+<script>
+(function(){
+  var root=document.getElementById('ucfs'); if(!root||root.dataset.ready) return; root.dataset.ready='1';
+  var ASSET='https://cdn.jsdelivr.net/gh/WJDDesigns/Ultra-Card@main/website/freespace/';
+
+  /* ---------- sample cards ---------- */
+  var P={bulb:'M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7M9 21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9v1z',
+    lock:'M12 17a2 2 0 0 0 2-2c0-1.11-.9-2-2-2a2 2 0 0 0-2 2 2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10c0-1.11.9-2 2-2h1V6a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2h1m-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3z',
+    unlock:'M18 8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h9V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3H7a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2h1m-6 9a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2z',
+    bolt:'M11 15H6l7-14v8h5l-7 14v-8z'};
+  function icon(d,on,c,bg){return '<span class="k-ic" style="background:'+(on?bg:'rgba(138,147,163,.15)')+'"><svg viewBox="0 0 24 24"><path fill="'+(on?c:'#8a93a3')+'" d="'+d+'"/></svg></span>';}
+  function now(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return {t:((h%12)||12)+':'+(m<10?'0':'')+m,ap:h<12?'AM':'PM',day:d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};}
+  var STATE={kitchen:true,sofa:true,porch:false,lock:true};
+  var CARDS={
+    clock:function(){var n=now();return '<div class="k-clock"><b>'+n.t+'<small>'+n.ap+'</small></b><span style="color:#9aa3b2;font-size:16px;margin-top:6px">'+n.day+'</span></div>';},
+    weather:function(){return '<div class="k-wx"><svg width="68" height="68" viewBox="0 0 64 64" style="flex:none"><circle cx="24" cy="24" r="12" fill="#fbbf24"/><path d="M22 50h26a10 10 0 0 0 0-20 14 14 0 0 0-26 4 8 8 0 0 0 0 16z" fill="#e5e9f2"/></svg><div style="min-width:0"><b>41°</b><span class="k-s">Partly cloudy · H 46° L 33°</span></div></div>';},
+    kitchen:function(){return light('Kitchen','kitchen','80%');},
+    sofa:function(){return light('Sofa lamp','sofa','45%');},
+    porch:function(){return light('Porch','porch','100%');},
+    lock:function(){var on=STATE.lock;return '<div class="k-row">'+icon(on?P.lock:P.unlock,true,on?'#4ade80':'#f87171',on?'rgba(74,222,128,.16)':'rgba(248,113,113,.16)')+'<div style="min-width:0"><div class="k-t">Front door</div><div class="k-s">'+(on?'Locked':'Unlocked')+'</div></div></div>';},
+    camera:function(){return '<div class="k-cam"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ucfsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a44"/><stop offset="1" stop-color="#3a4a5f"/></linearGradient><radialGradient id="ucfsGlow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs><rect width="400" height="225" fill="url(#ucfsSky)"/><rect y="150" width="400" height="75" fill="#1c2620"/><path d="M0 150Q60 120 120 140T260 132 400 140V150H0z" fill="#17201b"/><rect x="150" y="70" width="190" height="105" fill="#2b2f36"/><path d="M138 74 245 22 352 74z" fill="#22252b"/><rect x="226" y="112" width="36" height="63" fill="#151719"/><rect x="170" y="92" width="34" height="26" fill="#f3cf7f" opacity="'+(STATE.porch?'.95':'.85')+'"/><rect x="286" y="92" width="34" height="26" fill="#f3cf7f" opacity=".85"/><circle cx="244" cy="104" r="'+(STATE.porch?36:22)+'" fill="url(#ucfsGlow)"/><rect y="182" width="400" height="43" fill="#2a2f35"/><path d="M200 182 150 225h100z" fill="#33393f"/></svg><span class="k-live"><i>●</i> LIVE · Front door</span></div>';},
+    thermo:function(){return '<div class="k-th"><div class="k-s" style="align-self:flex-start">Thermostat</div><svg viewBox="0 0 170 130"><path d="M25 115A70 70 0 1 1 145 115" fill="none" stroke="#2c323d" stroke-width="12" stroke-linecap="round"/><path d="M25 115A70 70 0 0 1 120 24" fill="none" stroke="#fb923c" stroke-width="12" stroke-linecap="round"/><text x="85" y="88" text-anchor="middle" fill="#e6e8ee" font-size="38" font-weight="300">70°</text><text x="85" y="110" text-anchor="middle" fill="#9aa3b2" font-size="13">Heating · 68° now</text></svg></div>';},
+    media:function(){return '<div class="k-media"><div class="k-art"></div><div style="min-width:0;flex:1"><div class="k-t">Midnight Drive</div><div class="k-s" style="color:#b7a9c6">Living room speaker</div><div class="k-bar"><span></span></div></div></div>';},
+    energy:function(){return '<div class="k-en"><div style="display:flex;align-items:center;gap:10px">'+icon(P.bolt,true,'#38bdf8','rgba(56,189,248,.16)')+'<div style="min-width:0"><div class="k-t">Energy today</div><div class="k-s">12.4 kWh · solar 61%</div></div></div><svg class="g" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 50C20 48 30 40 50 38S80 20 100 18s40 12 60 8 30-14 40-16v50H0z" fill="rgba(56,189,248,.18)"/><path d="M0 50C20 48 30 40 50 38S80 20 100 18s40 12 60 8 30-14 40-16" fill="none" stroke="#38bdf8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>';}
+  };
+  function light(n,k,b){var on=STATE[k];return '<div class="k-row">'+icon(P.bulb,on,'#fbbf24','rgba(251,191,36,.18)')+'<div style="min-width:0"><div class="k-t">'+n+'</div><div class="k-s">'+(on?'On · '+b:'Off')+'</div></div></div>';}
+
+  /* layouts: [x,y,w,h] per screen size */
+  var SIZES={desktop:{w:1200,h:640},tablet:{w:768,h:704},phone:{w:390,h:844}};
+  var BASE={
+    clock:{desktop:[24,24,560,168],tablet:[16,16,440,150],phone:[16,16,358,110]},
+    weather:{desktop:[600,24,576,168],tablet:[472,16,280,150],phone:[16,138,358,100]},
+    kitchen:{desktop:[24,208,272,88],tablet:[16,182,180,84],phone:[16,250,171,76]},
+    sofa:{desktop:[312,208,272,88],tablet:[212,182,180,84],phone:[203,250,171,76]},
+    lock:{desktop:[600,208,272,88],tablet:[408,182,168,84],phone:[16,338,171,76]},
+    porch:{desktop:[888,208,288,88],tablet:[592,182,160,84],phone:[203,338,171,76]},
+    camera:{desktop:[24,312,560,304],tablet:[16,282,440,260],phone:[16,426,358,200]},
+    thermo:{desktop:[600,312,272,304],tablet:[472,282,280,260],phone:[16,638,171,190]},
+    media:{desktop:[888,312,288,144],tablet:[16,558,368,130],phone:[203,638,171,90]},
+    energy:{desktop:[888,472,288,144],tablet:[400,558,352,130],phone:[203,738,171,90]}
+  };
+  var TOGGLE={kitchen:1,sofa:1,porch:1,lock:1};
+
+  var pg=document.getElementById('ucfs-pg'); if(!pg) return;
+  var stage=pg.querySelector('.pg-stage'), art=pg.querySelector('.pg-art'), coach=pg.querySelector('.pg-coach'), stat=pg.querySelector('.pg-stat');
+  var fields={}; [].forEach.call(pg.querySelectorAll('[data-f]'),function(i){fields[i.dataset.f]=i;});
+  var bp='desktop', snap=true, scale=1, items=[], sel=null, history=[], seq=0;
+  var selBox=document.createElement('div'); selBox.className='pg-selbox'; selBox.innerHTML='<span class="pg-h tl" data-h="tl"></span><span class="pg-h tr" data-h="tr"></span><span class="pg-h bl" data-h="bl"></span><span class="pg-h br" data-h="br"></span><span class="pg-rot" data-h="rot" title="Rotate"><svg viewBox="0 0 24 24"><path d="M12 6v3l4-4-4-4v3a8 8 0 0 0-8 8c0 1.57.46 3.03 1.24 4.26L6.7 14.8A5.87 5.87 0 0 1 6 12a6 6 0 0 1 6-6m6.76 1.74L17.3 9.2c.44.84.7 1.8.7 2.8a6 6 0 0 1-6 6v-3l-4 4 4 4v-3a8 8 0 0 0 8-8c0-1.57-.46-3.03-1.24-4.26z"/></svg></span>';
+  var guideV=document.createElement('div'), guideH=document.createElement('div'), tip=document.createElement('div');
+  guideV.className=guideH.className='pg-guide'; tip.className='pg-tip';
+
+  function build(){
+    items=Object.keys(BASE).map(function(k,i){var L={};Object.keys(SIZES).forEach(function(s){var b=BASE[k][s];L[s]={x:b[0],y:b[1],w:b[2],h:b[3],r:0,z:i+1};});return {key:k,id:'c'+(seq++),L:L};});
+  }
+  function snapshot(){return JSON.stringify(items);}
+  function push(){history.push(snapshot()); if(history.length>40) history.shift(); pg.querySelector('[data-act="undo"]').disabled=false;}
+  function render(){
+    art.innerHTML='';
+    items.forEach(function(it){
+      var el=document.createElement('div'); el.className='pg-card'+(sel===it.id?' sel':''); el.dataset.id=it.id;
+      el.innerHTML='<div class="pg-in">'+CARDS[it.key]()+'</div>';
+      place(el,it); art.appendChild(el);
+    });
+    art.appendChild(selBox); art.appendChild(guideV); art.appendChild(guideH); art.appendChild(tip); drawSel();
+    syncBar();
+  }
+  function geo(el,l){el.style.left=l.x+'px';el.style.top=l.y+'px';el.style.width=l.w+'px';el.style.height=l.h+'px';el.style.transform=l.r?'rotate('+l.r+'deg)':'';}
+  function place(el,it){var l=it.L[bp];geo(el,l);el.style.zIndex=l.z;if(it.id===sel) drawSel();}
+  function drawSel(){var it=sel&&itemOf(sel);if(!it){selBox.style.display='none';return;}geo(selBox,it.L[bp]);selBox.style.display='block';var hs=1/scale;[].forEach.call(selBox.children,function(c){c.style.transform='scale('+Math.min(hs,2.2)+')';});}
+  function elOf(id){return art.querySelector('[data-id="'+id+'"]');}
+  function itemOf(id){for(var i=0;i<items.length;i++) if(items[i].id===id) return items[i]; return null;}
+  function fit(){
+    var S=SIZES[bp], W=stage.clientWidth||800;
+    var stageH=Math.round(bp==='desktop'?Math.min(Math.max(W*0.56,220),660):bp==='tablet'?Math.min(Math.max(W*0.66,320),660):Math.min(Math.max(W*0.6,560),660));
+    stage.style.height=stageH+'px';
+    var pad=bp==='desktop'?28:24;
+    scale=Math.min((W-pad*2)/S.w,(stageH-pad*2)/S.h);
+    if(bp==='desktop') scale=Math.min(scale,1);
+    var ox=Math.round((W-S.w*scale)/2), oy=Math.round(Math.max(pad,(stageH-S.h*scale)/2));
+    art.style.width=S.w+'px'; art.style.height=S.h+'px';
+    art.style.transform='translate('+ox+'px,'+oy+'px) scale('+scale+')';
+    drawSel();
+    stage.style.backgroundSize=(16*scale*2)+'px '+(16*scale*2)+'px';
+    stage.style.backgroundPosition=ox+'px '+oy+'px';
+    if(coach.style.display!=='none'){var t=itemOf(items[6]&&items[6].id);if(t){var l=t.L[bp];coach.style.left=(ox+(l.x+l.w*0.5)*scale-80)+'px';coach.style.top=(oy+(l.y+l.h*0.45)*scale)+'px';}}
+  }
+  function syncBar(){
+    pg.classList.toggle('has-sel',!!sel);
+    var it=sel&&itemOf(sel);
+    if(it){var l=it.L[bp];['x','y','w','h','r'].forEach(function(k){if(document.activeElement!==fields[k]) fields[k].value=Math.round(l[k]);});}
+    stat.textContent=(it?'Selected: '+it.key.replace(/^./,function(c){return c.toUpperCase();})+' · ':'')+SIZES[bp].w+' px '+bp+' canvas';
+  }
+  function select(id){sel=id;[].forEach.call(art.querySelectorAll('.pg-card'),function(c){c.classList.toggle('sel',c.dataset.id===id);});drawSel();syncBar();}
+  function hideCoach(){if(coach.style.display!=='none'){coach.style.opacity='0';setTimeout(function(){coach.style.display='none';},300);}}
+
+  /* alignment guides: snap edges/centres to other cards */
+  function guides(it,l){
+    var xs=[],ys=[];
+    items.forEach(function(o){if(o.id===it.id) return;var q=o.L[bp];xs.push(q.x,q.x+q.w/2,q.x+q.w);ys.push(q.y,q.y+q.h/2,q.y+q.h);});
+    var S=SIZES[bp]; xs.push(0,S.w/2,S.w); ys.push(0);
+    var best=function(cands,vals){var b=null;cands.forEach(function(c,ci){vals.forEach(function(v){var d=v-c;if(Math.abs(d)<=6&&(!b||Math.abs(d)<Math.abs(b.d))) b={d:d,v:v};});});return b;};
+    var bx=best([l.x,l.x+l.w/2,l.x+l.w],xs), by=best([l.y,l.y+l.h/2,l.y+l.h],ys);
+    if(bx){l.x+=bx.d;guideV.style.cssText='display:block;left:'+bx.v+'px;top:-4000px;width:'+(1/scale)+'px;height:8000px';}else guideV.style.display='none';
+    if(by){l.y+=by.d;guideH.style.cssText='display:block;top:'+by.v+'px;left:-4000px;height:'+(1/scale)+'px;width:8000px';}else guideH.style.display='none';
+  }
+  function showTip(l,text){tip.textContent=text;tip.style.display='block';tip.style.left=(l.x+l.w/2)+'px';tip.style.top=(l.y+l.h+10)+'px';tip.style.transform='translateX(-50%) scale('+(1/scale)+')';tip.style.transformOrigin='50% 0';}
+  function g(v){return snap?Math.round(v/8)*8:Math.round(v);}
+
+  var drag=null;
+  stage.addEventListener('pointerdown',function(e){
+    if(e.button>0) return;
+    var onBox=e.target.closest('.pg-selbox');
+    var cardEl=onBox?elOf(sel):e.target.closest('.pg-card');
+    if(!cardEl){select(null);return;}
+    hideCoach();
+    var hEl=e.target.closest('[data-h]'), it=itemOf(cardEl.dataset.id), l=it.L[bp], h=(onBox&&hEl)?hEl.dataset.h:'move';
+    select(it.id); push();
+    var r=(onBox?selBox:cardEl).getBoundingClientRect();
+    drag={it:it,el:cardEl,h:h,sx:e.clientX,sy:e.clientY,o:{x:l.x,y:l.y,w:l.w,h:l.h,r:l.r},cx:r.left+r.width/2,cy:r.top+r.height/2,moved:false,wasSel:cardEl.dataset.wasSel==='1'};
+    if(h==='rot') drag.a0=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI;
+    cardEl.classList.add('drag');
+    try{stage.setPointerCapture(e.pointerId);}catch(_){}
+    e.preventDefault();
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    var dx=(e.clientX-drag.sx)/scale, dy=(e.clientY-drag.sy)/scale, o=drag.o, l=drag.it.L[bp];
+    if(Math.abs(dx)+Math.abs(dy)>2) drag.moved=true;
+    if(drag.h==='move'){l.x=g(o.x+dx);l.y=g(o.y+dy);guides(drag.it,l);showTip(l,'X '+Math.round(l.x)+'  Y '+Math.round(l.y));}
+    else if(drag.h==='rot'){var a=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI-drag.a0+o.r;a=((a+540)%360)-180;if(e.shiftKey) a=Math.round(a/15)*15;l.r=Math.round(a);showTip(l,l.r+'°');}
+    else{
+      var rad=-o.r*Math.PI/180, rx=dx*Math.cos(rad)-dy*Math.sin(rad), ry=dx*Math.sin(rad)+dy*Math.cos(rad);
+      var x=o.x,y=o.y,w=o.w,h=o.h;
+      if(drag.h.indexOf('r')>0){w=o.w+rx;}else{w=o.w-rx;x=o.x+rx;}
+      if(drag.h[0]==='b'){h=o.h+ry;}else{h=o.h-ry;y=o.y+ry;}
+      if(e.shiftKey){var k=Math.max(w/o.w,h/o.h);w=o.w*k;h=o.h*k;if(drag.h.indexOf('l')>0)x=o.x+o.w-w;if(drag.h[0]==='t')y=o.y+o.h-h;}
+      if(w<72){if(x!==o.x)x=o.x+o.w-72;w=72;} if(h<56){if(y!==o.y)y=o.y+o.h-56;h=56;}
+      l.x=g(x);l.y=g(y);l.w=g(w);l.h=g(h);showTip(l,Math.round(l.w)+' × '+Math.round(l.h));
+    }
+    place(drag.el,drag.it); syncBar();
+  });
+  function end(){
+    if(!drag) return;
+    drag.el.classList.remove('drag'); guideV.style.display=guideH.style.display=tip.style.display='none';
+    if(!drag.moved){history.pop(); if(!history.length) pg.querySelector('[data-act="undo"]').disabled=true;
+      if(drag.h==='move'&&TOGGLE[drag.it.key]&&drag.wasSel){STATE[drag.it.key]=!STATE[drag.it.key];var keep=sel;render();select(keep);}}
+    drag=null;
+  }
+  stage.addEventListener('pointerup',end); stage.addEventListener('pointercancel',end);
+  /* a second click on an already selected light/lock toggles it, like tapping the real card */
+  stage.addEventListener('pointerdown',function(){[].forEach.call(art.querySelectorAll('.pg-card'),function(x){x.dataset.wasSel=x.classList.contains('sel')?'1':'0';});},true);
+
+  stage.addEventListener('keydown',function(e){
+    var it=sel&&itemOf(sel); if(!it) return; var l=it.L[bp], s=e.shiftKey?10:1, k=e.key;
+    if(k==='ArrowLeft'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowDown'){push();if(k==='ArrowLeft')l.x-=s;if(k==='ArrowRight')l.x+=s;if(k==='ArrowUp')l.y-=s;if(k==='ArrowDown')l.y+=s;place(elOf(it.id),it);syncBar();e.preventDefault();}
+    else if(k==='Delete'||k==='Backspace'){act('del');e.preventDefault();}
+    else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='d'){act('dup');e.preventDefault();}
+    else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){act('undo');e.preventDefault();}
+  });
+  Object.keys(fields).forEach(function(k){fields[k].addEventListener('change',function(){var it=sel&&itemOf(sel);if(!it) return;var v=parseFloat(this.value);if(!isFinite(v)) return;push();var l=it.L[bp];l[k]=k==='w'?Math.max(72,v):k==='h'?Math.max(56,v):v;place(elOf(it.id),it);syncBar();});});
+
+  function act(a){
+    var it=sel&&itemOf(sel), maxZ=0, minZ=1e9; items.forEach(function(o){maxZ=Math.max(maxZ,o.L[bp].z);minZ=Math.min(minZ,o.L[bp].z);});
+    if(a==='undo'){if(!history.length) return;items=JSON.parse(history.pop());if(sel&&!itemOf(sel)) sel=null;render();if(!history.length) pg.querySelector('[data-act="undo"]').disabled=true;return;}
+    if(a==='reset'){push();build();sel=null;Object.keys(TOGGLE).forEach(function(k){STATE[k]=k!=='porch';});render();return;}
+    if(a==='snap'){snap=!snap;pg.querySelector('[data-act="snap"]').setAttribute('aria-pressed',snap);return;}
+    if(!it) return; push();
+    if(a==='front'){it.L[bp].z=maxZ+1;place(elOf(it.id),it);}
+    if(a==='back'){it.L[bp].z=minZ-1;place(elOf(it.id),it);}
+    if(a==='del'){items=items.filter(function(o){return o!==it;});sel=null;render();}
+    if(a==='dup'){var c=JSON.parse(JSON.stringify(it));c.id='c'+(seq++);Object.keys(c.L).forEach(function(s){c.L[s].x+=16;c.L[s].y+=16;c.L[s].z=maxZ+1;});items.push(c);render();select(c.id);}
+  }
+  [].forEach.call(pg.querySelectorAll('[data-act]'),function(b){b.addEventListener('click',function(){act(b.dataset.act);stage.focus({preventScroll:true});});});
+  [].forEach.call(pg.querySelectorAll('[data-bp]'),function(b){b.addEventListener('click',function(){
+    if(bp===b.dataset.bp) return; bp=b.dataset.bp; hideCoach();
+    [].forEach.call(pg.querySelectorAll('[data-bp]'),function(x){x.setAttribute('aria-pressed',x===b);});
+    art.classList.add('anim'); items.forEach(function(it){var el=elOf(it.id);if(el) place(el,it);}); fit(); syncBar();
+    setTimeout(function(){art.classList.remove('anim');},480);
+  });});
+
+  build();
+  if((stage.clientWidth||800)<600){bp='phone';[].forEach.call(pg.querySelectorAll('[data-bp]'),function(x){x.setAttribute('aria-pressed',x.dataset.bp==='phone');});}
+  render(); fit();
+  if(window.ResizeObserver) new ResizeObserver(function(){fit();}).observe(stage); else window.addEventListener('resize',fit);
+  setInterval(function(){var c=items.filter(function(i){return i.key==='clock';});c.forEach(function(it){var el=elOf(it.id);if(el) el.firstChild.innerHTML=CARDS.clock();});},30000);
+
+  /* ---------- editor clip: load only when it scrolls into view ---------- */
+  var v=document.getElementById('ucfs-clip');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(v){
+    var loaded=false;
+    var load=function(){if(loaded) return;loaded=true;[].forEach.call(v.querySelectorAll('source'),function(s){s.src=s.dataset.src;});v.load();};
+    if(reduce){v.controls=true;v.addEventListener('play',load,{once:true});v.addEventListener('click',function(){load();v.play();},{once:true});}
+    else if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){load();var p=v.play();if(p&&p.catch)p.catch(function(){v.controls=true;});}else if(loaded){v.pause();}});},{rootMargin:'200px 0px'}).observe(v);}
+    else{load();v.controls=true;}
+  }
+
+  /* ---------- screenshot tabs ---------- */
+  var GAL=[
+    {img:'fs-live.webp',ar:'1200/569',alt:'A finished FreeSpace dashboard with overlapping, rotated cards on a gradient wallpaper',h:'Your layout, not a grid',p:'Overlap cards, tilt a photo frame, tuck a media player over a camera feed. FreeSpace draws exactly what you arranged.',li:['Any Lovelace card: built-in, Ultra Card or custom','Rotation and stacking order per card','Canvas background for floorplans and photos']},
+    {img:'fs-select.webp',ar:'1200/723',alt:'The FreeSpace editor with a camera card selected and the toolbar showing X, Y, W, H and rotation fields',h:'Pixel-exact when you want it',p:'Select a card and the toolbar shows its exact position, size and angle. Type a number or drag the handles.',li:['Pin, align, layer, lock and hide from the toolbar','Keep ratio and Auto height per card','Undo and redo for every change']},
+    {img:'fs-layers.webp',ar:'1200/723',alt:'The FreeSpace Layers panel listing every card, with two cards selected',h:'Layers, like a design app',p:'See every card in stacking order, named after the card. Drag to reorder, or hide and lock from the list.',li:['Click to select, Shift-click to add','Group cards so they move together','Bring off-canvas cards back in one click']},
+    {img:'fs-phone.webp',ar:'1200/689',alt:'The FreeSpace editor showing a custom Phone layout inside dashed device edges',h:'A real phone layout',p:'Switch to Phone and arrange cards for a 390px screen. The desktop layout stays exactly as it was.',li:['Use Desktop or Custom per screen size','Copy layout from another size','Stacks automatically until you customise']}
+  ];
+  var gimg=document.getElementById('ucfs-gimg'), gtxt=document.getElementById('ucfs-gtxt'), tabs=root.querySelectorAll('.gal-tab');
+  function showG(i){var d=GAL[i];gimg.src=ASSET+d.img;gimg.alt=d.alt;gimg.style.setProperty('--ar',d.ar);
+    gtxt.innerHTML='<h3>'+d.h+'</h3><p>'+d.p+'</p><ul>'+d.li.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
+    [].forEach.call(tabs,function(t,j){t.setAttribute('aria-selected',j===i);});}
+  [].forEach.call(tabs,function(t){t.addEventListener('click',function(){showG(+t.dataset.g);});});
+  showG(0);
+  if('IntersectionObserver' in window){var pre=false;new IntersectionObserver(function(es,ob){if(es[0].isIntersecting&&!pre){pre=true;GAL.forEach(function(d){var im=new Image();im.src=ASSET+d.img;});ob.disconnect();}}).observe(gimg);}
+  var lb=document.getElementById('ucfs-lb');
+  gimg.parentNode.addEventListener('click',function(){lb.querySelector('img').src=gimg.src;lb.querySelector('img').alt=gimg.alt;lb.classList.add('open');});
+  lb.addEventListener('click',function(){lb.classList.remove('open');});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape') lb.classList.remove('open');});
+
+  /* ---------- pins demo ---------- */
+  var pd=document.getElementById('ucfs-pins-demo');
+  if(pd){
+    var track=pd.querySelector('.pins-track'), scr=pd.querySelector('.pins-scr'), rng=pd.querySelector('input'), wl=pd.querySelector('.pins-w');
+    var PINS=[{n:'Left',c:'#6366f1',x:4,w:26,y:18,pin:'left'},{n:'Center',c:'#0ea5e9',x:37,w:26,y:78,pin:'center'},{n:'Right',c:'#f59e0b',x:70,w:26,y:138,pin:'right'},{n:'Left & right',c:'#10b981',x:4,w:92,y:198,pin:'stretch'}];
+    var els=PINS.map(function(p){var e=document.createElement('div');e.className='pin-c';e.style.background=p.c;e.style.top=p.y+'px';e.textContent=p.n;scr.appendChild(e);return e;});
+    var draw=function(){
+      var s=+rng.value/100, full=track.clientWidth, W=full*s;
+      scr.style.width=W+'px'; wl.textContent=Math.round(1920*s)+' px';
+      PINS.forEach(function(p,i){var x=p.x/100*full,w=p.w/100*full,d=W-full;
+        if(p.pin==='right') x+=d; else if(p.pin==='center') x+=d/2; else if(p.pin==='stretch'){x*=s;w=Math.max(80,w*s);}
+        els[i].style.left=x+'px'; els[i].style.width=w+'px';});
+    };
+    rng.addEventListener('input',draw);
+    if(window.ResizeObserver) new ResizeObserver(draw).observe(track); else window.addEventListener('resize',draw);
+    draw();
+  }
+})();
+</script>
 <!-- ======================= UCFS:EMBED-END ======================= -->
