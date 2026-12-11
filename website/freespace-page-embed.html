@@ -496,7 +496,8 @@ cards:
   function nextFeed(){if(feed<FEEDS.length-1){feed++;playFeed();}}
   function startCam(){
     if(camStarted) return; camStarted=true;
-    if(cam.canPlayType('application/vnd.apple.mpegurl')){cam.addEventListener('error',nextFeed);playFeed();return;}
+    /* hls.js wherever Media Source exists (Chrome's own HLS player rejects the zoo stream); native HLS only where it does not (older iPhones) */
+    if(!(window.MediaSource||window.ManagedMediaSource)&&cam.canPlayType('application/vnd.apple.mpegurl')){cam.addEventListener('error',nextFeed);playFeed();return;}
     var sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.light.min.js';
     sc.onload=function(){var H=window.Hls;if(!H||!H.isSupported()) return;hls=new H({maxBufferLength:8,capLevelToPlayerSize:true,startLevel:0});hls.attachMedia(cam);hls.on(H.Events.ERROR,function(_,d){if(d&&d.fatal) nextFeed();});playFeed();};
     document.head.appendChild(sc);
