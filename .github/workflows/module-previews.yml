@@ -81,9 +81,11 @@ jobs:
             git commit -m "chore(previews): refresh module gallery and demo bundle [skip ci]"
             # main often moves while the capture runs (e.g. the pages.json refresh),
             # so rebase onto it and retry instead of failing the whole run.
+            # --autostash: the capture leaves other untracked/unstaged build output.
+            git push && exit 0
             for attempt in 1 2 3; do
-              git pull --rebase origin main && git push && exit 0
               sleep $((attempt * 5))
+              git pull --rebase --autostash origin main && git push && exit 0
             done
             exit 1
           fi
