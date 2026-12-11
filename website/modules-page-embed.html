@@ -519,6 +519,13 @@ if(!root) return;
 const state = { tier:'all', cat:'all', q:'' };
 const PRO_URL  = 'https://ultracard.io/product/ultra-card-pro/';
 const FREE_URL = 'https://github.com/WJDDesigns/Ultra-Card';
+/* Signed-in Pro / Lifetime members: ultracard.io adds body class uc-user-pro. */
+const IS_PRO_MEMBER = document.body.classList.contains('uc-user-pro');
+const CONNECT_URL = 'https://github.com/WJDDesigns/ultra-card-connect#-quick-install';
+if(IS_PRO_MEMBER){
+  $$('a.ucm-btn-pro',root).forEach(a=>{ a.href=CONNECT_URL; a.target='_blank'; a.rel='noopener';
+    a.innerHTML='<i class="mdi mdi-check-decagram"></i> PRO is active on your account'; });
+}
 
 /* ---------- live counts ---------- */
 const counts = { total:CATALOG.length, free:CATALOG.filter(m=>!m.pro).length, pro:CATALOG.filter(m=>m.pro).length };
@@ -723,7 +730,10 @@ function openModal(m){
     +`<span class="ucm-badge" style="background:rgba(255,255,255,.1);color:#aeb7c5">${CAT_LABEL[m.category]||m.category}</span>`;
   $('#ucm-modal-desc').textContent=m.description.replace(/\.?\s*$/,'. ')+'The preview above is the real module running live sample data. On your own dashboard it binds to your entities in a couple of clicks.';
   $('#ucm-modal-tags').innerHTML=(m.tags||[]).filter(t=>!['pro','premium'].includes(t)).slice(0,8).map(t=>`<span>${t}</span>`).join('');
-  $('#ucm-modal-ctas').innerHTML = m.pro
+  $('#ucm-modal-ctas').innerHTML = m.pro && IS_PRO_MEMBER
+    ? `<a class="ucm-btn ucm-btn-pro" href="${CONNECT_URL}" target="_blank" rel="noopener"><i class="mdi mdi-check-decagram"></i> Included in your PRO</a>
+       <span class="ucm-pro-hint" style="flex-basis:100%;font-size:13px;line-height:1.5;color:#aeb7c5">Not unlocked in Home Assistant yet? Sign in to Ultra Card Connect with this ultracard.io account, then open Ultra Card Hub &gt; Account &gt; Refresh.</span>`
+    : m.pro
     ? `<a class="ucm-btn ucm-btn-pro" href="${PRO_URL}"><i class="mdi mdi-star"></i> Unlock with PRO</a>
        <a class="ucm-btn ucm-btn-ghost" href="${FREE_URL}" target="_blank" rel="noopener"><i class="mdi mdi-github"></i> Start free first</a>`
     : `<a class="ucm-btn ucm-btn-blue" href="${FREE_URL}" target="_blank" rel="noopener"><i class="mdi mdi-download"></i> Install free via HACS</a>
