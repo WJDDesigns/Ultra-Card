@@ -42,6 +42,38 @@ demoHass.states['weather.forecast_home'] = {
   entity_id: 'weather.forecast_home',
 };
 
+/* Detection Events: four recent camera detections (person live now, car, dog,
+ * cat) so the preview shows snapshot tiles instead of its setup prompt. */
+const DETECTIONS: Array<[string, string, string, number, string]> = [
+  ['person', 'Person', 'Front Door', 0, 'photo-1544005313-94ddf0286df2'],
+  ['car', 'Car', 'Driveway', 12, 'photo-1503376780353-7e6692767b70'],
+  ['dog', 'Dog', 'Backyard', 47, 'photo-1543466835-00a7907e9de1'],
+  ['cat', 'Cat', 'Patio', 185, 'photo-1514888286974-6c03e2ca1dba'],
+];
+for (const [label, name, cam, minsAgo, photo] of DETECTIONS) {
+  const slug = cam.toLowerCase().replace(/ /g, '_');
+  const changed = new Date(Date.now() - minsAgo * 60000).toISOString();
+  demoHass.states[`binary_sensor.${slug}_${label}_occupancy`] = {
+    entity_id: `binary_sensor.${slug}_${label}_occupancy`,
+    state: minsAgo === 0 ? 'on' : 'off',
+    attributes: { friendly_name: name, device_class: 'occupancy' },
+    last_changed: changed,
+    last_updated: changed,
+    context: { id: 'demo', parent_id: null, user_id: null },
+  };
+  demoHass.states[`image.${slug}_${label}`] = {
+    entity_id: `image.${slug}_${label}`,
+    state: changed,
+    attributes: {
+      friendly_name: cam,
+      entity_picture: `https://images.unsplash.com/${photo}?w=320&q=70`,
+    },
+    last_changed: changed,
+    last_updated: changed,
+    context: { id: 'demo', parent_id: null, user_id: null },
+  };
+}
+
 /**
  * Per-type config overrides applied on top of createDefault() so every demo
  * is bound to a live demo entity instead of an empty "pick an entity" state.
@@ -577,6 +609,18 @@ const DEMO_TWEAKS: Record<string, (cfg: any) => void> = {
       name: 'Solar production',
       hours_to_show: 24,
     };
+  },
+  detection_events: c => {
+    c.source = 'sensors';
+    c.max_events = 4;
+    c.sensors = DETECTIONS.map(([label, , cam]) => {
+      const slug = cam.toLowerCase().replace(/ /g, '_');
+      return {
+        id: `demo_det_${label}`,
+        entity: `binary_sensor.${slug}_${label}_occupancy`,
+        image_entity: `image.${slug}_${label}`,
+      };
+    });
   },
   time_machine: c => {
     c.default_span_hours = 24;
