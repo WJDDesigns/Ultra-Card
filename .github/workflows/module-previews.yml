@@ -79,7 +79,13 @@ jobs:
             echo "No preview changes."
           else
             git commit -m "chore(previews): refresh module gallery and demo bundle [skip ci]"
-            git push
+            # main often moves while the capture runs (e.g. the pages.json refresh),
+            # so rebase onto it and retry instead of failing the whole run.
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              sleep $((attempt * 5))
+            done
+            exit 1
           fi
 
       # The `secrets` context is not available in step-level `if:`, so the guard
