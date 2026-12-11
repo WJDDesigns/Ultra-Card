@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T22:37:45.521Z",
+  "generatedAt": "2026-12-11T22:39:08.564Z",
   "repo": "WJDDesigns/Ultra-Card",
   "demoBundle": "dist-demo/ultra-card-demo.js",
   "pages": [
@@ -27,8 +27,8 @@
       "title": "FreeSpace",
       "path": "/freespace/",
       "needsDemoBundle": false,
-      "bytes": 58232,
-      "sha256": "135205bcd1e5716bf53a93d4b76282d3b66aa8e374578995c5d3ce072712d3da"
+      "bytes": 58226,
+      "sha256": "b54e7ff0758b8da09e85a75687174044a10cfdd483a5d5dbd7cbe035ae7c3f00"
     },
     {
       "id": "presets",
