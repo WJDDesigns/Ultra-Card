@@ -42,13 +42,14 @@ demoHass.states['weather.forecast_home'] = {
   entity_id: 'weather.forecast_home',
 };
 
-/* Detection Events: four recent camera detections (person live now, car, dog,
+/* Detection Events: four recent camera detections (car live now, car, dog,
  * cat) so the preview shows snapshot tiles instead of its setup prompt. */
+const UNSPLASH = (photo: string) => `https://images.unsplash.com/${photo}?w=320&q=70`;
 const DETECTIONS: Array<[string, string, string, number, string]> = [
-  ['person', 'Person', 'Front Door', 0, 'photo-1544005313-94ddf0286df2'],
-  ['car', 'Car', 'Driveway', 12, 'photo-1503376780353-7e6692767b70'],
-  ['dog', 'Dog', 'Backyard', 47, 'photo-1543466835-00a7907e9de1'],
-  ['cat', 'Cat', 'Patio', 185, 'photo-1514888286974-6c03e2ca1dba'],
+  ['car', 'Car', 'Driveway', 0, 'https://ultracard.io/wp-content/uploads/2026/12/uc-demo-driveway-detection.jpg'],
+  ['car', 'Car', 'Street', 12, UNSPLASH('photo-1503376780353-7e6692767b70')],
+  ['dog', 'Dog', 'Backyard', 47, UNSPLASH('photo-1543466835-00a7907e9de1')],
+  ['cat', 'Cat', 'Patio', 185, UNSPLASH('photo-1514888286974-6c03e2ca1dba')],
 ];
 for (const [label, name, cam, minsAgo, photo] of DETECTIONS) {
   const slug = cam.toLowerCase().replace(/ /g, '_');
@@ -66,7 +67,7 @@ for (const [label, name, cam, minsAgo, photo] of DETECTIONS) {
     state: changed,
     attributes: {
       friendly_name: cam,
-      entity_picture: `https://images.unsplash.com/${photo}?w=320&q=70`,
+      entity_picture: photo,
     },
     last_changed: changed,
     last_updated: changed,
@@ -616,7 +617,7 @@ const DEMO_TWEAKS: Record<string, (cfg: any) => void> = {
     c.sensors = DETECTIONS.map(([label, , cam]) => {
       const slug = cam.toLowerCase().replace(/ /g, '_');
       return {
-        id: `demo_det_${label}`,
+        id: `demo_det_${slug}_${label}`,
         entity: `binary_sensor.${slug}_${label}_occupancy`,
         image_entity: `image.${slug}_${label}`,
       };
