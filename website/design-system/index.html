@@ -1,0 +1,381 @@
+<!doctype html>
+<!--
+  Ultra Card design system: living reference.
+  Every swatch and component on this page uses ultracard.css, so if it looks
+  right here it looks right on ultracard.io.
+  Local preview: npx http-server -p 8765 -c-1 . then open
+  http://127.0.0.1:8765/website/design-system/
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultra Card design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Manrope:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="ultracard.css">
+<style>
+  html,body{margin:0;background:#0e1015}
+  /* reference-page only helpers (not part of the system) */
+  .ref-nav{position:sticky;top:0;z-index:50}
+  .ref-nav .ucds-row{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ref-nav .ucds-chip{white-space:nowrap}
+  .ref-sec{scroll-margin-top:80px}
+  .ref-sec + .ref-sec{border-top:1px solid var(--ucds-line);padding-top:var(--ucds-section-y)}
+  .ref-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:20px}
+  .ref-swatch{border:1px solid var(--ucds-line);border-radius:var(--ucds-r-lg);overflow:hidden;background:var(--ucds-surface)}
+  .ref-swatch i{display:block;height:74px}
+  .ref-swatch div{padding:10px 12px;font-size:12.5px;line-height:1.45}
+  .ref-swatch code{display:inline-block;margin-top:2px}
+  .ref-swatch small{display:block;color:var(--ucds-dim)}
+  .ref-grad i{height:64px}
+  .ucds .ref-h{margin:40px 0 4px;font-size:15px;font-weight:800;color:#fff}
+  .ref-type > div{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--ucds-line)}
+  .ref-type small{color:var(--ucds-dim);font-size:12px;line-height:1.5}
+  .ref-boxes{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px}
+  .ref-box{width:120px;height:84px;background:var(--ucds-surface);border:1px solid var(--ucds-line);display:flex;align-items:flex-end;padding:8px 10px;font-size:12px;color:var(--ucds-dim)}
+  .ref-demo{margin-top:20px;padding:28px;border:1px dashed var(--ucds-line-strong);border-radius:var(--ucds-r-lg)}
+  .ref-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.ref-type > div,.ref-two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="ucds">
+
+<header class="ucds-hero">
+  <span class="ucds-pill">Design system</span>
+  <h1 class="ucds-display" style="margin-top:18px">The Ultra Card <span class="ucds-grad-text">look, written down.</span></h1>
+  <p class="ucds-lead">Colours, type, spacing and components taken from the live ultracard.io pages. Use these tokens and classes for every new page so the site keeps one look.</p>
+  <div class="ucds-hero-ctas">
+    <a class="ucds-btn ucds-btn-primary" href="#components"><i class="mdi mdi-view-grid-outline"></i>Components</a>
+    <a class="ucds-btn ucds-btn-ghost" href="#rules"><i class="mdi mdi-check-decagram-outline"></i>Rules</a>
+  </div>
+  <div class="ucds-stats">
+    <div class="ucds-stat"><b>1</b><span>CSS file</span></div>
+    <div class="ucds-stat ucds-stat-blue"><b>.ucds</b><span>Scope</span></div>
+    <div class="ucds-stat ucds-stat-pro"><b>0</b><span>Theme leaks</span></div>
+  </div>
+</header>
+
+<nav class="ref-nav ucds-sticky-bar">
+  <div class="ucds-wrap ucds-row">
+    <a class="ucds-chip" href="#colors">Colour</a>
+    <a class="ucds-chip" href="#gradients">Gradients</a>
+    <a class="ucds-chip" href="#type">Type</a>
+    <a class="ucds-chip" href="#shape">Shape &amp; depth</a>
+    <a class="ucds-chip" href="#components">Components</a>
+    <a class="ucds-chip" href="#sections">Sections</a>
+    <a class="ucds-chip" href="#rules">Rules</a>
+  </div>
+</nav>
+
+<main>
+<!-- ============================ COLOUR ============================ -->
+<section id="colors" class="ucds-section ref-sec"><div class="ucds-wrap">
+  <span class="ucds-pill">Colour</span>
+  <h2 class="ucds-h2">Dark surfaces, bright brand accents</h2>
+  <p class="ucds-lead">Pages sit on near-black. Colour comes from the brand blue, purple and pink, with gold reserved for PRO and green for anything live.</p>
+
+  <h3 class="ref-h">Surfaces</h3>
+  <div class="ref-swatches">
+    <div class="ref-swatch"><i style="background:var(--ucds-bg)"></i><div>Page<br><code>--ucds-bg</code><small>#0e1015</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-bg-2)"></i><div>Alt band / modal<br><code>--ucds-bg-2</code><small>#14171d</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-surface)"></i><div>Card / input<br><code>--ucds-surface</code><small>#1a1e26</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-surface-2)"></i><div>Raised on card<br><code>--ucds-surface-2</code><small>#20242e</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-inset)"></i><div>Preview well<br><code>--ucds-inset</code><small>#101318</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-code-bg)"></i><div>Code<br><code>--ucds-code-bg</code><small>#0b0d12</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-glass)"></i><div>Glass<br><code>--ucds-glass</code><small>white 3%</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-bg);box-shadow:inset 0 0 0 1px var(--ucds-line-strong)"></i><div>Hairline<br><code>--ucds-line</code><small>white 9% (strong 14%)</small></div></div>
+  </div>
+
+  <h3 class="ref-h">Text</h3>
+  <div class="ref-swatches">
+    <div class="ref-swatch"><i style="background:var(--ucds-heading)"></i><div>Headings<br><code>--ucds-heading</code><small>#ffffff</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-text)"></i><div>Body<br><code>--ucds-text</code><small>#eef1f6</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-dim)"></i><div>Secondary<br><code>--ucds-dim</code><small>#9aa3b2</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-faint)"></i><div>Labels<br><code>--ucds-faint</code><small>#7f8a9b</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-placeholder)"></i><div>Placeholder<br><code>--ucds-placeholder</code><small>#5f6877</small></div></div>
+  </div>
+
+  <h3 class="ref-h">Brand</h3>
+  <div class="ref-swatches">
+    <div class="ref-swatch"><i style="background:var(--ucds-blue)"></i><div>Blue (primary)<br><code>--ucds-blue</code><small>#29b6f6</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-cyan)"></i><div>Cyan (header)<br><code>--ucds-cyan</code><small>#21cbe6</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-purple)"></i><div>Purple (brand)<br><code>--ucds-purple</code><small>#8017a2</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-violet)"></i><div>Violet<br><code>--ucds-violet</code><small>#b44ce0</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-pink)"></i><div>Pink (PRO CTA)<br><code>--ucds-pink</code><small>#ff2d78</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-pink-hot)"></i><div>Hot pink (header)<br><code>--ucds-pink-hot</code><small>#ff007b</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-gold)"></i><div>Gold (PRO)<br><code>--ucds-gold</code><small>#ffc233</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-orange)"></i><div>Orange<br><code>--ucds-orange</code><small>#ff9d2d</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-green)"></i><div>Green (live)<br><code>--ucds-green</code><small>#4ade80</small></div></div>
+    <div class="ref-swatch"><i style="background:var(--ucds-red)"></i><div>Red (error)<br><code>--ucds-red</code><small>#ff5d73</small></div></div>
+  </div>
+</div></section>
+
+<!-- ============================ GRADIENTS ============================ -->
+<section id="gradients" class="ucds-section ref-sec"><div class="ucds-wrap">
+  <span class="ucds-pill">Gradients</span>
+  <h2 class="ucds-h2">Gradients carry the brand</h2>
+  <p class="ucds-lead">Blue → violet → pink for headline words, blue → purple for actions, pink for PRO, and the soft three-colour glow behind every hero.</p>
+  <div class="ref-swatches">
+    <div class="ref-swatch ref-grad"><i style="background:var(--ucds-grad-text)"></i><div>Headline text<br><code>--ucds-grad-text</code></div></div>
+    <div class="ref-swatch ref-grad"><i style="background:var(--ucds-grad-brand)"></i><div>Site header<br><code>--ucds-grad-brand</code></div></div>
+    <div class="ref-swatch ref-grad"><i style="background:var(--ucds-grad-action)"></i><div>Primary action<br><code>--ucds-grad-action</code></div></div>
+    <div class="ref-swatch ref-grad"><i style="background:var(--ucds-grad-pro)"></i><div>PRO action<br><code>--ucds-grad-pro</code></div></div>
+    <div class="ref-swatch ref-grad"><i style="background:var(--ucds-grad-pro-warm)"></i><div>PRO selected<br><code>--ucds-grad-pro-warm</code></div></div>
+    <div class="ref-swatch ref-grad"><i style="background:var(--ucds-grad-gold)"></i><div>PRO badge<br><code>--ucds-grad-gold</code></div></div>
+    <div class="ref-swatch ref-grad"><i style="background:var(--ucds-grad-hero-glow),var(--ucds-bg)"></i><div>Hero glow<br><code>--ucds-grad-hero-glow</code></div></div>
+    <div class="ref-swatch ref-grad"><i style="background:var(--ucds-grad-pro-band)"></i><div>PRO band<br><code>--ucds-grad-pro-band</code></div></div>
+  </div>
+</div></section>
+
+<!-- ============================ TYPE ============================ -->
+<section id="type" class="ucds-section ref-sec"><div class="ucds-wrap">
+  <span class="ucds-pill">Type</span>
+  <h2 class="ucds-h2">Open Sans, heavy headlines, quiet body</h2>
+  <p class="ucds-lead">One family everywhere. Headlines are 800 weight with slightly tight tracking. Manrope only appears in the home page hero.</p>
+  <div class="ref-type" style="margin-top:20px">
+    <div><small>.ucds-display<br>clamp(38–68px) · 800</small><div class="ucds-display" style="margin:0">Every module. <span class="ucds-grad-text">Running live.</span></div></div>
+    <div><small>.ucds-h2<br>clamp(26–38px) · 800</small><div class="ucds-h2" style="margin:0">Build your perfect dashboard</div></div>
+    <div><small>.ucds-h3<br>24px · 800</small><div class="ucds-h3">Animated Forecast</div></div>
+    <div><small>.ucds-h4 / card title<br>17px · 700</small><div class="ucds-h4">Weather Radar</div></div>
+    <div><small>.ucds-lead<br>17px · dim</small><p class="ucds-lead">Every preview below is the real module, running the same code as your dashboard.</p></div>
+    <div><small>body<br>16px / 1.55</small><p>Ultra Card turns Home Assistant dashboard building into drag and drop.</p></div>
+    <div><small>.ucds-small<br>13.5px</small><p class="ucds-small ucds-muted">Live sample data. Nothing here touches your home.</p></div>
+    <div><small>.ucds-label<br>11.5px · 700 · caps</small><span class="ucds-label">Weather &amp; climate</span></div>
+    <div><small>.ucds-kicker + .ucds-display-brand<br>home hero only</small><div><div class="ucds-kicker">Create a dead sexy dashboard</div><div class="ucds-display ucds-display-brand" style="margin:6px 0 0">Ultra Card</div></div></div>
+    <div><small>code<br>mono</small><p>Set <code>type: custom:ultra-card</code> in your dashboard.</p></div>
+  </div>
+</div></section>
+
+<!-- ============================ SHAPE ============================ -->
+<section id="shape" class="ucds-section ref-sec"><div class="ucds-wrap">
+  <span class="ucds-pill">Shape &amp; depth</span>
+  <h2 class="ucds-h2">Soft corners, deep shadows, small lifts</h2>
+  <div class="ref-boxes">
+    <div class="ref-box" style="border-radius:var(--ucds-r-sm)">r-sm · 10</div>
+    <div class="ref-box" style="border-radius:var(--ucds-r)">r · 12 buttons</div>
+    <div class="ref-box" style="border-radius:var(--ucds-r-lg)">r-lg · 14 cards</div>
+    <div class="ref-box" style="border-radius:var(--ucds-r-xl)">r-xl · 20 modal</div>
+    <div class="ref-box" style="border-radius:var(--ucds-r-pill);width:180px">pill · chips, badges</div>
+  </div>
+  <div class="ref-boxes">
+    <div class="ref-box" style="border-radius:14px;box-shadow:var(--ucds-shadow-float)">shadow-float</div>
+    <div class="ref-box" style="border-radius:14px;box-shadow:var(--ucds-shadow-hover)">shadow-hover</div>
+    <div class="ref-box" style="border-radius:14px;box-shadow:var(--ucds-shadow-modal)">shadow-modal</div>
+    <div class="ref-box" style="border-radius:14px;box-shadow:var(--ucds-glow-blue)">glow-blue</div>
+    <div class="ref-box" style="border-radius:14px;box-shadow:var(--ucds-glow-pink)">glow-pink</div>
+  </div>
+  <p class="ucds-small ucds-muted" style="margin-top:22px">Motion: buttons lift 2px and cards 4px on hover over .15–.18s. Modals pop in with a slight overshoot. Everything respects reduced motion.</p>
+</div></section>
+
+<!-- ============================ COMPONENTS ============================ -->
+<section id="components" class="ucds-section ref-sec"><div class="ucds-wrap">
+  <span class="ucds-pill">Components</span>
+  <h2 class="ucds-h2">Building blocks</h2>
+
+  <h3 class="ref-h">Buttons</h3>
+  <div class="ref-demo ucds-row">
+    <a class="ucds-btn ucds-btn-primary" href="#"><i class="mdi mdi-github"></i>Get Ultra Card free</a>
+    <a class="ucds-btn ucds-btn-pro" href="#"><i class="mdi mdi-star-four-points"></i>Unlock PRO modules</a>
+    <a class="ucds-btn ucds-btn-ghost" href="#"><i class="mdi mdi-book-open-variant"></i>Read the docs</a>
+    <a class="ucds-btn ucds-btn-gold" href="#">Go PRO</a>
+    <a class="ucds-btn ucds-btn-primary ucds-btn-sm" href="#"><i class="mdi mdi-content-copy"></i>Copy code</a>
+    <a class="ucds-btn ucds-btn-pro ucds-btn-lg" href="#">Start building</a>
+  </div>
+  <div class="ref-demo ucds-row ucds-center" style="background:var(--ucds-grad-hero-glow),var(--ucds-bg)">
+    <a class="ucds-btn ucds-btn-hero" href="#">Download</a>
+  </div>
+
+  <h3 class="ref-h">Pills, badges, tags</h3>
+  <div class="ref-demo ucds-row">
+    <span class="ucds-pill">Section pill</span>
+    <span class="ucds-pill ucds-pill-free"><i class="mdi mdi-gift-outline"></i>Free forever</span>
+    <span class="ucds-pill ucds-pill-pro"><i class="mdi mdi-star"></i>PRO</span>
+    <span class="ucds-pill ucds-pill-live">Live</span>
+    <span class="ucds-badge ucds-badge-free">Free</span>
+    <span class="ucds-badge ucds-badge-pro">PRO</span>
+    <span class="ucds-badge ucds-badge-live">Live</span>
+    <span class="ucds-tag">weather</span><span class="ucds-tag">forecast</span>
+  </div>
+
+  <h3 class="ref-h">Chips and segmented control</h3>
+  <div class="ref-demo ucds-row">
+    <div class="ucds-seg" role="tablist">
+      <button class="ucds-seg-btn is-active" role="tab" aria-selected="true">All</button>
+      <button class="ucds-seg-btn" role="tab" aria-selected="false">Free</button>
+      <button class="ucds-seg-btn is-pro" role="tab" aria-selected="false"><i class="mdi mdi-star"></i>PRO</button>
+    </div>
+    <button class="ucds-chip is-active"><i class="mdi mdi-weather-partly-cloudy"></i>Weather</button>
+    <button class="ucds-chip"><i class="mdi mdi-lightning-bolt"></i>Energy</button>
+    <button class="ucds-chip"><i class="mdi mdi-cctv"></i>Cameras</button>
+  </div>
+
+  <h3 class="ref-h">Search and inputs</h3>
+  <div class="ref-demo">
+    <label class="ucds-search"><i class="mdi mdi-magnify" style="font-size:22px;color:var(--ucds-dim)"></i><input type="search" placeholder="Search modules: weather, battery, slider…"></label>
+    <div class="ref-two" style="margin-top:22px">
+      <div class="ucds-field"><label for="ref-email">Email</label><input id="ref-email" class="ucds-input" placeholder="you@example.com"></div>
+      <div class="ucds-field"><label for="ref-key">Licence key</label><input id="ref-key" class="ucds-input" placeholder="UC-XXXX-XXXX"></div>
+    </div>
+  </div>
+
+  <h3 class="ref-h">Stat tiles</h3>
+  <div class="ucds-stats" style="justify-content:flex-start">
+    <div class="ucds-stat"><b>116</b><span>Modules</span></div>
+    <div class="ucds-stat ucds-stat-blue"><b>76</b><span>Free forever</span></div>
+    <div class="ucds-stat ucds-stat-pro"><b>40</b><span>PRO exclusives</span></div>
+    <div class="ucds-stat ucds-stat-live"><b>Live</b><span>Previews</span></div>
+  </div>
+
+  <h3 class="ref-h">Cards</h3>
+  <div class="ucds-grid" style="margin-top:20px">
+    <article class="ucds-card ucds-card-link" tabindex="0">
+      <div class="ucds-card-media"><span class="ucds-badge ucds-badge-live">Live</span><span class="ucds-badge ucds-badge-free">Free</span><i class="mdi mdi-weather-lightning-rainy" style="font-size:64px;color:var(--ucds-blue)"></i></div>
+      <div class="ucds-card-body">
+        <div class="ucds-card-title"><i class="mdi mdi-radar"></i>Weather Radar</div>
+        <p class="ucds-card-text">Live rain radar with forecast playback and weather layers.</p>
+        <div class="ucds-card-foot"><span class="ucds-label">Weather</span><span class="ucds-card-action">Try it <i class="mdi mdi-arrow-right"></i></span></div>
+      </div>
+    </article>
+    <article class="ucds-card ucds-card-link ucds-card-pro" tabindex="0">
+      <div class="ucds-card-media"><span class="ucds-badge ucds-badge-live">Live</span><span class="ucds-badge ucds-badge-pro">PRO</span><i class="mdi mdi-floor-plan" style="font-size:64px;color:var(--ucds-gold)"></i></div>
+      <div class="ucds-card-body">
+        <div class="ucds-card-title"><i class="mdi mdi-floor-plan"></i>Floorplan</div>
+        <p class="ucds-card-text">Drop live entities onto a picture of your home.</p>
+        <div class="ucds-card-foot"><span class="ucds-label">Layout</span><span class="ucds-card-action">Try it <i class="mdi mdi-arrow-right"></i></span></div>
+      </div>
+    </article>
+    <article class="ucds-card ucds-card-quiet ucds-card-pad">
+      <span class="ucds-icon-tile"><i class="mdi mdi-cursor-move"></i></span>
+      <h3 class="ucds-h4" style="margin:16px 0 8px">Feature card</h3>
+      <p class="ucds-card-text">Quiet glass card with an icon tile, for feature lists and explainers.</p>
+    </article>
+  </div>
+
+  <h3 class="ref-h">Steps and check list</h3>
+  <div class="ref-two" style="margin-top:20px">
+    <div class="ucds-steps" style="grid-template-columns:1fr">
+      <div class="ucds-step"><h3>Install from HACS</h3><p>Search for Ultra Card and download it.</p></div>
+      <div class="ucds-step"><h3>Add the card</h3><p>Pick Ultra Card from the card picker.</p></div>
+    </div>
+    <div class="ucds-card ucds-card-quiet ucds-card-pad">
+      <ul class="ucds-checks">
+        <li>Drag-and-drop editor</li><li>116 modules</li><li>Works on phones and tablets</li>
+      </ul>
+      <ul class="ucds-checks is-pro" style="margin-top:18px">
+        <li>All PRO modules</li><li>Cloud backups</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="ref-h">Code</h3>
+  <div class="ucds-code-box" style="margin-top:20px">
+    <div class="ucds-row"><b>Card code</b><button class="ucds-btn ucds-btn-primary ucds-btn-sm" type="button"><i class="mdi mdi-content-copy"></i>Copy code</button></div>
+<pre class="ucds-code">type: custom:ultra-card
+layout:
+  rows:
+    - columns:
+        - modules:
+            - type: text
+              text: Hello</pre>
+  </div>
+
+  <h3 class="ref-h">Table</h3>
+  <table class="ucds-table" style="margin-top:12px">
+    <thead><tr><th>Plan</th><th>Modules</th><th>Price</th></tr></thead>
+    <tbody><tr><td>Free</td><td>76</td><td>$0</td></tr><tr><td>PRO</td><td>116</td><td>See pricing</td></tr></tbody>
+  </table>
+
+  <h3 class="ref-h">FAQ</h3>
+  <div class="ucds-faq" style="margin-top:20px">
+    <details open><summary>Is Ultra Card free?</summary><p>Yes. Most modules are free forever. PRO adds the rest.</p></details>
+    <details><summary>Does it work on phones?</summary><p>Yes, every layout is responsive.</p></details>
+  </div>
+
+  <h3 class="ref-h">Notes</h3>
+  <div class="ucds-stack" style="margin-top:20px">
+    <div class="ucds-note"><b>Tip:</b> Hold Shift to snap to the grid.</div>
+    <div class="ucds-note is-pro"><b>PRO:</b> This module needs Ultra Card PRO.</div>
+    <div class="ucds-note is-warn"><b>Heads up:</b> This removes the module from every view.</div>
+  </div>
+
+  <h3 class="ref-h">Modal and toast</h3>
+  <div class="ref-demo ucds-row">
+    <button class="ucds-btn ucds-btn-ghost" type="button" onclick="document.getElementById('ref-modal').hidden=false"><i class="mdi mdi-open-in-new"></i>Open modal</button>
+    <button class="ucds-btn ucds-btn-ghost" type="button" onclick="var t=document.getElementById('ref-toast');t.hidden=false;setTimeout(function(){t.hidden=true},1800)"><i class="mdi mdi-bell-outline"></i>Show toast</button>
+  </div>
+</div></section>
+
+<!-- ============================ SECTIONS ============================ -->
+<section id="sections" class="ref-sec">
+  <div class="ucds-section"><div class="ucds-wrap">
+    <span class="ucds-pill">Sections</span>
+    <h2 class="ucds-h2">Page bands</h2>
+    <p class="ucds-lead">A page is a hero, then sections on the plain background, an optional PRO band, and a closing call to action.</p>
+  </div></div>
+  <div class="ucds-pro-band"><div class="ucds-wrap ref-two" style="align-items:center">
+    <div>
+      <span class="ucds-pill ucds-pill-pro"><i class="mdi mdi-star"></i>Ultra Card PRO</span>
+      <h2 class="ucds-h2" style="font-size:var(--ucds-fs-h2-lg)">Every module. No limits.</h2>
+      <p>PRO band: the one place warm purple and gold show up together.</p>
+      <ul class="ucds-checks is-pro" style="margin:20px 0 26px"><li>All PRO modules</li><li>Priority help</li></ul>
+      <a class="ucds-btn ucds-btn-pro" href="#">Unlock PRO</a>
+    </div>
+    <div class="ucds-card ucds-card-pro" style="height:220px;box-shadow:var(--ucds-shadow-tilt);transform:perspective(900px) rotateY(-8deg) rotateX(3deg)"><div class="ucds-card-media" style="height:100%;border:0"><i class="mdi mdi-view-dashboard-variant" style="font-size:72px;color:var(--ucds-gold)"></i></div></div>
+  </div></div>
+  <div class="ucds-cta-band" style="margin-top:var(--ucds-section-y)"><div class="ucds-wrap">
+    <h2 class="ucds-h2">Ready to build?</h2>
+    <p class="ucds-lead">Closing call to action. One primary, one ghost.</p>
+    <div class="ucds-hero-ctas"><a class="ucds-btn ucds-btn-primary" href="#">Get Ultra Card free</a><a class="ucds-btn ucds-btn-ghost" href="#">See pricing</a></div>
+  </div></div>
+</section>
+
+<!-- ============================ RULES ============================ -->
+<section id="rules" class="ucds-section ref-sec"><div class="ucds-wrap">
+  <span class="ucds-pill">Rules</span>
+  <h2 class="ucds-h2">Keeping it consistent</h2>
+  <div class="ucds-grid-2" style="margin-top:24px">
+    <div class="ucds-card ucds-card-quiet ucds-card-pad">
+      <h3 class="ucds-h4" style="margin-bottom:12px">Do</h3>
+      <ul class="ucds-checks">
+        <li>Wrap the page in <code>.ucds .ucds-bleed</code> and use only <code>ucds-*</code> classes and <code>--ucds-*</code> tokens.</li>
+        <li>One gradient headline word or phrase per hero.</li>
+        <li>Blue for free and primary actions, pink for PRO actions, gold for PRO labels.</li>
+        <li>Green only for things that are live or worked.</li>
+        <li>Open Sans for everything (Manrope only on the home hero).</li>
+        <li>At most one primary and one ghost button per group.</li>
+      </ul>
+    </div>
+    <div class="ucds-card ucds-card-quiet ucds-card-pad">
+      <h3 class="ucds-h4" style="margin-bottom:12px">Don't</h3>
+      <ul class="ucds-checks" style="--ucds-blue:var(--ucds-red)">
+        <li>Hard-code colours, radii or shadows. Add a token instead.</li>
+        <li>Use Inter or the indigo #6366f1 palette (older pages drifted to it).</li>
+        <li>Put light backgrounds inside a dark page.</li>
+        <li>Style bare theme selectors without a page class.</li>
+        <li>Use gold or pink for anything that is not PRO.</li>
+        <li>Animate without a reduced-motion fallback.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<div id="ref-modal" class="ucds-modal" hidden>
+  <div class="ucds-modal-backdrop" onclick="this.parentNode.hidden=true"></div>
+  <div class="ucds-modal-card" style="max-width:520px" role="dialog" aria-modal="true" aria-label="Example modal">
+    <button class="ucds-modal-x" type="button" aria-label="Close" onclick="this.closest('.ucds-modal').hidden=true">×</button>
+    <div class="ucds-modal-body">
+      <div class="ucds-row" style="margin-bottom:14px"><span class="ucds-icon-tile"><i class="mdi mdi-radar"></i></span><h3 class="ucds-h3">Weather Radar</h3></div>
+      <p class="ucds-muted" style="margin-bottom:20px">Modal card: deep shadow, 20px corners, pops in from below.</p>
+      <a class="ucds-btn ucds-btn-primary" href="#">Get Ultra Card free</a>
+    </div>
+  </div>
+</div>
+<div id="ref-toast" class="ucds-toast" hidden>Copied to clipboard</div>
+
+</div>
+</body>
+</html>
