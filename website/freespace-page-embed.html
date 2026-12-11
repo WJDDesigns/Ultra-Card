@@ -499,7 +499,7 @@ cards:
     /* hls.js wherever Media Source exists (Chrome's own HLS player rejects the zoo stream); native HLS only where it does not (older iPhones) */
     if(!(window.MediaSource||window.ManagedMediaSource)&&cam.canPlayType('application/vnd.apple.mpegurl')){cam.addEventListener('error',nextFeed);playFeed();return;}
     var sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.light.min.js';
-    sc.onload=function(){var H=window.Hls;if(!H||!H.isSupported()) return;hls=new H({maxBufferLength:8,capLevelToPlayerSize:true,startLevel:0});hls.attachMedia(cam);hls.on(H.Events.ERROR,function(_,d){if(d&&d.fatal) nextFeed();});hls.on(H.Events.MANIFEST_PARSED,function(_,d){var cap=-1;(d.levels||[]).forEach(function(l,i){if(l.height&&l.height<=480) cap=i;});hls.autoLevelCapping=cap;});playFeed();};
+    sc.onload=function(){var H=window.Hls;if(!H||!H.isSupported()) return;hls=new H({maxBufferLength:8});hls.attachMedia(cam);hls.on(H.Events.ERROR,function(_,d){if(d&&d.fatal) nextFeed();});hls.on(H.Events.MANIFEST_PARSED,function(_,d){var cap=0;(d.levels||[]).forEach(function(l,i){if(l.height&&l.height<=480&&l.height>=300) cap=i;});hls.autoLevelCapping=cap;hls.startLevel=cap;});playFeed();};
     document.head.appendChild(sc);
   }
   function hookCam(){
