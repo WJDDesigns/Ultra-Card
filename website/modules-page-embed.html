@@ -344,6 +344,15 @@
 .ucm-modal-tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px}
 .ucm-modal-tags span{font-size:12px;color:#8d97a8;border:1px solid var(--uc-line);border-radius:999px;padding:4px 12px}
 .ucm-modal-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.ucm-code{margin-top:18px;border:1px solid var(--uc-line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px}
+.ucm-code-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ucm-code-head b{font-size:14.5px;flex:1;min-width:160px}
+.ucm-code-hint{font-size:13px;line-height:1.5;color:#aeb7c5;margin:8px 0 0}
+.ucm-code details{margin-top:10px}
+.ucm-code summary{cursor:pointer;font-size:13px;color:#8d97a8}
+.ucm-code pre{margin:8px 0 0;max-height:240px;overflow:auto;background:#0b0d12;border:1px solid var(--uc-line);border-radius:10px;
+  padding:12px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d6dde8;white-space:pre}
+.ucm-btn-sm{font-size:13.5px;padding:8px 14px;border-radius:10px}
 
 /* ---------- responsive ---------- */
 @media (max-width:900px){
@@ -723,6 +732,7 @@ const modal=$('#ucm-modal'), modalPv=$('#ucm-modal-pv');
 let modalOpenedAt=0;
 function openModal(m){
   modalOpenedAt=Date.now();
+  if(modalCodeBox){ modalCodeBox.remove(); modalCodeBox=null; }
   destroyPreview(modalPv);
   $('#ucm-modal-title').textContent=m.title;
   const ic=$('#ucm-modal-icon'); ic.className='ucm-modal-icon mdi '+mdi(m.icon)+(m.pro?' pro':'');
@@ -738,10 +748,68 @@ function openModal(m){
        <a class="ucm-btn ucm-btn-ghost" href="${FREE_URL}" target="_blank" rel="noopener"><i class="mdi mdi-github"></i> Start free first</a>`
     : `<a class="ucm-btn ucm-btn-blue" href="${FREE_URL}" target="_blank" rel="noopener"><i class="mdi mdi-download"></i> Install free via HACS</a>
        <a class="ucm-btn ucm-btn-ghost" href="${PRO_URL}"><i class="mdi mdi-star"></i> See what PRO adds</a>`;
+  /* Card code: free modules for everyone, PRO modules for signed-in PRO members.
+     The card still unlocks PRO modules only through Ultra Card Connect. */
+  if(!m.pro || IS_PRO_MEMBER){
+    const box=document.createElement('div'); box.className='ucm-code';
+    box.innerHTML=`<div class="ucm-code-head"><b><i class="mdi mdi-code-braces"></i> Card code</b>
+        <button type="button" class="ucm-btn ucm-btn-ghost ucm-btn-sm" data-copy-code><i class="mdi mdi-content-copy"></i> Copy code</button></div>
+      <p class="ucm-code-hint">${m.pro
+        ? 'Paste it into a new Manual card on your dashboard, then pick your entities. This module is also in the Ultra Card module picker in Home Assistant once PRO is active there.'
+        : 'Paste it into a new Manual card on your dashboard, then pick your entities in the Ultra Card editor.'}</p>
+      <details><summary>Show code</summary><pre></pre></details>`;
+    const pre=box.querySelector('pre'), btn=box.querySelector('[data-copy-code]');
+    const fill=()=>{ const y=moduleCardYaml(m.type); pre.textContent=y||'Loading the module library, try again in a moment.'; return y; };
+    box.querySelector('details').addEventListener('toggle',fill);
+    btn.addEventListener('click',()=>{
+      const y=fill(); if(!y){ box.querySelector('details').open=true; return; }
+      const done=ok=>{ btn.innerHTML=ok?'<i class="mdi mdi-check"></i> Copied':'<i class="mdi mdi-alert-outline"></i> Select and copy below';
+        if(!ok) box.querySelector('details').open=true;
+        setTimeout(()=>{btn.innerHTML='<i class="mdi mdi-content-copy"></i> Copy code';},1600); };
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(y).then(()=>done(true),()=>done(false)); else done(false);
+    });
+    $('#ucm-modal-ctas').after(box); modalCodeBox=box;
+  }
   modal.hidden=false; document.documentElement.style.overflow='hidden';
   renderPreview(modalPv, m.type, true);
 }
-function closeModal(){ modal.hidden=true; document.documentElement.style.overflow=''; destroyPreview(modalPv); }
+let modalCodeBox=null;
+/* Ready-to-paste Ultra Card YAML holding one default instance of a module. */
+function moduleCardYaml(type, mod){
+  const UC=window.UCDemo; const h=UC&&UC.registry&&UC.registry.getModule(type); if(!h) return '';
+  if(!mod){ try{ mod=h.createDefault(type+'_1', UC.hass); }catch(e){ return ''; } }
+  mod=JSON.parse(JSON.stringify(mod));
+  const cfg={ type:'custom:ultra-card', layout:{ rows:[{ id:'row_1', columns:[{ id:'col_1', modules:[mod] }] }] } };
+  return toYaml(cfg,0).replace(/^\n/,'')+'\n';
+}
+function yamlScalar(v){
+  if(v===null) return 'null';
+  if(typeof v!=='string') return String(v);
+  if(v!=='' && /^[A-Za-z_\/][\w .\/:-]*$/.test(v) && !/:( |$)/.test(v) && !/^(true|false|yes|no|on|off|null|y|n)$/i.test(v) && !/\s$/.test(v)) return v;
+  return JSON.stringify(v);
+}
+function toYaml(v,ind){
+  const pad='  '.repeat(ind);
+  if(Array.isArray(v)){
+    if(!v.length) return ' []';
+    return v.map(x=>{
+      if(x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length){
+        const body=toYaml(x,ind+1).replace(/^\n/,'');
+        return '\n'+pad+'- '+body.slice(pad.length+2);
+      }
+      return '\n'+pad+'-'+(x&&typeof x==='object'?toYaml(x,ind+1):' '+yamlScalar(x));
+    }).join('');
+  }
+  if(v&&typeof v==='object'){
+    const keys=Object.keys(v); if(!keys.length) return ' {}';
+    return keys.map(k=>{
+      const x=v[k], key=pad+yamlScalar(k)+':';
+      return '\n'+key+(x&&typeof x==='object'?toYaml(x,ind+1):' '+yamlScalar(x));
+    }).join('');
+  }
+  return ' '+yamlScalar(v);
+}
+function closeModal(){ if(modalCodeBox){ modalCodeBox.remove(); modalCodeBox=null; } modal.hidden=true; document.documentElement.style.overflow=''; destroyPreview(modalPv); }
 modal.addEventListener('click',e=>{ if(Date.now()-modalOpenedAt<350) return; if(e.target.closest('[data-close]')) closeModal(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!modal.hidden) closeModal(); });
 root.addEventListener('click',e=>{
