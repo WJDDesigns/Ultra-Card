@@ -47,9 +47,21 @@ module.exports = [
   { check: 'text-shortened', bad: false, html: '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Short</div>' },
   ...['undefined °C', 'editor.gauge.title_label', 'sensor.living_room', 'input_select', 'Open the the door', 'Done by {name}', 'Recieve alerts'].map(t => ({ check: 'wording', bad: true, html: `<div>${t}</div>` })),
   ...['Living Room', 'On', '72.4 °F', 'www.example.com', 'Null Island', "What's for dinner?"].map(t => ({ check: 'wording', bad: false, html: `<div>${t}</div>` })),
+  { check: 'stray-font', bad: true, html: '<button>Open</button>' },
+  { check: 'stray-font', bad: false, html: '<button style="font:inherit">Open</button>' },
+  { check: 'tiny-text', bad: true, html: '<div style="font-size:8px">Kitchen</div>' },
+  { check: 'tiny-text', bad: false, html: '<div style="font-size:11px">Kitchen</div>' },
   { check: 'missing-icon', bad: true, html: '<ha-icon icon="mdi:not-a-real-icon"></ha-icon>' },
   { check: 'missing-icon', bad: false, html: '<ha-icon icon="mdi:lightbulb"></ha-icon>' },
   // Button: white label on a pale see-through button.
   { check: 'hard-to-read', from: 'button label', bad: true, html: '<div style="color:#fff">Press me</div>' },
   { check: 'hard-to-read', bad: false, html: '<div style="color:#222">Press me</div>' },
+];
+
+// House style: five modules agree, so the sixth stands out.
+const same = Object.fromEntries('abcde'.split('').map(k => [k, { titleSize: 16, titleWeight: 700, rowRadius: 16 }]));
+module.exports.house = [
+  { all: { ...same, f: { titleSize: 20, titleWeight: 700, rowRadius: 10 } }, module: 'f', off: ['titleSize', 'rowRadius'] },
+  { all: { ...same, f: { titleSize: 15, titleWeight: 600 } }, module: 'f', off: [] },
+  { all: { a: { titleSize: 16 }, f: { titleSize: 20 } }, module: 'f', off: [] },
 ];

@@ -430,6 +430,33 @@
       },
     },
     {
+      id: 'stray-font',
+      title: "Control not using the card's font",
+      level: 'medium',
+      run(ctx) {
+        const first = f => f.split(',')[0].replace(/["']/g, '').trim();
+        const card = first(ctx.card.s.fontFamily);
+        for (const t of ctx.texts) {
+          // Browsers give buttons and fields their own font unless told to inherit.
+          const own = first(t.s.fontFamily);
+          if (own !== card && /^(Arial|system-ui|-webkit-small-control)$/.test(own) && t.el.closest('button, input, select, textarea')) {
+            ctx.add(t.el, `${quote(t.text)} is in ${own}, the card uses ${card}`);
+          }
+        }
+      },
+    },
+    {
+      id: 'tiny-text',
+      title: 'Text too small to read',
+      level: 'medium',
+      run(ctx) {
+        for (const t of ctx.texts) {
+          const size = px(t.s.fontSize);
+          if (size < 9.5 && !t.el.closest('svg') && /\p{L}{2}/u.test(t.text)) ctx.add(t.el, `${quote(t.text)} is ${fixed1(size)}px`, 10 - size);
+        }
+      },
+    },
+    {
       id: 'missing-icon',
       title: 'Missing icon or picture',
       level: 'high',
@@ -492,8 +519,33 @@
     if (/\s[,;!?](\s|$)/.test(t)) return 'a space before punctuation';
     return '';
   };
+  /**
+   * House style: what most modules do, so a new module can be held to it.
+   * `measures` is { module: { titleSize, titleWeight, rowRadius } }.
+   */
+  const HOUSE = {
+    titleSize: { label: 'title size', unit: 'px', slack: 1 },
+    titleWeight: { label: 'title weight', unit: '', slack: 100 },
+    rowRadius: { label: 'row corners', unit: 'px', slack: 2 },
+  };
+  const houseStyle = measures => {
+    const style = {};
+    for (const k of Object.keys(HOUSE)) {
+      const count = {};
+      for (const m of Object.values(measures)) if (m[k] != null) count[m[k]] = (count[m[k]] || 0) + 1;
+      const top = Object.entries(count).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+      // Fewer than five modules is not a pattern.
+      if (top && top[1] >= 5) style[k] = +top[0];
+    }
+    return style;
+  };
+  const offStyle = (m, style) =>
+    Object.entries(HOUSE)
+      .filter(([k, h]) => m[k] != null && style[k] != null && Math.abs(m[k] - style[k]) > h.slack)
+      .map(([k, h]) => ({ what: k, detail: `${h.label} ${m[k]}${h.unit}, most modules use ${style[k]}${h.unit}` }));
+
   if (typeof window === 'undefined') {
-    module.exports = { wording };
+    module.exports = { wording, houseStyle, offStyle };
     return;
   }
   window.UCScanWording = wording;
@@ -564,6 +616,30 @@
       check.run(ctx);
     }
     return [...found.values()];
+  };
+  /** The few values that make modules look like one family. */
+  window.UCScanMeasure = stage => {
+    const cardEl = stage.querySelector('ultra-card')?.shadowRoot?.querySelector('.card-container');
+    if (!cardEl) return null;
+    const C = cardEl.getBoundingClientRect();
+    const { all, texts } = collect(stage);
+    const m = {};
+    // A module title: the first bold line at the top left, with content below it.
+    const t = texts.find(x => x.rects[0].top - C.top < 48);
+    if (t && C.height > 110 && t.rects[0].left - C.left < 90 && +t.s.fontWeight >= 600 && px(t.s.fontSize) >= 13 && /\p{L}{2}/u.test(t.text) && !t.el.closest('button, svg')) {
+      m.titleSize = Math.round(px(t.s.fontSize));
+      m.titleWeight = +t.s.fontWeight;
+      m.titleText = t.text.trim().slice(0, 30);
+    }
+    const groups = new Map();
+    for (const { el, s, q } of all) {
+      if (!paints(s) || q.width < C.width * 0.75 || q.height < 28 || q.height > 120) continue;
+      const key = name(el);
+      groups.set(key, [...(groups.get(key) || []), Math.round(Math.min(radii(s, q.width, q.height).tl, 99))]);
+    }
+    const rows = [...groups.values()].find(g => g.length >= 2);
+    if (rows) m.rowRadius = rows[0];
+    return m;
   };
   window.UCScanChecks = CHECKS.map(({ id, title, advisory }) => ({ id, title, advisory: !!advisory }));
 })();

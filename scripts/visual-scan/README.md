@@ -13,6 +13,19 @@ node scripts/visual-scan/run.cjs --css fix.css       # would this CSS fix it?
 
 The report, with pictures, is `.harness-output/visual-scan/index.html`.
 
+It also runs on every pull request that can change how cards look
+(`.github/workflows/visual-scan.yml`) and fails on anything new. The summary lists
+the findings and the `visual-scan` artifact has the pictures.
+
+## Adding a module
+
+Give it a default config that shows real content (`DEMO_TWEAKS` in
+`src/website-demo/ucm-demo-entry.ts`), then run it against the house style:
+
+```
+npm run build:theme-harness && node scripts/visual-scan/run.cjs --modules my_module
+```
+
 ## What it checks
 
 | Check | Finds |
@@ -27,6 +40,9 @@ The report, with pictures, is `.harness-output/visual-scan/index.html`.
 | `text-overlap` | text on top of other text |
 | `text-shortened` | text that ends in "..." |
 | `wording` | raw values, untranslated keys, entity ids, repeated words, common misspellings (also in `en.json`) |
+| `house-style` | a module whose title size, title weight or row corners differ from what most modules use |
+| `stray-font` | buttons and fields that fell back to the browser's own font |
+| `tiny-text` | text under 9.5px |
 | `missing-icon` | icon names that don't exist, pictures that don't load |
 | `hard-to-read` | text too faint against the pixels really behind it (listed, but never fails a run: demo values shift it slightly) |
 
@@ -39,6 +55,10 @@ By itself:
 - `known.json` lists what was already there, so a run fails only on something new.
   `--update` drops entries that are fixed, and from then on they count as new if
   they come back.
+
+- `house-style.json` holds what most modules do (title size and weight, row corners).
+  It is measured, not written by hand. `--update` and `--baseline` refresh it, so a
+  change of house style shows up in review.
 
 With a lesson, when someone spots something it missed:
 
@@ -55,6 +75,8 @@ node scripts/visual-scan/run.cjs --ignore "<key from the report>" --why "<reason
 ```
 
 Don't use `--baseline` to silence a new finding: it records everything as known.
+Text is a little wider or narrower on Linux than on a Mac, so `known.json` holds
+what either of them finds.
 
 ## Limits
 

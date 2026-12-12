@@ -26,7 +26,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { wording } = require('./checks.js');
+const { wording, houseStyle, offStyle } = require('./checks.js');
 const examples = require('./examples.js');
 const variants = require('./variants.cjs');
 
@@ -35,6 +35,7 @@ const BUNDLE = path.join(ROOT, '.harness-output/theme-bundle');
 const OUT = path.join(ROOT, '.harness-output/visual-scan');
 const KNOWN = path.join(__dirname, 'known.json');
 const IGNORE = path.join(__dirname, 'ignore.json');
+const HOUSE = path.join(__dirname, 'house-style.json');
 
 const args = process.argv.slice(2);
 const flag = n => args.includes(`--${n}`);
@@ -168,6 +169,11 @@ async function scan(page, only) {
   );
 }
 
+async function shootCard(page, file) {
+  const bottom = await page.evaluate(() => document.getElementById('s').getBoundingClientRect().bottom);
+  await page.screenshot({ path: file, clip: { x: 0, y: 0, width: WIDTH, height: Math.max(40, Math.min(1400, bottom)) } });
+}
+
 async function selfTest(page) {
   const checks = await page.evaluate(() => window.UCScanChecks.map(c => c.id));
   const wrong = [];
@@ -179,10 +185,14 @@ async function selfTest(page) {
     const caught = (await scan(page, x.check)).length > 0;
     if (caught !== x.bad) wrong.push(`${x.check}: ${x.bad ? 'missed' : 'false alarm on'} ${x.from || x.html.slice(0, 90)}`);
   }
+  for (const h of examples.house) {
+    const off = offStyle(h.all[h.module], houseStyle(h.all)).map(o => o.what);
+    if (off.join() !== h.off.join()) wrong.push(`house style: expected "${h.off}" off, got "${off}"`);
+  }
   for (const id of checks) {
     for (const bad of [true, false]) if (!examples.some(x => x.check === id && x.bad === bad)) wrong.push(`${id}: no ${bad ? 'bad' : 'good'} example in examples.js`);
   }
-  console.log(`Self-test: ${examples.length} examples, ${checks.length} checks, ${wrong.length} wrong`);
+  console.log(`Self-test: ${examples.length + examples.house.length} examples, ${checks.length} checks, ${wrong.length} wrong`);
   wrong.forEach(w => console.log(`  ${w}`));
   return wrong.length === 0;
 }
@@ -265,6 +275,7 @@ ${groups.map(([t, r]) => `<h2 id="${t.id}">${esc(t.title)} (${r.length})</h2><se
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
   const found = new Map();
+  const measures = {};
   const errors = [];
   let empty = 0;
   let done = 0;
@@ -276,6 +287,12 @@ ${groups.map(([t, r]) => `<h2 id="${t.id}">${esc(t.title)} (${r.length})</h2><se
         if (!(await page.evaluate(mount(job)))) empty++;
         else {
           const hits = await scan(page);
+          // Compare modules like for like: default style, one theme, light.
+          if (job.theme === 'liquid_glass' && !job.dark && !job.key) {
+            const m = await page.evaluate(() => window.UCScanMeasure(document.getElementById('s')));
+            if (m) measures[job.type] = m;
+            if (m) await shootCard(page, path.join(OUT, `shots/house_${job.type}.png`));
+          }
           if (!hits) empty++;
           for (const h of hits || []) {
             if (list('checks').length && !list('checks').includes(h.check)) continue;
@@ -294,8 +311,7 @@ ${groups.map(([t, r]) => `<h2 id="${t.id}">${esc(t.title)} (${r.length})</h2><se
                 d.style.cssText = `position:absolute;z-index:99999;pointer-events:none;left:${x + scrollX - 3}px;top:${y + scrollY - 3}px;width:${w + 2}px;height:${hh + 2}px;outline:2px dashed #e00`;
                 document.body.append(d);
               }, h.box);
-              const bottom = await page.evaluate(() => document.getElementById('s').getBoundingClientRect().bottom);
-              await page.screenshot({ path: path.join(OUT, r.shot), clip: { x: 0, y: 0, width: WIDTH, height: Math.max(40, Math.min(1400, bottom)) } });
+              await shootCard(page, path.join(OUT, r.shot));
               await page.evaluate(() => document.getElementById('mark')?.remove());
             }
             found.set(key, r);
@@ -319,6 +335,21 @@ ${groups.map(([t, r]) => `<h2 id="${t.id}">${esc(t.title)} (${r.length})</h2><se
     for (const r of scanTranslations()) found.set(keyOf(r, r.type), { ...r, key: keyOf(r, r.type) });
   }
 
+  // The house style is what most modules do. It is kept in a file so that a change
+  // of style shows up in review; --baseline and --update refresh it.
+  const refresh = full && (flag('baseline') || flag('update'));
+  const style = refresh ? houseStyle(measures) : readJson(HOUSE, {});
+  if (refresh) writeJson(HOUSE, style);
+  if (!list('checks').length || list('checks').includes('house-style')) {
+    for (const [type, m] of Object.entries(measures)) {
+      for (const o of offStyle(m, style)) {
+        const r = { check: 'house-style', level: 'medium', el: o.what, detail: o.detail + (/title/.test(o.what) ? ` ("${m.titleText}")` : ''), size: 1, count: 1, type, where: ['liquid_glass, light'], shot: `shots/house_${type}.png` };
+        found.set(keyOf(r, type), { ...r, key: keyOf(r, type) });
+      }
+    }
+  }
+  meta.checks.push({ id: 'house-style', title: "Doesn't match the other modules" });
+
   const known = readJson(KNOWN, []);
   const ignored = readJson(IGNORE, {});
   const order = { high: 0, medium: 1, low: 2 };
@@ -341,6 +372,11 @@ ${groups.map(([t, r]) => `<h2 id="${t.id}">${esc(t.title)} (${r.length})</h2><se
     if (r.length) console.log(`${String(r.length).padStart(4)}  ${c.title} (${r.filter(x => x.state === 'new').length} new)`);
   }
   console.log(`\n${stats}\nReport: ${path.join(OUT, 'index.html')}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const md = t => String(t).replace(/[|\n<>]/g, ' ');
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Visual scan\n\n${stats}\n\n${fresh.length ? `| Module | Problem | Detail | Where |\n| --- | --- | --- | --- |\n${fresh.slice(0, 60).map(r => `| ${md(r.type)} | ${md(meta.checks.find(c => c.id === r.check).title)} | ${md(r.detail)} | ${md(r.where[0])} |`).join('\n')}\n` : 'Nothing new.\n'}`);
+  }
+  fresh.slice(0, 40).forEach(r => console.log(`  new: ${r.key}: ${r.detail}`));
   errors.slice(0, 10).forEach(e => console.log(`  error: ${e}`));
   if (flag('baseline') || flag('update')) {
     if (!full) console.log('Known list not changed: that needs a full scan.');
