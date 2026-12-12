@@ -491,6 +491,8 @@ class UcThemeService {
   private _paintPage = true;
   private _listeners = new Set<() => void>();
   private _hass: any = null;
+  private _darkMode = false;
+  private _darkVariants = new WeakMap<UcThemeDefinition, UcThemeDefinition>();
   private _connectLoaded = false;
   private _connectMissing = false;
   private _loadPromise: Promise<void> | null = null;
@@ -668,7 +670,44 @@ class UcThemeService {
   resolveTheme(config: UltraCardConfig | undefined | null): UcThemeDefinition | null {
     const id = this.resolveThemeId(config);
     if (id === UC_THEME_NONE || id === UC_THEME_HA_NATIVE) return null;
-    return this.getTheme(id) ?? null;
+    return this.forMode(this.getTheme(id) ?? null);
+  }
+
+  /** Whether Home Assistant is in dark mode (from `hass.themes.darkMode`). */
+  get darkMode(): boolean {
+    return this._darkMode;
+  }
+
+  /** Follow HA's light / dark mode; themes with a `dark` variant re-resolve at once. */
+  setDarkMode(dark: boolean): void {
+    if (dark === this._darkMode) return;
+    this._darkMode = dark;
+    this._notify();
+  }
+
+  /**
+   * The theme as it should look in the current HA mode: its `dark` variant
+   * merged in while HA is dark, otherwise the theme itself. Cached per theme.
+   */
+  forMode(theme: UcThemeDefinition | null, dark: boolean = this._darkMode): UcThemeDefinition | null {
+    if (!theme?.dark || !dark) return theme;
+    const cached = this._darkVariants.get(theme);
+    if (cached) return cached;
+    const v = theme.dark;
+    const tokens = { ...theme.tokens, ...(v.tokens || {}) };
+    if (theme.tokens.palette || v.tokens?.palette) {
+      tokens.palette = { ...(theme.tokens.palette || {}), ...(v.tokens?.palette || {}) };
+    }
+    const merged: UcThemeDefinition = {
+      ...theme,
+      tokens,
+      card: { ...(theme.card || {}), ...(v.card || {}) },
+      css: v.css ?? theme.css,
+      dark: undefined,
+      mode: 'dark',
+    };
+    this._darkVariants.set(theme, merged);
+    return merged;
   }
 
   /**
@@ -799,7 +838,7 @@ class UcThemeService {
    */
   applyThemeToHost(el: HTMLElement, theme: UcThemeDefinition | null, seed?: UcCardSeed): boolean {
     const prev = HOST_VARS_APPLIED.get(el);
-    const key = theme ? `${theme.id}@${theme.version}#${seed ? `${seed.hue}/${seed.seeds.join(',')}` : ''}` : '';
+    const key = theme ? `${theme.id}@${theme.version}${theme.mode ? `:${theme.mode}` : ''}#${seed ? `${seed.hue}/${seed.seeds.join(',')}` : ''}` : '';
     if (prev?.key === key) return false;
     if (prev) for (const p of prev.props) el.style.removeProperty(p);
     if (!theme) {
@@ -877,6 +916,7 @@ class UcThemeService {
 
   setHass(hass: any): void {
     this._hass = hass;
+    if (hass) this.setDarkMode(hass.themes?.darkMode === true);
     if (!hass || this._connectMissing) return;
     if (this._pendingGlobalSync) {
       // The user already chose a theme in this session (Hub panel, no card

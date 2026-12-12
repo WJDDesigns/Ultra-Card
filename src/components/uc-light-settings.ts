@@ -26,17 +26,25 @@ export class UcLightSettings extends LitElement {
   static override properties = {
     hass: { attribute: false },
     _draft: { state: true },
+    _previewMode: { state: true },
   };
 
   declare hass: HomeAssistant | undefined;
   /** Values being dragged, not saved yet. */
   declare _draft: Partial<Light>;
+  /** Preview in light or dark; null follows Home Assistant's mode. */
+  declare _previewMode: 'light' | 'dark' | null;
 
   private _unsub: (() => void) | null = null;
 
   constructor() {
     super();
     this._draft = {};
+    this._previewMode = null;
+  }
+
+  private get _dark(): boolean {
+    return this._previewMode ? this._previewMode === 'dark' : (this.hass?.themes as { darkMode?: boolean } | undefined)?.darkMode === true;
   }
 
   static override styles = css`
@@ -135,6 +143,31 @@ export class UcLightSettings extends LitElement {
       -webkit-mask-composite: xor;
       mask: var(--lg-rim-mask);
       mask-composite: exclude;
+    }
+    .stage.dark .bigword {
+      color: #f4f6ff;
+    }
+    .stage.dark .glass {
+      color: #f4f6ff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 14px 36px rgba(0, 0, 0, 0.45),
+        0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    .mode-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .seg.small button {
+      padding: 4px 10px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .seg.small ha-icon {
+      --mdc-icon-size: 15px;
     }
     .glass .t1 {
       font-size: 13px;
@@ -312,7 +345,7 @@ export class UcLightSettings extends LitElement {
     </div>`;
   }
 
-  private _previewStyle(l: Light): string {
+  private _previewStyle(l: Light, dark: boolean): string {
     const opacity = (l.opacity ?? LG_DEFAULTS.opacity) / 100;
     const blur = l.blur ?? LG_DEFAULTS.blur;
     const level = (l.refraction ?? LG_DEFAULTS.refraction) as LgRefraction;
@@ -325,14 +358,20 @@ export class UcLightSettings extends LitElement {
       const urls = lgRefractionUrls(level, blur);
       if (urls) filter = `saturate(150%) ${urls.card}`;
     }
+    // Same numbers as the theme's lgCss(LG_LIGHT / LG_DARK).
     const bg = matte
-      ? 'rgba(244, 246, 252, 0.94)'
-      : `rgba(255, 255, 255, ${(0.62 * opacity).toFixed(3)})`;
-    const wash = `linear-gradient(165deg, rgba(212, 230, 250, ${opacity}) 0%, rgba(232, 221, 245, ${opacity}) 48%, rgba(243, 213, 232, ${opacity}) 100%)`;
-    const spec = `radial-gradient(120% 70% at 8% 0%, rgba(255, 255, 255, ${(0.55 * rim).toFixed(3)}) 0%, rgba(255, 255, 255, 0) 48%)`;
+      ? dark
+        ? 'rgba(30, 32, 44, 0.94)'
+        : 'rgba(244, 246, 252, 0.94)'
+      : dark
+        ? `rgba(18, 20, 28, ${(0.9 * opacity).toFixed(3)})`
+        : `rgba(255, 255, 255, ${(0.62 * opacity).toFixed(3)})`;
+    const w = dark ? ['34, 44, 72', '42, 36, 66', '54, 34, 58'] : ['212, 230, 250', '232, 221, 245', '243, 213, 232'];
+    const wash = `linear-gradient(165deg, rgba(${w[0]}, ${opacity}) 0%, rgba(${w[1]}, ${opacity}) 48%, rgba(${w[2]}, ${opacity}) 100%)`;
+    const spec = `radial-gradient(120% 70% at 8% 0%, rgba(255, 255, 255, ${((dark ? 0.22 : 0.55) * rim).toFixed(3)}) 0%, rgba(255, 255, 255, 0) 48%)`;
     return [
       `--uc-light-angle: ${angle}deg`,
-      `--uc-light-intensity: ${rim}`,
+      `--uc-light-intensity: ${dark ? rim * 0.55 : rim}`,
       `--lg-rim: ${LG_RIM}`,
       `--lg-rim-mask: ${LG_RIM_MASK}`,
       `background-color: ${bg}`,
@@ -369,16 +408,31 @@ export class UcLightSettings extends LitElement {
       { v: 'strong', label: t('refraction_strong', 'Strong') },
     ];
     const angle = typeof l.angle === 'number' ? l.angle : 135;
+    const dark = this._dark;
 
     return html`
       <div class="layout">
         <div class="preview-col">
-          <div class="stage" style="background: ${LG_WALLPAPER_BOX()}">
+          <div class="mode-row">
+            <div class="seg small" role="group">
+              ${(['light', 'dark'] as const).map(
+                mode => html`<button
+                  type="button"
+                  aria-pressed=${String((mode === 'dark') === dark)}
+                  @click=${() => (this._previewMode = mode)}
+                >
+                  <ha-icon icon=${mode === 'dark' ? 'mdi:weather-night' : 'mdi:white-balance-sunny'}></ha-icon>
+                  ${mode === 'dark' ? t('preview_dark', 'Dark') : t('preview_light', 'Light')}
+                </button>`
+              )}
+            </div>
+          </div>
+          <div class="stage ${dark ? 'dark' : ''}" style="background: ${LG_WALLPAPER_BOX(dark)}">
             <div class="shape s1"></div>
             <div class="shape s2"></div>
             <div class="shape s3"></div>
             <div class="bigword">Aa 21°</div>
-            <div class="glass" style=${this._previewStyle(l)}>
+            <div class="glass" style=${this._previewStyle(l, dark)}>
               <div class="t1">${t('preview_room', 'Living Room')}</div>
               <div class="t2">21.5°</div>
               <div class="t3">${t('preview_sub', 'Humidity 44% · Lights on')}</div>

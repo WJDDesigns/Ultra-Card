@@ -383,10 +383,15 @@ export class UltraAnimatedClockModule extends BaseUltraModule {
 
     // Get colors
     const tileColor = clockModule.flip_tile_color || 'rgba(0, 0, 0, 0.5)';
-    const hoursColor =
-      clockModule.flip_hours_color || clockModule.clock_color || 'var(--primary-text-color)';
-    const minutesColor =
-      clockModule.flip_minutes_color || clockModule.clock_color || 'var(--primary-text-color)';
+    // The default tile is always dark, so theme text colour (dark ink in light
+    // themes) would vanish on it. Digits left on the theme colour go white there.
+    const darkTile = tileColor.replace(/\s+/g, '') === 'rgba(0,0,0,0.5)';
+    const onTile = (c: string | undefined): string => {
+      const v = c || clockModule.clock_color || 'var(--primary-text-color)';
+      return darkTile && v.replace(/\s+/g, '') === 'var(--primary-text-color)' ? '#fff' : v;
+    };
+    const hoursColor = onTile(clockModule.flip_hours_color);
+    const minutesColor = onTile(clockModule.flip_minutes_color);
     const separatorColor =
       clockModule.flip_separator_color || clockModule.clock_color || 'var(--primary-text-color)';
     const ampmColor =
