@@ -126,6 +126,9 @@ export class UltraCard extends LitElement {
       }
       externalCardContainerService.setHass(value);
       logicService.setHass(value);
+      // Themes with a dark variant (Liquid Glass) follow HA's light / dark mode.
+      // Here, not in willUpdate: shouldUpdate can skip hass ticks for this card.
+      ucThemeService.setDarkMode((value.themes as { darkMode?: boolean } | undefined)?.darkMode === true);
       try {
         // Reuse layout TemplateService: only update hass ref so render_template subs stay alive.
         if (this._layoutTemplateService) {
@@ -1041,6 +1044,9 @@ export class UltraCard extends LitElement {
 
   protected override shouldUpdate(changedProps: PropertyValues): boolean {
     if (changedProps.has('config')) return true;
+    // A theme change (e.g. HA switched light / dark) must paint even when the
+    // same tick's hass carries no entity this card reads.
+    if (this._ucThemeDirty) return true;
     if (!changedProps.has('hass')) return true;
     const oldHass = changedProps.get('hass') as HomeAssistant | undefined;
     const newHass = this.hass;
@@ -4218,7 +4224,7 @@ export class UltraCard extends LitElement {
     ucThemePageService.claim(this, ucThemeService.pageBackgroundFor(theme));
     ucSectionsLayoutService.touch(this);
 
-    const cssKey = theme ? `${theme.id}@${theme.version}` : '';
+    const cssKey = theme ? `${theme.id}@${theme.version}${theme.mode ? `:${theme.mode}` : ''}` : '';
     if (
       cssKey === this._ucThemeCssKey &&
       (!cssKey || this._themeSheet || this._ucThemeStyleElement?.isConnected)

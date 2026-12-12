@@ -437,7 +437,7 @@ const LG_LENSES = svgDataUrl(`
   <path d="M 120 340 Q 500 296 880 340" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="5" filter="url(#s)" clip-path="url(#cb)"/>
 </svg>`);
 /** The wallpaper without `fixed`, for previews inside a box. */
-export const LG_WALLPAPER_BOX = () => LG_WALLPAPER.replace(/ fixed/g, '');
+export const LG_WALLPAPER_BOX = (dark = false) => (dark ? LG_WALLPAPER_DARK : LG_WALLPAPER).replace(/ fixed/g, '');
 const LG_WALLPAPER = [
   `${LG_LENSES} center / 100% 100% no-repeat fixed`,
   'radial-gradient(60% 28% at 50% 100%, rgba(150, 225, 245, 0.55) 0%, rgba(150, 225, 245, 0) 70%) fixed',
@@ -464,6 +464,164 @@ const LG_FILTERS = `<svg xmlns="http://www.w3.org/2000/svg">${lgRefractionFilter
 const LG_REFRACT_CARD = svgFilterUrl(LG_FILTERS, 'card');
 const LG_REFRACT_PANE = svgFilterUrl(LG_FILTERS, 'pane');
 
+/** Liquid Glass CSS for one mode: the same glass, tinted and lit for light or dark. */
+interface LgModeColors {
+  fill: string;
+  fillSoft: string;
+  cardRgb: string;
+  inkRgb: string;
+  ink: string;
+  tintRgb: string;
+  tintAlpha: number;
+  /** Readable minimum tint, whatever the global opacity. */
+  tintFloor: number;
+  halo: string;
+  specular: number;
+  glow: number;
+  wash: [string, string, string];
+  shadow: string;
+  rim: number;
+  pane: string;
+  paneGlow: number;
+  paneShadow: string;
+  hairline: string;
+}
+const lgCss = (c: LgModeColors): string =>
+  `
+.card-container {
+  position: relative;
+  isolation: isolate;
+  --secondary-background-color: ${c.fill};
+  --primary-background-color: ${c.fillSoft};
+  --input-fill-color: ${c.fill};
+  --mdc-select-fill-color: ${c.fill};
+  --mdc-text-field-fill-color: ${c.fill};
+  --rgb-card-background-color: ${c.cardRgb};
+  --rgb-primary-text-color: ${c.inkRgb};
+  color: ${c.ink};
+  background-color: var(--uc-lg-tint, var(--uc-lg-matte-tint, rgba(${c.tintRgb}, max(${c.tintFloor}, calc(${c.tintAlpha} * var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})))))) !important;
+  /* A light halo (or shade) behind type so it reads over busy wallpapers too. */
+  text-shadow: ${c.halo};
+  /* Soft sky wash keeps dark ink readable when the page wallpaper is owned by
+     another card (theme galleries). Specular highlights sit on top. */
+  background-image:
+    radial-gradient(120% 70% at var(--uc-light-x, 8%) var(--uc-light-y, 0%), rgba(var(--uc-light-rgb, 255, 255, 255), calc(${c.specular} * var(--uc-light-intensity, 1))) 0%, rgba(255, 255, 255, 0) 48%),
+    radial-gradient(80% 50% at 96% 100%, rgba(255, 255, 255, ${c.glow}) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(165deg, rgba(${c.wash[0]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 0%, rgba(${c.wash[1]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 48%, rgba(${c.wash[2]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 100%) !important;
+  /* See-through: a moderate blur keeps the wallpaper's shapes legible through the pane. */
+  backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)) !important;
+  -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)) !important;
+  border: none !important;
+  box-shadow: ${c.shadow} !important;
+}
+/* Chromium accepts an SVG filter as backdrop-filter: blur, then bend the
+   backdrop at the bezel. Other engines keep the blur above. */
+@supports (-webkit-app-region: no-drag) {
+  .card-container {
+    backdrop-filter: var(--uc-lg-card-filter, blur(var(--uc-lg-blur-extra, 0px)) saturate(150%) var(--uc-lg-refract-card, ${LG_REFRACT_CARD})) !important;
+    -webkit-backdrop-filter: var(--uc-lg-card-filter, blur(var(--uc-lg-blur-extra, 0px)) saturate(150%) var(--uc-lg-refract-card, ${LG_REFRACT_CARD})) !important;
+  }
+  [style*="--uc-design-surface"] {
+    backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) var(--uc-lg-refract-pane, ${LG_REFRACT_PANE}));
+    -webkit-backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) var(--uc-lg-refract-pane, ${LG_REFRACT_PANE}));
+  }
+}
+/* The refraction rim: a 1.5px ring painted with the lensing gradient,
+   masked to the border zone so it is an edge, not a fill. */
+.card-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: ${c.rim};
+  background: ${LG_RIM};
+  -webkit-mask: ${LG_RIM_MASK};
+  -webkit-mask-composite: xor;
+  mask: ${LG_RIM_MASK};
+  mask-composite: exclude;
+}
+/* Nested surfaces are smaller lenses of the same glass. */
+[style*="--uc-design-surface"] {
+  background-color: ${c.pane};
+  background-image: radial-gradient(120% 80% at 10% 0%, rgba(255, 255, 255, ${c.paneGlow}) 0%, rgba(255, 255, 255, 0) 50%);
+  border: none;
+  box-shadow: ${c.paneShadow};
+  backdrop-filter: var(--uc-lg-backdrop, blur(6px) saturate(130%));
+  -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(6px) saturate(130%));
+}
+/* Hairlines are ink at low opacity, never solid. */
+.card-container hr,
+.card-container [class*="divider"],
+.card-container [class*="separator"] {
+  border-color: ${c.hairline};
+  background-color: ${c.hairline};
+}
+`.trim();
+
+const LG_LIGHT: LgModeColors = {
+  fill: 'rgba(255, 255, 255, 0.1)',
+  fillSoft: 'rgba(255, 255, 255, 0.06)',
+  cardRgb: '255, 255, 255',
+  inkRgb: '16, 34, 77',
+  ink: LG_INK,
+  tintRgb: '255, 255, 255',
+  tintAlpha: 0.62,
+  // = the default opacity's tint: lower settings stop thinning the glass here.
+  tintFloor: 0.22,
+  halo: '0 0 6px rgba(255, 255, 255, 0.45)',
+  specular: 0.55,
+  glow: 0.28,
+  wash: ['212, 230, 250', '232, 221, 245', '243, 213, 232'],
+  shadow: `${LG_INNER}, ${LG_SHADOW}`,
+  rim: 1,
+  pane: 'rgba(255, 255, 255, 0.1)',
+  paneGlow: 0.16,
+  paneShadow: LG_PANE_SHADOW,
+  hairline: 'rgba(16, 34, 77, 0.12)',
+};
+
+// Dark mode, as iOS 26 does it: the same clear glass, smoked instead of
+// frosted, white type, a softer specular and rim, deeper shadows.
+const LG_DARK_INK = '#f4f6ff';
+const LG_DARK_PRIMARY = '#2f7bff'; // white on it 4.2:1, Apple's dark-mode blue
+const LG_DARK_ACCENT = '#6aa8ff';
+const LG_DARK_INNER =
+  'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.06), inset 0 0 18px rgba(255, 255, 255, 0.03)';
+const LG_DARK_SHADOW = '0 14px 36px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3)';
+const LG_DARK_PANE_SHADOW =
+  'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 1px 0 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.3)';
+const LG_DARK: LgModeColors = {
+  fill: 'rgba(255, 255, 255, 0.08)',
+  fillSoft: 'rgba(0, 0, 0, 0.14)',
+  cardRgb: '28, 30, 40',
+  inkRgb: '244, 246, 255',
+  ink: LG_DARK_INK,
+  tintRgb: '18, 20, 28',
+  tintAlpha: 0.9,
+  tintFloor: 0.25,
+  halo: '0 1px 6px rgba(0, 0, 0, 0.45)',
+  specular: 0.22,
+  glow: 0.08,
+  wash: ['34, 44, 72', '42, 36, 66', '54, 34, 58'],
+  shadow: `${LG_DARK_INNER}, ${LG_DARK_SHADOW}`,
+  rim: 0.55,
+  pane: 'rgba(255, 255, 255, 0.06)',
+  paneGlow: 0.07,
+  paneShadow: LG_DARK_PANE_SHADOW,
+  hairline: 'rgba(255, 255, 255, 0.14)',
+};
+// Night sky after Apple's dark wallpapers: deep navy into violet and plum,
+// with the same lenses drawn in white.
+const LG_WALLPAPER_DARK = [
+  `${LG_LENSES} center / 100% 100% no-repeat fixed`,
+  'radial-gradient(60% 28% at 50% 100%, rgba(70, 110, 190, 0.45) 0%, rgba(70, 110, 190, 0) 70%) fixed',
+  'radial-gradient(70% 32% at 50% 80%, rgba(150, 70, 140, 0.45) 0%, rgba(150, 70, 140, 0) 70%) fixed',
+  'linear-gradient(180deg, #0a1230 0%, #14225a 30%, #262a68 55%, #36244f 78%, #43203f 100%) fixed',
+].join(', ');
+
 /**
  * Apple's Liquid Glass (iOS 26): clear, thick glass that lenses whatever is
  * behind it. The theme brings its own wallpaper (after Apple's: pale sky into
@@ -477,7 +635,7 @@ const LG_REFRACT_PANE = svgFilterUrl(LG_FILTERS, 'pane');
 export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   id: 'liquid_glass',
   name: 'Liquid Glass',
-  version: 8,
+  version: 10,
   author: 'Ultra Card',
   description:
     'Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, a rim light that can follow the real sun, capsule controls.',
@@ -531,76 +689,27 @@ export const LIQUID_GLASS_THEME: UcThemeDefinition = {
     activity_feed: { feed_card_style: 'flat' },
     tabs: { style: 'switch_2' },
   },
-  css: `
-.card-container {
-  position: relative;
-  isolation: isolate;
-  --secondary-background-color: rgba(255, 255, 255, 0.1);
-  --primary-background-color: rgba(255, 255, 255, 0.06);
-  --input-fill-color: rgba(255, 255, 255, 0.1);
-  --mdc-select-fill-color: rgba(255, 255, 255, 0.1);
-  --mdc-text-field-fill-color: rgba(255, 255, 255, 0.1);
-  --rgb-card-background-color: 255, 255, 255;
-  --rgb-primary-text-color: 16, 34, 77;
-  color: ${LG_INK};
-  background-color: var(--uc-lg-tint, var(--uc-lg-matte-tint, rgba(255, 255, 255, calc(0.62 * var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100}))))) !important;
-  /* Soft sky wash keeps dark ink readable when the page wallpaper is owned by
-     another card (theme galleries). Specular highlights sit on top. */
-  background-image:
-    radial-gradient(120% 70% at var(--uc-light-x, 8%) var(--uc-light-y, 0%), rgba(var(--uc-light-rgb, 255, 255, 255), calc(0.55 * var(--uc-light-intensity, 1))) 0%, rgba(255, 255, 255, 0) 48%),
-    radial-gradient(80% 50% at 96% 100%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(165deg, rgba(212, 230, 250, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 0%, rgba(232, 221, 245, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 48%, rgba(243, 213, 232, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 100%) !important;
-  /* See-through: a moderate blur keeps the wallpaper's shapes legible through the pane. */
-  backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)) !important;
-  -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)) !important;
-  border: none !important;
-  box-shadow: ${LG_INNER}, ${LG_SHADOW} !important;
-}
-/* Chromium accepts an SVG filter as backdrop-filter: blur, then bend the
-   backdrop at the bezel. Other engines keep the blur above. */
-@supports (-webkit-app-region: no-drag) {
-  .card-container {
-    backdrop-filter: var(--uc-lg-card-filter, blur(var(--uc-lg-blur-extra, 0px)) saturate(150%) var(--uc-lg-refract-card, ${LG_REFRACT_CARD})) !important;
-    -webkit-backdrop-filter: var(--uc-lg-card-filter, blur(var(--uc-lg-blur-extra, 0px)) saturate(150%) var(--uc-lg-refract-card, ${LG_REFRACT_CARD})) !important;
-  }
-  [style*="--uc-design-surface"] {
-    backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) var(--uc-lg-refract-pane, ${LG_REFRACT_PANE}));
-    -webkit-backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) var(--uc-lg-refract-pane, ${LG_REFRACT_PANE}));
-  }
-}
-/* The refraction rim: a 1.5px ring painted with the lensing gradient,
-   masked to the border zone so it is an edge, not a fill. */
-.card-container::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  padding: 1.5px;
-  pointer-events: none;
-  background: ${LG_RIM};
-  -webkit-mask: ${LG_RIM_MASK};
-  -webkit-mask-composite: xor;
-  mask: ${LG_RIM_MASK};
-  mask-composite: exclude;
-}
-/* Nested surfaces are smaller lenses of the same glass. */
-[style*="--uc-design-surface"] {
-  background-color: rgba(255, 255, 255, 0.1);
-  background-image: radial-gradient(120% 80% at 10% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 50%);
-  border: none;
-  box-shadow: ${LG_PANE_SHADOW};
-  backdrop-filter: var(--uc-lg-backdrop, blur(6px) saturate(130%));
-  -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(6px) saturate(130%));
-}
-/* Hairlines are ink at low opacity, never solid. */
-.card-container hr,
-.card-container [class*="divider"],
-.card-container [class*="separator"] {
-  border-color: rgba(16, 34, 77, 0.12);
-  background-color: rgba(16, 34, 77, 0.12);
-}
-`.trim(),
+  css: lgCss(LG_LIGHT),
+  dark: {
+    tokens: {
+      shadow: `${LG_DARK_INNER}, ${LG_DARK_SHADOW}`,
+      page_background: LG_WALLPAPER_DARK,
+      pane_background: 'rgba(255, 255, 255, 0.06)',
+      pane_shadow: LG_DARK_PANE_SHADOW,
+      accent: LG_DARK_ACCENT,
+      palette: {
+        primary: LG_DARK_PRIMARY,
+        on_primary: '#ffffff',
+        accent: LG_DARK_ACCENT,
+        card_bg: 'rgba(30, 32, 44, 0.92)',
+        text: LG_DARK_INK,
+        text_secondary: 'rgba(235, 240, 255, 0.68)',
+        divider: 'rgba(255, 255, 255, 0.14)',
+      },
+    },
+    card: { card_background: 'rgba(18, 20, 28, 0.56)' },
+    css: lgCss(LG_DARK),
+  },
 };
 
 // Michiana Mahjong Club brand palette.

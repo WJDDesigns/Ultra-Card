@@ -805,3 +805,32 @@ describe('global light and glass settings', () => {
     expect(sanitizeLightConfig({ refraction: 'wobbly', rim: -5, source: 'moon' })).toEqual({ rim: 0 });
   });
 });
+
+describe('light / dark mode variants', () => {
+  it('Liquid Glass follows HA dark mode and back', () => {
+    const cfg = { type: 'custom:ultra-card', uc_theme: 'liquid_glass' } as never;
+    ucThemeService.setDarkMode(false);
+    const light = ucThemeService.resolveTheme(cfg)!;
+    expect(light.mode).toBeUndefined();
+    expect(light.tokens.palette?.text).toBe(LIQUID_GLASS_THEME.tokens.palette?.text);
+
+    ucThemeService.setHass({ themes: { darkMode: true } });
+    const dark = ucThemeService.resolveTheme(cfg)!;
+    expect(dark.mode).toBe('dark');
+    expect(dark.css).toBe(LIQUID_GLASS_THEME.dark?.css);
+    expect(isLight(parseColor(dark.tokens.palette!.text!)!)).toBe(true);
+    // Untouched tokens and palette keys carry over from the base.
+    expect(dark.tokens.radius).toBe(LIQUID_GLASS_THEME.tokens.radius);
+    expect(dark.tokens.palette?.primary).not.toBe(LIQUID_GLASS_THEME.tokens.palette?.primary);
+    expect(ucThemeService.resolveTheme(cfg)).toBe(dark); // cached
+
+    ucThemeService.setDarkMode(false);
+    expect(ucThemeService.resolveTheme(cfg)).toBe(LIQUID_GLASS_THEME);
+  });
+
+  it('themes without a dark variant are the same in both modes', () => {
+    ucThemeService.setDarkMode(true);
+    expect(ucThemeService.forMode(HILLARY_THEME)).toBe(HILLARY_THEME);
+    ucThemeService.setDarkMode(false);
+  });
+});

@@ -160,6 +160,20 @@ export interface UcThemeDefinition {
    * `.card-container` and module classes. Trust-scanned before use.
    */
   css?: string | undefined;
+  /**
+   * What changes while Home Assistant is in dark mode. Tokens (and the
+   * palette inside them) and card chrome merge over the base; `css`, when
+   * given, replaces the base CSS. Themes without it look the same in both modes.
+   */
+  dark?: UcThemeModeVariant | undefined;
+  /** Set on the resolved copy used in dark mode; never authored. */
+  mode?: 'dark' | undefined;
+}
+
+export interface UcThemeModeVariant {
+  tokens?: Partial<UcThemeTokens> | undefined;
+  card?: UcThemeCardChrome | undefined;
+  css?: string | undefined;
 }
 
 /**
