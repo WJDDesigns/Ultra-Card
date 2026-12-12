@@ -323,7 +323,8 @@
 .ucds-pro-band p{color:#cfc6dd}
 .ucds-cta-band{text-align:center;padding:80px 0 90px;border-top:1px solid var(--ucds-line);background:var(--ucds-grad-cta-glow)}
 .ucds-cta-band .ucds-lead{margin:0 auto 26px}
-.ucds-sticky-bar{position:sticky;top:var(--ucds-header-offset);z-index:40;background:rgba(14,16,21,.82);backdrop-filter:blur(14px);border-block:1px solid var(--ucds-line);padding:12px 0}
+/* Pins under Impreza's fixed header: --header-sticky-height is the theme's shrunk header height per breakpoint. Pages also need `.l-canvas{overflow-x:clip}` (Impreza's overflow:hidden on phones stops sticky). */
+.ucds-sticky-bar{position:sticky;top:var(--ucds-sticky-top,var(--header-sticky-height,var(--ucds-header-offset)));scroll-margin-top:var(--ucds-sticky-top,var(--header-sticky-height,var(--ucds-header-offset)));z-index:40;background:rgba(14,16,21,.82);backdrop-filter:blur(14px);border-block:1px solid var(--ucds-line);padding:12px 0}
 
 /* ================================================================
    11. FORMS

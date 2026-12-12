@@ -78,6 +78,13 @@ Set `--ucds-header-offset` on the `.ucds` wrapper (for example
 `style="--ucds-header-offset:96px"`) when the page sits under a transparent
 header, so the hero clears it and anchor links land below it.
 
+`ucds-sticky-bar` pins just under the theme's fixed header by reading Impreza's
+`--header-sticky-height` (100px desktop, 80px phone). Impreza puts
+`overflow:hidden` on `.l-canvas` at phone widths, which stops sticky elements
+from sticking, so a page with a sticky bar also needs
+`.page-id-NNN .l-canvas{overflow:visible;overflow-x:clip}` (see the Modules
+embed). Override the offset with `--ucds-sticky-top` if needed.
+
 ## Tokens at a glance
 
 | Group | Tokens |
