@@ -14,7 +14,7 @@
  */
 
 import { UltraCardConfig, CardModule, CardColumn } from '../types';
-import pako from 'pako';
+import * as pako from 'pako';
 
 const CONFIG_PREFIX = 'UC_CONFIG_V1:';
 

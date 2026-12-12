@@ -4,7 +4,7 @@ import { ucPrivacyService } from './uc-privacy-service';
 import { ucCustomVariablesService } from './uc-custom-variables-service';
 import { scanConfigForVariables } from '../utils/uc-template-processor';
 import { safeGetItem, safeSetItem, safeRemoveItem } from '../utils/safe-storage';
-import pako from 'pako';
+import * as pako from 'pako';
 
 /**
  * Service for exporting and importing Ultra Card configurations
