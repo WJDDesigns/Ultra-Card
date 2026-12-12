@@ -494,6 +494,7 @@ export class UltraGridLayoutModule extends BaseUltraModule {
       }
 
       .grid-layout-preview .empty-layout-message {
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: center;

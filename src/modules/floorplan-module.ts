@@ -14,6 +14,8 @@ import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import type {
   CardModule,
+  FloorplanCamera,
+  FloorplanCameraPreset,
   FloorplanLabelPosition,
   FloorplanMarker,
   FloorplanModule,
@@ -22,6 +24,8 @@ import type {
   UltraCardConfig,
 } from '../types';
 import { localize } from '../localize/localize';
+import { hasProAccess } from '../utils/uc-pro-access';
+import type { Fp3dGestures, Fp3dLight, Fp3dScene, Fp3dView, Fp3dZone } from './floorplan-3d/uc-floorplan-3d';
 import '../components/ultra-color-picker';
 import { getImageUrl } from '../utils/image-upload';
 import { formatEntityState } from '../utils/number-format';
@@ -68,6 +72,37 @@ const DEFAULT_MARKER_SIZE = 24;
 const DEFAULT_GLOW_SIZE = 28;
 const DEFAULT_GLOW_INTENSITY = 70;
 const DEFAULT_DIM = 45;
+const DEFAULT_WALL_HEIGHT = 10;
+const DEFAULT_WALL_OPACITY = 85;
+const DEFAULT_CAMERA: { azimuth: number; elevation: number; zoom: number } = { azimuth: 0, elevation: 55, zoom: 1 };
+
+/** 3D chunk state, shared by every Floorplan. */
+let fp3dLoad: Promise<unknown> | null = null;
+let webglOk: boolean | null = null;
+function hasWebGL(): boolean {
+  if (webglOk !== null) return webglOk;
+  try {
+    const c = document.createElement('canvas');
+    webglOk = !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    webglOk = false;
+  }
+  return webglOk;
+}
+
+function rgbTuple(c: { r: number; g: number; b: number }): [number, number, number] {
+  return [c.r, c.g, c.b];
+}
+
+export function cameraView(c: FloorplanCamera | undefined): Fp3dView {
+  const num = (v: unknown, d: number, lo: number, hi: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+  return {
+    azimuth: num(c?.azimuth, DEFAULT_CAMERA.azimuth, -360, 360),
+    elevation: num(c?.elevation, DEFAULT_CAMERA.elevation, 15, 90),
+    zoom: num(c?.zoom, DEFAULT_CAMERA.zoom, 0.5, 2.5),
+  };
+}
 const MIN_ZONE = 2;
 
 const ACTIVE_FALLBACK = 'var(--state-active-color, var(--amber-color, #ffc107))';
@@ -90,6 +125,13 @@ function isExplicitNothing(action: ModuleActionConfig | undefined): boolean {
 }
 
 export class UltraFloorplanModule extends BaseUltraModule {
+  /** Last camera each 3D Floorplan showed (for "Use current view"). */
+  private _lastView = new Map<string, Fp3dView>();
+  /** Floorplans whose 3D view failed (no WebGL context): shown in 2D. */
+  private _no3d = new Set<string>();
+  /** Stable scene objects so a state change does not rebuild an unchanged house. */
+  private _scenes = new Map<string, { key: string; scene: Fp3dScene }>();
+
   metadata: ModuleMetadata = {
     type: 'floorplan',
     title: 'Floorplan',
@@ -257,6 +299,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
         ${this._renderDisplaySection(m, hass, updateModule, lang)}
         ${this._renderZonesSection(m, hass, config, updateModule, lang)}
         ${this._renderLayoutSection(m, hass, updateModule, lang)}
+        ${this._render3dSection(m, hass, updateModule, lang)}
       </div>
     `;
   }
@@ -1540,6 +1583,201 @@ export class UltraFloorplanModule extends BaseUltraModule {
     `;
   }
 
+  private _render3dSection(
+    m: FloorplanModule,
+    hass: HomeAssistant,
+    updateModule: UpdateFn,
+    lang: string
+  ): TemplateResult {
+    const set = (updates: Partial<FloorplanModule>) => {
+      updateModule(updates as Partial<CardModule>);
+      this.triggerPreviewUpdate();
+    };
+    const is3d = m.view === '3d';
+    const pro = hasProAccess(hass);
+    const cam = cameraView(m.camera);
+    const presets = m.camera_presets || [];
+    const current = () => this._lastView.get(m.id) || cam;
+    const round = (v: Fp3dView): FloorplanCamera => ({
+      azimuth: Math.round((((v.azimuth % 360) + 540) % 360) - 180),
+      elevation: Math.round(v.elevation),
+      zoom: Math.round(v.zoom * 100) / 100,
+    });
+    const setPreset = (i: number, patch: Partial<FloorplanCameraPreset>) =>
+      set({ camera_presets: presets.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
+
+    return html`
+      <div class="settings-section">
+        <div class="section-title">${t(lang, 'view_3d_section', '3D view')}</div>
+        ${this.renderSegmentedField(
+          t(lang, 'view_mode', 'View'),
+          t(lang, 'view_mode_desc', 'Show the plan flat, or raise your room zones into a 3D house you can turn.'),
+          is3d ? '3d' : '2d',
+          [
+            { value: '2d', label: '2D' },
+            { value: '3d', label: t(lang, 'view_3d', '3D (Pro)') },
+          ],
+          next => set({ view: next === '3d' ? '3d' : '2d' }),
+          2
+        )}
+        ${is3d && !pro
+          ? html`<div class="uc-fp-pro-note">
+              <ha-icon icon="mdi:crown-outline"></ha-icon>
+              <span>${t(
+                lang,
+                'view_3d_pro',
+                '3D view is part of Ultra Card Pro. Without Pro the plan is shown in 2D.'
+              )}</span>
+            </div>`
+          : nothing}
+        ${is3d
+          ? html`
+              ${(m.zones || []).length === 0
+                ? html`<div class="uc-fp-pro-note">
+                    <ha-icon icon="mdi:information-outline"></ha-icon>
+                    <span>${t(
+                      lang,
+                      'view_3d_needs_zones',
+                      'Walls are raised around your room zones. Draw zones in the Zones section to see them.'
+                    )}</span>
+                  </div>`
+                : nothing}
+              ${this.renderSliderField(
+                t(lang, 'wall_height', 'Wall height'),
+                '',
+                m.wall_height ?? DEFAULT_WALL_HEIGHT,
+                DEFAULT_WALL_HEIGHT,
+                2,
+                40,
+                1,
+                (v: number) => set({ wall_height: v }),
+                '%'
+              )}
+              ${this.renderSliderField(
+                t(lang, 'wall_opacity', 'Wall opacity'),
+                '',
+                m.wall_opacity ?? DEFAULT_WALL_OPACITY,
+                DEFAULT_WALL_OPACITY,
+                0,
+                100,
+                5,
+                (v: number) => set({ wall_opacity: v }),
+                '%'
+              )}
+              ${this.renderSliderField(
+                t(lang, 'camera_tilt', 'Tilt'),
+                t(lang, 'camera_tilt_desc', '90 looks straight down.'),
+                cam.elevation,
+                DEFAULT_CAMERA.elevation,
+                15,
+                90,
+                1,
+                (v: number) => set({ camera: { ...cam, elevation: v } }),
+                '°'
+              )}
+              ${this.renderSliderField(
+                t(lang, 'camera_turn', 'Turn'),
+                '',
+                Math.round(cam.azimuth),
+                DEFAULT_CAMERA.azimuth,
+                -180,
+                180,
+                5,
+                (v: number) => set({ camera: { ...cam, azimuth: v } }),
+                '°'
+              )}
+              ${this.renderSliderField(
+                t(lang, 'camera_zoom', 'Zoom'),
+                '',
+                Math.round(cam.zoom * 100),
+                100,
+                50,
+                250,
+                5,
+                (v: number) => set({ camera: { ...cam, zoom: v / 100 } }),
+                '%'
+              )}
+              <div class="uc-fp-3d-actions">
+                <button
+                  class="uc-fp-3d-btn"
+                  @click=${() => set({ camera: round(current()) })}
+                  title=${t(lang, 'use_current_view_desc', 'Turn the preview with your mouse, then save that angle.')}
+                >
+                  <ha-icon icon="mdi:camera-outline"></ha-icon>${t(lang, 'use_current_view', 'Use the preview angle')}
+                </button>
+                <button
+                  class="uc-fp-3d-btn"
+                  @click=${() =>
+                    set({
+                      camera_presets: [
+                        ...presets,
+                        {
+                          id: `view-${Date.now().toString(36)}`,
+                          name: `${t(lang, 'view_name', 'View')} ${presets.length + 1}`,
+                          ...round(current()),
+                        },
+                      ],
+                    })}
+                >
+                  <ha-icon icon="mdi:plus"></ha-icon>${t(lang, 'add_view', 'Add the preview angle as a view')}
+                </button>
+              </div>
+              ${presets.length
+                ? html`<div class="uc-fp-3d-presets">
+                    <div class="field-description">
+                      ${t(lang, 'views_desc', 'Views show as buttons on the plan; tap one to fly the camera there.')}
+                    </div>
+                    ${presets.map(
+                      (p, i) => html`<div class="uc-fp-3d-preset">
+                        <input
+                          .value=${p.name || ''}
+                          aria-label=${t(lang, 'view_name', 'View')}
+                          @change=${(e: Event) => setPreset(i, { name: (e.target as HTMLInputElement).value })}
+                        />
+                        <button
+                          class="uc-fp-3d-btn"
+                          title=${t(lang, 'update_view', 'Use the preview angle')}
+                          @click=${() => setPreset(i, round(current()))}
+                        >
+                          <ha-icon icon="mdi:camera-retake-outline"></ha-icon>
+                        </button>
+                        <button
+                          class="uc-fp-3d-btn"
+                          title=${t(lang, 'delete_view', 'Delete')}
+                          @click=${() => set({ camera_presets: presets.filter((_, j) => j !== i) })}
+                        >
+                          <ha-icon icon="mdi:delete-outline"></ha-icon>
+                        </button>
+                      </div>`
+                    )}
+                  </div>`
+                : nothing}
+              ${this.renderFieldSection(
+                t(lang, 'allow_orbit', 'Let people turn and zoom'),
+                t(lang, 'allow_orbit_desc', 'Drag to turn the house, pinch or Ctrl+scroll to zoom.'),
+                hass,
+                { allow_orbit: m.allow_orbit !== false },
+                [this.booleanField('allow_orbit')],
+                (e: CustomEvent) => set({ allow_orbit: e.detail.value?.allow_orbit !== false })
+              )}
+              ${this.renderSegmentedField(
+                t(lang, 'quality_3d', 'Quality'),
+                t(lang, 'quality_3d_desc', 'Auto draws at lower resolution on phones and older tablets.'),
+                m.quality_3d || 'auto',
+                [
+                  { value: 'auto', label: t(lang, 'quality_auto', 'Auto') },
+                  { value: 'low', label: t(lang, 'quality_low', 'Battery saver') },
+                  { value: 'high', label: t(lang, 'quality_high', 'Sharp') },
+                ],
+                next => set({ quality_3d: (next || 'auto') as FloorplanModule['quality_3d'] }),
+                3
+              )}
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
   // ── Preview ────────────────────────────────────────────────────────────────
 
   renderPreview(
@@ -1600,6 +1838,17 @@ export class UltraFloorplanModule extends BaseUltraModule {
       moduleGestures.isActionable &&
       !(isExplicitNothing(m.tap_action) && isExplicitNothing(m.hold_action) && isExplicitNothing(m.double_tap_action));
 
+    if (this._wants3d(m, hass)) {
+      const stage3d = this._render3d(m, hass, config, lang, src, resolvedIds, dimmed ? dim / 100 : 0, inEditor);
+      if (stage3d) {
+        return html`
+          <div class="uc-fp-wrapper ${hoverClass}" data-uc-role="pane" style=${designStyles}>
+            ${this.wrapWithAnimation(stage3d, module, hass)}
+          </div>
+        `;
+      }
+    }
+
     const stage = html`
       <div
         class="uc-fp-stage ${dimmed ? 'dimmed' : ''}"
@@ -1634,6 +1883,162 @@ export class UltraFloorplanModule extends BaseUltraModule {
     `;
   }
 
+  // ── 3D view (Pro) ──────────────────────────────────────────────────────────
+
+  /** 3D is on, the user has Pro and the browser can draw it. */
+  private _wants3d(m: FloorplanModule, hass: HomeAssistant): boolean {
+    if (m.view !== '3d' || this._no3d.has(m.id)) return false;
+    if (typeof document === 'undefined' || !hasWebGL()) return false;
+    return hasProAccess(hass);
+  }
+
+  /** Loads the 3D chunk once; repaints cards when it is ready. */
+  private _ensure3dLoaded(): boolean {
+    if (customElements.get('uc-floorplan-3d')) return true;
+    if (!fp3dLoad) {
+      fp3dLoad = import(/* webpackChunkName: "floorplan-3d" */ './floorplan-3d/uc-floorplan-3d')
+        .then(() => this.triggerPreviewUpdate(true))
+        .catch(() => {
+          webglOk = false;
+          this.triggerPreviewUpdate(true);
+        });
+    }
+    return false;
+  }
+
+  private _render3d(
+    m: FloorplanModule,
+    hass: HomeAssistant,
+    config: UltraCardConfig | undefined,
+    lang: string,
+    src: string,
+    resolvedIds: { markers: FloorplanMarker[]; zones: FloorplanZone[] },
+    dim: number,
+    inEditor: boolean
+  ): TemplateResult | null {
+    if (!this._ensure3dLoaded()) return null;
+
+    const zones: Fp3dZone[] = [];
+    const gestures = new Map<string, Fp3dGestures>();
+    for (const zone of resolvedIds.zones) {
+      let points: Array<{ x: number; y: number }>;
+      if (zone.shape === 'polygon') {
+        points = parsePolygonPoints(zone.points);
+        if (points.length < 3) continue;
+      } else {
+        const r = this._zoneRect(zone);
+        if (r.width <= 0 || r.height <= 0) continue;
+        points = [
+          { x: r.x, y: r.y },
+          { x: r.x + r.width, y: r.y },
+          { x: r.x + r.width, y: r.y + r.height },
+          { x: r.x, y: r.y + r.height },
+        ];
+      }
+      const fill = this._zoneFill(zone, m, hass);
+      const on = fill.isLight && fill.active;
+      zones.push({
+        id: zone.id,
+        points,
+        color: fill.color,
+        opacity: fill.opacity,
+        wallColor: m.wall_color || undefined,
+        lightRgb: on ? rgbTuple(lightRgb(fill.stateObj)) : undefined,
+        lightLevel: on ? lightBrightness(fill.stateObj) : undefined,
+      });
+      const actionable =
+        !!zone.entity &&
+        !(isExplicitNothing(zone.tap_action) && isExplicitNothing(zone.hold_action) && isExplicitNothing(zone.double_tap_action));
+      if (actionable) {
+        gestures.set(
+          zone.id,
+          this.createGestureHandlers(
+            `${m.id}-${zone.id}`,
+            {
+              tap_action: zone.tap_action || { action: 'nothing' },
+              hold_action: zone.hold_action || { action: 'nothing' },
+              double_tap_action: zone.double_tap_action || { action: 'nothing' },
+              entity: zone.entity,
+              module: m,
+            },
+            hass,
+            config
+          )
+        );
+      }
+    }
+
+    const lights: Fp3dLight[] = [];
+    for (const marker of resolvedIds.markers) {
+      if (entityDomain(marker.entity) !== 'light') continue;
+      if (!(marker.glow ?? m.glow_lights !== false)) continue;
+      const stateObj = hass?.states?.[marker.entity];
+      const level = glowAlpha(lightBrightness(stateObj), m.glow_intensity ?? DEFAULT_GLOW_INTENSITY);
+      if (level <= 0) continue;
+      lights.push({ x: clampPercent(marker.x), y: clampPercent(marker.y), rgb: rgbTuple(lightRgb(stateObj)), level });
+    }
+
+    const scene: Fp3dScene = {
+      image: src,
+      zones,
+      lights,
+      wallHeight: Math.min(40, Math.max(2, m.wall_height ?? DEFAULT_WALL_HEIGHT)),
+      wallOpacity: Math.min(100, Math.max(0, m.wall_opacity ?? DEFAULT_WALL_OPACITY)) / 100,
+      view: cameraView(m.camera),
+      interactive: m.allow_orbit !== false,
+      quality: m.quality_3d || 'auto',
+      dim,
+      dark: this._isDarkMode(hass),
+    };
+    // Keep the same object while nothing visible changed, so the house is not rebuilt.
+    const key = JSON.stringify(scene);
+    const cached = this._scenes.get(m.id);
+    const stable = cached && cached.key === key ? cached.scene : scene;
+    if (stable !== cached?.scene) this._scenes.set(m.id, { key, scene: stable });
+    for (const z of stable.zones) z.gestures = gestures.get(z.id);
+
+    const ratio = aspectRatioCss(m.aspect_ratio) || '4 / 3';
+    const presets = (m.camera_presets || []).filter(p => p && p.name);
+    const fly = (e: Event, p: FloorplanCameraPreset | null) => {
+      e.stopPropagation();
+      const el = (e.currentTarget as HTMLElement)
+        .closest('.uc-fp-stage')
+        ?.querySelector('uc-floorplan-3d') as (HTMLElement & { flyTo?: (v: Fp3dView) => void }) | null;
+      el?.flyTo?.(p ? cameraView(p) : cameraView(m.camera));
+    };
+
+    return html`
+      <div class="uc-fp-stage is-3d" style="aspect-ratio:${ratio};">
+        <uc-floorplan-3d
+          .scene=${stable}
+          @fp3d-view-changed=${(e: CustomEvent<Fp3dView>) => this._lastView.set(m.id, e.detail)}
+          @fp3d-unsupported=${() => {
+            this._no3d.add(m.id);
+            this.triggerPreviewUpdate(true);
+          }}
+        >
+          ${resolvedIds.markers.map(marker => this._renderMarker(marker, m, hass, config, lang, true))}
+        </uc-floorplan-3d>
+        ${presets.length
+          ? html`<div class="uc-fp-views" role="toolbar" aria-label=${t(lang, 'camera_presets', 'Views')}>
+              <button class="uc-fp-view-chip" @click=${(e: Event) => fly(e, null)} title=${t(lang, 'view_home', 'Start view')}>
+                <ha-icon icon="mdi:home-outline"></ha-icon>
+              </button>
+              ${presets.map(
+                p => html`<button class="uc-fp-view-chip" @click=${(e: Event) => fly(e, p)}>${p.name}</button>`
+              )}
+            </div>`
+          : nothing}
+        ${inEditor && resolvedIds.markers.length === 0 && zones.length === 0
+          ? html`<div class="uc-fp-hint-chip">
+              <ha-icon icon="mdi:cube-outline"></ha-icon>
+              ${t(lang, 'preview_hint_3d', 'Draw room zones to raise walls')}
+            </div>`
+          : nothing}
+      </div>
+    `;
+  }
+
   private _renderGlow(marker: FloorplanMarker, m: FloorplanModule, hass: HomeAssistant) {
     const entityId = marker.entity;
     if (entityDomain(entityId) !== 'light') return nothing;
@@ -1654,12 +2059,8 @@ export class UltraFloorplanModule extends BaseUltraModule {
     ></div>`;
   }
 
-  private _renderZone(
-    zone: FloorplanZone,
-    m: FloorplanModule,
-    hass: HomeAssistant,
-    config: UltraCardConfig | undefined
-  ) {
+  /** Fill colour and opacity of a zone for its entity's current state. */
+  private _zoneFill(zone: FloorplanZone, m: FloorplanModule, hass: HomeAssistant) {
     const entityId = zone.entity;
     const stateObj = entityId ? hass?.states?.[entityId] : undefined;
     const active = isEntityActive(stateObj, zone.active_state);
@@ -1673,6 +2074,17 @@ export class UltraFloorplanModule extends BaseUltraModule {
     // Brighter lights fill their room more strongly.
     const scale = isLight && active ? 0.4 + 0.6 * lightBrightness(stateObj) : 1;
     const opacity = Math.round(Math.min(100, Math.max(0, opacityPct)) * scale) / 100;
+    return { active, isLight, stateObj, color, opacity };
+  }
+
+  private _renderZone(
+    zone: FloorplanZone,
+    m: FloorplanModule,
+    hass: HomeAssistant,
+    config: UltraCardConfig | undefined
+  ) {
+    const entityId = zone.entity;
+    const { active, color, opacity } = this._zoneFill(zone, m, hass);
     const outline = zone.show_outline === true;
     const style = `fill:${color};fill-opacity:${opacity};${
       outline ? `stroke:${color};stroke-opacity:0.8;stroke-width:2px;` : 'stroke:none;'
@@ -1719,7 +2131,8 @@ export class UltraFloorplanModule extends BaseUltraModule {
     m: FloorplanModule,
     hass: HomeAssistant,
     config: UltraCardConfig | undefined,
-    lang: string
+    lang: string,
+    in3d = false
   ): TemplateResult {
     const entityId = marker.entity || '';
     const stateObj = entityId ? hass?.states?.[entityId] : undefined;
@@ -1770,7 +2183,11 @@ export class UltraFloorplanModule extends BaseUltraModule {
         class="uc-fp-marker ${styleClass} label-${labelPos} ${active ? 'on' : ''} ${unavailable
           ? 'unavailable'
           : ''}"
-        style="left:${clampPercent(marker.x)}%;top:${clampPercent(marker.y)}%;--uc-fp-size:${size}px;--uc-fp-color:${color};"
+        style=${in3d
+          ? `--uc-fp-size:${size}px;--uc-fp-color:${color};`
+          : `left:${clampPercent(marker.x)}%;top:${clampPercent(marker.y)}%;--uc-fp-size:${size}px;--uc-fp-color:${color};`}
+        data-fp-x=${in3d ? clampPercent(marker.x) : nothing}
+        data-fp-y=${in3d ? clampPercent(marker.y) : nothing}
         title=${tooltip}
         role=${actionable ? 'button' : nothing}
         tabindex=${actionable ? '0' : nothing}
@@ -1932,6 +2349,84 @@ export class UltraFloorplanModule extends BaseUltraModule {
         white-space: nowrap;
       }
       .uc-fp-hint-chip ha-icon { --mdc-icon-size: 16px; color: var(--primary-color); }
+
+      /* 3D view */
+      /* The house floats on the card itself: no inner panel. */
+      .uc-fp-stage.is-3d { background: transparent; }
+      .uc-fp-stage.is-3d uc-floorplan-3d { position: absolute; inset: 0; display: block; }
+      .uc-fp-views {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        z-index: 2;
+      }
+      .uc-fp-view-chip {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 32px;
+        min-width: 32px;
+        padding: 0 12px;
+        border: none;
+        border-radius: 999px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--primary-text-color);
+        background: color-mix(in srgb, var(--uc-pane-bg, var(--card-background-color, #fff)) 88%, transparent);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      .uc-fp-view-chip:has(ha-icon) { padding: 0; }
+      .uc-fp-view-chip ha-icon { --mdc-icon-size: 18px; }
+      .uc-fp-view-chip:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+      .uc-fp-3d-presets { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+      .uc-fp-3d-preset { display: flex; gap: 8px; align-items: center; }
+      .uc-fp-3d-preset input {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--divider-color);
+        background: var(--uc-pane-bg, var(--card-background-color));
+        color: var(--primary-text-color);
+        font: inherit;
+      }
+      .uc-fp-3d-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+      .uc-fp-3d-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--divider-color);
+        background: transparent;
+        color: var(--primary-text-color);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .uc-fp-3d-btn ha-icon { --mdc-icon-size: 18px; }
+      .uc-fp-pro-note {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .uc-fp-pro-note ha-icon { --mdc-icon-size: 18px; color: var(--primary-color); flex: 0 0 auto; }
 
       .uc-fp-empty {
         display: flex;

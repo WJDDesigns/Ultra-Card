@@ -226,6 +226,11 @@ function sanitizeTokens(raw: unknown): UcThemeTokens | null {
     }
     if (Object.keys(recipes).length) tokens.recipes = recipes;
   }
+  if (r.light === true) tokens.light = {};
+  else if (r.light && typeof r.light === 'object') {
+    const angle = num((r.light as Record<string, unknown>).angle, 0, 360);
+    tokens.light = angle !== undefined ? { angle } : {};
+  }
   return tokens;
 }
 
