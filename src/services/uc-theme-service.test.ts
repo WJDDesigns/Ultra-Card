@@ -339,7 +339,7 @@ describe('built-ins', () => {
     // Chromium-only refraction: an inline SVG displacement filter as backdrop-filter,
     // gated so other engines keep the plain blur.
     expect(LIQUID_GLASS_THEME.css).toMatch(
-      /@supports \(-webkit-app-region: no-drag\)[\s\S]*backdrop-filter: var\(--uc-lg-card-filter, saturate\(150%\) url\("data:image\/svg\+xml,[^"]*#card"\)\)/
+      /@supports \(-webkit-app-region: no-drag\)[\s\S]*backdrop-filter: var\(--uc-lg-card-filter, blur\(var\(--uc-lg-blur-extra, 0px\)\) saturate\(150%\) var\(--uc-lg-refract-card, url\("data:image\/svg\+xml,[^"]*#card"\)\)\)/
     );
     const decoded = decodeURIComponent(
       /url\("data:image\/svg\+xml,([^"#]*)#card"\)/.exec(LIQUID_GLASS_THEME.css!)![1]
@@ -675,7 +675,7 @@ describe('Connect sync of the global default', () => {
     await Promise.resolve();
     expect(ucThemeService.getGlobalDefaultId()).toBe('glass');
     expect(calls).toEqual([
-      { method: 'POST', path: 'ultra_card_pro_cloud/theme_settings', body: { global_theme: 'glass' } },
+      { method: 'POST', path: 'ultra_card_pro_cloud/theme_settings', body: { global_theme: 'glass', global_light: {} } },
     ]);
     // Later hass updates neither re-read nor re-post.
     ucThemeService.setHass(makeHass('', calls));
@@ -700,7 +700,7 @@ describe('Connect sync of the global default', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(ucThemeService.getGlobalDefaultId()).toBe('bold');
-    expect(calls.filter(c => c.method === 'POST').map(c => c.body)).toEqual([{ global_theme: 'bold' }]);
+    expect(calls.filter(c => c.method === 'POST').map(c => c.body)).toEqual([{ global_theme: 'bold', global_light: {} }]);
   });
 });
 
@@ -787,5 +787,21 @@ describe('single-module cards under a theme', () => {
     }
     // Shells styled by the Design tab keep their own surface.
     expect(UC_THEME_BASE_CSS).toContain(':not([style*="--uc-design-surface"])');
+  });
+});
+
+describe('global light and glass settings', () => {
+  it('keeps only changed values, sanitizes them, and resets to the defaults', async () => {
+    const { ucThemeService, sanitizeLightConfig } = await import('./uc-theme-service');
+    ucThemeService.resetGlobalLight();
+    expect(ucThemeService.getGlobalLight()).toEqual({});
+    ucThemeService.setGlobalLight({ opacity: 60, blur: 99, refraction: 'strong' });
+    expect(ucThemeService.getGlobalLight()).toEqual({ opacity: 60, blur: 40, refraction: 'strong' });
+    ucThemeService.setGlobalLight({ opacity: undefined });
+    expect(ucThemeService.getGlobalLight()).toEqual({ blur: 40, refraction: 'strong' });
+    expect(JSON.parse(localStorage.getItem('ultra-card-theme-light')!)).toEqual({ blur: 40, refraction: 'strong' });
+    ucThemeService.resetGlobalLight();
+    expect(ucThemeService.getGlobalLight()).toEqual({});
+    expect(sanitizeLightConfig({ refraction: 'wobbly', rim: -5, source: 'moon' })).toEqual({ rim: 0 });
   });
 });

@@ -1,3 +1,4 @@
+import '../../components/uc-light-settings';
 import { LitElement, html, css, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { panelStyles } from '../panel-styles';
@@ -635,6 +636,22 @@ export class HubThemesTab extends LitElement {
             >
           </span>
         </label>
+      </div>
+
+      <div class="hub-section">
+        <div class="section-header">
+          <div class="header-icon"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></div>
+          <div class="header-content">
+            <h3>${this._t('light_title', 'Light & glass')}</h3>
+            <p>
+              ${this._t(
+                'light_desc',
+                'For themes with a rim light, such as Liquid Glass. Every card shares these: where the light comes from, glass opacity, blur, edge refraction and an optional tint.'
+              )}
+            </p>
+          </div>
+        </div>
+        <uc-light-settings .hass=${this.hass}></uc-light-settings>
       </div>
 
       <div class="themes-toolbar">
