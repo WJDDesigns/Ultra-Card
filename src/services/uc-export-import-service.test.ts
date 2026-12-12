@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import pako from 'pako';
+import * as pako from 'pako';
 import { ucExportImportService } from './uc-export-import-service';
 import type { UltraCardConfig } from '../types';
 
