@@ -6,5 +6,7 @@
   "wording | auto_entity_list | span": "This style shows the entity id on purpose, under the name.",
   "wording | activity_feed | span.af-feed-card-name": "Demo sensors without a friendly name.",
   "wording | activity_feed | span.af-tl-name": "Demo sensors without a friendly name.",
-  "text-shortened | activity_feed | span.af-feed-card-name": "Demo sensors without a friendly name, so a long id."
+  "text-shortened | activity_feed | span.af-feed-card-name": "Demo sensors without a friendly name, so a long id.",
+  "tiny-text | rain_radar | div.leaflet-control-attribution.leaflet-control": "Map credits, drawn small by the map library.",
+  "tiny-text | rain_radar | a": "Map credits, drawn small by the map library."
 }
