@@ -1,5 +1,5 @@
 import type { HomeAssistant } from '../ha/types';
-import { getResolvedMediaUrlSync, isMediaSourceUri } from './media-resolver';
+import { getResolvedMediaUrlSync, isMediaSourceUri, normalizeMediaSourceUri } from './media-resolver';
 import { UC_DEBUG } from './uc-debug';
 import { fetchFromHomeAssistant } from './ha-fetch';
 
@@ -125,7 +125,9 @@ export async function uploadImage(hass: HomeAssistant, file: File): Promise<stri
 
     if (response.ok) {
       const result = await response.json();
-      const imagePath = result.media_content_id || `media-source://media_source/local/${file.name}`;
+      const imagePath = normalizeMediaSourceUri(
+        result.media_content_id || `media-source://media_source/local/${file.name}`
+      );
       UC_DEBUG && console.log(`[UPLOAD] Successfully uploaded to local media source: ${imagePath}`);
       return imagePath;
     } else {
