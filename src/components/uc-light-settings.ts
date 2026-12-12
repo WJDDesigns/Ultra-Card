@@ -364,8 +364,8 @@ export class UcLightSettings extends LitElement {
         ? 'rgba(30, 32, 44, 0.94)'
         : 'rgba(244, 246, 252, 0.94)'
       : dark
-        ? `rgba(18, 20, 28, ${(0.9 * opacity).toFixed(3)})`
-        : `rgba(255, 255, 255, ${(0.62 * opacity).toFixed(3)})`;
+        ? `rgba(18, 20, 28, ${Math.max(0.25, 0.9 * opacity).toFixed(3)})`
+        : `rgba(255, 255, 255, ${Math.max(0.22, 0.62 * opacity).toFixed(3)})`;
     const w = dark ? ['34, 44, 72', '42, 36, 66', '54, 34, 58'] : ['212, 230, 250', '232, 221, 245', '243, 213, 232'];
     const wash = `linear-gradient(165deg, rgba(${w[0]}, ${opacity}) 0%, rgba(${w[1]}, ${opacity}) 48%, rgba(${w[2]}, ${opacity}) 100%)`;
     const spec = `radial-gradient(120% 70% at 8% 0%, rgba(255, 255, 255, ${((dark ? 0.22 : 0.55) * rim).toFixed(3)}) 0%, rgba(255, 255, 255, 0) 48%)`;
@@ -459,7 +459,7 @@ export class UcLightSettings extends LitElement {
           <section class="group">
             <div class="group-head"><ha-icon icon="mdi:water-opacity"></ha-icon>${t('group_glass', 'Glass')}</div>
             <div class="two">
-              ${this._slider('opacity', t('opacity', 'Opacity'), l.opacity ?? LG_DEFAULTS.opacity, 10, 100, 5, '%', LG_DEFAULTS.opacity, t('opacity_desc', 'Lower shows more of the wallpaper.'))}
+              ${this._slider('opacity', t('opacity', 'Opacity'), l.opacity ?? LG_DEFAULTS.opacity, 10, 100, 5, '%', LG_DEFAULTS.opacity, t('opacity_desc', 'Lower shows more of the wallpaper. Text keeps a readable minimum of tint.'))}
               ${this._slider('blur', t('blur', 'Blur'), l.blur ?? LG_DEFAULTS.blur, 0, 40, 1, 'px', LG_DEFAULTS.blur, t('blur_desc', 'How frosted the glass is.'))}
             </div>
             <div>

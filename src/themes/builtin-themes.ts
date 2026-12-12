@@ -473,6 +473,9 @@ interface LgModeColors {
   ink: string;
   tintRgb: string;
   tintAlpha: number;
+  /** Readable minimum tint, whatever the global opacity. */
+  tintFloor: number;
+  halo: string;
   specular: number;
   glow: number;
   wash: [string, string, string];
@@ -496,7 +499,9 @@ const lgCss = (c: LgModeColors): string =>
   --rgb-card-background-color: ${c.cardRgb};
   --rgb-primary-text-color: ${c.inkRgb};
   color: ${c.ink};
-  background-color: var(--uc-lg-tint, var(--uc-lg-matte-tint, rgba(${c.tintRgb}, calc(${c.tintAlpha} * var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100}))))) !important;
+  background-color: var(--uc-lg-tint, var(--uc-lg-matte-tint, rgba(${c.tintRgb}, max(${c.tintFloor}, calc(${c.tintAlpha} * var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})))))) !important;
+  /* A light halo (or shade) behind type so it reads over busy wallpapers too. */
+  text-shadow: ${c.halo};
   /* Soft sky wash keeps dark ink readable when the page wallpaper is owned by
      another card (theme galleries). Specular highlights sit on top. */
   background-image:
@@ -564,6 +569,9 @@ const LG_LIGHT: LgModeColors = {
   ink: LG_INK,
   tintRgb: '255, 255, 255',
   tintAlpha: 0.62,
+  // = the default opacity's tint: lower settings stop thinning the glass here.
+  tintFloor: 0.22,
+  halo: '0 0 6px rgba(255, 255, 255, 0.45)',
   specular: 0.55,
   glow: 0.28,
   wash: ['212, 230, 250', '232, 221, 245', '243, 213, 232'],
@@ -593,6 +601,8 @@ const LG_DARK: LgModeColors = {
   ink: LG_DARK_INK,
   tintRgb: '18, 20, 28',
   tintAlpha: 0.9,
+  tintFloor: 0.25,
+  halo: '0 1px 6px rgba(0, 0, 0, 0.45)',
   specular: 0.22,
   glow: 0.08,
   wash: ['34, 44, 72', '42, 36, 66', '54, 34, 58'],
@@ -625,7 +635,7 @@ const LG_WALLPAPER_DARK = [
 export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   id: 'liquid_glass',
   name: 'Liquid Glass',
-  version: 9,
+  version: 10,
   author: 'Ultra Card',
   description:
     'Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, a rim light that can follow the real sun, capsule controls.',

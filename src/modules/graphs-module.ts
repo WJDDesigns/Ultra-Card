@@ -2450,7 +2450,7 @@ export class UltraGraphsModule extends BaseUltraModule {
               overflow: hidden;
               padding: 4px 8px;
               border-radius: var(--uc-r-6, 6px);
-              background: rgba(0, 0, 0, 0.3);
+              background: rgba(var(--rgb-card-background-color, 0, 0, 0), 0.45);
               backdrop-filter: blur(4px);
               -webkit-backdrop-filter: blur(4px);
             "
@@ -3498,7 +3498,7 @@ export class UltraGraphsModule extends BaseUltraModule {
         white-space: nowrap;
         padding: 4px 8px;
         border-radius: var(--uc-r-6, 6px);
-        background: rgba(0, 0, 0, 0.3);
+        background: rgba(var(--rgb-card-background-color, 0, 0, 0), 0.45);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
       "
