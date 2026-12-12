@@ -96,11 +96,26 @@ function notifyResolved(): void {
  * If the WebSocket call fails, falls back to a legacy `/local/...` rewrite
  * so users with files in `/config/www/` continue to work.
  */
+/**
+ * Collapse `/./` and doubled slashes in a media-source id. HA's upload answers
+ * `media-source://media_source/local/./file.svg` when the target folder is
+ * `local/.`, and the signed URL for that form returns 401.
+ */
+export function normalizeMediaSourceUri(uri: string): string {
+  const m = /^(media-source:\/\/)(.*)$/.exec(uri);
+  if (!m) return uri;
+  let rest = m[2];
+  while (rest.includes('/./')) rest = rest.replace('/./', '/');
+  rest = rest.replace(/\/\.$/, '').replace(/\/{2,}/g, '/');
+  return m[1] + rest;
+}
+
 export async function resolveMediaSource(
   hass: HomeAssistant | undefined,
-  uri: string
+  rawUri: string
 ): Promise<string> {
-  if (!isMediaSourceUri(uri)) return uri;
+  if (!isMediaSourceUri(rawUri)) return rawUri;
+  const uri = normalizeMediaSourceUri(rawUri);
 
   const cached = resolvedCache.get(uri);
   if (cached) return cached;
@@ -159,9 +174,10 @@ export async function resolveMediaSource(
  */
 export function getResolvedMediaUrlSync(
   hass: HomeAssistant | undefined,
-  uri: string
+  rawUri: string
 ): string {
-  if (!isMediaSourceUri(uri)) return uri;
+  if (!isMediaSourceUri(rawUri)) return rawUri;
+  const uri = normalizeMediaSourceUri(rawUri);
 
   const cached = resolvedCache.get(uri);
   if (cached) return cached;

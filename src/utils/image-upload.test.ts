@@ -116,3 +116,27 @@ describe('uploadImage', () => {
     await expect(uploadImage({ fetchWithAuth } as any, file)).rejects.toThrow(/JPEG, PNG or GIF/);
   });
 });
+
+describe('media-source ids from the upload', () => {
+  it('drops the "/./" HA adds for the root folder, on upload and when resolving saved configs', async () => {
+    const { uploadImage } = await import('./image-upload');
+    const fetchWithAuth = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ media_content_id: 'media-source://media_source/local/./plan.svg' }),
+    });
+    const file = new File(['<svg/>'], 'plan.svg', { type: 'image/svg+xml' });
+    expect(await uploadImage({ fetchWithAuth } as any, file)).toBe('media-source://media_source/local/plan.svg');
+
+    const callWS = vi.fn().mockResolvedValue({ url: '/media/local/plan.svg?authSig=x' });
+    const hass = makeHass(callWS);
+    await resolveMediaSource(hass, 'media-source://media_source/local/./plan.svg');
+    expect(callWS).toHaveBeenCalledWith({
+      type: 'media_source/resolve_media',
+      media_content_id: 'media-source://media_source/local/plan.svg',
+    });
+    expect(getImageUrl(hass, 'media-source://media_source/local/./plan.svg')).toBe(
+      'https://hass.example.com/media/local/plan.svg?authSig=x'
+    );
+  });
+});
