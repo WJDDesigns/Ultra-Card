@@ -1093,7 +1093,7 @@ export const METALLIC_THEME: UcThemeDefinition = {
 }
 /* Tracks are sunk into the plate: a near-black well with a white lip below it.
    The bar's white value text reads on the well and on the lit fill alike. */
-[data-uc-surface="metallic"][data-uc-role="track"] {
+[data-uc-surface="metallic"][data-uc-role="track"]:not([data-uc-palette]) {
   background: linear-gradient(180deg, #202428, ${METAL_TRACK} 40%, #383d42) !important;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
