@@ -87,14 +87,20 @@ const LEVELS: Record<Exclude<LgRefraction, 'off'>, { card: number; pane: number 
 
 const cache = new Map<string, { card: string; pane: string }>();
 
-/** backdrop-filter url()s for a refraction level, or null for 'off'. */
-export function lgRefractionUrls(level: LgRefraction): { card: string; pane: string } | null {
+/**
+ * backdrop-filter url()s for a refraction level, or null for 'off'. `blur` is
+ * the glass blur in CSS px; the filter frosts the interior at half of it (the
+ * filter's stdDeviation), so the default 10px matches the theme's own look.
+ */
+export function lgRefractionUrls(level: LgRefraction, blur: number = LG_DEFAULTS.blur): { card: string; pane: string } | null {
   if (level === 'off') return null;
-  const hit = cache.get(level);
+  const frost = Math.max(0, Math.round(Math.min(40, blur) * 5) / 10);
+  const key = `${level}:${frost}`;
+  const hit = cache.get(key);
   if (hit) return hit;
   const l = LEVELS[level];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg">${lgRefractionFilter('card', 26, 5, l.card)}${lgRefractionFilter('pane', 12, 3, l.pane)}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg">${lgRefractionFilter('card', 26, frost, l.card)}${lgRefractionFilter('pane', 12, Math.round(frost * 6) / 10, l.pane)}</svg>`;
   const out = { card: svgFilterUrl(svg, 'card'), pane: svgFilterUrl(svg, 'pane') };
-  cache.set(level, out);
+  cache.set(key, out);
   return out;
 }
