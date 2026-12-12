@@ -400,8 +400,8 @@ const DEMO_TWEAKS: Record<string, (cfg: any) => void> = {
     c.humidity_entity = 'sensor.living_room_humidity';
     c.style_preset = 'photo_overlay';
     c.room_background_type = 'url';
-    (c as any).room_background_url = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=75';
-    c.room_background_image = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=75';
+    (c as any).room_background_url = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&q=75';
+    c.room_background_image = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&q=75';
     c.room_background_overlay = 65;
   },
   auto_entity_list: c => {
