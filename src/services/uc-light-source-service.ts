@@ -30,6 +30,7 @@
  * registered card uses a light-aware theme.
  */
 
+import { LG_DEFAULTS, lgRefractionUrls, type LgRefraction } from '../themes/uc-liquid-glass-filter';
 import type { HomeAssistant } from '../ha/types';
 
 export type UcLightSource = 'fixed' | 'sun' | 'pointer' | 'tilt';
@@ -42,6 +43,13 @@ export interface UcLightSettings {
   sunEntity?: string | undefined;
   weatherEntity?: string | undefined;
   quality: UcGlassQuality;
+  /** Glass opacity 10–100 (100 = the theme's frosted look). */
+  opacity?: number | undefined;
+  /** Backdrop blur, px. */
+  blur?: number | undefined;
+  refraction?: LgRefraction | undefined;
+  /** Rim light brightness, 0–200 %. */
+  rim?: number | undefined;
 }
 
 export interface UcLightState {
@@ -62,6 +70,11 @@ const VARS = [
   '--uc-lg-card-filter',
   '--uc-lg-pane-filter',
   '--uc-lg-matte-tint',
+  '--uc-lg-opacity',
+  '--uc-lg-blur',
+  '--uc-lg-blur-extra',
+  '--uc-lg-refract-card',
+  '--uc-lg-refract-pane',
 ] as const;
 
 const WHITE: [number, number, number] = [255, 255, 255];
@@ -327,16 +340,31 @@ class UcLightSourceService {
       '--uc-light-x': `${l.x}%`,
       '--uc-light-y': `${l.y}%`,
       '--uc-light-rgb': l.rgb.join(', '),
-      '--uc-light-intensity': String(Math.round(l.intensity * 100) / 100),
+      '--uc-light-intensity': String(Math.round(l.intensity * ((this._active.rim ?? LG_DEFAULTS.rim) / 100) * 100) / 100),
     };
+    const a = this._active;
+    if (typeof a.opacity === 'number') vars['--uc-lg-opacity'] = String(Math.min(1, Math.max(0.1, a.opacity / 100)));
+    if (typeof a.blur === 'number') {
+      const b = Math.min(40, Math.max(0, a.blur));
+      vars['--uc-lg-blur'] = `${b}px`;
+      // The refraction filter already frosts at the default; add the rest on top.
+      vars['--uc-lg-blur-extra'] = `${Math.max(0, b - LG_DEFAULTS.blur)}px`;
+    }
+    const level = a.refraction ?? 'normal';
     if (q.matte) {
       vars['--uc-lg-backdrop'] = 'none';
       vars['--uc-lg-card-filter'] = 'none';
       vars['--uc-lg-pane-filter'] = 'none';
       vars['--uc-lg-matte-tint'] = 'rgba(244, 246, 252, 0.94)';
-    } else if (!q.refract) {
-      vars['--uc-lg-card-filter'] = 'blur(var(--uc-blur, 10px)) saturate(150%)';
+    } else if (!q.refract || level === 'off') {
+      vars['--uc-lg-card-filter'] = `blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)`;
       vars['--uc-lg-pane-filter'] = 'blur(6px) saturate(130%)';
+    } else if (level !== 'normal') {
+      const urls = lgRefractionUrls(level);
+      if (urls) {
+        vars['--uc-lg-refract-card'] = urls.card;
+        vars['--uc-lg-refract-pane'] = urls.pane;
+      }
     }
     const key = JSON.stringify(vars);
     if (key === this._written) return;
