@@ -1,0 +1,59 @@
+/**
+ * Theme harness bundle: the real <ultra-card> element against the simulated
+ * Home Assistant from the website demo, so every built-in theme can be
+ * rendered around every module headlessly (scripts/theme-harness).
+ *
+ * Build: npm run build:theme-harness → .harness-output/theme-bundle/
+ */
+import './theme-harness-shims';
+import './ha-shims';
+import '../index';
+import { demoHass, DEMO_TWEAKS } from './ucm-demo-entry';
+import { getModuleRegistry } from '../modules';
+import { BUILTIN_THEMES } from '../themes/builtin-themes';
+
+const hass = demoHass as any;
+// Pretend to be a Pro user so Pro modules render their real content.
+hass.states['sensor.ultra_card_pro_cloud_authentication_status'] = {
+  entity_id: 'sensor.ultra_card_pro_cloud_authentication_status',
+  state: 'connected',
+  attributes: {
+    authenticated: true,
+    user_id: 1,
+    username: 'harness',
+    email: '',
+    display_name: 'Harness',
+    subscription_tier: 'pro',
+    subscription_status: 'active',
+  },
+};
+
+const registry = getModuleRegistry();
+const ready: Promise<void> = Promise.all(
+  registry.getAllModuleMetadata().map(m => registry.ensureModuleLoaded(m.type).catch(() => {}))
+).then(() => undefined);
+
+(window as any).UCHarness = {
+  hass,
+  ready,
+  themes: BUILTIN_THEMES.map(t => t.id),
+  moduleTypes(): string[] {
+    return registry.getAllModuleMetadata().map(m => m.type);
+  },
+  defaultModule(type: string): unknown {
+    const mod = registry.getModule(type) as any;
+    const cfg = mod?.createDefault?.(`h-${type}`, hass) ?? null;
+    // Bind to live demo entities like the website demo, so configured
+    // modules are checked, not just their "pick an entity" placeholders.
+    if (cfg) DEMO_TWEAKS[type]?.(cfg);
+    return cfg;
+  },
+  async mount(container: HTMLElement, config: Record<string, unknown>): Promise<HTMLElement> {
+    await ready;
+    const el = document.createElement('ultra-card') as any;
+    el.setConfig({ type: 'custom:ultra-card', ...config });
+    el.hass = hass;
+    container.appendChild(el);
+    return el;
+  },
+};

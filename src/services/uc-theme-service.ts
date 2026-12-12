@@ -91,7 +91,56 @@ const MODULE_RADIUS_VARS = UC_MODULE_RADII.map(
  * `card.*`. These are stylesheet rules, so any explicit chrome the card
  * config or `theme.card` puts inline still wins.
  */
+/**
+ * Module shells: the outer panel a module paints so it reads as a tile among
+ * other modules. When the module is the whole card (`.uc-solo`: one row, one
+ * column, one module) that panel is a second box inside the themed card, so
+ * under a theme it is dropped and the card's own padding and radius frame the
+ * content. A Design-tab background (`--uc-design-surface`) is the user's and
+ * stays. A pane straight under the module wrapper is a shell by definition;
+ * deeper ones only when listed (module root classes), so inner panes (a
+ * summary tile inside a module) keep their look. Printer presets that bring their own dark surface (dark, carbon,
+ * glass) keep it: their text is white. `scripts/theme-harness` fails when a
+ * module paints a shell that is not covered here.
+ */
+export const UC_MODULE_SHELL_SELECTORS = [
+  '.sports-module-container > [data-uc-role="pane"]',
+  '.uc-kit-pane',
+  '.light-module-container',
+  '.vacuum-module-container',
+  '.media-player-container',
+  '.uc-timer-wrapper',
+  '.uc-fan-wrapper',
+  '.uc-lock-wrapper',
+  '.uc-ar',
+  '.uc-alarm-wrapper',
+  '.uc-solar-wrapper',
+  '.uc-time-machine',
+  '.uc-vm-wrapper',
+  '.uc-pc-wrapper',
+  '.uc-rain-radar',
+  '.weather-forecast',
+  '.uc-printer-root.style-light',
+  '.uc-printer-root.style-theme',
+];
+
+const SOLO_SHELL = UC_MODULE_SHELL_SELECTORS.map(s => `${s}:not([style*="--uc-design-surface"])`).join(', ');
+
 export const UC_THEME_BASE_CSS = `
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > [data-uc-role="pane"]:not([style*="--uc-design-surface"]):not(.style-dark, .style-carbon, .style-glass),
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap :is(${SOLO_SHELL}) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+/* Media Player's blurred album-art backdrop is clipped to the module's own
+   rounded box: in a solo card that is the box in the box, so the card is the backdrop. */
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap .media-player-container > .mp-blurred-bg {
+  display: none;
+}
 [style*="--uc-design-surface"]:not([style*="border-radius"]) {
   border-radius: var(--uc-radius-inner, var(--uc-radius-sm));
 }

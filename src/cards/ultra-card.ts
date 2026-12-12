@@ -1754,7 +1754,7 @@ export class UltraCard extends LitElement {
     return html`
       ${cardVisibilityStyle}
       <ha-card
-        class="card-container"
+        class="card-container ${this._isSoloModuleCard() ? 'uc-solo' : ''}"
         style="${cardStyle}"
         role="region"
         aria-label="Ultra Card"
@@ -4254,6 +4254,19 @@ export class UltraCard extends LitElement {
       this._ucThemeStyleElement = el;
     }
     this._ucThemeStyleElement.textContent = themeCss;
+  }
+
+  /**
+   * One row, one column, one module: the module is the whole card. Themes use
+   * this (`.uc-solo`) to drop the module's own panel so a themed card does not
+   * show a box inside a box.
+   */
+  private _isSoloModuleCard(): boolean {
+    const rows = this.config?.layout?.rows;
+    if (!rows || rows.length !== 1) return false;
+    const cols = rows[0].columns;
+    if (!cols || cols.length !== 1) return false;
+    return (cols[0].modules?.length ?? 0) === 1;
   }
 
   /**

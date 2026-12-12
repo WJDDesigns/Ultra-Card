@@ -1798,3 +1798,6 @@ if (!customElements.get('uc-module-demo')) {
 };
 
 window.dispatchEvent(new CustomEvent('uc-demo-ready'));
+
+/** Shared with the theme harness (scripts/theme-harness): same hass, same per-module demo setup. */
+export { demoHass, DEMO_TWEAKS };

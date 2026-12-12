@@ -8246,6 +8246,39 @@ export interface FloorplanModule extends BaseModule {
   tap_action?: ModuleActionConfig | undefined;
   hold_action?: ModuleActionConfig | undefined;
   double_tap_action?: ModuleActionConfig | undefined;
+
+  /** 2D picture (default) or the 3D house view (Pro). */
+  view?: FloorplanView | undefined;
+  /** 3D: wall height in percent of the plan width (2–40, default 10). */
+  wall_height?: number | undefined;
+  /** 3D: wall opacity 0–100 (default 85). */
+  wall_opacity?: number | undefined;
+  /** 3D: wall colour; empty = soft white. */
+  wall_color?: string | undefined;
+  /** 3D: starting camera. */
+  camera?: FloorplanCamera | undefined;
+  /** 3D: named camera angles shown as chips under the plan. */
+  camera_presets?: FloorplanCameraPreset[] | undefined;
+  /** 3D: let people drag to turn and pinch to zoom (default true). */
+  allow_orbit?: boolean | undefined;
+  /** 3D: render quality. Auto lowers it on phones. */
+  quality_3d?: 'auto' | 'low' | 'high' | undefined;
+}
+
+export type FloorplanView = '2d' | '3d';
+
+export interface FloorplanCamera {
+  /** Degrees around the house, 0 = from the bottom edge of the plan. */
+  azimuth?: number | undefined;
+  /** Degrees above the floor, 15–90. */
+  elevation?: number | undefined;
+  /** 0.5–2.5 */
+  zoom?: number | undefined;
+}
+
+export interface FloorplanCameraPreset extends FloorplanCamera {
+  id: string;
+  name: string;
 }
 
 // -------------------------------------------------------------------------

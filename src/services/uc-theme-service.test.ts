@@ -777,3 +777,15 @@ describe('sanitizeThemeDefinition', () => {
     expect(sanitizeThemeDefinition(METALLIC_THEME).theme?.css).toBe(METALLIC_THEME.css);
   });
 });
+
+describe('single-module cards under a theme', () => {
+  it('drops the module shell so the card is not a box inside a box', async () => {
+    const { UC_THEME_BASE_CSS, UC_MODULE_SHELL_SELECTORS } = await import('./uc-theme-service');
+    expect(UC_THEME_BASE_CSS).toContain('.card-container.uc-solo');
+    for (const sel of ['.uc-kit-pane', '.uc-printer-root.style-light', '.weather-forecast']) {
+      expect(UC_MODULE_SHELL_SELECTORS).toContain(sel);
+    }
+    // Shells styled by the Design tab keep their own surface.
+    expect(UC_THEME_BASE_CSS).toContain(':not([style*="--uc-design-surface"])');
+  });
+});
