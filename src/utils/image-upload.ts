@@ -22,9 +22,9 @@ export interface ImageUploadResponse {
  * JPEG XL. Listing the MIME types *and* the file extensions explicitly makes
  * every modern image format selectable in every environment.
  *
- * Server-side, Home Assistant's `/api/media_source/local/upload` endpoint
- * accepts arbitrary files (it just streams them to disk under /media/local),
- * so any format the browser lets the user pick will upload successfully.
+ * Server-side, Home Assistant's `/api/media_source/local_source/upload` endpoint
+ * accepts image, video and audio files (stored under /media), so any image format
+ * the browser lets the user pick uploads (needs a "local" media folder).
  *
  * All file pickers (`<ultra-file-picker>`, `renderFileField`, and the few
  * remaining hand-rolled `<input type="file">` elements) reference this
@@ -76,6 +76,25 @@ export const SUPPORTED_IMAGE_ACCEPT = [
  * @returns The path of the uploaded file.
  * @throws An error if all upload methods fail.
  */
+/** Home Assistant's media_source upload endpoint and its default folder. */
+export const LOCAL_MEDIA_UPLOAD_URL = '/api/media_source/local_source/upload';
+export const LOCAL_MEDIA_UPLOAD_DIR = 'media-source://media_source/local/.';
+/** Largest SVG kept inline as a data: URL when the media folder can't be used. */
+export const SVG_INLINE_MAX_BYTES = 512 * 1024;
+
+function isSvgFile(file: File): boolean {
+  return file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '');
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read the file'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export async function uploadImage(hass: HomeAssistant, file: File): Promise<string> {
   if (!file) {
     console.error('[UPLOAD] Missing file.');
@@ -89,19 +108,24 @@ export async function uploadImage(hass: HomeAssistant, file: File): Promise<stri
   // Uploads always go to this Home Assistant through hass.fetchWithAuth, which
   // adds the login itself. The card never reads or forwards the token.
 
-  // Try local media source first (preferred method)
+  // Try the local media folder first (preferred). This is Home Assistant's
+  // media_source upload: any image/video/audio type, stored under /media.
+  // Before Dec 2026 the card posted to a URL that does not exist, so every
+  // upload fell through to the image API, which only takes JPEG/PNG/GIF and
+  // rejected SVG and WebP with "Bad Request".
   try {
     UC_DEBUG && console.log('[UPLOAD] Attempting upload to local media source...');
     const formData = new FormData();
+    formData.append('media_content_id', LOCAL_MEDIA_UPLOAD_DIR);
     formData.append('file', file);
-    const response = await fetchFromHomeAssistant(hass, '/api/media_source/local/upload', {
+    const response = await fetchFromHomeAssistant(hass, LOCAL_MEDIA_UPLOAD_URL, {
       method: 'POST',
       body: formData,
     });
 
     if (response.ok) {
       const result = await response.json();
-      const imagePath = result.media_content_id || `/media/local/${file.name}`;
+      const imagePath = result.media_content_id || `media-source://media_source/local/${file.name}`;
       UC_DEBUG && console.log(`[UPLOAD] Successfully uploaded to local media source: ${imagePath}`);
       return imagePath;
     } else {
@@ -111,6 +135,16 @@ export async function uploadImage(hass: HomeAssistant, file: File): Promise<stri
     }
   } catch (error) {
     console.warn('[UPLOAD] Local media source not available, trying fallback method...', error);
+  }
+
+  // The image API can't read SVG. A small SVG is stored in the config itself.
+  if (isSvgFile(file)) {
+    if (file.size <= SVG_INLINE_MAX_BYTES) {
+      return await fileToDataUrl(file);
+    }
+    throw new Error(
+      'Upload failed: this SVG is too large to store in the card and the media folder upload did not work. Put it in /config/www and use /local/<name>.svg as the image URL.'
+    );
   }
 
   // Fallback to image API
@@ -129,7 +163,11 @@ export async function uploadImage(hass: HomeAssistant, file: File): Promise<stri
         `[UPLOAD] Image API upload failed: ${response.status} ${response.statusText}`,
         errorText
       );
-      throw new Error(`Image API upload failed: ${response.statusText}`);
+      throw new Error(
+        response.status === 400
+          ? 'Home Assistant only accepts JPEG, PNG or GIF here, and the media folder upload did not work'
+          : `Image API upload failed: ${response.statusText}`
+      );
     }
 
     const result = await response.json();
@@ -169,8 +207,8 @@ export function getImageUrl(hass: HomeAssistant, path: string): string {
     return getResolvedMediaUrlSync(hass, path);
   }
 
-  // Return absolute URLs as-is
-  if (path.startsWith('http')) {
+  // Return absolute and inline URLs as-is
+  if (path.startsWith('http') || path.startsWith('data:') || path.startsWith('blob:')) {
     return path;
   }
 

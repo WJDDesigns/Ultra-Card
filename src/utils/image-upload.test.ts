@@ -83,3 +83,36 @@ describe('getImageUrl', () => {
     expect(getImageUrl(liveHass, uri)).toBe('https://hass.example.com/local/photo.png');
   });
 });
+
+describe('uploadImage', () => {
+  const json = (status: number, body: unknown) =>
+    ({ ok: status < 400, status, statusText: status === 400 ? 'Bad Request' : 'OK', json: async () => body, text: async () => JSON.stringify(body) }) as any;
+
+  it('uploads to the media folder with a target directory and returns its media-source id', async () => {
+    const { uploadImage, LOCAL_MEDIA_UPLOAD_URL, LOCAL_MEDIA_UPLOAD_DIR } = await import('./image-upload');
+    const fetchWithAuth = vi.fn().mockResolvedValue(json(200, { media_content_id: 'media-source://media_source/local/plan.webp' }));
+    const file = new File(['x'], 'plan.webp', { type: 'image/webp' });
+    expect(await uploadImage({ fetchWithAuth } as any, file)).toBe('media-source://media_source/local/plan.webp');
+    const [url, init] = fetchWithAuth.mock.calls[0];
+    expect(url).toBe(LOCAL_MEDIA_UPLOAD_URL);
+    expect((init.body as FormData).get('media_content_id')).toBe(LOCAL_MEDIA_UPLOAD_DIR);
+    expect((init.body as FormData).get('file')).toBeInstanceOf(File);
+  });
+
+  it('keeps a small SVG inline when the media folder is not available', async () => {
+    const { uploadImage } = await import('./image-upload');
+    const fetchWithAuth = vi.fn().mockResolvedValue(json(404, {}));
+    const file = new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], 'plan.svg', { type: 'image/svg+xml' });
+    const out = await uploadImage({ fetchWithAuth } as any, file);
+    expect(out.startsWith('data:image/svg+xml;base64,')).toBe(true);
+    expect(fetchWithAuth).toHaveBeenCalledTimes(1);
+    expect(getImageUrl({} as any, out)).toBe(out);
+  });
+
+  it('explains the accepted types when the image API rejects a file', async () => {
+    const { uploadImage } = await import('./image-upload');
+    const fetchWithAuth = vi.fn().mockResolvedValueOnce(json(404, {})).mockResolvedValueOnce(json(400, {}));
+    const file = new File(['x'], 'plan.webp', { type: 'image/webp' });
+    await expect(uploadImage({ fetchWithAuth } as any, file)).rejects.toThrow(/JPEG, PNG or GIF/);
+  });
+});
