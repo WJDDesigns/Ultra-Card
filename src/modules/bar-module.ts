@@ -1480,6 +1480,18 @@ export class UltraBarModule extends BaseUltraModule {
     const showPercentageText = this.normalizeBoolean(barModule.show_percentage, true);
     const showValueInstead = this.normalizeBoolean(barModule.show_value, false);
     const percentageTextAlignment = barModule.percentage_text_alignment || 'center';
+    // Value text that sits on the solid fill (not the pale track) stays white,
+    // even when a light theme turns track text dark.
+    const textOverFill = (() => {
+      if (['outline', 'minimal', 'dots'].includes(String(barModule.bar_style))) return false;
+      const fillPct = Math.max(0, Math.min(100, percentage));
+      const rtl = (barModule as { bar_direction?: string }).bar_direction === 'right-to-left';
+      const align = percentageTextAlignment;
+      if (align === 'follow-fill') return fillPct >= 12;
+      if (align === 'center') return fillPct >= 60;
+      const start = (align === 'left') !== rtl;
+      return start ? fillPct >= 18 : fillPct >= 96;
+    })();
 
     // Calculate the display text for the bar
     // Store percentage in a separate const to ensure it's captured correctly
@@ -2817,7 +2829,9 @@ export class UltraBarModule extends BaseUltraModule {
                 font-style: ${barModule.percentage_text_italic ? 'italic' : 'normal'};
                 text-decoration: ${barModule.percentage_text_strikethrough ? 'line-through' : 'none'};
                 z-index: 10;
-                text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5));
+                text-shadow: ${textOverFill
+                  ? 'var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45))'
+                  : 'var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5))'};
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -2826,7 +2840,9 @@ export class UltraBarModule extends BaseUltraModule {
                   barModule.percentage_text_color ||
                   designProperties.color ||
                   moduleWithDesign.color ||
-                  'var(--uc-bar-text, white)'
+                  (textOverFill
+                    ? 'var(--uc-bar-text-on-fill, white)'
+                    : 'var(--uc-bar-text, white)')
                 };
               "
             >

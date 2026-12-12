@@ -1346,7 +1346,7 @@ export class UltraAreaSummaryModule extends BaseUltraModule {
       .uc-ar-host { display:block; width:100%; }
       .uc-ar {
         position: relative;
-        border-radius: var(--uc-ar-radius, 20px);
+        border-radius: min(var(--uc-ar-radius, 20px), var(--uc-radius-inner, 999px));
         overflow: hidden;
         min-height: 132px;
         color: var(--primary-text-color);

@@ -14,7 +14,7 @@
     "release": "node scripts/release.js --skip-build",
     "deploy": "node deploy.js",
     "watch": "webpack --watch --mode development",
-    "watch:ha": "echo '\\n🚀 Starting HA development mode...\\n   Auto-deploys to /Volumes/config on each save\\n   Just refresh browser (F5) to see changes!\\n' && webpack --watch --mode development",
+    "watch:ha": "echo '\\n\ud83d\ude80 Starting HA development mode...\\n   Auto-deploys to /Volumes/config on each save\\n   Just refresh browser (F5) to see changes!\\n' && webpack --watch --mode development",
     "dev:ha": "npm run watch:ha",
     "start": "webpack serve --mode development --open",
     "dev": "webpack serve --mode development --open",
@@ -48,7 +48,9 @@
     "previews:check": "node scripts/capture-previews.mjs --strict",
     "build:demo": "webpack -c webpack.demo.config.js",
     "website:manifest": "node scripts/build-website-manifest.mjs",
-    "themes:export": "node scripts/export-builtin-themes.mjs"
+    "themes:export": "node scripts/export-builtin-themes.mjs",
+    "build:ui-gallery": "npm run build:theme-harness && node scripts/ui-gallery/build.mjs",
+    "test:ui-scan": "node scripts/ui-gallery/scan.cjs"
   },
   "keywords": [
     "home-assistant",

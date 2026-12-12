@@ -3610,7 +3610,7 @@ export class UltraGridModule extends BaseUltraModule {
         width: 100%;
         height: 100%;
         gap: 4px;
-        padding: 8px;
+        padding: 8px 2px;
         box-sizing: border-box;
       }
 
@@ -3731,8 +3731,12 @@ export class UltraGridModule extends BaseUltraModule {
         overflow: hidden;
         text-overflow: ellipsis;
         max-width: 100%;
-        /* Wrap longer names (clamped below) instead of cutting them to stubs */
-        word-break: break-word;
+        /* Wrap longer names (clamped below) between words; a word too long for
+           the tile is hyphenated rather than split as "Ceilin / g". */
+        word-break: normal;
+        overflow-wrap: break-word;
+        hyphens: auto;
+        -webkit-hyphens: auto;
       }
 
       /* Grid/Metro/Masonry: wrap to at most 2 lines with ellipsis */
