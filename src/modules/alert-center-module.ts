@@ -1,4 +1,5 @@
 import { TemplateResult, html, nothing } from 'lit';
+import { formatEntityState } from '../utils/number-format';
 import { keyed } from 'lit/directives/keyed.js';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -234,7 +235,7 @@ export class UltraAlertCenterModule extends BaseUltraModule {
       rows.push({
         entity_id: entityId,
         name: this.entityShortName(hass, entityId),
-        state: String(st.state),
+        state: formatEntityState(hass, entityId) || String(st.state),
         icon: this.iconFor(entityId, hass, severity),
         severity,
         changedAt: Number.isFinite(changed) ? changed : 0,

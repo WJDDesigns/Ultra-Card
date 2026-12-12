@@ -703,7 +703,7 @@ export class UltraGaugeModule extends BaseUltraModule {
         ${unifiedTemplateEnabled
           ? html`
               <div style="padding: 12px; background: rgba(var(--rgb-primary-color), 0.1); border-radius: var(--uc-r-8, 8px); border-left: 4px solid var(--primary-color); margin-bottom: 16px;">
-                <div style="font-size: 12px; color: var(--primary-color); font-weight: 600; margin-bottom: 4px;">
+                <div style="font-size: 12px; color: var(--uc-primary-ink, var(--primary-color)); font-weight: 600; margin-bottom: 4px;">
                   Template Mode Active
                 </div>
                 <div style="font-size: 11px; color: var(--secondary-text-color);">

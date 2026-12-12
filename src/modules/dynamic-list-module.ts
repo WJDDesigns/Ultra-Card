@@ -240,7 +240,7 @@ const BTN_STYLE = `
   width: 100%;
   padding: 8px 12px;
   background: rgba(var(--rgb-primary-color, 33,150,243), 0.12);
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
   border: 1px solid rgba(var(--rgb-primary-color, 33,150,243), 0.3);
   border-radius: var(--uc-r-8, 8px);
   font-size: 13px;
@@ -259,7 +259,7 @@ const PAGE_BTN_STYLE = `
   align-items: center;
   justify-content: center;
   background: rgba(var(--rgb-primary-color, 33,150,243), 0.12);
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
   border: 1px solid rgba(var(--rgb-primary-color, 33,150,243), 0.3);
   border-radius: var(--uc-r-6, 6px);
   padding: 4px;
@@ -1548,7 +1548,7 @@ export class UltraDynamicListModule extends BaseUltraModule {
                 ['A ~ B', 'Concatenate strings — equivalent to A + B'],
               ] as const).map(([k, v]) => html`
                 <div style="background: rgba(var(--rgb-primary-text-color, 0, 0, 0), 0.08); border-radius: var(--uc-r-6, 6px); padding: 8px 10px;">
-                  <code style="font-size: 11px; color: var(--primary-color); font-family: 'Fira Code', Consolas, monospace; display: block; margin-bottom: 3px;">${k}</code>
+                  <code style="font-size: 11px; color: var(--uc-primary-ink, var(--primary-color)); font-family: 'Fira Code', Consolas, monospace; display: block; margin-bottom: 3px;">${k}</code>
                   <span style="font-size: 11px; color: var(--secondary-text-color);">${v}</span>
                 </div>
               `)}
@@ -1616,7 +1616,7 @@ export class UltraDynamicListModule extends BaseUltraModule {
                 ['display_conditions', 'Always set to [] unless using visibility conditions'],
               ] as const).map(([k, v]) => html`
                 <div style="background: rgba(var(--rgb-primary-text-color, 0, 0, 0), 0.08); border-radius: var(--uc-r-6, 6px); padding: 8px 10px;">
-                  <code style="font-size: 11px; color: var(--primary-color); font-family: 'Fira Code', Consolas, monospace; display: block; margin-bottom: 3px;">${k}</code>
+                  <code style="font-size: 11px; color: var(--uc-primary-ink, var(--primary-color)); font-family: 'Fira Code', Consolas, monospace; display: block; margin-bottom: 3px;">${k}</code>
                   <span style="font-size: 11px; color: var(--secondary-text-color);">${v}</span>
                 </div>
               `)}

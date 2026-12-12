@@ -2176,7 +2176,7 @@ export class UltraCalendarModule extends BaseUltraModule {
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 8px;
         letter-spacing: 0.5px;
@@ -2286,7 +2286,7 @@ export class UltraCalendarModule extends BaseUltraModule {
       .view-options-title {
         font-size: 14px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         margin-bottom: 16px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
@@ -2319,7 +2319,7 @@ export class UltraCalendarModule extends BaseUltraModule {
       .per-view-locked-note ha-icon {
         --mdc-icon-size: 18px;
         flex: 0 0 auto;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .styling-subsection {
@@ -4169,7 +4169,7 @@ export class UltraCalendarModule extends BaseUltraModule {
         border-radius: var(--uc-r-8, 8px);
         cursor: pointer;
         transition: all 0.2s ease;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         margin: 4px 0;
       }
 
@@ -4993,6 +4993,17 @@ export class UltraCalendarModule extends BaseUltraModule {
         flex: 0 0 auto;
         opacity: 0.75;
         font-variant-numeric: tabular-nums;
+      }
+
+      /* Phone-width month cells have no room for "9:00 AM" next to a name: a
+         cut-off time reads as a wrong one, so drop it and keep the name. */
+      .uc-calendar-day-cell-titles {
+        container-type: inline-size;
+      }
+      @container (max-width: 72px) {
+        .uc-calendar-day-cell-time {
+          display: none;
+        }
       }
 
       .uc-calendar-day-cell-name {

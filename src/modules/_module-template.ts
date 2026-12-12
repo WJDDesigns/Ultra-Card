@@ -261,7 +261,7 @@ export class UltraTemplateModule extends BaseUltraModule {
         ${this.wrapWithAnimation(
           html`
             <div style="display: flex; align-items: center; gap: 12px;">
-              <ha-icon icon="${icon}" style="color: var(--primary-color); --mdc-icon-size: 28px;"></ha-icon>
+              <ha-icon icon="${icon}" style="color: var(--uc-primary-ink, var(--primary-color)); --mdc-icon-size: 28px;"></ha-icon>
               <div>
                 ${m.show_name !== false ? html`<div style="font-weight: 600; font-size: 15px;">${name}</div>` : ''}
                 ${m.show_state !== false ? html`<div style="font-size: 13px; color: var(--secondary-text-color);">${state.state}</div>` : ''}

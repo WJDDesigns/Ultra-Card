@@ -649,7 +649,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
     if (sliderControl.entity && (!sliderControl.bars || sliderControl.bars.length === 0)) {
       const migratedConfig = this.migrateFromLegacy(sliderControl, homeAssistant);
       updateModule(migratedConfig);
-      return html`<div style="padding: 20px; text-align: center; color: var(--primary-color);">
+      return html`<div style="padding: 20px; text-align: center; color: var(--uc-primary-ink, var(--primary-color));">
         <ha-icon icon="mdi:refresh" style="font-size: 48px; margin-bottom: 12px;"></ha-icon>
         <div>Migrating to new multi-bar format...</div>
       </div>`;
@@ -683,7 +683,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
             font-size: 18px;
             font-weight: 700;
             text-transform: uppercase;
-            color: var(--primary-color);
+            color: var(--uc-primary-ink, var(--primary-color));
             color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
             margin-bottom: 16px;
             letter-spacing: 0.5px;
@@ -1364,7 +1364,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
                         style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color);"
                       >
                         <div
-                          style="font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px;"
+                          style="font-size: 14px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 12px;"
                         >
                           ELEMENT POSITIONING
                         </div>
@@ -1511,7 +1511,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
                     style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color);"
                   >
                     <div
-                      style="font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px;"
+                      style="font-size: 14px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 12px;"
                     >
                       SLIDER STYLE
                     </div>
@@ -1643,7 +1643,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
                           style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color);"
                         >
                           <div
-                            style="font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px;"
+                            style="font-size: 14px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 12px;"
                           >
                             SLIDER COLORS
                           </div>
@@ -1726,7 +1726,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
                     style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color);"
                   >
                     <div
-                      style="font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px;"
+                      style="font-size: 14px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 12px;"
                     >
                       DISPLAY ELEMENTS
                     </div>

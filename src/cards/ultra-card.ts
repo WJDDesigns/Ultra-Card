@@ -4380,6 +4380,9 @@ export class UltraCard extends LitElement {
       }
       :host([uc-light]) {
         --uc-ink-shade: 35%;
+        /* HA's light-blue primary is about 2.6:1 as text on white; text and icons
+           drawn in the primary colour use this deeper shade in light mode. */
+        --uc-primary-ink: color-mix(in srgb, var(--primary-color) 68%, #000);
       }
 
       /* Hide the entire card when it only contains invisible modules (navigation, video_bg, etc.) */

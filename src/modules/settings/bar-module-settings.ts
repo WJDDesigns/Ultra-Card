@@ -494,7 +494,7 @@ export class UltraBarModuleSettings extends UltraBarModule {
               >
                 <ha-icon
                   icon="mdi:arrow-expand-horizontal"
-                  style="color: var(--primary-color);"
+                  style="color: var(--uc-primary-ink, var(--primary-color));"
                 ></ha-icon>
                 ${localize('editor.bar.range.title', lang, 'Value Range (Min/Max)')}
               </div>
@@ -2548,7 +2548,7 @@ export class UltraBarModuleSettings extends UltraBarModule {
                   <div class="field-group" style="margin-bottom: 24px;">
                     <div
                       class="field-title"
-                      style="font-size: 16px !important; font-weight: 600 !important; margin-bottom: 12px; color: var(--primary-color);"
+                      style="font-size: 16px !important; font-weight: 600 !important; margin-bottom: 12px; color: var(--uc-primary-ink, var(--primary-color));"
                     >
                       ${localize('editor.bar.colors.left_side', lang, 'Left Side Colors')}
                     </div>
@@ -2602,7 +2602,7 @@ export class UltraBarModuleSettings extends UltraBarModule {
                   <div class="field-group">
                     <div
                       class="field-title"
-                      style="font-size: 16px !important; font-weight: 600 !important; margin-bottom: 12px; color: var(--primary-color);"
+                      style="font-size: 16px !important; font-weight: 600 !important; margin-bottom: 12px; color: var(--uc-primary-ink, var(--primary-color));"
                     >
                       ${localize('editor.bar.colors.right_side', lang, 'Right Side Colors')}
                     </div>

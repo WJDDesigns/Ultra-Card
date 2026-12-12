@@ -1,4 +1,5 @@
 import { TemplateResult, html, nothing } from 'lit';
+import { ink, tint } from '../utils/uc-module-kit';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, UpdateMonitorModule, UltraCardConfig } from '../types';
@@ -360,7 +361,7 @@ export class UltraUpdateMonitorModule extends BaseUltraModule {
                       ${m.title || localize('editor.update_monitor.default_title', lang, 'Updates')}
                     </span>
                     <span
-                      style="font-size:12px;font-weight:700;padding:2px 10px;border-radius:var(--uc-r-10, 10px);background:${pending > 0 ? cUpd : cOk}22;color:${pending > 0 ? cUpd : cOk};"
+                      style="font-size:12px;font-weight:700;padding:2px 10px;border-radius:var(--uc-r-10, 10px);background:${tint(pending > 0 ? cUpd : cOk, 14)};color:${ink(pending > 0 ? cUpd : cOk)};"
                     >
                       ${pending > 0
                         ? `${pending} ${localize('editor.update_monitor.pending', lang, 'pending')}`
@@ -445,7 +446,7 @@ export class UltraUpdateMonitorModule extends BaseUltraModule {
             ? html`
                 <button
                   class="um-install-btn"
-                  style="flex-shrink:0;padding:6px 12px;border:none;border-radius:var(--uc-r-8, 8px);background:${col};color:var(--text-primary-color,#fff);font-weight:600;font-size:12px;cursor:pointer;"
+                  style="flex-shrink:0;padding:6px 12px;border:none;border-radius:var(--uc-r-8, 8px);background:${ink(col)};color:#fff;text-shadow:0 1px 1px rgba(0,0,0,0.3);font-weight:600;font-size:12px;cursor:pointer;"
                   @click=${(ev: Event) => {
                     ev.stopPropagation();
                     hass.callService('update', 'install', { entity_id: r.entityId });

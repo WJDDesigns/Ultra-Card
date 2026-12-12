@@ -1885,7 +1885,7 @@ export class UltraLunarPhaseModule extends BaseUltraModule {
       >
         <ha-icon
           icon="mdi:lock"
-          style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 16px;"
+          style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 16px;"
         ></ha-icon>
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
           ${localize('editor.pro.feature_locked', lang, 'Pro Feature')}
@@ -1944,7 +1944,7 @@ export class UltraLunarPhaseModule extends BaseUltraModule {
         padding: 12px 16px;
         font-size: 14px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         border-bottom: 1px solid rgba(var(--rgb-primary-color), 0.2);
         text-transform: uppercase;
@@ -2203,7 +2203,7 @@ export class UltraLunarPhaseModule extends BaseUltraModule {
       }
       .uc-lunar-dot--active {
         width: 16px;
-        background: var(--uc-lunar-accent);
+        background: color-mix(in srgb, var(--uc-lunar-accent) calc(100% - var(--uc-ink-shade, 0%)), #000);
       }
       .uc-lunar-dot:focus-visible {
         outline: 2px solid var(--uc-lunar-accent);

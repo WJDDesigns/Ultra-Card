@@ -403,10 +403,10 @@ export class UltraDropdownModule extends BaseUltraModule {
           ${options.map(
             (opt, idx) =>
               html`<div style="display: flex; align-items: center; gap: 6px;">
-                <span style="color: var(--primary-color);">•</span>
+                <span style="color: var(--uc-primary-ink, var(--primary-color));">•</span>
                 <span
                   style="${opt === currentState
-                    ? 'font-weight: 600; color: var(--primary-color);'
+                    ? 'font-weight: 600; color: var(--uc-primary-ink, var(--primary-color));'
                     : ''}"
                   >${opt}</span
                 >
@@ -1262,7 +1262,7 @@ export class UltraDropdownModule extends BaseUltraModule {
                 }}
                 style="flex: 1; --mdc-theme-primary: var(--primary-color);"
               ></ha-slider>
-              <span style="min-width: 40px; text-align: center; font-weight: 600; color: var(--primary-color); font-size: 18px;">
+              <span style="min-width: 40px; text-align: center; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); font-size: 18px;">
                 ${dropdownModule.visible_items ?? 5}
               </span>
             </div>
@@ -4147,7 +4147,7 @@ export class UltraDropdownModule extends BaseUltraModule {
       /* Style dropdown items with icons */
       .dropdown-module-container mwc-list-item ha-icon {
         margin-right: 8px !important;
-        color: var(--primary-color) !important;
+        color: var(--uc-primary-ink, var(--primary-color)) !important;
       }
 
       .dropdown-module-container mwc-list-item span {
@@ -4214,7 +4214,7 @@ export class UltraDropdownModule extends BaseUltraModule {
       }
 
       .option-header:hover ha-icon[icon="mdi:drag"] {
-        color: var(--primary-color) !important;
+        color: var(--uc-primary-ink, var(--primary-color)) !important;
       }
 
       .expand-caret {
@@ -4256,7 +4256,7 @@ export class UltraDropdownModule extends BaseUltraModule {
         padding: 12px 16px;
         font-size: 14px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         border-bottom: 1px solid rgba(var(--rgb-primary-color), 0.2);
         text-transform: uppercase;
@@ -4295,7 +4295,7 @@ export class UltraDropdownModule extends BaseUltraModule {
         font-size: 18px !important;
         font-weight: 700 !important;
         text-transform: uppercase !important;
-        color: var(--primary-color) !important;
+        color: var(--uc-primary-ink, var(--primary-color)) !important;
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)) !important;
         margin-bottom: 16px !important;
         padding-bottom: 0 !important;

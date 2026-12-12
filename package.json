@@ -50,8 +50,7 @@
     "build:demo": "webpack -c webpack.demo.config.js",
     "website:manifest": "node scripts/build-website-manifest.mjs",
     "themes:export": "node scripts/export-builtin-themes.mjs",
-    "build:ui-gallery": "npm run build:theme-harness && node scripts/ui-gallery/build.mjs",
-    "test:ui-scan": "node scripts/ui-gallery/scan.cjs"
+    "build:ui-gallery": "npm run build:theme-harness && node scripts/ui-gallery/build.mjs"
   },
   "keywords": [
     "home-assistant",

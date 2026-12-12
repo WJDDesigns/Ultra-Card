@@ -1274,7 +1274,7 @@ export class UltraVacuumModule extends BaseUltraModule {
           font-size: 18px;
           font-weight: 700;
           text-transform: uppercase;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           margin-bottom: 8px;
           letter-spacing: 0.5px;
         }
@@ -1330,7 +1330,7 @@ export class UltraVacuumModule extends BaseUltraModule {
 
         .vacuum-section-icon {
           --mdc-icon-size: 20px;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
 
         .vacuum-section-label {
@@ -1346,7 +1346,7 @@ export class UltraVacuumModule extends BaseUltraModule {
         }
 
         .vacuum-visibility-toggle.visible {
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
 
         .vacuum-visibility-toggle.hidden {
@@ -1388,7 +1388,7 @@ export class UltraVacuumModule extends BaseUltraModule {
           padding: 12px;
           border: 2px dashed var(--primary-color);
           background: transparent;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           border-radius: var(--uc-r-8, 8px);
           cursor: pointer;
           font-size: 14px;
@@ -1434,7 +1434,7 @@ export class UltraVacuumModule extends BaseUltraModule {
 
         .vacuum-add-option ha-icon {
           --mdc-icon-size: 20px;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
 
         .vacuum-add-option-label {
@@ -1541,7 +1541,7 @@ export class UltraVacuumModule extends BaseUltraModule {
         .vacuum-column-drop-zone.active {
           border-color: var(--primary-color);
           background: rgba(var(--rgb-primary-color), 0.1);
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
       </style>
 
@@ -4488,7 +4488,7 @@ export class UltraVacuumModule extends BaseUltraModule {
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         transition: all 0.3s ease;
       }
       .vacuum-icon ha-icon {
@@ -4559,7 +4559,7 @@ export class UltraVacuumModule extends BaseUltraModule {
       }
       .stat-item ha-icon {
         font-size: 20px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .stat-value {
         font-size: 16px;
@@ -4630,7 +4630,7 @@ export class UltraVacuumModule extends BaseUltraModule {
       }
       .vacuum-current-room ha-icon {
         --mdc-icon-size: 16px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       
       /* Error Banner */
@@ -4724,7 +4724,7 @@ export class UltraVacuumModule extends BaseUltraModule {
       }
       .volume-header ha-icon {
         --mdc-icon-size: 18px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .volume-bar {
         height: 6px;
@@ -5364,7 +5364,7 @@ export class UltraVacuumModule extends BaseUltraModule {
       
       .vacuum-sections-layout .wear-header ha-icon {
         --mdc-icon-size: 18px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       
       .vacuum-sections-layout .wear-label {

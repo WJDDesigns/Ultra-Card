@@ -300,7 +300,7 @@ export class UltraVampirePowerModule extends BaseUltraModule {
         >
           <ha-icon
             icon=${discovered.length > 0 ? 'mdi:magnify-scan' : 'mdi:alert-circle-outline'}
-            style="color: var(--primary-color); --mdc-icon-size: 22px; flex-shrink: 0;"
+            style="color: var(--uc-primary-ink, var(--primary-color)); --mdc-icon-size: 22px; flex-shrink: 0;"
           ></ha-icon>
           <div style="min-width: 0;">
             <div style="font-size: 14px; font-weight: 600; color: var(--primary-text-color);">

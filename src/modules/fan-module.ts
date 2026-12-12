@@ -346,7 +346,7 @@ export class UltraFanModule extends BaseUltraModule {
         viewBox="0 0 100 100"
         width="${size}"
         height="${size}"
-        style="display: block; color: var(--primary-color);"
+        style="display: block; color: var(--uc-primary-ink, var(--primary-color));"
         aria-hidden="true"
       >
         <g
@@ -567,7 +567,7 @@ export class UltraFanModule extends BaseUltraModule {
       iconOverride
         ? html`<ha-icon
             class="${isOn && !isUnavailable ? 'uc-fan-mdi-spin' : ''}"
-            style="font-size: ${sz}px; color: var(--primary-color); --uc-fan-dur: ${spinDur};"
+            style="font-size: ${sz}px; color: var(--uc-primary-ink, var(--primary-color)); --uc-fan-dur: ${spinDur};"
             icon="${iconOverride}"
           ></ha-icon>`
         : this.renderFanBladesSvg(module.id, sz, spinDur, isOn && !isUnavailable);
@@ -977,7 +977,7 @@ export class UltraFanModule extends BaseUltraModule {
         font-size: 2.2rem;
         font-weight: 800;
         font-variant-numeric: tabular-nums;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         letter-spacing: -0.03em;
         line-height: 1;
         text-shadow: 0 0 20px color-mix(in srgb, var(--primary-color) 28%, transparent);
@@ -986,7 +986,7 @@ export class UltraFanModule extends BaseUltraModule {
       .uc-fan-speed__sm {
         font-size: 0.9375rem;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-variant-numeric: tabular-nums;
       }
 
@@ -1164,7 +1164,7 @@ export class UltraFanModule extends BaseUltraModule {
           color-mix(in srgb, var(--primary-color) 15%, var(--card-background-color, var(--ha-card-background))),
           color-mix(in srgb, var(--primary-color) 8%, var(--card-background-color, var(--ha-card-background)))
         );
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-weight: 600;
         box-shadow: 0 2px 10px color-mix(in srgb, var(--primary-color) 12%, transparent);
       }
@@ -1176,7 +1176,7 @@ export class UltraFanModule extends BaseUltraModule {
       /* Speed display in compact — same size/shape as power button */
       .uc-fan-chip--speed {
         pointer-events: none;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
         background: color-mix(in srgb, var(--primary-color) 10%, var(--uc-pane-bg, var(--card-background-color, var(--ha-card-background))));
         font-weight: 700;
@@ -1193,7 +1193,7 @@ export class UltraFanModule extends BaseUltraModule {
         cursor: pointer;
         border: 1.5px solid color-mix(in srgb, var(--primary-color) 50%, transparent);
         background: color-mix(in srgb, var(--primary-color) 12%, var(--uc-pane-bg, var(--card-background-color, var(--ha-card-background))));
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         white-space: nowrap;
         transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
         flex-shrink: 0;

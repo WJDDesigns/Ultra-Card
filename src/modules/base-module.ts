@@ -596,7 +596,7 @@ export abstract class BaseUltraModule implements UltraModule {
    *   padding: 12px 16px;
    *   font-size: 14px;
    *   font-weight: 600;
-   *   color: var(--primary-color);
+   *   color: var(--uc-primary-ink, var(--primary-color));
    *   color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
    *   border-bottom: 1px solid rgba(var(--rgb-primary-color), 0.2);
    *   text-transform: uppercase;
@@ -1495,7 +1495,7 @@ export abstract class BaseUltraModule implements UltraModule {
 
       .ultra-config-content ha-icon {
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 24px;
       }
 
@@ -1552,7 +1552,7 @@ export abstract class BaseUltraModule implements UltraModule {
 
       .ultra-config-banner-content ha-icon {
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 18px;
       }
     `;

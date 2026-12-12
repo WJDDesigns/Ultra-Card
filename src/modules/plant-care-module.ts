@@ -2428,7 +2428,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
       .uc-pc-undo-btn {
         border: none;
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-weight: 700;
         font-size: 12px;
         cursor: pointer;
@@ -2562,7 +2562,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
         border: 1px solid var(--divider-color);
         color: var(--secondary-text-color);
       }
-      .uc-pc-fert-btn:hover { color: var(--primary-color); }
+      .uc-pc-fert-btn:hover { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-pc-water-btn:disabled,
       .uc-pc-fert-btn:disabled { opacity: 0.5; cursor: default; }
 
@@ -2699,7 +2699,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
         align-items: center;
         justify-content: center;
         background: rgba(var(--rgb-primary-color), 0.1);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .uc-pc-thumb ha-icon { --mdc-icon-size: 20px; }
       .uc-pc-thumb img {
@@ -2739,7 +2739,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
       }
       .uc-pc-icon-btn ha-icon { --mdc-icon-size: 19px; }
       .uc-pc-icon-btn:hover { background: rgba(var(--rgb-primary-color), 0.12); }
-      .uc-pc-icon-btn.expand.on { color: var(--primary-color); }
+      .uc-pc-icon-btn.expand.on { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-pc-icon-btn.danger:hover {
         background: rgba(244, 67, 54, 0.14);
         color: var(--error-color);
@@ -2792,7 +2792,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
         min-width: 0;
       }
       .uc-pc-import-row:last-of-type { border-bottom: none; }
-      .uc-pc-import-row ha-icon { --mdc-icon-size: 20px; color: var(--primary-color); }
+      .uc-pc-import-row ha-icon { --mdc-icon-size: 20px; color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-pc-import-text { flex: 1; min-width: 0; }
       .uc-pc-import-name {
         font-size: 13px;
@@ -2812,7 +2812,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
       .uc-pc-linkbtn {
         border: none;
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
@@ -2841,7 +2841,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
         padding: 6px 0;
         margin-bottom: 4px;
       }
-      .uc-pc-subtoggle.on { color: var(--primary-color); }
+      .uc-pc-subtoggle.on { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-pc-subtoggle ha-icon { --mdc-icon-size: 18px; }
 
       .uc-pc-map-pick {

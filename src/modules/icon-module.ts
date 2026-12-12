@@ -1298,7 +1298,7 @@ export class UltraIconModule extends BaseUltraModule {
           <div>
             ${!isCurrentlyActive
               ? html`<div
-                  style="font-size: 10px; font-weight: 700; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;"
+                  style="font-size: 10px; font-weight: 700; color: var(--uc-primary-ink, var(--primary-color)); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;"
                 >
                   Current
                 </div>`
@@ -1310,7 +1310,7 @@ export class UltraIconModule extends BaseUltraModule {
           <div>
             ${isCurrentlyActive
               ? html`<div
-                  style="font-size: 10px; font-weight: 700; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;"
+                  style="font-size: 10px; font-weight: 700; color: var(--uc-primary-ink, var(--primary-color)); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;"
                 >
                   Current
                 </div>`
@@ -3199,7 +3199,7 @@ export class UltraIconModule extends BaseUltraModule {
       .section-title {
         font-size: 18px !important;
         font-weight: 700 !important;
-        color: var(--primary-color) !important;
+        color: var(--uc-primary-ink, var(--primary-color)) !important;
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)) !important;
         text-transform: uppercase !important;
         letter-spacing: 0.5px !important;
@@ -3231,7 +3231,7 @@ export class UltraIconModule extends BaseUltraModule {
         padding: 12px 16px;
         font-size: 14px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         border-bottom: 1px solid rgba(var(--rgb-primary-color), 0.2);
         text-transform: uppercase;
@@ -3705,7 +3705,7 @@ export class UltraIconModule extends BaseUltraModule {
       .lock-btn.locked {
         border-color: var(--primary-color);
         background: rgba(var(--rgb-primary-color), 0.1);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .lock-btn.locked:hover {
@@ -3814,7 +3814,7 @@ export class UltraIconModule extends BaseUltraModule {
         justify-content: center;
         background: rgba(var(--rgb-primary-color), 0.1);
         border-radius: var(--uc-r-6, 6px);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex-shrink: 0;
       }
 

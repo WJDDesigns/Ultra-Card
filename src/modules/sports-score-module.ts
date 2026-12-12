@@ -280,7 +280,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
       ">
         <ha-icon
           icon="mdi:lock"
-          style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 16px;"
+          style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 16px;"
         ></ha-icon>
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
           ${localize('editor.pro.feature_locked', lang, 'Pro Feature')}
@@ -907,7 +907,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 16px;
       }
@@ -1332,7 +1332,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
         border-radius: var(--uc-r-8, 8px);
         text-align: center;
       ">
-        <ha-icon icon="mdi:lock" style="color: var(--primary-color); --mdi-icon-size: 32px; margin-bottom: 8px;"></ha-icon>
+        <ha-icon icon="mdi:lock" style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 32px; margin-bottom: 8px;"></ha-icon>
         <div style="font-size: 14px; font-weight: 600;">Pro Feature</div>
         <div style="font-size: 12px; color: var(--secondary-text-color);">Upgrade to view sports scores</div>
       </div>

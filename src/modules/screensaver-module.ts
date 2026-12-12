@@ -1226,7 +1226,7 @@ export class UltraScreensaverModule extends BaseUltraModule {
         flex: 1;
         font-size: 0.78rem;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         letter-spacing: 0.02em;
       }
       .uc-ss-card-footer__btn {
@@ -1238,7 +1238,7 @@ export class UltraScreensaverModule extends BaseUltraModule {
         cursor: pointer;
         border: 1.5px solid color-mix(in srgb, var(--primary-color) 45%, transparent);
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         transition: background 0.12s;
       }
       .uc-ss-card-footer__btn:hover {

@@ -767,7 +767,7 @@ export class UltraCameraModule extends BaseUltraModule {
           <div style="margin-bottom: 32px;">
             <div
               class="field-title"
-              style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--primary-color);"
+              style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--uc-primary-ink, var(--primary-color));"
             >
               ${localize('editor.camera.dimensions.title', lang, 'Dimensions')}
             </div>
@@ -919,7 +919,7 @@ export class UltraCameraModule extends BaseUltraModule {
                       style="margin-top: 12px; padding: 12px; background: rgba(var(--rgb-primary-color), 0.1); border-radius: var(--uc-r-8, 8px); border-left: 4px solid var(--primary-color);"
                     >
                       <div
-                        style="font-size: 13px; color: var(--primary-color); font-weight: 500; margin-bottom: 4px;"
+                        style="font-size: 13px; color: var(--uc-primary-ink, var(--primary-color)); font-weight: 500; margin-bottom: 4px;"
                       >
                         <ha-icon
                           icon="mdi:link-variant"
@@ -1106,7 +1106,7 @@ export class UltraCameraModule extends BaseUltraModule {
                     style="margin-top: 16px; padding: 12px; background: rgba(var(--rgb-primary-color), 0.1); border-radius: var(--uc-r-8, 8px); border-left: 4px solid var(--primary-color);"
                   >
                     <div
-                      style="font-size: 13px; color: var(--primary-color); font-weight: 500; margin-bottom: 4px;"
+                      style="font-size: 13px; color: var(--uc-primary-ink, var(--primary-color)); font-weight: 500; margin-bottom: 4px;"
                     >
                       <ha-icon
                         icon="mdi:crop"
@@ -1133,7 +1133,7 @@ export class UltraCameraModule extends BaseUltraModule {
                 border: 1px solid var(--primary-color);
                 border-radius: var(--uc-r-6, 6px);
                 background: transparent;
-                color: var(--primary-color);
+                color: var(--uc-primary-ink, var(--primary-color));
                 cursor: pointer;
                 font-size: 13px;
                 font-weight: 500;
@@ -3853,7 +3853,7 @@ export class UltraCameraModule extends BaseUltraModule {
         border: 1px solid var(--primary-color);
         border-radius: var(--uc-r-8, 8px);
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font: inherit;
         font-weight: 500;
         cursor: pointer;
@@ -3897,7 +3897,7 @@ export class UltraCameraModule extends BaseUltraModule {
       .section-title {
         font-size: 18px !important;
         font-weight: 700 !important;
-        color: var(--primary-color) !important;
+        color: var(--uc-primary-ink, var(--primary-color)) !important;
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)) !important;
         text-transform: uppercase !important;
         letter-spacing: 0.5px !important;

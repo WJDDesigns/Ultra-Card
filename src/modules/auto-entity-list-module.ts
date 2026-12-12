@@ -1,4 +1,5 @@
 import { TemplateResult, html, nothing } from 'lit';
+import { formatEntityState } from '../utils/number-format';
 import { keyed } from 'lit/directives/keyed.js';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -173,7 +174,7 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
           font-size: 18px;
           font-weight: 700;
           text-transform: uppercase;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
           margin-bottom: 16px;
           padding-bottom: 8px;
@@ -205,7 +206,7 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
         .style-btn ha-icon {
           display: block;
           margin: 0 auto 6px;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           --mdc-icon-size: 26px;
         }
         .style-btn .st-title {
@@ -309,7 +310,7 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
         }
         .expand-icon {
           cursor: pointer;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           flex-shrink: 0;
           transition: transform 0.2s ease;
         }
@@ -1938,7 +1939,8 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
   private _makeRow(
     entityId: string,
     st: HomeAssistant['states'][string],
-    pin: AutoEntityListPinnedEntity | undefined
+    pin: AutoEntityListPinnedEntity | undefined,
+    hass?: HomeAssistant
   ): EntityRow {
     const attrs = (st.attributes || {}) as Record<string, unknown>;
     const friendly = (attrs.friendly_name as string) || entityId;
@@ -1952,7 +1954,8 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
       entityId,
       name: pin?.label || friendly,
       icon,
-      state: this._formatState(stateStr, attrs),
+      // HA's own formatter translates states ("on" -> "On", "An" in German) and adds units.
+      state: hass ? formatEntityState(hass, entityId) || this._formatState(stateStr, attrs) : this._formatState(stateStr, attrs),
       domain: entityId.split('.')[0] || '',
       deviceClass: String(attrs.device_class || ''),
       lastChanged,
@@ -2209,13 +2212,13 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
     for (const [id, st] of Object.entries(hass.states)) {
       if (pinnedIds.has(id)) continue;
       if (!passes(id, st)) continue;
-      autoRows.push(this._makeRow(id, st, undefined));
+      autoRows.push(this._makeRow(id, st, undefined, hass));
     }
 
     // Pinned entities (always shown if they exist in hass.states)
     const pinnedRows: EntityRow[] = (m.pinned_entities || [])
       .filter(p => p.entity && hass.states[p.entity])
-      .map(p => this._makeRow(p.entity, hass.states[p.entity]!, p));
+      .map(p => this._makeRow(p.entity, hass.states[p.entity]!, p, hass));
 
     // Sort the auto rows; pinned rows always come first in their declared order
     const sorted = this._sort(autoRows, m.sort_by || 'name', m.sort_direction || 'asc');

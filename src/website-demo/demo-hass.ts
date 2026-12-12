@@ -1877,7 +1877,12 @@ export function createDemoHass() {
     formatEntityState(stateObj: any) {
       if (!stateObj) return '';
       const unit = stateObj.attributes?.unit_of_measurement;
-      return unit ? `${stateObj.state} ${unit}` : String(stateObj.state);
+      if (unit) return `${stateObj.state} ${unit}`;
+      // Like HA's English translations: "on" -> "On", "not_home" -> "Away".
+      const s = String(stateObj.state);
+      if (s === 'not_home') return 'Away';
+      if (/^[a-z_]+$/.test(s)) return (s.charAt(0).toUpperCase() + s.slice(1)).replace(/_/g, ' ');
+      return s;
     },
     formatEntityAttributeValue(stateObj: any, attr: string) {
       return String(stateObj?.attributes?.[attr] ?? '');

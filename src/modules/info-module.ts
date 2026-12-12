@@ -1181,7 +1181,7 @@ export class UltraInfoModule extends BaseUltraModule {
         border: 2px dashed var(--primary-color);
         border-radius: var(--uc-r-8, 8px);
         background: none;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         cursor: pointer;
         font-size: 14px;
         font-weight: 500;
@@ -1306,7 +1306,7 @@ export class UltraInfoModule extends BaseUltraModule {
       .switch-label {
         font-size: 16px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .help-btn {
