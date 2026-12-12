@@ -3075,6 +3075,23 @@ export interface VideoBackgroundRule {
 }
 
 // Global Card Transparency Configuration
+export interface UcCardLightConfig {
+  /** Where the light comes from. Default 'fixed' (the theme's own angle). */
+  source?: 'fixed' | 'sun' | 'pointer' | 'tilt' | undefined;
+  /** Fixed source: gradient angle in degrees (135 = light from the top-left). */
+  angle?: number | undefined;
+  /** Sun source: defaults to sun.sun. */
+  sun_entity?: string | undefined;
+  /** Sun source: dims the light when this weather entity is cloudy / rainy. */
+  weather_entity?: string | undefined;
+  /** auto: matte when the system asks for less transparency, no refraction on weak devices. */
+  quality?: 'auto' | 'full' | 'matte' | undefined;
+  /** Tints the glass with this entity's colour (a lamp's own colour, for one). */
+  tint_entity?: string | undefined;
+  /** How strong the tint is, 0–100. Default 35. */
+  tint_strength?: number | undefined;
+}
+
 export interface GlobalCardTransparency {
   enabled: boolean;
   opacity: number; // 0-100
@@ -6122,6 +6139,11 @@ export interface UltraCardConfig {
    * Omitted follows the global default theme; `none` opts out entirely.
    */
   uc_theme?: string | undefined;
+  /**
+   * Shared light and glass quality for themes that react to light (Liquid
+   * Glass). Moving sources (sun, pointer, tilt) are Pro; fixed is free.
+   */
+  uc_light?: UcCardLightConfig | undefined;
   /** When true, `card_unified_template` controls card appearance via unified template JSON or color string. */
   card_unified_template_mode?: boolean | undefined;
   /** Unified template for card-level appearance (background, border, shadow, padding). */

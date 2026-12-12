@@ -45,6 +45,9 @@ import '../components/uc-snapshot-settings-dialog';
 import '../components/uc-manual-backup-dialog';
 import '../components/uc-theme-picker';
 import { ucThemeService } from '../services/uc-theme-service';
+import { ucLightSourceService } from '../services/uc-light-source-service';
+import { hasProAccess } from '../utils/uc-pro-access';
+import type { UcCardLightConfig } from '../types';
 import { openHubThemes } from '../panels/hub-navigation';
 import { getModuleRegistry } from '../modules';
 import { layoutRequiresBroadHassUpdates } from '../utils/uc-broad-hass-updates';
@@ -1218,6 +1221,156 @@ export class UltraCardEditor extends LitElement {
     `;
   }
 
+  private _setUcLight(patch: Partial<UcCardLightConfig>): void {
+    if (!this.config) return;
+    const next: Record<string, unknown> = { ...(this.config.uc_light ?? {}), ...patch };
+    for (const k of Object.keys(next)) if (next[k] === undefined || next[k] === '') delete next[k];
+    this._updateConfig({ uc_light: Object.keys(next).length ? (next as UcCardLightConfig) : undefined });
+  }
+
+  /**
+   * "Light & glass" for themes that react to light (Liquid Glass): where the
+   * rim light comes from (fixed, the real sun, the pointer, phone tilt),
+   * glass quality, and a tint from an entity's colour.
+   */
+  private _renderUcLightSettings(lang: string) {
+    if (!this.config) return '';
+    const theme = ucThemeService.resolveTheme(this.config);
+    if (!theme?.tokens.light) return '';
+    const l = this.config.uc_light ?? {};
+    const source = l.source ?? 'fixed';
+    const pro = hasProAccess(this.hass as any);
+    const proTag = pro ? '' : ` (${localize('editor.light.pro', lang, 'Pro')})`;
+    const sources: { value: string; label: string; pro: boolean }[] = [
+      { value: 'fixed', label: localize('editor.light.source_fixed', lang, 'Fixed angle'), pro: false },
+      { value: 'sun', label: localize('editor.light.source_sun', lang, 'Real sun (follows sun.sun and the weather)'), pro: true },
+      { value: 'pointer', label: localize('editor.light.source_pointer', lang, 'Follow the pointer'), pro: true },
+      { value: 'tilt', label: localize('editor.light.source_tilt', lang, 'Follow phone tilt'), pro: true },
+    ];
+    const qualities = [
+      { value: 'auto', label: localize('editor.light.quality_auto', lang, 'Auto (no refraction on weak devices)') },
+      { value: 'full', label: localize('editor.light.quality_full', lang, 'Full (blur + refraction)') },
+      { value: 'matte', label: localize('editor.light.quality_matte', lang, 'Matte (fastest, no blur)') },
+    ];
+    const angle = typeof l.angle === 'number' ? l.angle : theme.tokens.light.angle ?? 135;
+    return html`
+      <div class="setting-item" style="grid-column: 1 / -1;">
+        <label>${localize('editor.light.title', lang, 'Light & glass')}</label>
+        <div class="setting-description" style="margin-bottom: 8px;">
+          ${localize(
+            'editor.light.desc',
+            lang,
+            'This theme has a rim light. Every card on the page shares one light, so they all catch it from the same side.'
+          )}
+        </div>
+        <label style="font-weight: 500;">${localize('editor.light.source', lang, 'Light source')}</label>
+        <select
+          class="property-select"
+          style="width: 100%;"
+          .value=${source}
+          @change=${(e: Event) => {
+            const v = (e.target as HTMLSelectElement).value as UcCardLightConfig['source'];
+            this._setUcLight({ source: v === 'fixed' ? undefined : v });
+            if (v === 'tilt') void ucLightSourceService.requestTiltPermission();
+          }}
+        >
+          ${sources.map(
+            o => html`<option value=${o.value} ?selected=${o.value === source} ?disabled=${o.pro && !pro}>
+              ${o.label}${o.pro ? proTag : ''}
+            </option>`
+          )}
+        </select>
+        ${!pro
+          ? html`<div class="setting-description" style="margin-top: 4px;">
+              ${localize(
+                'editor.light.pro_note',
+                lang,
+                'Moving light (sun, pointer, tilt) needs Ultra Card Pro. Fixed angle is free.'
+              )}
+            </div>`
+          : ''}
+        ${source === 'fixed'
+          ? html`
+              <label style="font-weight: 500; margin-top: 12px; display: block;">
+                ${localize('editor.light.angle', lang, 'Light angle')}: ${angle}°
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="359"
+                step="1"
+                style="width: 100%;"
+                .value=${String(angle)}
+                @change=${(e: Event) => this._setUcLight({ angle: Number((e.target as HTMLInputElement).value) })}
+              />
+            `
+          : ''}
+        ${source === 'sun'
+          ? html`
+              <div style="display: grid; gap: 8px; margin-top: 12px;">
+                <ha-entity-picker
+                  .hass=${this.hass}
+                  .value=${l.sun_entity || ''}
+                  .includeDomains=${['sun']}
+                  .label=${localize('editor.light.sun_entity', lang, 'Sun entity (default sun.sun)')}
+                  allow-custom-entity
+                  @value-changed=${(e: CustomEvent) => this._setUcLight({ sun_entity: e.detail.value || undefined })}
+                ></ha-entity-picker>
+                <ha-entity-picker
+                  .hass=${this.hass}
+                  .value=${l.weather_entity || ''}
+                  .includeDomains=${['weather']}
+                  .label=${localize('editor.light.weather_entity', lang, 'Weather (dims the light when cloudy)')}
+                  allow-custom-entity
+                  @value-changed=${(e: CustomEvent) => this._setUcLight({ weather_entity: e.detail.value || undefined })}
+                ></ha-entity-picker>
+              </div>
+            `
+          : ''}
+        <label style="font-weight: 500; margin-top: 12px; display: block;">
+          ${localize('editor.light.quality', lang, 'Glass quality')}
+        </label>
+        <select
+          class="property-select"
+          style="width: 100%;"
+          .value=${l.quality ?? 'auto'}
+          @change=${(e: Event) => {
+            const v = (e.target as HTMLSelectElement).value as UcCardLightConfig['quality'];
+            this._setUcLight({ quality: v === 'auto' ? undefined : v });
+          }}
+        >
+          ${qualities.map(o => html`<option value=${o.value} ?selected=${o.value === (l.quality ?? 'auto')}>${o.label}</option>`)}
+        </select>
+        <div style="margin-top: 12px;">
+          <ha-entity-picker
+            .hass=${this.hass}
+            .value=${l.tint_entity || ''}
+            .label=${localize('editor.light.tint_entity', lang, 'Tint the glass with an entity colour (optional)')}
+            allow-custom-entity
+            @value-changed=${(e: CustomEvent) => this._setUcLight({ tint_entity: e.detail.value || undefined })}
+          ></ha-entity-picker>
+          ${l.tint_entity
+            ? html`
+                <label style="font-weight: 500; margin-top: 8px; display: block;">
+                  ${localize('editor.light.tint_strength', lang, 'Tint strength')}: ${l.tint_strength ?? 35}%
+                </label>
+                <input
+                  type="range"
+                  min="5"
+                  max="80"
+                  step="5"
+                  style="width: 100%;"
+                  .value=${String(l.tint_strength ?? 35)}
+                  @change=${(e: Event) =>
+                    this._setUcLight({ tint_strength: Number((e.target as HTMLInputElement).value) })}
+                />
+              `
+            : ''}
+        </div>
+      </div>
+    `;
+  }
+
   private _openHubThemes(): void {
     openHubThemes(this.hass as any);
   }
@@ -1432,6 +1585,8 @@ export class UltraCardEditor extends LitElement {
                   </div>
 
                   ${this._renderUcThemePicker(lang)}
+
+                  ${this._renderUcLightSettings(lang)}
 
                   ${this._renderHaThemePicker(lang)}
 

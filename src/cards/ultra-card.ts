@@ -38,7 +38,8 @@ import { collectConfigEntityIds } from '../utils/uc-config-entity-ids';
 import { UcMaxWaitDebounce } from '../utils/uc-max-wait-debounce';
 import { collectRuntimeEntityIds } from '../utils/uc-runtime-entity-ids';
 import { logicService } from '../services/logic-service';
-import { hasStateColors, resolveStateColorsInConfig } from '../utils/uc-state-color';
+import { entityOwnColor, hasStateColors, resolveStateColorsInConfig } from '../utils/uc-state-color';
+import { ucLightSourceService } from '../services/uc-light-source-service';
 import { TemplateService } from '../services/template-service';
 import { configValidationService } from '../services/config-validation-service';
 import { UcHoverEffectsService } from '../services/uc-hover-effects-service';
@@ -167,6 +168,9 @@ export class UltraCard extends LitElement {
   private _lastHaThemeName: string | undefined = undefined;
   /** Set when the global theme default changes so the next update re-resolves. */
   private _ucThemeDirty = false;
+  /** Last shared-light registration / glass tint written, so hass ticks stay cheap. */
+  private _ucLightKey = '';
+  private _ucTintKey = '';
   private _ucThemeUnsubscribe: (() => void) | undefined;
   private _ucThemeStyleElement: HTMLStyleElement | null = null;
   /** Shared sheets this card adopted (module CSS, then theme CSS); see uc-shared-stylesheets. */
@@ -510,6 +514,9 @@ export class UltraCard extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
 
+    // Back on the page (view switch): rejoin the shared light.
+    if (this.config) this._applyUcLight();
+
     // Register as a shared logic/template consumer so disconnecting this card does not
     // tear down WebSocket template subscriptions still needed by other ultra-cards.
     logicService.registerConsumer();
@@ -748,6 +755,8 @@ export class UltraCard extends LitElement {
     this._animatingModules.clear();
     ucCardInstanceRegistry.unregister(this);
     ucThemePageService.release(this);
+    ucLightSourceService.unregister(this);
+    this._ucLightKey = '';
 
     // Tear down Time Machine subscription and any active scrub contexts
     this._timeMachineUnsub?.();
@@ -1099,6 +1108,10 @@ export class UltraCard extends LitElement {
     if (changedProps.has('config') || this._ucThemeDirty) {
       this._ucThemeDirty = false;
       this._applyUcTheme();
+    }
+
+    if (changedProps.has('config') || changedProps.has('hass')) {
+      this._applyUcLight();
     }
 
     if (changedProps.has('config')) {
@@ -4241,6 +4254,58 @@ export class UltraCard extends LitElement {
       this._ucThemeStyleElement = el;
     }
     this._ucThemeStyleElement.textContent = themeCss;
+  }
+
+  /**
+   * Shared light + glass tint for themes that react to light (Liquid Glass).
+   * The light is one per page (uc-light-source-service writes it on <html>);
+   * the tint is this card's own, from `uc_light.tint_entity`.
+   */
+  private _applyUcLight(): void {
+    const theme = this.config ? ucThemeService.resolveTheme(this.config) : null;
+    const themeLight = theme?.tokens.light;
+    if (!themeLight || !this.isConnected) {
+      if (this._ucLightKey) {
+        ucLightSourceService.unregister(this);
+        this._ucLightKey = '';
+      }
+      if (this._ucTintKey) {
+        this.style.removeProperty('--uc-lg-tint');
+        this._ucTintKey = '';
+      }
+      return;
+    }
+    const l = this.config?.uc_light ?? {};
+    const pro = this._hasProAccess();
+    const settings = {
+      source: l.source ?? 'fixed',
+      angle: typeof l.angle === 'number' ? l.angle : themeLight.angle,
+      sunEntity: l.sun_entity || undefined,
+      weatherEntity: l.weather_entity || undefined,
+      quality: l.quality ?? 'auto',
+    } as const;
+    ucLightSourceService.setHass(this.hass);
+    const key = `${JSON.stringify(settings)}|${pro}`;
+    if (key !== this._ucLightKey) {
+      this._ucLightKey = key;
+      ucLightSourceService.register(this, settings, pro);
+    }
+
+    let tint = '';
+    if (l.tint_entity) {
+      const st = this.hass?.states?.[l.tint_entity];
+      const off = !st || ['off', 'unavailable', 'unknown', 'closed', 'idle', 'standby'].includes(st.state);
+      const color = off ? null : entityOwnColor(st);
+      if (color) {
+        const pct = Math.max(0, Math.min(100, l.tint_strength ?? 35));
+        tint = `color-mix(in srgb, ${color} ${pct}%, var(--uc-lg-matte-tint, rgba(255, 255, 255, 0.62)))`;
+      }
+    }
+    if (tint !== this._ucTintKey) {
+      if (tint) this.style.setProperty('--uc-lg-tint', tint);
+      else this.style.removeProperty('--uc-lg-tint');
+      this._ucTintKey = tint;
+    }
   }
 
   /** Module CSS first, theme CSS second, so the theme still wins as it did with <style>s. */

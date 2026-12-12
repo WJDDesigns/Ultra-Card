@@ -339,7 +339,7 @@ describe('built-ins', () => {
     // Chromium-only refraction: an inline SVG displacement filter as backdrop-filter,
     // gated so other engines keep the plain blur.
     expect(LIQUID_GLASS_THEME.css).toMatch(
-      /@supports \(-webkit-app-region: no-drag\)[\s\S]*backdrop-filter: saturate\(150%\) url\("data:image\/svg\+xml,[^"]*#card"\)/
+      /@supports \(-webkit-app-region: no-drag\)[\s\S]*backdrop-filter: var\(--uc-lg-card-filter, saturate\(150%\) url\("data:image\/svg\+xml,[^"]*#card"\)\)/
     );
     const decoded = decodeURIComponent(
       /url\("data:image\/svg\+xml,([^"#]*)#card"\)/.exec(LIQUID_GLASS_THEME.css!)![1]
