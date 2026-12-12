@@ -3090,6 +3090,14 @@ export interface UcCardLightConfig {
   tint_entity?: string | undefined;
   /** How strong the tint is, 0–100. Default 35. */
   tint_strength?: number | undefined;
+  /** Glass opacity 10–100 (100 = the theme's frosted look, lower shows more of the wallpaper). */
+  opacity?: number | undefined;
+  /** Backdrop blur in px, 0–40. Default 10. */
+  blur?: number | undefined;
+  /** How much the glass edge bends what is behind it. Default 'normal'. */
+  refraction?: 'off' | 'soft' | 'normal' | 'strong' | undefined;
+  /** Rim light brightness 0–200 %. Default 100. */
+  rim?: number | undefined;
 }
 
 export interface GlobalCardTransparency {
@@ -6143,7 +6151,6 @@ export interface UltraCardConfig {
    * Shared light and glass quality for themes that react to light (Liquid
    * Glass). Moving sources (sun, pointer, tilt) are Pro; fixed is free.
    */
-  uc_light?: UcCardLightConfig | undefined;
   /** When true, `card_unified_template` controls card appearance via unified template JSON or color string. */
   card_unified_template_mode?: boolean | undefined;
   /** Unified template for card-level appearance (background, border, shadow, padding). */

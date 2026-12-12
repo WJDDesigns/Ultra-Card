@@ -1108,6 +1108,7 @@ export class UltraCard extends LitElement {
     if (changedProps.has('config') || this._ucThemeDirty) {
       this._ucThemeDirty = false;
       this._applyUcTheme();
+      this._applyUcLight();
     }
 
     if (changedProps.has('config') || changedProps.has('hass')) {
@@ -4272,7 +4273,7 @@ export class UltraCard extends LitElement {
   /**
    * Shared light + glass tint for themes that react to light (Liquid Glass).
    * The light is one per page (uc-light-source-service writes it on <html>);
-   * the tint is this card's own, from `uc_light.tint_entity`.
+   * the settings are global (Hub > Themes > Light & glass).
    */
   private _applyUcLight(): void {
     const theme = this.config ? ucThemeService.resolveTheme(this.config) : null;
@@ -4288,7 +4289,7 @@ export class UltraCard extends LitElement {
       }
       return;
     }
-    const l = this.config?.uc_light ?? {};
+    const l = ucThemeService.getGlobalLight();
     const pro = this._hasProAccess();
     const settings = {
       source: l.source ?? 'fixed',
@@ -4296,6 +4297,10 @@ export class UltraCard extends LitElement {
       sunEntity: l.sun_entity || undefined,
       weatherEntity: l.weather_entity || undefined,
       quality: l.quality ?? 'auto',
+      opacity: l.opacity,
+      blur: l.blur,
+      refraction: l.refraction,
+      rim: l.rim,
     } as const;
     ucLightSourceService.setHass(this.hass);
     const key = `${JSON.stringify(settings)}|${pro}`;

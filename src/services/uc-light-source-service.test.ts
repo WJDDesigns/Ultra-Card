@@ -108,7 +108,7 @@ describe('Liquid Glass theme reads the shared light', () => {
     expect(css).toContain('var(--uc-light-angle, 135deg)');
     expect(css).toContain('var(--uc-light-x, 8%) var(--uc-light-y, 0%)');
     expect(css).toContain('var(--uc-lg-tint, var(--uc-lg-matte-tint,');
-    expect(css).toContain('var(--uc-lg-backdrop, blur(var(--uc-blur, 10px)) saturate(150%))');
+    expect(css).toContain('var(--uc-lg-backdrop, blur(var(--uc-lg-blur, 10px)) saturate(150%))');
   });
 
   it('keeps the light token through validation', () => {

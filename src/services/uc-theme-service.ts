@@ -1,4 +1,4 @@
-import type { UltraCardConfig } from '../types';
+import type { UcCardLightConfig, UltraCardConfig } from '../types';
 import type {
   UcThemeCardChrome,
   UcThemeDefinition,
@@ -216,6 +216,7 @@ export function resolveThemeRecipes(
 
 const STORAGE_LIBRARY = 'ultra-card-theme-library';
 const STORAGE_GLOBAL = 'ultra-card-global-theme';
+const STORAGE_LIGHT = 'ultra-card-theme-light';
 const CONNECT_SYNC_RETRY_MS = 5000;
 const STORAGE_PAINT_PAGE = 'ultra-card-theme-paint-page';
 const HOST_VARS_APPLIED = new WeakMap<HTMLElement, { key: string; props: string[] }>();
@@ -449,9 +450,44 @@ function deriveCompanionVars(
   }
 }
 
+const LIGHT_SOURCES = ['fixed', 'sun', 'pointer', 'tilt'] as const;
+const LIGHT_QUALITIES = ['auto', 'full', 'matte'] as const;
+
+/** Keep only known, well-formed light settings (they come from storage and Connect). */
+export function sanitizeLightConfig(raw: unknown): UcCardLightConfig {
+  const out: UcCardLightConfig = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const r = raw as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === 'string' && v.length > 0 && v.length <= 255 ? v : undefined);
+  const num = (v: unknown, lo: number, hi: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined;
+  if (LIGHT_SOURCES.includes(r.source as never)) out.source = r.source as UcCardLightConfig['source'];
+  if (LIGHT_QUALITIES.includes(r.quality as never)) out.quality = r.quality as UcCardLightConfig['quality'];
+  const angle = num(r.angle, 0, 360);
+  if (angle !== undefined) out.angle = angle;
+  const strength = num(r.tint_strength, 0, 100);
+  if (strength !== undefined) out.tint_strength = strength;
+  const opacity = num(r.opacity, 10, 100);
+  if (opacity !== undefined) out.opacity = opacity;
+  const blur = num(r.blur, 0, 40);
+  if (blur !== undefined) out.blur = blur;
+  const rim = num(r.rim, 0, 200);
+  if (rim !== undefined) out.rim = rim;
+  if (['off', 'soft', 'normal', 'strong'].includes(r.refraction as string)) {
+    out.refraction = r.refraction as UcCardLightConfig['refraction'];
+  }
+  for (const k of ['sun_entity', 'weather_entity', 'tint_entity'] as const) {
+    const v = str(r[k]);
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
 class UcThemeService {
   private _library = new Map<string, UcThemeDefinition>();
   private _globalDefaultId: string | null = null;
+  /** Light & glass settings shared by every card (Liquid Glass). */
+  private _globalLight: UcCardLightConfig = {};
   private _paintPage = true;
   private _listeners = new Set<() => void>();
   private _hass: any = null;
@@ -472,7 +508,12 @@ class UcThemeService {
     this._loadFromStorage();
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', e => {
-        if (e.key === STORAGE_LIBRARY || e.key === STORAGE_GLOBAL || e.key === STORAGE_PAINT_PAGE) {
+        if (
+          e.key === STORAGE_LIBRARY ||
+          e.key === STORAGE_GLOBAL ||
+          e.key === STORAGE_LIGHT ||
+          e.key === STORAGE_PAINT_PAGE
+        ) {
           this._loadFromStorage();
           this._notify();
         }
@@ -577,6 +618,34 @@ class UcThemeService {
     this._globalWrites++;
     if (next) safeSetItem(STORAGE_GLOBAL, next);
     else safeRemoveItem(STORAGE_GLOBAL);
+    this._notify();
+    this._syncGlobalToConnect();
+  }
+
+  // ------------------------------------------------------------ global light
+
+  /** Light & glass settings every card uses (set in the Hub's Themes page). */
+  getGlobalLight(): UcCardLightConfig {
+    return this._globalLight;
+  }
+
+  /** Merge a change into the global light; '' or undefined clears a key. */
+  /** Back to the defaults: clears every saved light and glass setting. */
+  resetGlobalLight(): void {
+    const drop: Partial<UcCardLightConfig> = {};
+    for (const k of Object.keys(this._globalLight)) (drop as Record<string, undefined>)[k] = undefined;
+    this.setGlobalLight(drop);
+  }
+
+  setGlobalLight(patch: Partial<UcCardLightConfig>): void {
+    const merged: Record<string, unknown> = { ...this._globalLight, ...patch };
+    for (const k of Object.keys(merged)) if (merged[k] === undefined || merged[k] === '') delete merged[k];
+    const next = sanitizeLightConfig(merged);
+    if (JSON.stringify(next) === JSON.stringify(this._globalLight)) return;
+    this._globalLight = next;
+    this._globalWrites++;
+    if (Object.keys(next).length) safeSetItem(STORAGE_LIGHT, JSON.stringify(next));
+    else safeRemoveItem(STORAGE_LIGHT);
     this._notify();
     this._syncGlobalToConnect();
   }
@@ -791,6 +860,12 @@ class UcThemeService {
     }
     const global = safeGetItem(STORAGE_GLOBAL);
     this._globalDefaultId = global && this.getTheme(global) ? global : null;
+    try {
+      const light = safeGetItem(STORAGE_LIGHT);
+      this._globalLight = light ? sanitizeLightConfig(JSON.parse(light)) : {};
+    } catch {
+      this._globalLight = {};
+    }
     this._paintPage = safeGetItem(STORAGE_PAINT_PAGE) !== '0';
   }
 
@@ -833,13 +908,25 @@ class UcThemeService {
         this._connectLoaded = true;
         // A pick made while the request was in flight is newer than the answer.
         if (this._globalWrites !== writesBefore) return;
+        let changed = false;
         const id = typeof result?.global_theme === 'string' ? result.global_theme : null;
         if (id !== null && id !== this._globalDefaultId && (id === '' || this.getTheme(id))) {
           this._globalDefaultId = id || null;
           if (id) safeSetItem(STORAGE_GLOBAL, id);
           else safeRemoveItem(STORAGE_GLOBAL);
-          this._notify();
+          changed = true;
         }
+        // Older Connect versions don't store the light: keep this browser's then.
+        if (result && typeof result.global_light === 'object' && result.global_light !== null) {
+          const light = sanitizeLightConfig(result.global_light);
+          if (JSON.stringify(light) !== JSON.stringify(this._globalLight)) {
+            this._globalLight = light;
+            if (Object.keys(light).length) safeSetItem(STORAGE_LIGHT, JSON.stringify(light));
+            else safeRemoveItem(STORAGE_LIGHT);
+            changed = true;
+          }
+        }
+        if (changed) this._notify();
       } catch (err: any) {
         const status = err?.status ?? err?.status_code ?? err?.response?.status;
         if (status === 404 || status === 401 || status === 403) {
@@ -865,6 +952,7 @@ class UcThemeService {
     hass
       .callApi('POST', 'ultra_card_pro_cloud/theme_settings', {
         global_theme: this._globalDefaultId ?? '',
+        global_light: this._globalLight,
       })
       .catch((err: any) => {
         const status = err?.status ?? err?.status_code ?? err?.response?.status;

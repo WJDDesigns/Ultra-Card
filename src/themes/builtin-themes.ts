@@ -1,6 +1,7 @@
 import type { UcThemeDefinition } from './uc-theme-types';
 import { UC_THEME_HA_NATIVE } from './uc-theme-types';
 import { svgDataUrl, svgFilterUrl } from './uc-theme-artwork';
+import { lgRefractionFilter, LG_DEFAULTS } from './uc-liquid-glass-filter';
 
 /**
  * Built-in themes. The first group (Glass / Bold / Monochrome / Material)
@@ -72,7 +73,7 @@ export const GLASS_THEME: UcThemeDefinition = {
     unifi: { rack_style: 'glass' },
     activity_feed: { feed_card_style: 'flat' },
   },
-  css: `.card-container { backdrop-filter: blur(var(--uc-blur, 12px)) saturate(160%); -webkit-backdrop-filter: blur(var(--uc-blur, 12px)) saturate(160%); }`,
+  css: `.card-container { backdrop-filter: blur(var(--uc-blur, 12px)) saturate(160%) !important; -webkit-backdrop-filter: blur(var(--uc-blur, 12px)) saturate(160%) !important; }`,
 };
 
 export const BOLD_THEME: UcThemeDefinition = {
@@ -457,68 +458,6 @@ const LG_INNER =
   'inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.14), inset 0 0 18px rgba(255, 255, 255, 0.05)';
 const LG_PANE_SHADOW = `inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 1px 0 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(${LG_SHADOW_TINT}, 0.12)`;
 
-/**
- * Refraction as a backdrop filter (after kube.io, "Liquid Glass in the
- * Browser"): the backdrop is pushed through an SVG displacement map so the
- * bezel bends what is behind it toward the centre, the way a convex glass
- * edge does.
- *
- * The map is not a pre-rendered image (cards come in every size); it is
- * built inside the filter from primitives, so it fits any box. The filter
- * region is exactly the element (bounding-box fractions; percentages would
- * resolve against the viewport for HTML elements), so floods default to the
- * element box. Four edge bands of bezel width push the red (x) or green (y)
- * channel to 1 or 0 (offset the box by the bezel, keep the band colour only
- * where the offset box is not), each pair is blurred into a convex falloff,
- * alpha is forced opaque (the arithmetic composite works on premultiplied
- * colour and would otherwise corrupt the neutral channel at the edges), and
- * R is taken from the x map, G from the y map. 0.5 is rest; `scale` px is
- * the swing at full deflection.
- *
- * The frost is progressive, as on Apple's panels: the interior is blurred by
- * `frost`, the bezel stays near-sharp so the bend reads. The heavy blur is
- * masked to the inset box (the four offset boxes intersected, then blurred),
- * which also hides its transparent edge fringe; the sharp layer underneath
- * fills the rim. Displacement samples inward, so nothing is read from
- * outside the element.
- */
-function lgRefractionFilter(id: string, bezel: number, frost: number, scale: number): string {
-  const soft = Math.max(2, Math.round(bezel * 0.45));
-  const opaque = '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1';
-  return `
-<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-  <feFlood flood-color="#808080" result="mid"/>
-  <feFlood flood-color="#ffffff" result="box"/>
-  <feFlood flood-color="#ff8080" result="cl"/>
-  <feFlood flood-color="#008080" result="cr"/>
-  <feFlood flood-color="#80ff80" result="ct"/>
-  <feFlood flood-color="#800080" result="cb"/>
-  <feOffset in="box" dx="${bezel}" dy="0" result="bxp"/>
-  <feOffset in="box" dx="-${bezel}" dy="0" result="bxm"/>
-  <feOffset in="box" dx="0" dy="${bezel}" result="byp"/>
-  <feOffset in="box" dx="0" dy="-${bezel}" result="bym"/>
-  <feComposite in="cl" in2="bxp" operator="out" result="l"/>
-  <feComposite in="cr" in2="bxm" operator="out" result="r"/>
-  <feComposite in="ct" in2="byp" operator="out" result="t"/>
-  <feComposite in="cb" in2="bym" operator="out" result="b"/>
-  <feMerge result="mx"><feMergeNode in="mid"/><feMergeNode in="l"/><feMergeNode in="r"/></feMerge>
-  <feGaussianBlur in="mx" stdDeviation="${soft}" result="mxs"/>
-  <feColorMatrix in="mxs" type="matrix" values="${opaque}" result="mxo"/>
-  <feMerge result="my"><feMergeNode in="mid"/><feMergeNode in="t"/><feMergeNode in="b"/></feMerge>
-  <feGaussianBlur in="my" stdDeviation="${soft}" result="mys"/>
-  <feColorMatrix in="mys" type="matrix" values="${opaque}" result="myo"/>
-  <feComposite in="mxo" in2="myo" operator="arithmetic" k1="0" k2="1" k3="1" k4="-0.5" result="map"/>
-  <feComposite in="bxp" in2="bxm" operator="in" result="ix"/>
-  <feComposite in="byp" in2="bym" operator="in" result="iy"/>
-  <feComposite in="ix" in2="iy" operator="in" result="inset"/>
-  <feGaussianBlur in="inset" stdDeviation="${soft}" result="interior"/>
-  <feGaussianBlur in="SourceGraphic" stdDeviation="${frost}" result="frost"/>
-  <feComposite in="frost" in2="interior" operator="in" result="frostIn"/>
-  <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="clear"/>
-  <feMerge result="glass"><feMergeNode in="clear"/><feMergeNode in="frostIn"/></feMerge>
-  <feDisplacementMap in="glass" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>
-</filter>`;
-}
 const LG_FILTERS = `<svg xmlns="http://www.w3.org/2000/svg">${lgRefractionFilter('card', 26, 5, 40)}${lgRefractionFilter('pane', 12, 3, 20)}</svg>`;
 const LG_REFRACT_CARD = svgFilterUrl(LG_FILTERS, 'card');
 const LG_REFRACT_PANE = svgFilterUrl(LG_FILTERS, 'pane');
@@ -536,7 +475,7 @@ const LG_REFRACT_PANE = svgFilterUrl(LG_FILTERS, 'pane');
 export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   id: 'liquid_glass',
   name: 'Liquid Glass',
-  version: 6,
+  version: 8,
   author: 'Ultra Card',
   description:
     'Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, a rim light that can follow the real sun, capsule controls.',
@@ -602,16 +541,16 @@ export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   --rgb-card-background-color: 255, 255, 255;
   --rgb-primary-text-color: 16, 34, 77;
   color: ${LG_INK};
-  background-color: var(--uc-lg-tint, var(--uc-lg-matte-tint, ${LG_TINT})) !important;
+  background-color: var(--uc-lg-tint, var(--uc-lg-matte-tint, rgba(255, 255, 255, calc(0.62 * var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100}))))) !important;
   /* Soft sky wash keeps dark ink readable when the page wallpaper is owned by
      another card (theme galleries). Specular highlights sit on top. */
   background-image:
     radial-gradient(120% 70% at var(--uc-light-x, 8%) var(--uc-light-y, 0%), rgba(var(--uc-light-rgb, 255, 255, 255), calc(0.55 * var(--uc-light-intensity, 1))) 0%, rgba(255, 255, 255, 0) 48%),
     radial-gradient(80% 50% at 96% 100%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(165deg, #d4e6fa 0%, #e8ddf5 48%, #f3d5e8 100%) !important;
+    linear-gradient(165deg, rgba(212, 230, 250, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 0%, rgba(232, 221, 245, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 48%, rgba(243, 213, 232, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 100%) !important;
   /* See-through: a moderate blur keeps the wallpaper's shapes legible through the pane. */
-  backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-blur, 10px)) saturate(150%));
-  -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-blur, 10px)) saturate(150%));
+  backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)) !important;
+  -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)) !important;
   border: none !important;
   box-shadow: ${LG_INNER}, ${LG_SHADOW} !important;
 }
@@ -619,12 +558,12 @@ export const LIQUID_GLASS_THEME: UcThemeDefinition = {
    backdrop at the bezel. Other engines keep the blur above. */
 @supports (-webkit-app-region: no-drag) {
   .card-container {
-    backdrop-filter: var(--uc-lg-card-filter, saturate(150%) ${LG_REFRACT_CARD});
-    -webkit-backdrop-filter: var(--uc-lg-card-filter, saturate(150%) ${LG_REFRACT_CARD});
+    backdrop-filter: var(--uc-lg-card-filter, blur(var(--uc-lg-blur-extra, 0px)) saturate(150%) var(--uc-lg-refract-card, ${LG_REFRACT_CARD})) !important;
+    -webkit-backdrop-filter: var(--uc-lg-card-filter, blur(var(--uc-lg-blur-extra, 0px)) saturate(150%) var(--uc-lg-refract-card, ${LG_REFRACT_CARD})) !important;
   }
   [style*="--uc-design-surface"] {
-    backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) ${LG_REFRACT_PANE});
-    -webkit-backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) ${LG_REFRACT_PANE});
+    backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) var(--uc-lg-refract-pane, ${LG_REFRACT_PANE}));
+    -webkit-backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) var(--uc-lg-refract-pane, ${LG_REFRACT_PANE}));
   }
 }
 /* The refraction rim: a 1.5px ring painted with the lensing gradient,
