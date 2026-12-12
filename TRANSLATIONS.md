@@ -5,24 +5,24 @@ Ultra Card is translated by people who use it. Thank you to everyone who helps! 
 This page shows how far along each language is and links to a to-do list for each one.
 It updates itself automatically every time something changes, so it is always current.
 
-There are **8,762** pieces of text to translate.
+There are **8,764** pieces of text to translate.
 
 | Language | Progress | Translated | Still in English | To-do list |
 | --- | --- | ---: | ---: | --- |
-| 🇮🇹 Italian (`it`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 92% | 8,067 | 695 | [it.md](docs/translations/it.md) |
-| 🇩🇪 German (`de`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 88.9% | 7,790 | 972 | [de.md](docs/translations/de.md) |
-| 🇨🇳 Chinese (Simplified) (`zh`) | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 66.6% | 5,840 | 2,922 | [zh.md](docs/translations/zh.md) |
-| 🇪🇸 Spanish (`es`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.7% | 3,657 | 5,105 | [es.md](docs/translations/es.md) |
-| 🇨🇿 Czech (`cs`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.5% | 3,640 | 5,122 | [cs.md](docs/translations/cs.md) |
-| 🇵🇱 Polish (`pl`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.5% | 3,643 | 5,119 | [pl.md](docs/translations/pl.md) |
-| 🌐 Catalan (`ca`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.3% | 3,623 | 5,139 | [ca.md](docs/translations/ca.md) |
-| 🇳🇴 Norwegian Nynorsk (`nn`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.2% | 3,610 | 5,152 | [nn.md](docs/translations/nn.md) |
-| 🇳🇱 Dutch (`nl`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41% | 3,596 | 5,166 | [nl.md](docs/translations/nl.md) |
-| 🇳🇴 Norwegian (`no`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41% | 3,601 | 5,161 | [no.md](docs/translations/no.md) |
-| 🇳🇴 Norwegian Bokmål (`nb`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41% | 3,599 | 5,163 | [nb.md](docs/translations/nb.md) |
-| 🇫🇷 French (`fr`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 40.9% | 3,584 | 5,178 | [fr.md](docs/translations/fr.md) |
-| 🇸🇪 Swedish (`sv`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 40.9% | 3,584 | 5,178 | [sv.md](docs/translations/sv.md) |
-| 🇩🇰 Danish (`da`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 40.4% | 3,541 | 5,221 | [da.md](docs/translations/da.md) |
+| 🇮🇹 Italian (`it`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 92% | 8,067 | 697 | [it.md](docs/translations/it.md) |
+| 🇩🇪 German (`de`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 88.8% | 7,790 | 974 | [de.md](docs/translations/de.md) |
+| 🇨🇳 Chinese (Simplified) (`zh`) | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 66.6% | 5,840 | 2,924 | [zh.md](docs/translations/zh.md) |
+| 🇪🇸 Spanish (`es`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.7% | 3,657 | 5,107 | [es.md](docs/translations/es.md) |
+| 🇨🇿 Czech (`cs`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.5% | 3,640 | 5,124 | [cs.md](docs/translations/cs.md) |
+| 🇵🇱 Polish (`pl`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.5% | 3,643 | 5,121 | [pl.md](docs/translations/pl.md) |
+| 🌐 Catalan (`ca`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.3% | 3,623 | 5,141 | [ca.md](docs/translations/ca.md) |
+| 🇳🇴 Norwegian Nynorsk (`nn`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.1% | 3,610 | 5,154 | [nn.md](docs/translations/nn.md) |
+| 🇳🇱 Dutch (`nl`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41% | 3,596 | 5,168 | [nl.md](docs/translations/nl.md) |
+| 🇳🇴 Norwegian (`no`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41% | 3,601 | 5,163 | [no.md](docs/translations/no.md) |
+| 🇳🇴 Norwegian Bokmål (`nb`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41% | 3,599 | 5,165 | [nb.md](docs/translations/nb.md) |
+| 🇫🇷 French (`fr`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 40.8% | 3,584 | 5,180 | [fr.md](docs/translations/fr.md) |
+| 🇸🇪 Swedish (`sv`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 40.8% | 3,584 | 5,180 | [sv.md](docs/translations/sv.md) |
+| 🇩🇰 Danish (`da`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 40.4% | 3,541 | 5,223 | [da.md](docs/translations/da.md) |
 | 🇬🇧 British English (`en-GB`) | _Matches US English except for spelling_ | 203 | — | — |
 
 ## How to help

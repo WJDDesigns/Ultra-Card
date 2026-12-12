@@ -4356,7 +4356,9 @@
       "tint_entity": "Tint the glass with an entity colour (optional)",
       "tint_strength": "Tint strength",
       "title": "Light & glass",
-      "weather_entity": "Weather (dims the light when cloudy)"
+      "weather_entity": "Weather (dims the light when cloudy)",
+      "global_note": "Light, glass opacity, blur and tint are shared by every card. Change them in the Hub under Themes.",
+      "open_hub": "Open Light & glass in the Hub"
     },
     "accordion": {
       "preview": {

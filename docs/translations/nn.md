@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**41.2% translated** — 3,610 of 8,762 entries. **5,152 still in English.**
+**41.1% translated** — 3,610 of 8,764 entries. **5,154 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,152)
+## Still in English (5,154)
 
 Biggest sections first. Click a section to open it.
 
@@ -5367,6 +5367,33 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Light (editor)</strong> — 19 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Light angle | `editor.light.angle` |
+| This theme has a rim light. Every card on the page shares one light, so they all catch it from the same side. | `editor.light.desc` |
+| Moving light (sun, pointer, tilt) needs Ultra Card Pro. Fixed angle is free. | `editor.light.pro_note` |
+| Glass quality | `editor.light.quality` |
+| Auto (no refraction on weak devices) | `editor.light.quality_auto` |
+| Full (blur + refraction) | `editor.light.quality_full` |
+| Matte (fastest, no blur) | `editor.light.quality_matte` |
+| Light source | `editor.light.source` |
+| Fixed angle | `editor.light.source_fixed` |
+| Follow the pointer | `editor.light.source_pointer` |
+| Real sun (follows sun.sun and the weather) | `editor.light.source_sun` |
+| Follow phone tilt | `editor.light.source_tilt` |
+| Sun entity (default sun.sun) | `editor.light.sun_entity` |
+| Tint the glass with an entity colour (optional) | `editor.light.tint_entity` |
+| Tint strength | `editor.light.tint_strength` |
+| Light & glass | `editor.light.title` |
+| Weather (dims the light when cloudy) | `editor.light.weather_entity` |
+| Light, glass opacity, blur and tint are shared by every card. Change them in the Hub under Themes. | `editor.light.global_note` |
+| Open Light & glass in the Hub | `editor.light.open_hub` |
+
+</details>
+
+<details>
 <summary><strong>Calendar (editor)</strong> — 17 left</summary>
 
 | English text | Key |
@@ -5413,31 +5440,6 @@ Biggest sections first. Click a section to open it.
 | Rotation (°) | `editor.image.rotation` |
 | Rotate the image clockwise (0-360 degrees). | `editor.image.rotation_desc` |
 | Size & Display | `editor.image.size_title` |
-
-</details>
-
-<details>
-<summary><strong>Light (editor)</strong> — 17 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Light angle | `editor.light.angle` |
-| This theme has a rim light. Every card on the page shares one light, so they all catch it from the same side. | `editor.light.desc` |
-| Moving light (sun, pointer, tilt) needs Ultra Card Pro. Fixed angle is free. | `editor.light.pro_note` |
-| Glass quality | `editor.light.quality` |
-| Auto (no refraction on weak devices) | `editor.light.quality_auto` |
-| Full (blur + refraction) | `editor.light.quality_full` |
-| Matte (fastest, no blur) | `editor.light.quality_matte` |
-| Light source | `editor.light.source` |
-| Fixed angle | `editor.light.source_fixed` |
-| Follow the pointer | `editor.light.source_pointer` |
-| Real sun (follows sun.sun and the weather) | `editor.light.source_sun` |
-| Follow phone tilt | `editor.light.source_tilt` |
-| Sun entity (default sun.sun) | `editor.light.sun_entity` |
-| Tint the glass with an entity colour (optional) | `editor.light.tint_entity` |
-| Tint strength | `editor.light.tint_strength` |
-| Light & glass | `editor.light.title` |
-| Weather (dims the light when cloudy) | `editor.light.weather_entity` |
 
 </details>
 

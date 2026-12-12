@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**41.7% translated** — 3,657 of 8,762 entries. **5,105 still in English.**
+**41.7% translated** — 3,657 of 8,764 entries. **5,107 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,105)
+## Still in English (5,107)
 
 Biggest sections first. Click a section to open it.
 
@@ -5349,7 +5349,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Light (editor)</strong> — 17 left</summary>
+<summary><strong>Light (editor)</strong> — 19 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -5370,6 +5370,8 @@ Biggest sections first. Click a section to open it.
 | Tint strength | `editor.light.tint_strength` |
 | Light & glass | `editor.light.title` |
 | Weather (dims the light when cloudy) | `editor.light.weather_entity` |
+| Light, glass opacity, blur and tint are shared by every card. Change them in the Hub under Themes. | `editor.light.global_note` |
+| Open Light & glass in the Hub | `editor.light.open_hub` |
 
 </details>
 
