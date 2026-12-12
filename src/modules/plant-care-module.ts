@@ -3,6 +3,7 @@ import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, PlantCareEntry, PlantCareModule, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { ink } from '../utils/uc-module-kit';
 import { hasProAccess, renderProLockUI } from '../utils/uc-pro-access';
 import { todoSupportsDescription } from '../services/uc-record-store';
 import { getImageUrl } from '../utils/image-upload';
@@ -1580,7 +1581,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
     const parts: TemplateResult[] = [];
 
     const chip = (count: number, label: string, color: string) => html`
-      <span class="uc-pc-sum-chip" style="color:${color};">
+      <span class="uc-pc-sum-chip" style="color:${ink(color)};">
         <span class="uc-pc-dot" style="background:${color};"></span>${count} ${label}
       </span>
     `;
@@ -1754,7 +1755,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
           ${m.show_next_due !== false
             ? html`<div
                 class="uc-pc-tile-due"
-                style="color:${status.state === 'happy' ? palette.secondary : color};"
+                style="color:${status.state === 'happy' ? palette.secondary : ink(color)};"
               >
                 ${this._dueLabel(status, lang)}
               </div>`

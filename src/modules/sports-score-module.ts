@@ -13,6 +13,7 @@ import { GlobalActionsTab } from '../tabs/global-actions-tab';
 import { ucCloudAuthService } from '../services/uc-cloud-auth-service';
 import { sportsDataService, LEAGUE_NAMES, SportsDataService } from '../services/sports-data-service';
 import { localize } from '../localize/localize';
+import { ink } from '../utils/uc-module-kit';
 import { getImageUrl } from '../utils/image-upload';
 import '../components/ultra-color-picker';
 import '../components/uc-spinner';
@@ -1510,7 +1511,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
               : html`<div class="score" style="font-size: 16px;">vs</div>`}
             ${module.show_status_detail
               ? html`
-                  <div class="status" style="color: ${statusColor}">
+                  <div class="status" style="color: ${ink(statusColor)}">
                     ${isLive
                       ? html`<span class="live-indicator"><span class="live-dot"></span> ${SportsDataService.getStatusText(data.status, data.statusDetail)}</span>`
                       : SportsDataService.getStatusText(data.status, data.statusDetail)}
@@ -1693,7 +1694,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
           : html`<span>${data.homeTeam.abbreviation}</span>`}
         
         ${isLive
-          ? html`<span class="status" style="color: ${statusColor};">● LIVE</span>`
+          ? html`<span class="status" style="color: ${ink(statusColor)};">● LIVE</span>`
           : ''}
       </div>
     `;

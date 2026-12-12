@@ -3,6 +3,7 @@ import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, TrainModule, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { ink } from '../utils/uc-module-kit';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
 import { hasProAccess, renderProLockUI } from '../utils/uc-pro-access';
 import { TemplateService } from '../services/template-service';
@@ -1015,6 +1016,7 @@ export class UltraTrainModule extends BaseUltraModule {
       .join(' · ');
 
     const heroColor = statusColor(hero);
+    const heroInk = isLed ? heroColor : ink(heroColor);
     const icon = m.icon || 'mdi:timer-outline';
 
     // ── Trains row ──
@@ -1101,7 +1103,7 @@ export class UltraTrainModule extends BaseUltraModule {
               ? html`
                   <div class="uc-train__sub uc-train__led-solid" style="color:${secondary};">
                     ${m.show_countdown !== false ? html`<span style="color:${imminent ? heroColor : text};font-weight:600;">${countdownText}</span>` : nothing}
-                    ${m.show_status !== false && hero.status !== 'cancelled' ? html`<span style="color:${heroColor};"> · ${statusText(hero)}</span>` : nothing}
+                    ${m.show_status !== false && hero.status !== 'cancelled' ? html`<span style="color:${heroInk};"> · ${statusText(hero)}</span>` : nothing}
                   </div>
                 `
               : nothing}
@@ -1130,7 +1132,7 @@ export class UltraTrainModule extends BaseUltraModule {
           ${m.show_status !== false || (m.show_details !== false && details)
             ? html`
                 <div class="uc-train__meta uc-train__led-solid" style="color:${secondary};">
-                  ${m.show_status !== false ? html`<span style="color:${heroColor};font-weight:600;">${statusText(hero)}</span>` : nothing}
+                  ${m.show_status !== false ? html`<span style="color:${heroInk};font-weight:600;">${statusText(hero)}</span>` : nothing}
                   ${m.show_details !== false && details ? html`<span>${m.show_status !== false ? ' · ' : ''}${details}</span>` : nothing}
                 </div>
               `

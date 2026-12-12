@@ -868,18 +868,18 @@ export class UltraLunarPhaseModule extends BaseUltraModule {
       '--uc-lunar-text': m.header_color?.trim()
         ? m.header_color
         : isDarkBg
-          ? '#eceff7'
+          ? 'var(--uc-lunar-sky-text, #eceff7)'
           : 'var(--primary-text-color)',
       '--uc-lunar-dim': m.label_color?.trim()
         ? m.label_color
         : isDarkBg
-          ? 'rgba(236,239,247,0.62)'
+          ? 'var(--uc-lunar-sky-dim, rgba(236,239,247,0.62))'
           : 'var(--secondary-text-color)',
       '--uc-lunar-line': isDarkBg
-        ? 'rgba(236,239,247,0.14)'
+        ? 'var(--uc-lunar-sky-line, rgba(236,239,247,0.14))'
         : 'color-mix(in srgb, var(--divider-color) 60%, transparent)',
       '--uc-lunar-chip': isDarkBg
-        ? 'rgba(236,239,247,0.08)'
+        ? 'var(--uc-lunar-sky-chip, rgba(236,239,247,0.08))'
         : 'color-mix(in srgb, var(--divider-color) 12%, transparent)',
       '--uc-lunar-header-size': this._fontSize(m.header_font_size, '20px'),
       '--uc-lunar-header-transform': m.header_text_transform || 'capitalize',
@@ -2130,7 +2130,6 @@ export class UltraLunarPhaseModule extends BaseUltraModule {
         min-width: 0;
         overflow: hidden;
         touch-action: pan-y;
-        backdrop-filter: blur(3px);
       }
       .uc-lunar-pages {
         display: flex;

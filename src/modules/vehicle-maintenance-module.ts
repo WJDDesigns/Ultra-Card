@@ -8,6 +8,7 @@ import {
   VehicleServiceItem,
 } from '../types';
 import { localize } from '../localize/localize';
+import { ink } from '../utils/uc-module-kit';
 import { hasProAccess, renderProLockUI } from '../utils/uc-pro-access';
 import { todoSupportsDescription } from '../services/uc-record-store';
 import { ucConfirmService } from '../services/uc-confirm-service';
@@ -1252,7 +1253,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
           ${status && status.state !== 'unknown'
             ? html`<span
                 class="vm-row-badge"
-                style="color: ${badgeColor}; border-color: ${badgeColor};"
+                style="color: ${ink(badgeColor)}; border-color: ${badgeColor};"
                 >${status.dueLabel}</span
               >`
             : nothing}
@@ -1981,7 +1982,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
               </div>
             `
           : nothing}
-        <div class="uc-vm-tally" style="color: ${tallyColor}; border-color: ${tallyColor};">
+        <div class="uc-vm-tally" style="color: ${ink(tallyColor)}; border-color: ${tallyColor};">
           <ha-icon
             icon=${overdue > 0
               ? 'mdi:alert-octagon'
@@ -2084,7 +2085,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
             </div>
             <div class="uc-vm-next-name" style="color: ${p.text};">${status.item.name}</div>
           </div>
-          <div class="uc-vm-next-due" style="color: ${color};">${status.dueLabel}</div>
+          <div class="uc-vm-next-due" style="color: ${ink(color)};">${status.dueLabel}</div>
         </div>
         ${m.show_progress_bars !== false ? this._renderProgressBar(status, p) : nothing}
         ${projection

@@ -146,6 +146,14 @@ export const UC_THEME_BASE_CSS = `
   border-radius: 0 !important;
   overflow: visible !important;
 }
+/* A solo Moon card in a theme loses its night-sky background to the theme's
+   surface, so its white-on-sky text switches to the theme's text colours. */
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > .uc-lunar-wrapper:not([style*="--uc-design-surface"]) {
+  --uc-lunar-sky-text: var(--primary-text-color);
+  --uc-lunar-sky-dim: var(--secondary-text-color);
+  --uc-lunar-sky-line: color-mix(in srgb, var(--divider-color) 60%, transparent);
+  --uc-lunar-sky-chip: color-mix(in srgb, var(--divider-color) 12%, transparent);
+}
 /* Media Player's blurred album-art backdrop is clipped to the module's own
    rounded box: in a solo card that is the box in the box, so the card is the backdrop. */
 .card-container.uc-solo > .card-row > .card-column > .uc-module-wrap .media-player-container > .mp-blurred-bg {

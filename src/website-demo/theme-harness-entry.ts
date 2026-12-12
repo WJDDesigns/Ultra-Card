@@ -12,8 +12,9 @@ import { demoHass, DEMO_TWEAKS } from './ucm-demo-entry';
 import { getModuleRegistry } from '../modules';
 import { BUILTIN_THEMES } from '../themes/builtin-themes';
 import { render } from 'lit';
-import { ucThemeService } from '../services/uc-theme-service';
+import { ucThemeService, resolveThemedModuleStyle } from '../services/uc-theme-service';
 import { UI_GALLERY_VARIANTS } from './ui-gallery-variants';
+import { ucNavigationService } from '../services/uc-navigation-service';
 
 const hass = demoHass as unknown as { states: Record<string, unknown> };
 // The harness and the UI gallery run offline (the gallery's page blocks outside
@@ -49,6 +50,67 @@ const ready: Promise<void> = Promise.all(
   registry.getAllModuleMetadata().map(m => registry.ensureModuleLoaded(m.type).catch(() => {}))
 ).then(() => undefined);
 
+function navStage(
+  container: HTMLElement,
+  module: Record<string, unknown>,
+  config: Record<string, unknown>
+): HTMLElement {
+  const stage = document.createElement('div');
+  stage.className = 'uc-nav-stage';
+  stage.style.cssText =
+    'position:relative;height:150px;transform:translateZ(0);overflow:hidden;border-radius:16px;' +
+    'background:color-mix(in srgb, var(--primary-background-color, #888) 30%, transparent);';
+  container.appendChild(stage);
+  // Render the dock template ourselves into a plain box: the service's own
+  // view layers are re-evaluated (and cleared) on resize and scroll.
+  const svc = ucNavigationService as unknown as {
+    resolveNavigationConfig: (m: unknown, c: unknown) => unknown;
+    renderNavigationTemplate: (n: unknown, r: unknown, v: unknown) => unknown;
+  };
+  const fullConfig = { type: 'custom:ultra-card', ...config };
+  const layer = document.createElement('div');
+  layer.className = 'uc-nav-stage-layer';
+  layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+  // Each dock brings global-looking ".navbar" styles; a shadow root per stage
+  // keeps one style's rules from restyling the others.
+  const root = stage.attachShadow({ mode: 'open' });
+  const pin = document.createElement('style');
+  pin.textContent = '.navbar { position: absolute !important; }';
+  root.append(pin, layer);
+  const registered = {
+    cardId: `gallery-${String(module.id)}`,
+    moduleId: String(module.id),
+    module,
+    rawModule: module,
+    hass,
+    config: fullConfig,
+    element: null,
+    registeredAt: Date.now(),
+    dashboardKey: 'gallery',
+  };
+  // As the Navigation module does before it registers: "theme" picks the theme's dock style.
+  const themed = {
+    ...module,
+    nav_style: resolveThemedModuleStyle(
+      fullConfig as never,
+      'navigation',
+      'nav_style',
+      module.nav_style as string | undefined,
+      'uc_modern'
+    ),
+  };
+  const navConfig = svc.resolveNavigationConfig(themed, fullConfig);
+  render(
+    svc.renderNavigationTemplate(navConfig, registered, {
+      viewContainer: stage,
+      navLayer: layer,
+      viewId: `gallery-${String(module.id)}`,
+    }) as Parameters<typeof render>[0],
+    layer
+  );
+  return stage;
+}
+
 (window as unknown as { UCHarness: unknown }).UCHarness = {
   hass,
   ready,
@@ -68,6 +130,14 @@ const ready: Promise<void> = Promise.all(
   },
   async mount(container: HTMLElement, config: Record<string, unknown>): Promise<HTMLElement> {
     await ready;
+    // A Navigation module draws a dock fixed to the bottom of the view, not
+    // inside its card. Stage it on a small mock view instead (a transformed box
+    // makes "fixed" relative to that box), so every nav style can be seen.
+    const rows = (config.layout as { rows?: { columns?: { modules?: Record<string, unknown>[] }[] }[] })?.rows;
+    const only = rows?.[0]?.columns?.[0]?.modules;
+    if (only?.length === 1 && only[0].type === 'navigation') {
+      return navStage(container, only[0], config);
+    }
     const el = document.createElement('ultra-card') as HTMLElement & {
       setConfig: (c: Record<string, unknown>) => void;
       hass: unknown;

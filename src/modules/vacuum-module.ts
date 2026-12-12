@@ -1,5 +1,6 @@
 import { TemplateResult, html, nothing, svg, SVGTemplateResult } from 'lit';
 import { localize } from '../localize/localize';
+import { ink } from '../utils/uc-module-kit';
 import type { HomeAssistant } from '../ha/types';
 import { fireEvent } from '../ha/helpers';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -2231,7 +2232,7 @@ export class UltraVacuumModule extends BaseUltraModule {
               </div>
             ` : ''}
             ${settings.show_value !== false ? html`
-              <div class="vacuum-status-text" style="color: ${settings.value_color || params.statusColor}">
+              <div class="vacuum-status-text" style="color: ${settings.value_color || ink(params.statusColor)}">
                 ${this.formatState(params.state)}
               </div>
             ` : ''}
