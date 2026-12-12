@@ -11,6 +11,7 @@ import '../index';
 import { demoHass, DEMO_TWEAKS } from './ucm-demo-entry';
 import { getModuleRegistry } from '../modules';
 import { BUILTIN_THEMES } from '../themes/builtin-themes';
+import { render } from 'lit';
 
 const hass = demoHass as unknown as { states: Record<string, unknown> };
 // Pretend to be a Pro user so Pro modules render their real content.
@@ -60,5 +61,36 @@ const ready: Promise<void> = Promise.all(
     el.hass = hass;
     container.appendChild(el);
     return el;
+  },
+  /**
+   * Render one module's preview straight into a container, as the editor's
+   * live preview does (previewContext 'live'). Edits a preview sends back
+   * through `uc-module-patch-by-id` are applied here and re-rendered, so
+   * editor-only preview interactions can be driven headlessly.
+   */
+  async preview(container: HTMLElement, module: Record<string, unknown>): Promise<() => unknown> {
+    await ready;
+    const mod = registry.getModule(String(module.type)) as unknown as {
+      renderPreview: (m: unknown, h: unknown, c: unknown, ctx: string) => unknown;
+      getStyles?: () => string;
+    };
+    const root = container.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = mod.getStyles?.() || '';
+    root.appendChild(style);
+    const host = document.createElement('div');
+    root.appendChild(host);
+    let current = module;
+    const config = { type: 'custom:ultra-card', layout: { rows: [] } };
+    const paint = () => render(mod.renderPreview(current, hass, config, 'live') as never, host);
+    window.addEventListener('uc-module-patch-by-id', e => {
+      const d = (e as CustomEvent<{ moduleId: string; updates: Record<string, unknown> }>).detail;
+      if (d?.moduleId !== current.id) return;
+      current = { ...current, ...d.updates };
+      paint();
+    });
+    window.addEventListener('ultra-card-template-update', () => paint());
+    paint();
+    return () => current;
   },
 };

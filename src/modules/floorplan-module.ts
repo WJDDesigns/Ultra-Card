@@ -57,16 +57,31 @@ interface FloorplanEditorState {
   expanded: Set<string>;
   advanced: Set<string>;
   drag: {
-    kind: 'marker' | 'zone-move' | 'zone-resize' | 'draw';
+    kind: 'marker' | 'zone-move' | 'zone-resize' | 'draw' | 'vertex' | 'poly-move';
     id: string;
     startX: number;
     startY: number;
     grabDx: number;
     grabDy: number;
+    /** Rect corner being dragged (zone-resize). */
+    corner?: ZoneCorner;
+    /** Polygon corner index (vertex). */
+    index?: number;
+    /** Polygon points when the drag started (vertex / poly-move). */
+    origPoints?: FloorplanPoint[];
+    /** Rect when the drag started (zone-resize). */
+    origRect?: { x: number; y: number; width: number; height: number };
   } | null;
   draft: { x: number; y: number; width: number; height: number } | null;
   message: string;
+  /** Last tap on a polygon corner, to remove it on a double tap. */
+  lastVertexTap: { zoneId: string; index: number; time: number } | null;
 }
+
+type ZoneCorner = 'tl' | 'tr' | 'bl' | 'br';
+const ZONE_CORNERS: ZoneCorner[] = ['tl', 'tr', 'bl', 'br'];
+const DOUBLE_TAP_MS = 350;
+const ZONE_PATCH_EVENT = 'uc-module-patch-by-id';
 
 const DEFAULT_MARKER_SIZE = 24;
 const DEFAULT_GLOW_SIZE = 28;
@@ -214,6 +229,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
         drag: null,
         draft: null,
         message: '',
+        lastVertexTap: null,
       };
       this._editor.set(moduleId, state);
     }
@@ -728,11 +744,15 @@ export class UltraFloorplanModule extends BaseUltraModule {
     if (ed.mode === 'zones') {
       hint =
         activeZone?.shape === 'polygon'
-          ? t(lang, 'hint_polygon', 'Click on the plan to add corners to the selected polygon zone.')
+          ? t(
+              lang,
+              'hint_polygon',
+              'Click the plan to add corners. Drag a corner to move it, a + to add one between, or the shape to move it. Double-click a corner to remove it.'
+            )
           : t(
               lang,
               'hint_zones',
-              'Drag on the plan to draw a room zone. Drag a zone to move it, or its corner to resize.'
+              'Drag on the plan to draw a room. Drag a room to move it, or any corner to resize it.'
             );
     } else if (ed.activeMarkerId) {
       hint = t(lang, 'hint_place', 'Click on the plan to move the selected marker there, or drag any marker.');
@@ -774,7 +794,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
               ? svg`<rect class="uc-fp-draft" x=${ed.draft.x} y=${ed.draft.y} width=${ed.draft.width} height=${ed.draft.height}></rect>`
               : nothing}
           </svg>
-          ${activeZone && ed.mode === 'zones' ? this._placementZoneHandle(activeZone) : nothing}
+          ${activeZone && ed.mode === 'zones' ? this._placementZoneHandles(activeZone) : nothing}
           ${(m.markers || []).map(marker => {
             const entityId = this.resolveEntity(marker.entity, config) || marker.entity || '';
             const stateObj = entityId ? hass?.states?.[entityId] : undefined;
@@ -812,14 +832,43 @@ export class UltraFloorplanModule extends BaseUltraModule {
     return svg`<rect class=${cls} data-zone=${zone.id} x=${r.x} y=${r.y} width=${r.width} height=${r.height}></rect>`;
   }
 
-  private _placementZoneHandle(zone: FloorplanZone): TemplateResult | typeof nothing {
-    if (zone.shape === 'polygon') return nothing;
+  /** Drag handles for the selected zone: 4 rect corners, or polygon corners + "add corner" midpoints. */
+  private _placementZoneHandles(zone: FloorplanZone): TemplateResult | typeof nothing {
+    if (zone.shape === 'polygon') {
+      const points = parsePolygonPoints(zone.points);
+      if (points.length === 0) return nothing;
+      const mids =
+        points.length >= 3
+          ? points.map((p, i) => {
+              const q = points[(i + 1) % points.length];
+              return html`<div
+                class="uc-fp-place-handle mid"
+                data-zone-mid=${zone.id}
+                data-index=${i}
+                style="left:${(p.x + q.x) / 2}%;top:${(p.y + q.y) / 2}%;"
+              ></div>`;
+            })
+          : [];
+      return html`${mids}${points.map(
+        (p, i) => html`<div
+          class="uc-fp-place-handle vertex"
+          data-zone-vertex=${zone.id}
+          data-index=${i}
+          style="left:${p.x}%;top:${p.y}%;"
+        ></div>`
+      )}`;
+    }
     const r = this._zoneRect(zone);
-    return html`<div
-      class="uc-fp-place-handle"
-      data-zone-handle=${zone.id}
-      style="left:${clampPercent(r.x + r.width)}%;top:${clampPercent(r.y + r.height)}%;"
-    ></div>`;
+    return html`${ZONE_CORNERS.map(corner => {
+      const x = corner === 'tl' || corner === 'bl' ? r.x : r.x + r.width;
+      const y = corner === 'tl' || corner === 'tr' ? r.y : r.y + r.height;
+      return html`<div
+        class="uc-fp-place-handle corner-${corner}"
+        data-zone-handle=${zone.id}
+        data-corner=${corner}
+        style="left:${clampPercent(x)}%;top:${clampPercent(y)}%;"
+      ></div>`;
+    })}`;
   }
 
   private _zoneRect(zone: FloorplanZone): { x: number; y: number; width: number; height: number } {
@@ -842,8 +891,9 @@ export class UltraFloorplanModule extends BaseUltraModule {
     container.setPointerCapture?.(e.pointerId);
     ed.message = '';
 
-    const startDrag = (kind: NonNullable<FloorplanEditorState['drag']>['kind'], id: string, gx = 0, gy = 0) => {
-      ed.drag = { kind, id, startX: pt.x, startY: pt.y, grabDx: gx, grabDy: gy };
+    type Drag = NonNullable<FloorplanEditorState['drag']>;
+    const startDrag = (kind: Drag['kind'], id: string, gx = 0, gy = 0, extra: Partial<Drag> = {}) => {
+      ed.drag = { kind, id, startX: pt.x, startY: pt.y, grabDx: gx, grabDy: gy, ...extra };
     };
 
     if (ed.mode === 'markers') {
@@ -869,30 +919,73 @@ export class UltraFloorplanModule extends BaseUltraModule {
 
     // Zone mode.
     const zones = m.zones || [];
-    const handleId = target.closest?.('[data-zone-handle]')?.getAttribute('data-zone-handle');
+    const handle = target.closest?.('[data-zone-handle]');
+    const handleId = handle?.getAttribute('data-zone-handle');
     if (handleId) {
+      const zone = zones.find(z => z.id === handleId);
       ed.activeZoneId = handleId;
-      startDrag('zone-resize', handleId);
+      startDrag('zone-resize', handleId, 0, 0, {
+        corner: (handle?.getAttribute('data-corner') as ZoneCorner) || 'br',
+        ...(zone ? { origRect: this._zoneRect(zone) } : {}),
+      });
       this.triggerPreviewUpdate(true);
+      return;
+    }
+    const vertex = target.closest?.('[data-zone-vertex]');
+    const vertexZoneId = vertex?.getAttribute('data-zone-vertex');
+    if (vertexZoneId) {
+      const zone = zones.find(z => z.id === vertexZoneId);
+      const index = Number(vertex?.getAttribute('data-index'));
+      const points = parsePolygonPoints(zone?.points);
+      const now = Date.now();
+      const last = ed.lastVertexTap;
+      if (last && last.zoneId === vertexZoneId && last.index === index && now - last.time < DOUBLE_TAP_MS) {
+        // Double tap removes the corner.
+        ed.lastVertexTap = null;
+        points.splice(index, 1);
+        this._patchZone(m, vertexZoneId, { points: serializePolygonPoints(points) }, updateModule);
+        return;
+      }
+      ed.lastVertexTap = { zoneId: vertexZoneId, index, time: now };
+      ed.activeZoneId = vertexZoneId;
+      startDrag('vertex', vertexZoneId, 0, 0, { index, origPoints: points });
+      this.triggerPreviewUpdate(true);
+      return;
+    }
+    const mid = target.closest?.('[data-zone-mid]');
+    const midZoneId = mid?.getAttribute('data-zone-mid');
+    if (midZoneId) {
+      const zone = zones.find(z => z.id === midZoneId);
+      const index = Number(mid?.getAttribute('data-index')) + 1;
+      const points = parsePolygonPoints(zone?.points);
+      points.splice(index, 0, pt);
+      ed.activeZoneId = midZoneId;
+      startDrag('vertex', midZoneId, 0, 0, { index, origPoints: points });
+      this._patchZone(m, midZoneId, { points: serializePolygonPoints(points) }, updateModule);
       return;
     }
     const zoneId = target.closest?.('[data-zone]')?.getAttribute('data-zone');
     const selected = zones.find(z => z.id === ed.activeZoneId);
-    // A selected polygon takes every click as a new corner, even on top of itself.
-    if (selected?.shape === 'polygon') {
-      const points = [...parsePolygonPoints(selected.points), pt];
-      this._patchZone(m, selected.id, { points: serializePolygonPoints(points) }, updateModule);
-      return;
-    }
     if (zoneId) {
       const zone = zones.find(z => z.id === zoneId);
       ed.activeZoneId = zoneId;
       ed.expanded.add(zoneId);
-      if (zone && zone.shape !== 'polygon') {
+      if (zone && zone.shape === 'polygon') {
+        const points = parsePolygonPoints(zone.points);
+        if (points.length >= 3) {
+          startDrag('poly-move', zoneId, 0, 0, { origPoints: points });
+        }
+      } else if (zone) {
         const r = this._zoneRect(zone);
         startDrag('zone-move', zoneId, pt.x - r.x, pt.y - r.y);
       }
       this.triggerPreviewUpdate(true);
+      return;
+    }
+    // A selected polygon takes a click on empty space as a new corner.
+    if (selected?.shape === 'polygon') {
+      const points = [...parsePolygonPoints(selected.points), pt];
+      this._patchZone(m, selected.id, { points: serializePolygonPoints(points) }, updateModule);
       return;
     }
     ed.activeZoneId = '';
@@ -923,6 +1016,23 @@ export class UltraFloorplanModule extends BaseUltraModule {
       this.triggerPreviewUpdate(true);
       return;
     }
+    if (drag.kind === 'vertex' && drag.origPoints && drag.index !== undefined) {
+      const points = drag.origPoints.map(p => ({ ...p }));
+      if (!points[drag.index]) return;
+      points[drag.index] = { x: clampPercent(pt.x), y: clampPercent(pt.y) };
+      this._patchZone(m, drag.id, { points: serializePolygonPoints(points) }, updateModule);
+      return;
+    }
+    if (drag.kind === 'poly-move' && drag.origPoints) {
+      const xs = drag.origPoints.map(p => p.x);
+      const ys = drag.origPoints.map(p => p.y);
+      // Keep the whole shape on the plan.
+      const dx = Math.min(Math.max(pt.x - drag.startX, -Math.min(...xs)), 100 - Math.max(...xs));
+      const dy = Math.min(Math.max(pt.y - drag.startY, -Math.min(...ys)), 100 - Math.max(...ys));
+      const points = drag.origPoints.map(p => ({ x: p.x + dx, y: p.y + dy }));
+      this._patchZone(m, drag.id, { points: serializePolygonPoints(points) }, updateModule);
+      return;
+    }
     const zone = (m.zones || []).find(z => z.id === drag.id);
     if (!zone) return;
     const r = this._zoneRect(zone);
@@ -938,13 +1048,21 @@ export class UltraFloorplanModule extends BaseUltraModule {
       );
       return;
     }
+    // zone-resize: the opposite corner stays put; dragging past it flips the rect.
+    const o = drag.origRect || r;
+    const corner = drag.corner || 'br';
+    const fixedX = corner === 'tl' || corner === 'bl' ? o.x + o.width : o.x;
+    const fixedY = corner === 'tl' || corner === 'tr' ? o.y + o.height : o.y;
+    const px = clampPercent(pt.x);
+    const py = clampPercent(pt.y);
+    const width = Math.max(MIN_ZONE, Math.abs(px - fixedX));
+    const height = Math.max(MIN_ZONE, Math.abs(py - fixedY));
+    const x = clampPercent(Math.min(px < fixedX ? fixedX - width : fixedX, 100 - width));
+    const y = clampPercent(Math.min(py < fixedY ? fixedY - height : fixedY, 100 - height));
     this._patchZone(
       m,
       zone.id,
-      {
-        width: clampPercent(Math.max(MIN_ZONE, pt.x - r.x)),
-        height: clampPercent(Math.max(MIN_ZONE, pt.y - r.y)),
-      },
+      { x, y, width: clampPercent(width), height: clampPercent(height) },
       updateModule
     );
   }
@@ -1230,6 +1348,13 @@ export class UltraFloorplanModule extends BaseUltraModule {
             lang,
             'zones_section_desc',
             'Optional. Draw rooms on the plan and bind each to a light or sensor; the room fills with color while it is on.'
+          )}
+        </div>
+        <div class="uc-fp-section-desc">
+          ${t(
+            lang,
+            'zones_preview_tip',
+            'Tip: press Room zones at the top left of the preview to draw, move and reshape rooms right on it.'
           )}
         </div>
         ${zones.map((zone, index) => this._renderZoneRow(zone, index, m, hass, config, updateModule, lang))}
@@ -1867,7 +1992,8 @@ export class UltraFloorplanModule extends BaseUltraModule {
           : nothing}
         ${resolvedIds.markers.map(marker => this._renderGlow(marker, m, hass))}
         ${resolvedIds.markers.map(marker => this._renderMarker(marker, m, hass, config, lang))}
-        ${inEditor && markers.length === 0
+        ${inEditor ? this._renderPreviewEditLayer(m, hass, config, lang) : nothing}
+        ${inEditor && markers.length === 0 && zones.length === 0 && this._ed(m.id).mode !== 'zones'
           ? html`<div class="uc-fp-hint-chip">
               <ha-icon icon="mdi:map-marker-plus-outline"></ha-icon>
               ${t(lang, 'preview_hint', 'Add markers in the General tab')}
@@ -2075,6 +2201,144 @@ export class UltraFloorplanModule extends BaseUltraModule {
     const scale = isLight && active ? 0.4 + 0.6 * lightBrightness(stateObj) : 1;
     const opacity = Math.round(Math.min(100, Math.max(0, opacityPct)) * scale) / 100;
     return { active, isLight, stateObj, color, opacity };
+  }
+
+  /**
+   * Editor-only layer over the live preview: every room is outlined and named
+   * (even with no entity), and in room mode rooms can be drawn, moved and
+   * reshaped right on the preview. Edits go back to the editor through the
+   * `uc-module-patch-by-id` window event, because the preview has no updateModule.
+   */
+  private _renderPreviewEditLayer(
+    m: FloorplanModule,
+    hass: HomeAssistant,
+    config: UltraCardConfig | undefined,
+    lang: string
+  ): TemplateResult | typeof nothing {
+    const zones = m.zones || [];
+    const ed = this._ed(m.id);
+    const editing = ed.mode === 'zones';
+    const activeZone = editing ? zones.find(z => z.id === ed.activeZoneId) : undefined;
+    const update: UpdateFn = updates =>
+      window.dispatchEvent(new CustomEvent(ZONE_PATCH_EVENT, { detail: { moduleId: m.id, updates } }));
+    const stop = (e: Event) => e.stopPropagation();
+    const setMode = (mode: 'markers' | 'zones') => {
+      ed.mode = mode;
+      if (mode === 'markers') ed.activeZoneId = '';
+      ed.drag = null;
+      ed.draft = null;
+      this.triggerPreviewUpdate(true);
+    };
+
+    let hint = '';
+    if (editing) {
+      hint =
+        activeZone?.shape === 'polygon'
+          ? t(
+              lang,
+              'hint_polygon',
+              'Click the plan to add corners. Drag a corner to move it, a + to add one between, or the shape to move it. Double-click a corner to remove it.'
+            )
+          : t(
+              lang,
+              'hint_zones',
+              'Drag on the plan to draw a room. Drag a room to move it, or any corner to resize it.'
+            );
+    }
+
+    return html`
+      <div
+        class="uc-fp-edit ${editing ? 'editing' : ''}"
+        @pointerdown=${(e: PointerEvent) => {
+          stop(e);
+          if (editing) this._onPlaceDown(e, m, update, lang);
+        }}
+        @pointermove=${(e: PointerEvent) => {
+          if (!editing || !ed.drag) return;
+          stop(e);
+          this._onPlaceMove(e, m, update);
+        }}
+        @pointerup=${(e: PointerEvent) => {
+          stop(e);
+          if (editing) this._onPlaceUp(e, m, update, lang);
+        }}
+        @pointercancel=${(e: PointerEvent) => {
+          stop(e);
+          if (editing) this._onPlaceUp(e, m, update, lang);
+        }}
+        @click=${stop}
+      >
+        <svg class="uc-fp-zones edit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          ${zones.map(zone => this._placementZoneShape(zone, editing && zone.id === ed.activeZoneId))}
+          ${editing && ed.draft
+            ? svg`<rect class="uc-fp-draft" x=${ed.draft.x} y=${ed.draft.y} width=${ed.draft.width} height=${ed.draft.height}></rect>`
+            : nothing}
+        </svg>
+        ${zones.map(zone => this._zoneLabel(zone, hass, config, lang))}
+        ${activeZone ? this._placementZoneHandles(activeZone) : nothing}
+      </div>
+      <div
+        class="uc-fp-edit-bar"
+        @pointerdown=${stop}
+        @pointerup=${stop}
+        @click=${stop}
+      >
+        <button
+          type="button"
+          class=${editing ? '' : 'on'}
+          @click=${() => setMode('markers')}
+          title=${t(lang, 'mode_markers', 'Markers')}
+        >
+          <ha-icon icon="mdi:map-marker"></ha-icon>
+        </button>
+        <button
+          type="button"
+          class=${editing ? 'on' : ''}
+          @click=${() => setMode('zones')}
+          title=${t(lang, 'edit_rooms_here', 'Edit rooms on the preview')}
+        >
+          <ha-icon icon="mdi:vector-square-edit"></ha-icon>
+          <span>${t(lang, 'mode_zones', 'Room zones')}</span>
+        </button>
+        ${activeZone
+          ? html`<button
+              type="button"
+              @click=${() => {
+                ed.activeZoneId = '';
+                this.triggerPreviewUpdate(true);
+              }}
+            >
+              <ha-icon icon="mdi:check"></ha-icon>
+              <span>${t(lang, 'done', 'Done')}</span>
+            </button>`
+          : nothing}
+      </div>
+      ${hint ? html`<div class="uc-fp-hint-chip edit">${hint}</div>` : nothing}
+    `;
+  }
+
+  private _zoneLabel(
+    zone: FloorplanZone,
+    hass: HomeAssistant,
+    config: UltraCardConfig | undefined,
+    lang: string
+  ): TemplateResult | typeof nothing {
+    let x: number;
+    let y: number;
+    if (zone.shape === 'polygon') {
+      const points = parsePolygonPoints(zone.points);
+      if (!points.length) return nothing;
+      x = Math.min(...points.map(p => p.x));
+      y = Math.min(...points.map(p => p.y));
+    } else {
+      const r = this._zoneRect(zone);
+      x = r.x;
+      y = r.y;
+    }
+    const entityId = this.resolveEntity(zone.entity, config) || zone.entity || '';
+    const friendly = entityId ? hass?.states?.[entityId]?.attributes?.friendly_name : undefined;
+    const name = zone.name?.trim() || (typeof friendly === 'string' ? friendly : '') || t(lang, 'new_zone', 'Room');
+    return html`<div class="uc-fp-zone-label" style="left:${x}%;top:${y}%;">${name}</div>`;
   }
 
   private _renderZone(
@@ -2461,18 +2725,18 @@ export class UltraFloorplanModule extends BaseUltraModule {
       .uc-fp-place .uc-fp-zones { pointer-events: none; }
       .uc-fp-place.mode-zones .uc-fp-place-zone { pointer-events: visiblePainted; cursor: move; }
       .uc-fp-place-zone {
-        fill: var(--primary-color);
+        fill: var(--primary-color, #03a9f4);
         fill-opacity: 0.18;
-        stroke: var(--primary-color);
+        stroke: var(--primary-color, #03a9f4);
         stroke-width: 2px;
         vector-effect: non-scaling-stroke;
       }
       .uc-fp-place.mode-markers .uc-fp-place-zone { fill-opacity: 0.08; stroke-opacity: 0.4; }
       .uc-fp-place-zone.selected { fill-opacity: 0.32; stroke-dasharray: 4 3; }
       .uc-fp-draft {
-        fill: var(--primary-color);
+        fill: var(--primary-color, #03a9f4);
         fill-opacity: 0.2;
-        stroke: var(--primary-color);
+        stroke: var(--primary-color, #03a9f4);
         stroke-width: 2px;
         stroke-dasharray: 4 3;
         vector-effect: non-scaling-stroke;
@@ -2495,8 +2759,8 @@ export class UltraFloorplanModule extends BaseUltraModule {
       }
       .uc-fp-place-marker ha-icon { --mdc-icon-size: 16px; pointer-events: none; }
       .uc-fp-place-marker.selected {
-        border-color: var(--primary-color);
-        background: var(--primary-color);
+        border-color: var(--primary-color, #03a9f4);
+        background: var(--primary-color, #03a9f4);
         color: var(--text-primary-color, #fff);
         z-index: 2;
       }
@@ -2507,11 +2771,87 @@ export class UltraFloorplanModule extends BaseUltraModule {
         height: 16px;
         transform: translate(-50%, -50%);
         border-radius: 50%;
-        background: var(--primary-color);
+        background: var(--primary-color, #03a9f4);
         border: 2px solid var(--card-background-color, #fff);
         cursor: nwse-resize;
         box-sizing: border-box;
         z-index: 3;
+      }
+      .uc-fp-place-handle.corner-tr,
+      .uc-fp-place-handle.corner-bl { cursor: nesw-resize; }
+      .uc-fp-place-handle.vertex {
+        width: 14px;
+        height: 14px;
+        background: var(--uc-pane-bg, var(--card-background-color, #fff));
+        border: 2px solid var(--primary-color, #03a9f4);
+        cursor: move;
+        touch-action: none;
+      }
+      .uc-fp-place-handle.mid {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        opacity: 0.6;
+        cursor: copy;
+        z-index: 2;
+      }
+      .uc-fp-place-handle.mid:hover { opacity: 1; }
+
+      .uc-fp-edit { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+      .uc-fp-edit.editing { pointer-events: auto; touch-action: none; cursor: crosshair; }
+      .uc-fp-edit.editing .uc-fp-place-zone { pointer-events: visiblePainted; cursor: move; }
+      .uc-fp-edit:not(.editing) .uc-fp-place-zone {
+        fill-opacity: 0;
+        stroke-opacity: 0.6;
+        stroke-dasharray: 4 3;
+      }
+      .uc-fp-zone-label {
+        position: absolute;
+        transform: translate(4px, 4px);
+        max-width: 40%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-size: 11px;
+        line-height: 16px;
+        background: color-mix(in srgb, var(--uc-pane-bg, var(--card-background-color, #fff)) 85%, transparent);
+        color: var(--primary-text-color);
+        pointer-events: none;
+      }
+      .uc-fp-edit-bar {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 5;
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--uc-pane-bg, var(--card-background-color, #fff)) 92%, transparent);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      }
+      .uc-fp-edit-bar button {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--primary-text-color);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .uc-fp-edit-bar button.on { background: var(--primary-color, #03a9f4); color: var(--text-primary-color, #fff); }
+      .uc-fp-edit-bar ha-icon { --mdc-icon-size: 16px; }
+      .uc-fp-hint-chip.edit {
+        z-index: 5;
+        white-space: normal;
+        max-width: calc(100% - 24px);
+        text-align: center;
       }
 
       .uc-fp-note {
