@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**41.5% translated** — 3,643 of 8,764 entries. **5,121 still in English.**
+**41.5% translated** — 3,646 of 8,767 entries. **5,121 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -1912,8 +1912,8 @@ Biggest sections first. Click a section to open it.
 | Hold action | `editor.floorplan.hold_action` |
 | Double-tap action | `editor.floorplan.double_tap_action` |
 | Add a floor plan image above to place markers by clicking on it. You can still add markers and set their position with the sliders. | `editor.floorplan.placement_needs_image` |
-| Click on the plan to add corners to the selected polygon zone. | `editor.floorplan.hint_polygon` |
-| Drag on the plan to draw a room zone. Drag a zone to move it, or its corner to resize. | `editor.floorplan.hint_zones` |
+| Click to add corners. Drag a corner or + to reshape, the room to move it. Double-click a corner to remove it. | `editor.floorplan.hint_polygon` |
+| Drag on the plan to draw a room. Drag a room to move it, or any corner to resize it. | `editor.floorplan.hint_zones` |
 | Click on the plan to move the selected marker there, or drag any marker. | `editor.floorplan.hint_place` |
 | Select a marker (or add one) and then click on the plan to place it. | `editor.floorplan.hint_select` |
 | Editing | `editor.floorplan.edit_mode` |
