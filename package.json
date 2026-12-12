@@ -20,6 +20,7 @@
     "dev": "webpack serve --mode development --open",
     "build:theme-harness": "webpack -c webpack.theme-harness.config.js",
     "test:themes": "npm run build:theme-harness && node scripts/theme-harness/run.cjs",
+    "scan:visual": "npm run build:theme-harness && node scripts/visual-scan/run.cjs",
     "typecheck": "tsc --noEmit",
     "release:check": "npm run typecheck && npm run lint && npm run test:run && npm run audit:module-tabs && npm run validate:translations && npm run translations:coverage:check && npm run prebuild && npm run build && npm run check:bundle",
     "check:bundle": "node scripts/check-bundle.js",
