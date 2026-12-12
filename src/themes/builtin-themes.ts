@@ -436,6 +436,8 @@ const LG_LENSES = svgDataUrl(`
   <path d="M 20 440 Q 500 560 980 440" fill="none" stroke="#3f6fe0" stroke-opacity="0.4" stroke-width="9" filter="url(#r)" clip-path="url(#cb)"/>
   <path d="M 120 340 Q 500 296 880 340" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="5" filter="url(#s)" clip-path="url(#cb)"/>
 </svg>`);
+/** The wallpaper without `fixed`, for previews inside a box. */
+export const LG_WALLPAPER_BOX = () => LG_WALLPAPER.replace(/ fixed/g, '');
 const LG_WALLPAPER = [
   `${LG_LENSES} center / 100% 100% no-repeat fixed`,
   'radial-gradient(60% 28% at 50% 100%, rgba(150, 225, 245, 0.55) 0%, rgba(150, 225, 245, 0) 70%) fixed',
@@ -445,14 +447,14 @@ const LG_WALLPAPER = [
 // The specular: a rim light whose intensity follows the angle between the
 // edge normal and a fixed light (top-left), so it is bright at the corners
 // that face the light, nearly clear along the sides.
-const LG_RIM = (() => {
+export const LG_RIM = (() => {
   // The rim follows the shared light (uc-light-source-service): its angle,
   // colour and strength; without the service it is the fixed top-left light.
   const a = (alpha: number) =>
     `rgba(var(--uc-light-rgb, 255, 255, 255), calc(${alpha} * var(--uc-light-intensity, 1)))`;
   return `linear-gradient(var(--uc-light-angle, 135deg), ${a(0.95)} 0%, ${a(0.35)} 18%, ${a(0.08)} 42%, ${a(0.06)} 58%, ${a(0.4)} 84%, ${a(0.85)} 100%)`;
 })();
-const LG_RIM_MASK = 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)';
+export const LG_RIM_MASK = 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)';
 const LG_SHADOW = `0 14px 36px rgba(${LG_SHADOW_TINT}, 0.22), 0 2px 6px rgba(${LG_SHADOW_TINT}, 0.12)`;
 const LG_INNER =
   'inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.14), inset 0 0 18px rgba(255, 255, 255, 0.05)';

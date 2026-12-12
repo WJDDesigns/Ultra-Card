@@ -125,3 +125,15 @@ describe('Liquid Glass theme reads the shared light', () => {
     expect(scanThemeCss(LIQUID_GLASS_THEME.css).ok).toBe(true);
   });
 });
+
+describe('lgRefractionUrls', () => {
+  it('sizes the filter frost from the blur setting and returns null when off', async () => {
+    const { lgRefractionUrls } = await import('../themes/uc-liquid-glass-filter');
+    expect(lgRefractionUrls('off', 10)).toBeNull();
+    const soft = decodeURIComponent(lgRefractionUrls('normal', 4)!.card);
+    const def = decodeURIComponent(lgRefractionUrls('normal')!.card);
+    expect(soft).toMatch(/stdDeviation=%222%22|stdDeviation="2"/);
+    expect(def).toMatch(/stdDeviation=%225%22|stdDeviation="5"/);
+    expect(lgRefractionUrls('normal', 4)).toBe(lgRefractionUrls('normal', 4));
+  });
+});

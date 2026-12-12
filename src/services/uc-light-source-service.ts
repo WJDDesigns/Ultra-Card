@@ -347,8 +347,6 @@ class UcLightSourceService {
     if (typeof a.blur === 'number') {
       const b = Math.min(40, Math.max(0, a.blur));
       vars['--uc-lg-blur'] = `${b}px`;
-      // The refraction filter already frosts at the default; add the rest on top.
-      vars['--uc-lg-blur-extra'] = `${Math.max(0, b - LG_DEFAULTS.blur)}px`;
     }
     const level = a.refraction ?? 'normal';
     if (q.matte) {
@@ -359,8 +357,9 @@ class UcLightSourceService {
     } else if (!q.refract || level === 'off') {
       vars['--uc-lg-card-filter'] = `blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)`;
       vars['--uc-lg-pane-filter'] = 'blur(6px) saturate(130%)';
-    } else if (level !== 'normal') {
-      const urls = lgRefractionUrls(level);
+    } else if (level !== 'normal' || typeof a.blur === 'number') {
+      // The refraction filter does its own frost, sized from the blur setting.
+      const urls = lgRefractionUrls(level, typeof a.blur === 'number' ? a.blur : LG_DEFAULTS.blur);
       if (urls) {
         vars['--uc-lg-refract-card'] = urls.card;
         vars['--uc-lg-refract-pane'] = urls.pane;
