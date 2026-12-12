@@ -4310,7 +4310,25 @@
       "section_import_export": "Importieren/Exportieren",
       "section_import_export_desc": "Speichern und Teilen Ihrer vordefinierten Konfigurationen",
       "section_advanced": "Erweiterte Optionen",
-      "section_advanced_desc": "Feinabstimmung des Modulverhaltens"
+      "section_advanced_desc": "Feinabstimmung des Modulverhaltens",
+      "angle": "Light angle",
+      "desc": "This theme has a rim light. Every card on the page shares one light, so they all catch it from the same side.",
+      "pro": "Pro",
+      "pro_note": "Moving light (sun, pointer, tilt) needs Ultra Card Pro. Fixed angle is free.",
+      "quality": "Glass quality",
+      "quality_auto": "Auto (no refraction on weak devices)",
+      "quality_full": "Full (blur + refraction)",
+      "quality_matte": "Matte (fastest, no blur)",
+      "source": "Light source",
+      "source_fixed": "Fixed angle",
+      "source_pointer": "Follow the pointer",
+      "source_sun": "Real sun (follows sun.sun and the weather)",
+      "source_tilt": "Follow phone tilt",
+      "sun_entity": "Sun entity (default sun.sun)",
+      "tint_entity": "Tint the glass with an entity colour (optional)",
+      "tint_strength": "Tint strength",
+      "title": "Light & glass",
+      "weather_entity": "Weather (dims the light when cloudy)"
     },
     "accordion": {
       "preview": {
