@@ -549,18 +549,23 @@ export interface UcSliderSurfaceCss {
   overlay: string;
 }
 
-/** Recipes that paint no track, or a plain one, would hide a palette: put it back. */
+/**
+ * Recipes that paint no track, or a plain one, would hide a palette: put it back.
+ * `background-origin` stops the first colour repeating under the far border.
+ */
 function paletteTrackCss(recipe: string | undefined, palette: string): string {
   switch (normalizeRecipe(recipe)) {
     case 'glass':
       return `
             background: linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.18) 100%), ${palette};
+            background-origin: border-box;
           `;
     case 'outline':
       // A gradient is not a valid border colour.
       return `
             background: ${palette};
             border: 2px solid var(--divider-color);
+            background-origin: border-box;
           `;
     case 'minimal':
     case 'neumorphic':
