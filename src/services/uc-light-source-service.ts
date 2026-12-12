@@ -203,7 +203,7 @@ class UcLightSourceService {
     this._schedule();
   };
   private _onTilt = (e: DeviceOrientationEvent) => {
-    if (e.gamma == null || e.beta == null) return;
+    if (e.gamma === null || e.gamma === undefined || e.beta === null || e.beta === undefined) return;
     // gamma -45..45 left/right, beta 0..90 front/back (upright ≈ 60)
     const x = clamp(50 - (e.gamma / 45) * 50, 0, 100);
     const y = clamp(((e.beta - 20) / 60) * 50, 0, 100);
@@ -243,7 +243,7 @@ class UcLightSourceService {
 
   /** iOS asks before sharing motion; call from a tap. Resolves true when tilt can be used. */
   async requestTiltPermission(): Promise<boolean> {
-    const DOE = (typeof window !== 'undefined' ? (window as any).DeviceOrientationEvent : undefined) as
+    const DOE = (typeof window !== 'undefined' ? (window as unknown as { DeviceOrientationEvent?: unknown }).DeviceOrientationEvent : undefined) as
       | { requestPermission?: () => Promise<string> }
       | undefined;
     if (!DOE) return false;

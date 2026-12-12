@@ -287,7 +287,7 @@ export class UcFloorplan3d extends LitElement {
       this._viewKey = viewKey;
       this._view = { ...s.view };
     }
-    this._renderer!.setPixelRatio(pixelRatio(s.quality));
+    this._renderer?.setPixelRatio(pixelRatio(s.quality));
 
     if (s.image !== this._textureSrc) {
       this._textureSrc = s.image;
@@ -330,7 +330,8 @@ export class UcFloorplan3d extends LitElement {
         else if (mat) free(mat);
       });
     }
-    this._three.children.filter(c => (c as THREE.Light).isLight).forEach(l => this._three!.remove(l));
+    const three = this._three;
+    three.children.filter(c => (c as THREE.Light).isLight).forEach(l => three.remove(l));
     this._zoneMeshes = [];
 
     const W = FLOOR_W;
@@ -419,12 +420,13 @@ export class UcFloorplan3d extends LitElement {
     const color = new THREE.Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
     const light = new THREE.PointLight(color, 6 * level, W * 0.45, 1.6);
     light.position.set(x, y, z);
-    this._three!.add(light);
+    this._three?.add(light);
     // Visible glow pool on the floor (additive), so it reads even on a bright plan.
     const size = W * 0.28;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 64;
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.75 * level})`);
     g.addColorStop(0.45, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.25 * level})`);
@@ -439,13 +441,14 @@ export class UcFloorplan3d extends LitElement {
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(x, 0.006, z);
-    this._root!.add(pool);
+    this._root?.add(pool);
   }
 
   // ── camera + frame ─────────────────────────────────────────────────────
 
   private _placeCamera(aspect: number): void {
-    const cam = this._camera!;
+    const cam = this._camera;
+    if (!cam) return;
     const v = this._view;
     const el = (Math.max(12, Math.min(90, v.elevation)) * Math.PI) / 180;
     const az = (v.azimuth * Math.PI) / 180;

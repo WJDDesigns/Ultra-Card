@@ -1239,7 +1239,7 @@ export class UltraCardEditor extends LitElement {
     if (!theme?.tokens.light) return '';
     const l = this.config.uc_light ?? {};
     const source = l.source ?? 'fixed';
-    const pro = hasProAccess(this.hass as any);
+    const pro = hasProAccess(this.hass);
     const proTag = pro ? '' : ` (${localize('editor.light.pro', lang, 'Pro')})`;
     const sources: { value: string; label: string; pro: boolean }[] = [
       { value: 'fixed', label: localize('editor.light.source_fixed', lang, 'Fixed angle'), pro: false },
