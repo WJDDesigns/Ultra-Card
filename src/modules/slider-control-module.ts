@@ -2533,6 +2533,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
           borderRadius,
           overlayFillSnippet,
           glassBlur: barGlassBlurAmount,
+          fillIsTrack: applyGradientAsTrack,
         });
         containerStyles = surface.container;
         overlayContent = surface.overlay;
@@ -2802,8 +2803,10 @@ export class UltraSliderControlModule extends BaseUltraModule {
               class="slider-track-container uc-slider-track"
               data-uc-surface="${barSliderStyle}"
               data-uc-role="track"
+              ?data-uc-palette=${applyGradientAsTrack}
               style="
                 position: relative;
+                box-sizing: border-box;
                 height: ${containerHeight};
                 width: ${containerWidth};
                 ${containerStyles}

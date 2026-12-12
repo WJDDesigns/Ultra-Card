@@ -90,4 +90,16 @@ describe('surface recipes', () => {
     expect(getSliderSurfaceCss('glass', ctx).overlay).toContain('blur(8px)');
     expect(getSliderSurfaceCss('outline', ctx).overlay).toBe(ctx.overlayFillSnippet);
   });
+
+  it('slider: every recipe keeps a colour or white-temperature palette visible', () => {
+    const palette = 'linear-gradient(90deg, orange 0%, white 50%, blue 100%)';
+    const ctx = { trackColor: '#ccc', fill: palette, baseBackground: palette, borderRadius: '10px', overlayFillSnippet: '', glassBlur: 8, fillIsTrack: true };
+    for (const r of UC_SURFACE_RECIPES) {
+      const css = getSliderSurfaceCss(r, ctx).container;
+      const backgrounds = css.match(/background:[^;]+/g) ?? [];
+      expect(backgrounds[backgrounds.length - 1], r).toContain(palette);
+      const borders = css.match(/border:[^;]+/g) ?? [];
+      expect(borders[borders.length - 1] ?? '', r).not.toContain('gradient');
+    }
+  });
 });
