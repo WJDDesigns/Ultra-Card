@@ -747,7 +747,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
           ? t(
               lang,
               'hint_polygon',
-              'Click the plan to add corners. Drag a corner to move it, a + to add one between, or the shape to move it. Double-click a corner to remove it.'
+              'Click to add corners. Drag a corner or + to reshape, the room to move it. Double-click a corner to remove it.'
             )
           : t(
               lang,
@@ -2237,7 +2237,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
           ? t(
               lang,
               'hint_polygon',
-              'Click the plan to add corners. Drag a corner to move it, a + to add one between, or the shape to move it. Double-click a corner to remove it.'
+              'Click to add corners. Drag a corner or + to reshape, the room to move it. Double-click a corner to remove it.'
             )
           : t(
               lang,
@@ -2248,7 +2248,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
 
     return html`
       <div
-        class="uc-fp-edit ${editing ? 'editing' : ''}"
+        class="uc-fp-edit ${editing ? 'editing' : ''} ${ed.drag ? 'dragging' : ''}"
         @pointerdown=${(e: PointerEvent) => {
           stop(e);
           if (editing) this._onPlaceDown(e, m, update, lang);
@@ -2503,11 +2503,15 @@ export class UltraFloorplanModule extends BaseUltraModule {
       .uc-fp-img.fixed.fit-cover { object-fit: cover; }
       .uc-fp-img.fixed.fit-fill { object-fit: fill; }
 
-      .uc-fp-zones {
+      /* Doubled class beats the card's ".card-column svg { height: auto }", which
+         otherwise squares the SVG to its 100x100 viewBox on non-square plans. */
+      svg.uc-fp-zones.uc-fp-zones {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
+        max-width: none;
+        max-height: none;
         pointer-events: none;
         overflow: visible;
       }
@@ -2795,6 +2799,16 @@ export class UltraFloorplanModule extends BaseUltraModule {
         cursor: copy;
         z-index: 2;
       }
+      .uc-fp-place-handle.mid::after {
+        content: '+';
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 700 10px/1 system-ui, sans-serif;
+        color: var(--text-primary-color, #fff);
+      }
       .uc-fp-place-handle.mid:hover { opacity: 1; }
 
       .uc-fp-edit { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
@@ -2849,10 +2863,15 @@ export class UltraFloorplanModule extends BaseUltraModule {
       .uc-fp-edit-bar ha-icon { --mdc-icon-size: 16px; }
       .uc-fp-hint-chip.edit {
         z-index: 5;
+        bottom: 6px;
+        padding: 3px 10px;
+        font-size: 11px;
         white-space: normal;
         max-width: calc(100% - 24px);
         text-align: center;
+        opacity: 0.9;
       }
+      .uc-fp-edit.dragging ~ .uc-fp-hint-chip.edit { display: none; }
 
       .uc-fp-note {
         display: flex;
