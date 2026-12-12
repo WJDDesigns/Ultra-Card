@@ -1,7 +1,7 @@
 import { PresetDefinition, LayoutConfig } from '../types';
 import { VERSION } from '../version';
 import { directoriesProPresetsAPI, WordPressPreset } from './directories-pro-presets-api';
-import pako from 'pako';
+import * as pako from 'pako';
 
 /**
  * Service for managing built-in presets, user presets, and WordPress presets
