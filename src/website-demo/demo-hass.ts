@@ -597,11 +597,11 @@ export function createDemoStates(): Record<string, any> {
     }),
     'camera.outdoor': st('camera.outdoor', 'streaming', {
       friendly_name: 'Outdoor Camera',
-      entity_picture: 'https://picsum.photos/seed/ucoutdoorcam/640/360',
+      entity_picture: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=640&q=70',
     }),
     'camera.indoor': st('camera.indoor', 'streaming', {
       friendly_name: 'Indoor Camera',
-      entity_picture: 'https://picsum.photos/seed/ucindoorcam/640/360',
+      entity_picture: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=640&q=70',
     }),
     'input_boolean.show_section': st('input_boolean.show_section', 'on', {
       friendly_name: 'Show Section',
@@ -1431,7 +1431,7 @@ export function buildUnifiDemoNetwork(): UnifiDemoRegistry {
     name: string;
     model: string;
     mac: string;
-    snapshotSeed: string;
+    snapshot: string;
     motion?: boolean;
     doorbell?: boolean;
   }) => {
@@ -1446,7 +1446,7 @@ export function buildUnifiDemoNetwork(): UnifiDemoRegistry {
     const camId = `camera.${opts.slug}_high`;
     states[camId] = st(camId, 'recording', {
       friendly_name: opts.name,
-      entity_picture: `https://picsum.photos/seed/${opts.snapshotSeed}/640/360`,
+      entity_picture: opts.snapshot,
     });
     regProtect(camId, opts.id, `${opts.mac.replace(/:/g, '')}_high`, 'High resolution channel');
     const moId = `binary_sensor.${opts.slug}_motion`;
@@ -1492,7 +1492,7 @@ export function buildUnifiDemoNetwork(): UnifiDemoRegistry {
     name: 'Driveway G5 Bullet',
     model: 'G5 Bullet',
     mac: 'f4:e2:c6:a0:00:08',
-    snapshotSeed: 'uc-unifi-driveway',
+    snapshot: 'https://ultracard.io/wp-content/uploads/2026/12/uc-demo-driveway-detection.jpg',
     motion: true,
   });
 
@@ -1502,7 +1502,7 @@ export function buildUnifiDemoNetwork(): UnifiDemoRegistry {
     name: 'Front Door G4 Doorbell Pro',
     model: 'G4 Doorbell Pro',
     mac: 'f4:e2:c6:a0:00:09',
-    snapshotSeed: 'uc-unifi-frontdoor',
+    snapshot: 'https://images.unsplash.com/photo-1449844908441-8829872d2607?w=640&q=70',
     doorbell: true,
   });
 

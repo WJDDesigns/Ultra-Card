@@ -30,6 +30,10 @@
 .ucm{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
 .page-id-1242 .l-section.wpb_row{padding-top:0!important;padding-bottom:0!important}
 .page-id-1242 .l-main{background:#0e1015}
+/* Impreza sets overflow:hidden on .l-canvas on phones, which turns it into a
+   scroll box and stops the sticky filter bar from sticking. clip keeps the
+   same horizontal clipping without that side effect. */
+.page-id-1242 .l-canvas,.l-canvas:has(#ucm-controls){overflow:visible;overflow-x:clip}
 </style>
 <!-- ======================= UCM:EMBED-START =======================
      Live delivery: paste [ultra_card_page id="modules"] into a WPBakery
@@ -235,8 +239,14 @@
 .ucm-btn-lg{font-size:17px;padding:15px 32px}
 
 /* ---------- controls bar ---------- */
-.ucm-controls{position:sticky;top:0;z-index:40;background:rgba(14,16,21,.82);backdrop-filter:blur(14px);
+/* Sticks just under the theme's fixed header. Impreza publishes the shrunk
+   header height per breakpoint as --header-sticky-height (100px desktop,
+   80px phone); logged-in admins also get the 32px WordPress toolbar. */
+.ucm-controls{--ucm-stick:calc(var(--header-sticky-height,0px) + var(--ucm-adminbar,0px));
+  position:sticky;top:var(--ucm-stick);scroll-margin-top:var(--ucm-stick);z-index:40;
+  background:rgba(14,16,21,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border-block:1px solid var(--uc-line);padding:12px 0}
+body.admin-bar .ucm-controls{--ucm-adminbar:var(--wp-admin--admin-bar--height,32px)}
 .ucm-controls-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .ucm-seg{display:flex;background:var(--uc-card);border:1px solid var(--uc-line);border-radius:999px;padding:4px}
 .ucm-seg-btn{padding:8px 20px;border-radius:999px;font-weight:700;font-size:14px;color:var(--uc-dim);display:flex;align-items:center;gap:6px}
@@ -344,6 +354,15 @@
 .ucm-modal-tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px}
 .ucm-modal-tags span{font-size:12px;color:#8d97a8;border:1px solid var(--uc-line);border-radius:999px;padding:4px 12px}
 .ucm-modal-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.ucm-code{margin-top:18px;border:1px solid var(--uc-line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px}
+.ucm-code-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ucm-code-head b{font-size:14.5px;flex:1;min-width:160px}
+.ucm-code-hint{font-size:13px;line-height:1.5;color:#aeb7c5;margin:8px 0 0}
+.ucm-code details{margin-top:10px}
+.ucm-code summary{cursor:pointer;font-size:13px;color:#8d97a8}
+.ucm-code pre{margin:8px 0 0;max-height:240px;overflow:auto;background:#0b0d12;border:1px solid var(--uc-line);border-radius:10px;
+  padding:12px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d6dde8;white-space:pre}
+.ucm-btn-sm{font-size:13.5px;padding:8px 14px;border-radius:10px}
 
 /* ---------- responsive ---------- */
 @media (max-width:900px){
@@ -351,6 +370,22 @@
   .ucm-proband-art{display:none}
   .ucm-controls-in{gap:10px}
   .ucm-result-count{display:none}
+  /* One row of chips that scrolls sideways, edge to edge, so the pinned bar
+     stays short on phones and tablets. */
+  .ucm-chips{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -24px;padding:2px 24px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent);
+            mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent)}
+  .ucm-chips::-webkit-scrollbar{display:none}
+  .ucm-chip{flex:0 0 auto;white-space:nowrap}
+}
+@media (max-width:600px){
+  .ucm-controls{padding:10px 0}
+  .ucm-seg{width:100%}
+  .ucm-seg-btn{flex:1;justify-content:center;padding:7px 12px}
+  .ucm-chip{padding:7px 13px}
+  /* The WordPress toolbar scrolls away on phones instead of staying fixed. */
+  body.admin-bar .ucm-controls{--ucm-adminbar:0px}
 }
 @media (max-width:600px){
   .ucm-hero{padding:56px 0 40px}
@@ -519,6 +554,13 @@ if(!root) return;
 const state = { tier:'all', cat:'all', q:'' };
 const PRO_URL  = 'https://ultracard.io/product/ultra-card-pro/';
 const FREE_URL = 'https://github.com/WJDDesigns/Ultra-Card';
+/* Signed-in Pro / Lifetime members: ultracard.io adds body class uc-user-pro. */
+const IS_PRO_MEMBER = document.body.classList.contains('uc-user-pro');
+const CONNECT_URL = 'https://github.com/WJDDesigns/ultra-card-connect#-quick-install';
+if(IS_PRO_MEMBER){
+  $$('a.ucm-btn-pro',root).forEach(a=>{ a.href=CONNECT_URL; a.target='_blank'; a.rel='noopener';
+    a.innerHTML='<i class="mdi mdi-check-decagram"></i> PRO is active on your account'; });
+}
 
 /* ---------- live counts ---------- */
 const counts = { total:CATALOG.length, free:CATALOG.filter(m=>!m.pro).length, pro:CATALOG.filter(m=>m.pro).length };
@@ -716,6 +758,7 @@ const modal=$('#ucm-modal'), modalPv=$('#ucm-modal-pv');
 let modalOpenedAt=0;
 function openModal(m){
   modalOpenedAt=Date.now();
+  if(modalCodeBox){ modalCodeBox.remove(); modalCodeBox=null; }
   destroyPreview(modalPv);
   $('#ucm-modal-title').textContent=m.title;
   const ic=$('#ucm-modal-icon'); ic.className='ucm-modal-icon mdi '+mdi(m.icon)+(m.pro?' pro':'');
@@ -723,15 +766,76 @@ function openModal(m){
     +`<span class="ucm-badge" style="background:rgba(255,255,255,.1);color:#aeb7c5">${CAT_LABEL[m.category]||m.category}</span>`;
   $('#ucm-modal-desc').textContent=m.description.replace(/\.?\s*$/,'. ')+'The preview above is the real module running live sample data. On your own dashboard it binds to your entities in a couple of clicks.';
   $('#ucm-modal-tags').innerHTML=(m.tags||[]).filter(t=>!['pro','premium'].includes(t)).slice(0,8).map(t=>`<span>${t}</span>`).join('');
-  $('#ucm-modal-ctas').innerHTML = m.pro
+  $('#ucm-modal-ctas').innerHTML = m.pro && IS_PRO_MEMBER
+    ? `<a class="ucm-btn ucm-btn-pro" href="${CONNECT_URL}" target="_blank" rel="noopener"><i class="mdi mdi-check-decagram"></i> Included in your PRO</a>
+       <span class="ucm-pro-hint" style="flex-basis:100%;font-size:13px;line-height:1.5;color:#aeb7c5">Not unlocked in Home Assistant yet? Sign in to Ultra Card Connect with this ultracard.io account, then open Ultra Card Hub &gt; Account &gt; Refresh.</span>`
+    : m.pro
     ? `<a class="ucm-btn ucm-btn-pro" href="${PRO_URL}"><i class="mdi mdi-star"></i> Unlock with PRO</a>
        <a class="ucm-btn ucm-btn-ghost" href="${FREE_URL}" target="_blank" rel="noopener"><i class="mdi mdi-github"></i> Start free first</a>`
     : `<a class="ucm-btn ucm-btn-blue" href="${FREE_URL}" target="_blank" rel="noopener"><i class="mdi mdi-download"></i> Install free via HACS</a>
        <a class="ucm-btn ucm-btn-ghost" href="${PRO_URL}"><i class="mdi mdi-star"></i> See what PRO adds</a>`;
+  /* Card code: free modules for everyone, PRO modules for signed-in PRO members.
+     The card still unlocks PRO modules only through Ultra Card Connect. */
+  if(!m.pro || IS_PRO_MEMBER){
+    const box=document.createElement('div'); box.className='ucm-code';
+    box.innerHTML=`<div class="ucm-code-head"><b><i class="mdi mdi-code-braces"></i> Card code</b>
+        <button type="button" class="ucm-btn ucm-btn-ghost ucm-btn-sm" data-copy-code><i class="mdi mdi-content-copy"></i> Copy code</button></div>
+      <p class="ucm-code-hint">${m.pro
+        ? 'Paste it into a new Manual card on your dashboard, then pick your entities. This module is also in the Ultra Card module picker in Home Assistant once PRO is active there.'
+        : 'Paste it into a new Manual card on your dashboard, then pick your entities in the Ultra Card editor.'}</p>
+      <details><summary>Show code</summary><pre></pre></details>`;
+    const pre=box.querySelector('pre'), btn=box.querySelector('[data-copy-code]');
+    const fill=()=>{ const y=moduleCardYaml(m.type); pre.textContent=y||'Loading the module library, try again in a moment.'; return y; };
+    box.querySelector('details').addEventListener('toggle',fill);
+    btn.addEventListener('click',()=>{
+      const y=fill(); if(!y){ box.querySelector('details').open=true; return; }
+      const done=ok=>{ btn.innerHTML=ok?'<i class="mdi mdi-check"></i> Copied':'<i class="mdi mdi-alert-outline"></i> Select and copy below';
+        if(!ok) box.querySelector('details').open=true;
+        setTimeout(()=>{btn.innerHTML='<i class="mdi mdi-content-copy"></i> Copy code';},1600); };
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(y).then(()=>done(true),()=>done(false)); else done(false);
+    });
+    $('#ucm-modal-ctas').after(box); modalCodeBox=box;
+  }
   modal.hidden=false; document.documentElement.style.overflow='hidden';
   renderPreview(modalPv, m.type, true);
 }
-function closeModal(){ modal.hidden=true; document.documentElement.style.overflow=''; destroyPreview(modalPv); }
+let modalCodeBox=null;
+/* Ready-to-paste Ultra Card YAML holding one default instance of a module. */
+function moduleCardYaml(type, mod){
+  const UC=window.UCDemo; const h=UC&&UC.registry&&UC.registry.getModule(type); if(!h) return '';
+  if(!mod){ try{ mod=h.createDefault(type+'_1', UC.hass); }catch(e){ return ''; } }
+  mod=JSON.parse(JSON.stringify(mod));
+  const cfg={ type:'custom:ultra-card', layout:{ rows:[{ id:'row_1', columns:[{ id:'col_1', modules:[mod] }] }] } };
+  return toYaml(cfg,0).replace(/^\n/,'')+'\n';
+}
+function yamlScalar(v){
+  if(v===null) return 'null';
+  if(typeof v!=='string') return String(v);
+  if(v!=='' && /^[A-Za-z_\/][\w .\/:-]*$/.test(v) && !/:( |$)/.test(v) && !/^(true|false|yes|no|on|off|null|y|n)$/i.test(v) && !/\s$/.test(v)) return v;
+  return JSON.stringify(v);
+}
+function toYaml(v,ind){
+  const pad='  '.repeat(ind);
+  if(Array.isArray(v)){
+    if(!v.length) return ' []';
+    return v.map(x=>{
+      if(x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length){
+        const body=toYaml(x,ind+1).replace(/^\n/,'');
+        return '\n'+pad+'- '+body.slice(pad.length+2);
+      }
+      return '\n'+pad+'-'+(x&&typeof x==='object'?toYaml(x,ind+1):' '+yamlScalar(x));
+    }).join('');
+  }
+  if(v&&typeof v==='object'){
+    const keys=Object.keys(v); if(!keys.length) return ' {}';
+    return keys.map(k=>{
+      const x=v[k], key=pad+yamlScalar(k)+':';
+      return '\n'+key+(x&&typeof x==='object'?toYaml(x,ind+1):' '+yamlScalar(x));
+    }).join('');
+  }
+  return ' '+yamlScalar(v);
+}
+function closeModal(){ if(modalCodeBox){ modalCodeBox.remove(); modalCodeBox=null; } modal.hidden=true; document.documentElement.style.overflow=''; destroyPreview(modalPv); }
 modal.addEventListener('click',e=>{ if(Date.now()-modalOpenedAt<350) return; if(e.target.closest('[data-close]')) closeModal(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!modal.hidden) closeModal(); });
 root.addEventListener('click',e=>{

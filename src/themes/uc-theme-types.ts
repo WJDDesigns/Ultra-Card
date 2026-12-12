@@ -91,6 +91,14 @@ export interface UcThemeTokens {
    * a theme can say "controls are glass" once and override one module.
    */
   recipes?: Partial<Record<UcSurfaceRole, UcSurfaceRecipe>> | undefined;
+  /**
+   * The theme paints its rim light and specular from the shared light
+   * (`--uc-light-*`, see uc-light-source-service). `angle` is the theme's
+   * own light when the card leaves the source on Fixed (CSS gradient angle;
+   * 135 = from the top-left). Only themes that declare this show the
+   * "Light & glass" settings in the card editor.
+   */
+  light?: { angle?: number | undefined } | undefined;
 }
 
 /** Card chrome keys a theme may set. Same shape as `UltraCardConfig.card_*`. */

@@ -1,10 +1,11 @@
-import { TemplateResult, html, nothing, svg } from 'lit';
+import { TemplateResult, html, nothing } from 'lit';
 import type { HomeAssistant } from '../ha/types';
 import type { ModuleMetadata } from './base-module';
 import type { CardModule, LawnMowerModule, LawnMowerStat, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
 import { hasProAccess, renderProLockUI } from '../utils/uc-pro-access';
 import { UcKitModule } from './shared/uc-kit-module';
+import { MOWER_ART_STYLES, renderMowerArt } from './shared/lawn-mower-art';
 import {
   batteryColor,
   batteryIcon,
@@ -276,27 +277,6 @@ export class UltraLawnMowerModule extends UcKitModule {
     }
   }
 
-  private _mowerArt(color: string, active: boolean, animate: boolean): TemplateResult {
-    return html`<svg class="uc-mow-art ${active && animate ? 'active' : ''}" viewBox="0 0 220 96" aria-hidden="true">
-      <defs>
-        <pattern id="uc-mow-stripes" width="28" height="96" patternUnits="userSpaceOnUse">
-          <rect width="14" height="96" fill="rgba(76,175,80,0.20)"></rect>
-          <rect x="14" width="14" height="96" fill="rgba(76,175,80,0.10)"></rect>
-        </pattern>
-      </defs>
-      <rect class="uc-mow-grass" x="0" y="58" width="440" height="38" fill="url(#uc-mow-stripes)"></rect>
-      ${svg`<g class="uc-mow-body">
-        <rect x="70" y="24" width="84" height="40" rx="18" fill="${color}"></rect>
-        <rect x="88" y="16" width="44" height="16" rx="8" fill="${color}" opacity="0.75"></rect>
-        <rect x="96" y="34" width="30" height="8" rx="4" fill="rgba(255,255,255,0.55)"></rect>
-        <circle cx="86" cy="66" r="11" fill="#37474F"></circle>
-        <circle cx="86" cy="66" r="4" fill="#90A4AE"></circle>
-        <circle cx="140" cy="68" r="8" fill="#37474F"></circle>
-        <circle cx="140" cy="68" r="3" fill="#90A4AE"></circle>
-      </g>`}
-    </svg>`;
-  }
-
   renderPreview(
     module: CardModule,
     hass: HomeAssistant,
@@ -411,7 +391,15 @@ export class UltraLawnMowerModule extends UcKitModule {
             </div>
             ${battery}
           </div>
-          ${this._mowerArt(color, key === 'mowing' || key === 'returning', m.enable_animations !== false)}
+          ${renderMowerArt({
+            uid: m.id || entityId,
+            state: key,
+            bodyColor: m.status_color_mowing || '#4CAF50',
+            statusColor: key === 'unknown' ? '#9E9E9E' : color,
+            battery: level,
+            charging,
+            animate: m.enable_animations !== false,
+          })}
           <div style="display:flex;justify-content:center;">${statusChip}</div>
           ${errorText ? html`<div class="uc-mow-error">${errorText}</div>` : nothing}
           ${controls}${stats}
@@ -444,11 +432,7 @@ export class UltraLawnMowerModule extends UcKitModule {
 
   override getStyles(): string {
     return `${super.getStyles()}
-      .uc-mow-art { display:block; width:100%; max-width:320px; height:auto; margin: 4px auto 8px; overflow:hidden; }
-      .uc-mow-art.active .uc-mow-grass { animation: uc-mow-grass 1.4s linear infinite; }
-      .uc-mow-art.active .uc-mow-body { animation: uc-mow-bob .5s ease-in-out infinite alternate; transform-origin: center; }
-      @keyframes uc-mow-grass { from { transform: translateX(0); } to { transform: translateX(-28px); } }
-      @keyframes uc-mow-bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+      ${MOWER_ART_STYLES}
       .uc-mow-status { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:14px; font-size:12px; font-weight:700; }
       .uc-mow-dot { width:7px; height:7px; border-radius:50%; }
       .uc-mow-error { margin-top:8px; padding:8px 10px; border-radius:8px; font-size:12px; color:#F44336; background: rgba(244,67,54,.1); text-align:center; }

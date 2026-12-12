@@ -42,6 +42,39 @@ demoHass.states['weather.forecast_home'] = {
   entity_id: 'weather.forecast_home',
 };
 
+/* Detection Events: four recent camera detections (car live now, car, dog,
+ * cat) so the preview shows snapshot tiles instead of its setup prompt. */
+const UNSPLASH = (photo: string) => `https://images.unsplash.com/${photo}?w=320&q=70`;
+const DETECTIONS: Array<[string, string, string, number, string]> = [
+  ['car', 'Car', 'Driveway', 0, 'https://ultracard.io/wp-content/uploads/2026/12/uc-demo-driveway-detection.jpg'],
+  ['car', 'Car', 'Street', 12, UNSPLASH('photo-1503376780353-7e6692767b70')],
+  ['dog', 'Dog', 'Backyard', 47, UNSPLASH('photo-1543466835-00a7907e9de1')],
+  ['cat', 'Cat', 'Patio', 185, UNSPLASH('photo-1514888286974-6c03e2ca1dba')],
+];
+for (const [label, name, cam, minsAgo, photo] of DETECTIONS) {
+  const slug = cam.toLowerCase().replace(/ /g, '_');
+  const changed = new Date(Date.now() - minsAgo * 60000).toISOString();
+  demoHass.states[`binary_sensor.${slug}_${label}_occupancy`] = {
+    entity_id: `binary_sensor.${slug}_${label}_occupancy`,
+    state: minsAgo === 0 ? 'on' : 'off',
+    attributes: { friendly_name: name, device_class: 'occupancy' },
+    last_changed: changed,
+    last_updated: changed,
+    context: { id: 'demo', parent_id: null, user_id: null },
+  };
+  demoHass.states[`image.${slug}_${label}`] = {
+    entity_id: `image.${slug}_${label}`,
+    state: changed,
+    attributes: {
+      friendly_name: cam,
+      entity_picture: photo,
+    },
+    last_changed: changed,
+    last_updated: changed,
+    context: { id: 'demo', parent_id: null, user_id: null },
+  };
+}
+
 /**
  * Per-type config overrides applied on top of createDefault() so every demo
  * is bound to a live demo entity instead of an empty "pick an entity" state.
@@ -367,8 +400,8 @@ const DEMO_TWEAKS: Record<string, (cfg: any) => void> = {
     c.humidity_entity = 'sensor.living_room_humidity';
     c.style_preset = 'photo_overlay';
     c.room_background_type = 'url';
-    (c as any).room_background_url = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=75';
-    c.room_background_image = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=75';
+    (c as any).room_background_url = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&q=75';
+    c.room_background_image = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&q=75';
     c.room_background_overlay = 65;
   },
   auto_entity_list: c => {
@@ -577,6 +610,18 @@ const DEMO_TWEAKS: Record<string, (cfg: any) => void> = {
       name: 'Solar production',
       hours_to_show: 24,
     };
+  },
+  detection_events: c => {
+    c.source = 'sensors';
+    c.max_events = 4;
+    c.sensors = DETECTIONS.map(([label, , cam]) => {
+      const slug = cam.toLowerCase().replace(/ /g, '_');
+      return {
+        id: `demo_det_${slug}_${label}`,
+        entity: `binary_sensor.${slug}_${label}_occupancy`,
+        image_entity: `image.${slug}_${label}`,
+      };
+    });
   },
   time_machine: c => {
     c.default_span_hours = 24;
@@ -1753,3 +1798,6 @@ if (!customElements.get('uc-module-demo')) {
 };
 
 window.dispatchEvent(new CustomEvent('uc-demo-ready'));
+
+/** Shared with the theme harness (scripts/theme-harness): same hass, same per-module demo setup. */
+export { demoHass, DEMO_TWEAKS };

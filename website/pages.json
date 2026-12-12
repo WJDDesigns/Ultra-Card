@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T20:19:50.955Z",
+  "generatedAt": "2026-12-12T18:23:27.260Z",
   "repo": "WJDDesigns/Ultra-Card",
   "demoBundle": "dist-demo/ultra-card-demo.js",
   "pages": [
@@ -9,8 +9,8 @@
       "title": "Modules",
       "path": "/modules/",
       "needsDemoBundle": true,
-      "bytes": 158978,
-      "sha256": "03da7d83122520fc24440ed43d430ee2b5b6ccf40e8617d318d1c1ae21fc2d9a"
+      "bytes": 165800,
+      "sha256": "af439bb69497ddf55e26f4fdbcfab9eba9c69a93b00f9d17a1d7a4652da3fc0e"
     },
     {
       "id": "template-mode",
@@ -27,8 +27,8 @@
       "title": "FreeSpace",
       "path": "/freespace/",
       "needsDemoBundle": false,
-      "bytes": 13812,
-      "sha256": "e6bfc92c4dd0823f8a5b539a3e67a065f6fc78ec01e900b2069bb92e1eb594f4"
+      "bytes": 58226,
+      "sha256": "b54e7ff0758b8da09e85a75687174044a10cfdd483a5d5dbd7cbe035ae7c3f00"
     },
     {
       "id": "presets",

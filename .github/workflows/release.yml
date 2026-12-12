@@ -182,26 +182,74 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
+      # Assets are uploaded one at a time. The softprops action uploads all
+      # ~190 files at once, which trips GitHub's secondary rate limit
+      # (3.14.7-beta6 failed twice that way). Files already attached by an
+      # earlier, interrupted run are skipped, so a re-run picks up where the
+      # last one stopped.
       - name: Create draft release and upload assets
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          tag_name: ${{ env.TAG }}
-          name: What's New in ${{ steps.version.outputs.VERSION }}
-          draft: true
-          prerelease: ${{ contains(env.TAG, 'alpha') || contains(env.TAG, 'beta') || contains(env.TAG, 'rc') }}
-          generate_release_notes: false
-          body: ${{ steps.release_notes.outputs.RELEASE_NOTES }}
-          fail_on_unmatched_files: true
-          # Every asset listed here is downloaded flat into each user's
-          # www/community/Ultra-Card/ by HACS (content_in_root=false ->
-          # release mode). Ship only files the browser needs; no zip.
-          files: |
-            ultra-card.js
-            ultra-card.js.LICENSE.txt
-            ultra-card-panel.js
-            ultra-card-panel.js.LICENSE.txt
-            uc-*.js
-            uc-*.js.LICENSE.txt
+        id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ contains(env.TAG, 'alpha') || contains(env.TAG, 'beta') || contains(env.TAG, 'rc') }}
+          TITLE: What's New in ${{ steps.version.outputs.VERSION }}
+        run: |
+          set -euo pipefail
+          REPO="${{ github.repository }}"
+          # Drafts can't be looked up by tag (the tag endpoints only see published
+          # releases), so find them by listing and work with the release id.
+          # A draft can also come back with an "untagged-..." tag_name, so match it by title too.
+          DRAFTS=$(gh api "repos/$REPO/releases?per_page=50" \
+            --jq "[.[] | select(.tag_name == \"$TAG\" or (.name == \"$TITLE\" and (.tag_name | startswith(\"untagged-\"))))] | sort_by(-(.assets | length)) | .[].id")
+          RID=$(printf '%s\n' "$DRAFTS" | head -n1)
+          # Leftover duplicate drafts from earlier failed runs.
+          printf '%s\n' "$DRAFTS" | tail -n +2 | while read -r id; do
+            [ -n "$id" ] && gh api -X DELETE "repos/$REPO/releases/$id" && echo "Removed duplicate draft $id"
+          done
+          if [ -z "$RID" ]; then
+            RID=$(jq -n --arg tag "$TAG" --arg name "$TITLE" --rawfile body release_notes.md --argjson pre "$PRERELEASE" \
+              '{tag_name:$tag, name:$name, body:$body, draft:true, prerelease:$pre}' \
+              | gh api -X POST "repos/$REPO/releases" --input - --jq .id)
+            echo "Created draft $RID"
+          else
+            jq -n --arg tag "$TAG" --arg name "$TITLE" --rawfile body release_notes.md --argjson pre "$PRERELEASE" \
+              '{tag_name:$tag, name:$name, body:$body, prerelease:$pre}' \
+              | gh api -X PATCH "repos/$REPO/releases/$RID" --input - > /dev/null
+            echo "Reusing draft $RID"
+          fi
+          echo "id=$RID" >> "$GITHUB_OUTPUT"
+
+          for f in ultra-card.js ultra-card.js.LICENSE.txt ultra-card-panel.js ultra-card-panel.js.LICENSE.txt; do
+            [ -f "$f" ] || { echo "::error::missing $f"; exit 1; }
+          done
+          shopt -s nullglob
+          FILES=(ultra-card.js ultra-card.js.LICENSE.txt ultra-card-panel.js ultra-card-panel.js.LICENSE.txt uc-*.js uc-*.js.LICENSE.txt)
+
+          ASSETS=$(gh api "repos/$REPO/releases/$RID/assets?per_page=100&page=1" --jq '.[] | [.id, .name, .state, .size] | @tsv'
+                   gh api "repos/$REPO/releases/$RID/assets?per_page=100&page=2" --jq '.[] | [.id, .name, .state, .size] | @tsv'
+                   gh api "repos/$REPO/releases/$RID/assets?per_page=100&page=3" --jq '.[] | [.id, .name, .state, .size] | @tsv')
+          n=0
+          for f in "${FILES[@]}"; do
+            size=$(stat -c %s "$f")
+            row=$(printf '%s\n' "$ASSETS" | awk -F'\t' -v n="$f" '$2 == n' | head -n1)
+            if [ -n "$row" ]; then
+              IFS=$'\t' read -r aid _ astate asize <<< "$row"
+              if [ "$astate" = "uploaded" ] && [ "$asize" = "$size" ]; then continue; fi
+              gh api -X DELETE "repos/$REPO/releases/assets/$aid" || true
+            fi
+            for attempt in 1 2 3 4 5; do
+              if gh api -X POST -H "Content-Type: application/octet-stream" \
+                   "https://uploads.github.com/repos/$REPO/releases/$RID/assets?name=$f" --input "$f" > /dev/null; then
+                break
+              fi
+              [ "$attempt" = 5 ] && { echo "::error::upload of $f failed"; exit 1; }
+              echo "Upload of $f failed, waiting before retry $attempt"
+              sleep $((attempt * 30))
+            done
+            n=$((n + 1))
+            sleep 1
+          done
+          echo "Uploaded $n new assets"
 
       # Belt and braces: refuse to publish unless the entry file and at least
       # one chunk are actually attached. A draft that fails here stays a draft
@@ -210,8 +258,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ASSETS=$(gh release view "${{ env.TAG }}" --repo "${{ github.repository }}" --json assets -q '.assets[].name')
-          echo "$ASSETS"
+          RID="${{ steps.draft.outputs.id }}"
+          ASSETS=$(for p in 1 2 3; do gh api "repos/${{ github.repository }}/releases/$RID/assets?per_page=100&page=$p" --jq '.[] | select(.state == "uploaded") | .name'; done)
           echo "$ASSETS" | grep -qx 'ultra-card.js' || { echo "::error::ultra-card.js is not attached to the release"; exit 1; }
           echo "$ASSETS" | grep -q '^uc-.*\.js$' || { echo "::error::no uc-*.js chunks attached to the release"; exit 1; }
           echo "Attached assets: $(echo "$ASSETS" | wc -l)"
@@ -219,7 +267,7 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "${{ env.TAG }}" --repo "${{ github.repository }}" --draft=false
+        run: gh api -X PATCH "repos/${{ github.repository }}/releases/${{ steps.draft.outputs.id }}" -F draft=false -f tag_name="${{ env.TAG }}" --jq '.html_url' 
 
       # `announce-release.yml` is the single source of truth for the Discord
       # announcement. Publishing with GITHUB_TOKEN does not fire the

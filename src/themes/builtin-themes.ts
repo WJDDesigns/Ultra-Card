@@ -444,8 +444,13 @@ const LG_WALLPAPER = [
 // The specular: a rim light whose intensity follows the angle between the
 // edge normal and a fixed light (top-left), so it is bright at the corners
 // that face the light, nearly clear along the sides.
-const LG_RIM =
-  'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 18%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0.06) 58%, rgba(255, 255, 255, 0.4) 84%, rgba(255, 255, 255, 0.85) 100%)';
+const LG_RIM = (() => {
+  // The rim follows the shared light (uc-light-source-service): its angle,
+  // colour and strength; without the service it is the fixed top-left light.
+  const a = (alpha: number) =>
+    `rgba(var(--uc-light-rgb, 255, 255, 255), calc(${alpha} * var(--uc-light-intensity, 1)))`;
+  return `linear-gradient(var(--uc-light-angle, 135deg), ${a(0.95)} 0%, ${a(0.35)} 18%, ${a(0.08)} 42%, ${a(0.06)} 58%, ${a(0.4)} 84%, ${a(0.85)} 100%)`;
+})();
 const LG_RIM_MASK = 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)';
 const LG_SHADOW = `0 14px 36px rgba(${LG_SHADOW_TINT}, 0.22), 0 2px 6px rgba(${LG_SHADOW_TINT}, 0.12)`;
 const LG_INNER =
@@ -531,16 +536,17 @@ const LG_REFRACT_PANE = svgFilterUrl(LG_FILTERS, 'pane');
 export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   id: 'liquid_glass',
   name: 'Liquid Glass',
-  version: 5,
+  version: 6,
   author: 'Ultra Card',
   description:
-    'Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, rim light, capsule controls.',
+    'Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, a rim light that can follow the real sun, capsule controls.',
   icon: 'mdi:water-opacity',
   source: 'builtin',
   tokens: {
     surface: 'glass',
     radius: 32,
     radius_sm: 22,
+    light: { angle: 135 },
     blur: 10,
     border_width: 0,
     border_color: 'transparent',
@@ -596,16 +602,16 @@ export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   --rgb-card-background-color: 255, 255, 255;
   --rgb-primary-text-color: 16, 34, 77;
   color: ${LG_INK};
-  background-color: ${LG_TINT} !important;
+  background-color: var(--uc-lg-tint, var(--uc-lg-matte-tint, ${LG_TINT})) !important;
   /* Soft sky wash keeps dark ink readable when the page wallpaper is owned by
      another card (theme galleries). Specular highlights sit on top. */
   background-image:
-    radial-gradient(120% 70% at 8% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 48%),
+    radial-gradient(120% 70% at var(--uc-light-x, 8%) var(--uc-light-y, 0%), rgba(var(--uc-light-rgb, 255, 255, 255), calc(0.55 * var(--uc-light-intensity, 1))) 0%, rgba(255, 255, 255, 0) 48%),
     radial-gradient(80% 50% at 96% 100%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%),
     linear-gradient(165deg, #d4e6fa 0%, #e8ddf5 48%, #f3d5e8 100%) !important;
   /* See-through: a moderate blur keeps the wallpaper's shapes legible through the pane. */
-  backdrop-filter: blur(var(--uc-blur, 10px)) saturate(150%);
-  -webkit-backdrop-filter: blur(var(--uc-blur, 10px)) saturate(150%);
+  backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-blur, 10px)) saturate(150%));
+  -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-blur, 10px)) saturate(150%));
   border: none !important;
   box-shadow: ${LG_INNER}, ${LG_SHADOW} !important;
 }
@@ -613,12 +619,12 @@ export const LIQUID_GLASS_THEME: UcThemeDefinition = {
    backdrop at the bezel. Other engines keep the blur above. */
 @supports (-webkit-app-region: no-drag) {
   .card-container {
-    backdrop-filter: saturate(150%) ${LG_REFRACT_CARD};
-    -webkit-backdrop-filter: saturate(150%) ${LG_REFRACT_CARD};
+    backdrop-filter: var(--uc-lg-card-filter, saturate(150%) ${LG_REFRACT_CARD});
+    -webkit-backdrop-filter: var(--uc-lg-card-filter, saturate(150%) ${LG_REFRACT_CARD});
   }
   [style*="--uc-design-surface"] {
-    backdrop-filter: saturate(130%) ${LG_REFRACT_PANE};
-    -webkit-backdrop-filter: saturate(130%) ${LG_REFRACT_PANE};
+    backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) ${LG_REFRACT_PANE});
+    -webkit-backdrop-filter: var(--uc-lg-pane-filter, saturate(130%) ${LG_REFRACT_PANE});
   }
 }
 /* The refraction rim: a 1.5px ring painted with the lensing gradient,
@@ -643,8 +649,8 @@ export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   background-image: radial-gradient(120% 80% at 10% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 50%);
   border: none;
   box-shadow: ${LG_PANE_SHADOW};
-  backdrop-filter: blur(6px) saturate(130%);
-  -webkit-backdrop-filter: blur(6px) saturate(130%);
+  backdrop-filter: var(--uc-lg-backdrop, blur(6px) saturate(130%));
+  -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(6px) saturate(130%));
 }
 /* Hairlines are ink at low opacity, never solid. */
 .card-container hr,

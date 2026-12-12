@@ -1,5 +1,35 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta6
+
+The sixth 3.14.7 beta adds 11 new modules: Vehicle, TV Remote, Lawn Mower, Bin Collection, Scheduler, Detection Events and Assist Chat, plus four new kinds of module: Daily Briefing, Anomaly Watch, Right Now and Family Board. The Vehicle module also brings over the best of Ultra Vehicle Card, with an importer for your existing UVC cards. This is a pre-release for testing, so please report anything odd on GitHub or Discord.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+### 🚀 New Features
+
+- **Vehicle** - Your car or EV at a glance: battery or fuel, range, charging with a draggable charge limit, lock, climate, start/stop charging, location, odometer and doors. Pick the battery sensor and the rest fills in from the same car
+- **Ultra Vehicle Card features in Vehicle** - Pictures that change with the car's state, a picture from an entity, a side-by-side layout, extra bars, a row of status icons with tap actions, and extra info chips
+- **Import from Ultra Vehicle Card** - Paste an Ultra Vehicle Card's YAML into the Vehicle module and its entities, picture, bars, icons and info come straight over
+- **TV Remote** - A D-pad remote for Android TV, Apple TV, Roku, Samsung, LG and Harmony, with volume, sources and app shortcuts
+- **Lawn Mower** (Pro) - Mow, pause and dock with battery, status and the next scheduled start
+- **Bin Collection** - Which bin goes out next, from Waste Collection Schedule sensors, day counts, dates or a calendar
+- **Scheduler** (Pro) - See and edit Home Assistant schedule helpers as a week view, right on the card
+- **Detection Events** (Pro) - Recent Frigate events or motion and person sensors as a grid of snapshots, with clips when you tap
+- **Assist Chat** - Talk or type to Home Assistant Assist from any dashboard
+- **Daily Briefing** (Pro) - A short summary of your home: weather, what's open or unlocked, low batteries and who's home
+- **Anomaly Watch** (Pro) - Spots sensors behaving unusually compared to their own recent history
+- **Right Now** (Pro) - Shows only what needs you at this moment, like an open garage, a running timer or a low battery, with one-tap actions
+- **Family Board** (Pro) - Shared notes, chores with points and a meal plan for the week, stored in a Home Assistant to-do list
+
+### 🔧 Improvements
+
+- **Import starts closed** - The Ultra Vehicle Card import panel starts collapsed so the car settings come first. Open it when you need it
+
+### 🐛 Bug Fixes
+
+- **Vehicle picture didn't show** - Pictures uploaded or picked from the media browser now show in the Vehicle module
+
 ## Version 3.14.7-beta5
 
 The fifth 3.14.7 beta brings a big batch of German translations from larrysansan, plus routine dependency updates. This is a pre-release for testing, so please report anything odd on GitHub or Discord.

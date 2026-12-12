@@ -899,6 +899,7 @@ export class UltraVerticalModule extends BaseUltraModule {
       /* Legacy hover effects removed - now handled by new hover effects system */
 
       .empty-layout-message {
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: center;

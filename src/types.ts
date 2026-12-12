@@ -3075,6 +3075,23 @@ export interface VideoBackgroundRule {
 }
 
 // Global Card Transparency Configuration
+export interface UcCardLightConfig {
+  /** Where the light comes from. Default 'fixed' (the theme's own angle). */
+  source?: 'fixed' | 'sun' | 'pointer' | 'tilt' | undefined;
+  /** Fixed source: gradient angle in degrees (135 = light from the top-left). */
+  angle?: number | undefined;
+  /** Sun source: defaults to sun.sun. */
+  sun_entity?: string | undefined;
+  /** Sun source: dims the light when this weather entity is cloudy / rainy. */
+  weather_entity?: string | undefined;
+  /** auto: matte when the system asks for less transparency, no refraction on weak devices. */
+  quality?: 'auto' | 'full' | 'matte' | undefined;
+  /** Tints the glass with this entity's colour (a lamp's own colour, for one). */
+  tint_entity?: string | undefined;
+  /** How strong the tint is, 0–100. Default 35. */
+  tint_strength?: number | undefined;
+}
+
 export interface GlobalCardTransparency {
   enabled: boolean;
   opacity: number; // 0-100
@@ -6122,6 +6139,11 @@ export interface UltraCardConfig {
    * Omitted follows the global default theme; `none` opts out entirely.
    */
   uc_theme?: string | undefined;
+  /**
+   * Shared light and glass quality for themes that react to light (Liquid
+   * Glass). Moving sources (sun, pointer, tilt) are Pro; fixed is free.
+   */
+  uc_light?: UcCardLightConfig | undefined;
   /** When true, `card_unified_template` controls card appearance via unified template JSON or color string. */
   card_unified_template_mode?: boolean | undefined;
   /** Unified template for card-level appearance (background, border, shadow, padding). */
@@ -8224,6 +8246,39 @@ export interface FloorplanModule extends BaseModule {
   tap_action?: ModuleActionConfig | undefined;
   hold_action?: ModuleActionConfig | undefined;
   double_tap_action?: ModuleActionConfig | undefined;
+
+  /** 2D picture (default) or the 3D house view (Pro). */
+  view?: FloorplanView | undefined;
+  /** 3D: wall height in percent of the plan width (2–40, default 10). */
+  wall_height?: number | undefined;
+  /** 3D: wall opacity 0–100 (default 85). */
+  wall_opacity?: number | undefined;
+  /** 3D: wall colour; empty = soft white. */
+  wall_color?: string | undefined;
+  /** 3D: starting camera. */
+  camera?: FloorplanCamera | undefined;
+  /** 3D: named camera angles shown as chips under the plan. */
+  camera_presets?: FloorplanCameraPreset[] | undefined;
+  /** 3D: let people drag to turn and pinch to zoom (default true). */
+  allow_orbit?: boolean | undefined;
+  /** 3D: render quality. Auto lowers it on phones. */
+  quality_3d?: 'auto' | 'low' | 'high' | undefined;
+}
+
+export type FloorplanView = '2d' | '3d';
+
+export interface FloorplanCamera {
+  /** Degrees around the house, 0 = from the bottom edge of the plan. */
+  azimuth?: number | undefined;
+  /** Degrees above the floor, 15–90. */
+  elevation?: number | undefined;
+  /** 0.5–2.5 */
+  zoom?: number | undefined;
+}
+
+export interface FloorplanCameraPreset extends FloorplanCamera {
+  id: string;
+  name: string;
 }
 
 // -------------------------------------------------------------------------
