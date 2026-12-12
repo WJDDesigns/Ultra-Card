@@ -1,0 +1,10 @@
+{
+  "missing-icon | camera | img.camera-image": "The demo data has no camera picture.",
+  "lopsided-space | camera | ha-card.card-container.uc-solo": "The demo data has no camera picture.",
+  "lopsided-space | vacuum | ha-card.card-container.uc-solo": "The spinning brushes reach higher at some moments.",
+  "wording | auto_entity_list | div": "A demo light has no friendly name, so its id is all there is.",
+  "wording | auto_entity_list | span": "This style shows the entity id on purpose, under the name.",
+  "wording | activity_feed | span.af-feed-card-name": "Demo sensors without a friendly name.",
+  "wording | activity_feed | span.af-tl-name": "Demo sensors without a friendly name.",
+  "text-shortened | activity_feed | span.af-feed-card-name": "Demo sensors without a friendly name, so a long id."
+}
