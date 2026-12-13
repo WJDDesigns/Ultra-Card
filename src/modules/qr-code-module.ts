@@ -637,7 +637,7 @@ export class UltraQrCodeModule extends BaseUltraModule {
       >
         <ha-icon
           icon="mdi:lock"
-          style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 16px;"
+          style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 16px;"
         ></ha-icon>
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
           ${localize('editor.pro.feature_locked', lang, 'Pro Feature')}

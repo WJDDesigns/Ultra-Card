@@ -776,7 +776,7 @@ export class UltraStackModule extends BaseUltraModule {
           font-size: 18px;
           font-weight: 700;
           text-transform: uppercase;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
           margin-bottom: 4px;
           letter-spacing: 0.5px;
@@ -819,7 +819,7 @@ export class UltraStackModule extends BaseUltraModule {
         }
         .uc-stack-apply-all:hover {
           border-color: var(--primary-color);
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
         .uc-stack-apply-all ha-icon {
           --mdc-icon-size: 18px;
@@ -881,7 +881,7 @@ export class UltraStackModule extends BaseUltraModule {
         }
         .uc-stack-preset-card ha-icon {
           --mdc-icon-size: 24px;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
         .uc-stack-preset-title {
           font-size: 14px;
@@ -930,7 +930,7 @@ export class UltraStackModule extends BaseUltraModule {
           height: 32px;
           border-radius: var(--uc-r-6, 6px);
           background: rgba(var(--rgb-primary-color), 0.12);
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           flex-shrink: 0;
         }
         .uc-stack-layer-icon ha-icon {
@@ -996,7 +996,7 @@ export class UltraStackModule extends BaseUltraModule {
         }
         .uc-stack-anchor-cell:hover {
           border-color: var(--primary-color);
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
         .uc-stack-anchor-cell.active {
           background: var(--primary-color);

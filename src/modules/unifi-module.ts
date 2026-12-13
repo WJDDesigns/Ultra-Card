@@ -231,7 +231,7 @@ export class UltraUnifiModule extends BaseUltraModule {
       >
         <div
           class="section-title"
-          style="font-size:14px;font-weight:700;color:var(--primary-color);margin-bottom:8px;"
+          style="font-size:14px;font-weight:700;color:var(--uc-primary-ink, var(--primary-color));margin-bottom:8px;"
         >
           ${localize('editor.unifi.device_list', lang, 'UniFi hardware')}
         </div>
@@ -460,7 +460,7 @@ export class UltraUnifiModule extends BaseUltraModule {
       >
         <div
           class="section-title"
-          style="font-size:14px;font-weight:700;color:var(--primary-color);margin-bottom:8px;"
+          style="font-size:14px;font-weight:700;color:var(--uc-primary-ink, var(--primary-color));margin-bottom:8px;"
         >
           ${localize('editor.unifi.rack_order', lang, 'Rack order')}
         </div>
@@ -594,7 +594,7 @@ export class UltraUnifiModule extends BaseUltraModule {
       >
         <div
           class="section-title"
-          style="font-size:14px;font-weight:700;color:var(--primary-color);margin-bottom:8px;"
+          style="font-size:14px;font-weight:700;color:var(--uc-primary-ink, var(--primary-color));margin-bottom:8px;"
         >
           ${localize('editor.unifi.topology_links', lang, 'Topology links')}
         </div>
@@ -688,7 +688,7 @@ export class UltraUnifiModule extends BaseUltraModule {
       >
         <div
           class="section-title"
-          style="font-size:14px;font-weight:700;color:var(--primary-color);margin-bottom:8px;"
+          style="font-size:14px;font-weight:700;color:var(--uc-primary-ink, var(--primary-color));margin-bottom:8px;"
         >
           ${localize('editor.unifi.client_list', lang, 'Clients')}
         </div>
@@ -880,7 +880,7 @@ export class UltraUnifiModule extends BaseUltraModule {
             icon=${topo.hasUnifiIntegration || topo.devices.length
               ? 'mdi:check-circle'
               : 'mdi:alert-circle-outline'}
-            style="color:var(--primary-color);--mdc-icon-size:22px;flex-shrink:0;"
+            style="color:var(--uc-primary-ink, var(--primary-color));--mdc-icon-size:22px;flex-shrink:0;"
           ></ha-icon>
           <div style="min-width:0;">
             <div style="font-size:14px;font-weight:600;">

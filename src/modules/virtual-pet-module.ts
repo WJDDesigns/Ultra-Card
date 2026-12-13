@@ -1069,7 +1069,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
     };
     return html`
       <div class="binding-row">
-        <ha-icon icon="${roleIcons[binding.role] || 'mdi:tune'}" style="color: var(--primary-color); flex-shrink: 0;"></ha-icon>
+        <ha-icon icon="${roleIcons[binding.role] || 'mdi:tune'}" style="color: var(--uc-primary-ink, var(--primary-color)); flex-shrink: 0;"></ha-icon>
         <div class="binding-info ${!binding.entity ? 'empty' : ''}">
           ${binding.entity
             ? html`${binding.label || hass.states[resolvedEntity]?.attributes.friendly_name || binding.entity}
@@ -1491,7 +1491,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 16px;
         padding-bottom: 8px;
@@ -1527,10 +1527,10 @@ export class UltraVirtualPetModule extends BaseUltraModule {
       .species-btn.active {
         border-color: var(--primary-color);
         background: rgba(var(--rgb-primary-color), 0.1);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .species-btn ha-icon {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 28px;
       }
       .binding-row {
@@ -1562,7 +1562,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
       }
       .expand-icon {
         cursor: pointer;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex-shrink: 0;
         transition: transform 0.2s ease;
       }

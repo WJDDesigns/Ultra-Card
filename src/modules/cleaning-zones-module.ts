@@ -2322,7 +2322,7 @@ export class UltraCleaningZonesModule extends BaseUltraModule {
         align-items: center;
         justify-content: center;
         background: var(--secondary-background-color);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .uc-cz-row-text { flex: 1; min-width: 0; }
       .uc-cz-row-name {
@@ -2359,7 +2359,7 @@ export class UltraCleaningZonesModule extends BaseUltraModule {
       .uc-cz-icon-btn:hover:not(:disabled) { background: var(--secondary-background-color); }
       .uc-cz-icon-btn:disabled { opacity: 0.3; cursor: default; }
       .uc-cz-icon-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
-      .uc-cz-icon-btn.on { color: var(--primary-color); }
+      .uc-cz-icon-btn.on { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-cz-icon-btn.danger:hover:not(:disabled) { color: var(--error-color, #f44336); }
       .uc-cz-icon-btn ha-icon { --mdc-icon-size: 18px; }
 
@@ -2378,7 +2378,7 @@ export class UltraCleaningZonesModule extends BaseUltraModule {
         border: 1px dashed var(--primary-color);
         border-radius: var(--uc-r-8, 8px);
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
@@ -2391,7 +2391,7 @@ export class UltraCleaningZonesModule extends BaseUltraModule {
       .uc-cz-linkbtn {
         border: none;
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-size: 12px;
         cursor: pointer;
         padding: 0 0 10px;
@@ -2414,7 +2414,7 @@ export class UltraCleaningZonesModule extends BaseUltraModule {
         cursor: pointer;
         padding: 8px 0;
       }
-      .uc-cz-subtoggle.on { color: var(--primary-color); }
+      .uc-cz-subtoggle.on { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-cz-subtoggle ha-icon { --mdc-icon-size: 16px; }
       .uc-cz-subgroup { padding-left: 4px; }
 
@@ -2566,7 +2566,7 @@ export class UltraCleaningZonesModule extends BaseUltraModule {
       .uc-cz-undo-btn {
         border: none;
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-weight: 700;
         font-size: 12px;
         cursor: pointer;

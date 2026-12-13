@@ -209,7 +209,7 @@ export class UltraTabsModule extends BaseUltraModule {
           border: 1px dashed var(--primary-color);
           border-radius: var(--uc-r-8, 8px);
           background: none;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           cursor: pointer;
           font-size: 14px;
           transition: all 0.2s;
@@ -989,7 +989,7 @@ export class UltraTabsModule extends BaseUltraModule {
         .subsection-title {
           font-size: 16px;
           font-weight: 600;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           margin-bottom: 12px;
           text-transform: uppercase;
           letter-spacing: 0.5px;

@@ -1,0 +1,67 @@
+/**
+ * The scanner's lessons. Every check has at least one "bad" example it must
+ * catch and one "good" look-alike it must leave alone. When someone spots a
+ * defect the scanner missed, add a small copy of it here first, then change
+ * checks.js until `--self-test` passes.
+ *
+ * `html` goes inside a 340px card with 32px corners and 18px padding.
+ */
+const row = (style, extra = '') => `<div class="item" style="background:#fff;padding:10px;${style}">Row${extra}</div>`;
+
+module.exports = [
+  // Area Summary: the ring around the active badge lost its side.
+  { check: 'cut-off-shape', from: 'area_summary badge ring', bad: true, html: '<div style="overflow:hidden"><div class="badge" style="width:40px;height:40px;border-radius:50%;background:#fc0;box-shadow:0 0 0 2px #333"></div></div>' },
+  { check: 'cut-off-shape', bad: false, html: '<div style="overflow:hidden;padding:4px"><div class="badge" style="width:40px;height:40px;border-radius:50%;background:#fc0;box-shadow:0 0 0 2px #333"></div></div>' },
+  // Bin Collection: the soft glow stopped in a straight line.
+  { check: 'cut-off-shape', from: 'bin_collection glow', bad: true, html: '<div style="overflow:hidden"><div class="bin" style="width:60px;height:60px;border-radius:14px;background:#3a3;box-shadow:0 0 14px rgba(40,160,40,.8)"></div></div>' },
+  { check: 'cut-off-shape', bad: false, html: '<div style="overflow:hidden"><div class="bin" style="width:60px;height:60px;border-radius:14px;background:#3a3;box-shadow:0 8px 20px rgba(0,0,0,.2)"></div></div>' },
+  // Family Board: tilted notes lost their edges, the last one a corner.
+  { check: 'cut-off-shape', from: 'family_board note', bad: true, html: '<div style="overflow:hidden;border-radius:20px"><div class="note" style="height:90px;width:160px;border-radius:4px;background:#f48fb1;transform:rotate(-.6deg)"></div></div>' },
+  // Alert Center: the last row's corners were trimmed by a rounder parent.
+  { check: 'cut-off-shape', from: 'alert_center last row', bad: true, html: '<div style="overflow:hidden;border-radius:20px">' + row('border-radius:10px;border:1px solid orange;width:60%') + '</div>' },
+  { check: 'cut-off-shape', bad: false, html: '<div style="overflow:hidden;border-radius:10px">' + row('border-radius:14px;border:1px solid orange;width:60%') + '</div>' },
+  // Alert Center: the "A" of the title was sliced by a rounded corner.
+  { check: 'cut-off-text', from: 'alert_center title', bad: true, html: '<div style="overflow:hidden;border-radius:20px;font:800 16px/20px sans-serif">Alert Center</div>' },
+  { check: 'cut-off-text', bad: false, html: '<div style="overflow:hidden;border-radius:20px;padding:12px;font:800 16px/20px sans-serif">Alert Center</div>' },
+  // Animated Clock: the digits' glow was cut by a scroll box.
+  { check: 'cut-off-text', from: 'animated_clock glow', bad: true, html: '<div style="overflow-x:auto;font:700 40px/44px sans-serif;text-shadow:0 0 20px rgba(0,120,255,.9)">12:45</div>' },
+  { check: 'cut-off-text', bad: false, html: '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:80px">A long name here</div>' },
+  // External card: the inner box copied the outer card's corners.
+  { check: 'corner-mismatch', from: 'external_card', bad: true, html: '<div class="inner" style="height:120px;border-radius:32px;background:#fff"></div>' },
+  { check: 'corner-mismatch', bad: false, html: '<div class="inner" style="height:120px;border-radius:15px;background:#fff"></div>' },
+  { check: 'corner-mismatch', bad: false, html: '<div class="pill" style="height:40px;border-radius:999px;background:#fff"></div>' },
+  // Button: a blurred strip behind a button with no background.
+  { check: 'ghost-box', from: 'button strip', bad: true, html: '<div class="wrap" style="height:50px;backdrop-filter:blur(10px)">Button</div>' },
+  { check: 'ghost-box', bad: false, html: '<div class="pane" style="height:50px;backdrop-filter:blur(10px);background:rgba(255,255,255,.3)">Button</div>' },
+  { check: 'uneven-gaps', bad: true, html: row('margin-bottom:8px') + row('margin-bottom:16px') + row('') },
+  { check: 'uneven-gaps', bad: false, html: row('margin-bottom:8px') + row('margin-bottom:8px') + row('') },
+  { check: 'lopsided-space', bad: true, html: '<div style="padding-bottom:50px">Vacation</div>' },
+  { check: 'lopsided-space', bad: false, html: '<div>Vacation</div>' },
+  // Grid style 18: "Living Room Blinds" wrapped centred in a left-aligned tile.
+  { check: 'mixed-alignment', from: 'grid style_18', bad: true, html: '<div style="width:90px;display:flex;flex-direction:column;align-items:flex-start"><div class="n" style="text-align:center">Living Room Blinds</div><div class="st">Open</div></div>' },
+  { check: 'mixed-alignment', bad: false, html: '<div style="width:90px;display:flex;flex-direction:column;align-items:center"><div class="n" style="text-align:center">Living Room Blinds</div><div class="st">Open</div></div>' },
+  { check: 'text-overlap', bad: true, html: '<div style="position:relative;height:30px"><span class="a" style="position:absolute;left:0">Kitchen lights</span><span class="b" style="position:absolute;left:30px">72 degrees</span></div>' },
+  { check: 'text-overlap', bad: false, html: '<div><span class="a">Kitchen lights</span> <span class="b">72 degrees</span></div>' },
+  { check: 'text-overlap', bad: false, html: '<div class="n" style="width:70px;height:20px;line-height:20px;overflow:hidden">Living Room Blinds</div><div class="st" style="line-height:20px">Open</div>' },
+  { check: 'text-shortened', bad: true, html: '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:80px">A long name here</div>' },
+  { check: 'text-shortened', bad: false, html: '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Short</div>' },
+  ...['undefined °C', 'editor.gauge.title_label', 'sensor.living_room', 'input_select', 'Open the the door', 'Done by {name}', 'Recieve alerts'].map(t => ({ check: 'wording', bad: true, html: `<div>${t}</div>` })),
+  ...['Living Room', 'On', '72.4 °F', 'www.example.com', 'Null Island', "What's for dinner?"].map(t => ({ check: 'wording', bad: false, html: `<div>${t}</div>` })),
+  { check: 'stray-font', bad: true, html: '<button>Open</button>' },
+  { check: 'stray-font', bad: false, html: '<button style="font:inherit">Open</button>' },
+  { check: 'tiny-text', bad: true, html: '<div style="font-size:8px">Kitchen</div>' },
+  { check: 'tiny-text', bad: false, html: '<div style="font-size:11px">Kitchen</div>' },
+  { check: 'missing-icon', bad: true, html: '<ha-icon icon="mdi:not-a-real-icon"></ha-icon>' },
+  { check: 'missing-icon', bad: false, html: '<ha-icon icon="mdi:lightbulb"></ha-icon>' },
+  // Button: white label on a pale see-through button.
+  { check: 'hard-to-read', from: 'button label', bad: true, html: '<div style="color:#fff">Press me</div>' },
+  { check: 'hard-to-read', bad: false, html: '<div style="color:#222">Press me</div>' },
+];
+
+// House style: five modules agree, so the sixth stands out.
+const same = Object.fromEntries('abcde'.split('').map(k => [k, { titleSize: 16, titleWeight: 700, rowRadius: 16 }]));
+module.exports.house = [
+  { all: { ...same, f: { titleSize: 20, titleWeight: 700, rowRadius: 10 } }, module: 'f', off: ['titleSize', 'rowRadius'] },
+  { all: { ...same, f: { titleSize: 15, titleWeight: 600 } }, module: 'f', off: [] },
+  { all: { a: { titleSize: 16 }, f: { titleSize: 20 } }, module: 'f', off: [] },
+];

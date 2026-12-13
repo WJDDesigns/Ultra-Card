@@ -193,7 +193,7 @@ export class UcRainRadar extends LitElement {
       }
       .chip ha-icon {
         --mdc-icon-size: 18px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex: none;
       }
       .chip span {
@@ -298,7 +298,7 @@ export class UcRainRadar extends LitElement {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         background: color-mix(in srgb, var(--uc-rr-surface) 88%, transparent);
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
       }

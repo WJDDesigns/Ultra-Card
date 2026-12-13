@@ -2140,7 +2140,7 @@ export class UltraGridModule extends BaseUltraModule {
                                 updateModule({ entities });
                               }
                             }}
-                            style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px dashed var(--primary-color); background:none; color:var(--primary-color); border-radius:var(--uc-r-4, 4px); cursor:pointer; font-size: 12px;"
+                            style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px dashed var(--primary-color); background:none; color:var(--uc-primary-ink, var(--primary-color)); border-radius:var(--uc-r-4, 4px); cursor:pointer; font-size: 12px;"
                           >
                             <ha-icon icon="mdi:plus" style="--mdc-icon-size: 14px;"></ha-icon>
                             Add
@@ -3171,7 +3171,7 @@ export class UltraGridModule extends BaseUltraModule {
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 16px;
         padding-bottom: 8px;
@@ -3244,7 +3244,7 @@ export class UltraGridModule extends BaseUltraModule {
       }
       .expand-icon {
         cursor: pointer;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         transition: transform 0.2s ease;
       }
       .expand-icon.expanded {
@@ -3361,7 +3361,7 @@ export class UltraGridModule extends BaseUltraModule {
         border-radius: var(--uc-r-8, 8px);
         margin-top: 16px;
         font-size: 13px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .style-info {
         display: flex;
@@ -3376,7 +3376,7 @@ export class UltraGridModule extends BaseUltraModule {
         border-left: 3px solid var(--primary-color);
       }
       .style-info ha-icon {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 20px;
       }
       .style-info strong {
@@ -3610,7 +3610,7 @@ export class UltraGridModule extends BaseUltraModule {
         width: 100%;
         height: 100%;
         gap: 4px;
-        padding: 8px;
+        padding: 8px 2px;
         box-sizing: border-box;
       }
 
@@ -3731,8 +3731,12 @@ export class UltraGridModule extends BaseUltraModule {
         overflow: hidden;
         text-overflow: ellipsis;
         max-width: 100%;
-        /* Wrap longer names (clamped below) instead of cutting them to stubs */
-        word-break: break-word;
+        /* Wrap longer names (clamped below) between words; a word too long for
+           the tile is hyphenated rather than split as "Ceilin / g". */
+        word-break: normal;
+        overflow-wrap: break-word;
+        hyphens: auto;
+        -webkit-hyphens: auto;
       }
 
       /* Grid/Metro/Masonry: wrap to at most 2 lines with ellipsis */

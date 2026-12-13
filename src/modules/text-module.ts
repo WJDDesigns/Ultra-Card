@@ -860,7 +860,7 @@ export class UltraTextModule extends BaseUltraModule {
       }
 
       .rich-text-content a {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         text-decoration: none;
       }
 
@@ -914,7 +914,7 @@ export class UltraTextModule extends BaseUltraModule {
       .section-title {
         font-size: 18px !important;
         font-weight: 700 !important;
-        color: var(--primary-color) !important;
+        color: var(--uc-primary-ink, var(--primary-color)) !important;
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)) !important;
         text-transform: uppercase !important;
         letter-spacing: 0.5px !important;
@@ -946,7 +946,7 @@ export class UltraTextModule extends BaseUltraModule {
         padding: 12px 16px;
         font-size: 14px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         border-bottom: 1px solid rgba(var(--rgb-primary-color), 0.2);
         text-transform: uppercase;
@@ -991,7 +991,7 @@ export class UltraTextModule extends BaseUltraModule {
         border-radius: var(--uc-r-4, 4px);
         font-family: 'Courier New', monospace;
         font-size: 0.9em;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       /* Unified template toggle */

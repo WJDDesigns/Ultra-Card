@@ -129,6 +129,8 @@ export class UltraCard extends LitElement {
       // Themes with a dark variant (Liquid Glass) follow HA's light / dark mode.
       // Here, not in willUpdate: shouldUpdate can skip hass ticks for this card.
       ucThemeService.setDarkMode((value.themes as { darkMode?: boolean } | undefined)?.darkMode === true);
+      // Status text colours (see ink() in uc-module-kit) darken in light mode.
+      this.toggleAttribute('uc-light', (value.themes as { darkMode?: boolean } | undefined)?.darkMode === false);
       try {
         // Reuse layout TemplateService: only update hass ref so render_template subs stay alive.
         if (this._layoutTemplateService) {
@@ -4375,6 +4377,12 @@ export class UltraCard extends LitElement {
         width: 100%;
         min-width: 0;
         overflow-anchor: none; /* Prevent scroll anchoring on mobile when 3rd party cards update */
+      }
+      :host([uc-light]) {
+        --uc-ink-shade: 35%;
+        /* HA's light-blue primary is about 2.6:1 as text on white; text and icons
+           drawn in the primary colour use this deeper shade in light mode. */
+        --uc-primary-ink: color-mix(in srgb, var(--primary-color) 68%, #000);
       }
 
       /* Hide the entire card when it only contains invisible modules (navigation, video_bg, etc.) */

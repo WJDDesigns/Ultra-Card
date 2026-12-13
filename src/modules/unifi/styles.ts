@@ -42,7 +42,7 @@ export function unifiModuleStyles(): string {
   margin: 0 0 6px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
   color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
   display: flex;
   align-items: center;
@@ -77,12 +77,12 @@ export function unifiModuleStyles(): string {
 .uc-unifi-btn[disabled] { opacity: 0.5; cursor: default; }
 .uc-unifi-btn.secondary {
   background: transparent;
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
   border: 1px solid var(--primary-color);
 }
 .uc-unifi-btn.linkish {
   background: transparent;
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
   padding: 8px 10px;
 }
 .uc-unifi-btn.linkish:hover {
@@ -126,8 +126,8 @@ export function unifiModuleStyles(): string {
   padding: 28px 16px;
   color: var(--secondary-text-color);
 }
-.uc-unifi-empty ha-icon { --mdc-icon-size: 40px; color: var(--primary-color); margin-bottom: 8px; }
-.uc-unifi-empty a { color: var(--primary-color); }
+.uc-unifi-empty ha-icon { --mdc-icon-size: 40px; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 8px; }
+.uc-unifi-empty a { color: var(--uc-primary-ink, var(--primary-color)); }
 
 /* ── Rack ───────────────────────────────────────────────── */
 .uc-unifi-rack {
@@ -755,7 +755,7 @@ export function unifiModuleStyles(): string {
 .uc-unifi-wan-card .latency {
   font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums;
   margin: 6px 0;
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
 }
 .uc-unifi-wan-card .unit { font-size: 12px; opacity: 0.6; }
 

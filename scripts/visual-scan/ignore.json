@@ -1,0 +1,14 @@
+{
+  "missing-icon | camera | img.camera-image": "The demo data has no camera picture.",
+  "lopsided-space | camera | ha-card.card-container.uc-solo": "The demo data has no camera picture.",
+  "lopsided-space | vacuum | ha-card.card-container.uc-solo": "The spinning brushes reach higher at some moments.",
+  "wording | auto_entity_list | div": "A demo light has no friendly name, so its id is all there is.",
+  "wording | auto_entity_list | span": "This style shows the entity id on purpose, under the name.",
+  "wording | activity_feed | span.af-feed-card-name": "Demo sensors without a friendly name.",
+  "wording | activity_feed | span.af-tl-name": "Demo sensors without a friendly name.",
+  "text-shortened | activity_feed | span.af-feed-card-name": "Demo sensors without a friendly name, so a long id.",
+  "tiny-text | rain_radar | div.leaflet-control-attribution.leaflet-control": "Map credits, drawn small by the map library.",
+  "tiny-text | rain_radar | a": "Map credits, drawn small by the map library.",
+  "house-style | animated_forecast | titleSize": "That is the first weekday, not a title.",
+  "lopsided-space | detection_events | ha-card.card-container.uc-solo": "HA Native only; the space reads as even in the picture (a 1px invisible row at the top skews the measure)"
+}

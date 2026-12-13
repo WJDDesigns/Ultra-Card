@@ -2616,7 +2616,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
         pointer-events: none;
         white-space: nowrap;
       }
-      .uc-fp-hint-chip ha-icon { --mdc-icon-size: 16px; color: var(--primary-color); }
+      .uc-fp-hint-chip ha-icon { --mdc-icon-size: 16px; color: var(--uc-primary-ink, var(--primary-color)); }
 
       /* 3D view */
       /* The house floats on the card itself: no inner panel. */
@@ -2694,7 +2694,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
         font-size: 13px;
         line-height: 1.4;
       }
-      .uc-fp-pro-note ha-icon { --mdc-icon-size: 18px; color: var(--primary-color); flex: 0 0 auto; }
+      .uc-fp-pro-note ha-icon { --mdc-icon-size: 18px; color: var(--uc-primary-ink, var(--primary-color)); flex: 0 0 auto; }
 
       .uc-fp-empty {
         display: flex;
@@ -2710,7 +2710,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
         border-radius: var(--uc-r-12, 12px);
         color: var(--secondary-text-color);
       }
-      .uc-fp-empty ha-icon { --mdc-icon-size: 44px; color: var(--primary-color); }
+      .uc-fp-empty ha-icon { --mdc-icon-size: 44px; color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-fp-empty-title { font-size: 16px; font-weight: 600; color: var(--primary-text-color); }
       .uc-fp-empty-sub { font-size: 13px; line-height: 1.45; max-width: 360px; }
 
@@ -2885,7 +2885,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
         line-height: 1.5;
         color: var(--secondary-text-color);
       }
-      .uc-fp-note ha-icon { --mdc-icon-size: 18px; color: var(--primary-color); flex-shrink: 0; }
+      .uc-fp-note ha-icon { --mdc-icon-size: 18px; color: var(--uc-primary-ink, var(--primary-color)); flex-shrink: 0; }
       .uc-fp-empty-rows {
         font-size: 13px;
         color: var(--secondary-text-color);
@@ -2916,7 +2916,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
         text-align: left;
         cursor: pointer;
       }
-      .uc-fp-row-main ha-icon { --mdc-icon-size: 20px; color: var(--primary-color); flex-shrink: 0; }
+      .uc-fp-row-main ha-icon { --mdc-icon-size: 20px; color: var(--uc-primary-ink, var(--primary-color)); flex-shrink: 0; }
       .uc-fp-row-title { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .uc-fp-row-sub { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; margin-left: auto; }
       .uc-fp-chevron { color: var(--secondary-text-color) !important; }
@@ -2934,7 +2934,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
         cursor: pointer;
       }
       .uc-fp-icon-btn:hover { background: rgba(127, 127, 127, 0.12); }
-      .uc-fp-icon-btn.on { color: var(--primary-color); background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.12); }
+      .uc-fp-icon-btn.on { color: var(--uc-primary-ink, var(--primary-color)); background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.12); }
       .uc-fp-row-body { padding: 4px 12px 12px; border-top: 1px solid var(--divider-color); }
       .uc-fp-add-row { display: flex; gap: 8px; flex-wrap: wrap; }
       .uc-fp-add-btn {

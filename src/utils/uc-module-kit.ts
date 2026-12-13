@@ -113,6 +113,16 @@ export function tint(color: string, percent = 14): string {
   return `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 }
 
+/**
+ * A status colour (orange, green, red...) used as text. In HA light mode the card
+ * sets --uc-ink-shade so bright status colours are darkened enough to read on a
+ * light surface; in dark mode the colour is unchanged.
+ */
+export function ink(color: string): string {
+  if (!color) return color;
+  return `color-mix(in srgb, ${color} calc(100% - var(--uc-ink-shade, 0%)), #000)`;
+}
+
 export interface BatteryBands {
   battery_color_high?: string | undefined;
   battery_color_medium?: string | undefined;

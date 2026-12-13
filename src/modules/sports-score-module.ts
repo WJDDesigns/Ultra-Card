@@ -13,6 +13,7 @@ import { GlobalActionsTab } from '../tabs/global-actions-tab';
 import { ucCloudAuthService } from '../services/uc-cloud-auth-service';
 import { sportsDataService, LEAGUE_NAMES, SportsDataService } from '../services/sports-data-service';
 import { localize } from '../localize/localize';
+import { ink } from '../utils/uc-module-kit';
 import { getImageUrl } from '../utils/image-upload';
 import '../components/ultra-color-picker';
 import '../components/uc-spinner';
@@ -279,7 +280,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
       ">
         <ha-icon
           icon="mdi:lock"
-          style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 16px;"
+          style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 16px;"
         ></ha-icon>
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
           ${localize('editor.pro.feature_locked', lang, 'Pro Feature')}
@@ -906,7 +907,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 16px;
       }
@@ -1331,7 +1332,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
         border-radius: var(--uc-r-8, 8px);
         text-align: center;
       ">
-        <ha-icon icon="mdi:lock" style="color: var(--primary-color); --mdi-icon-size: 32px; margin-bottom: 8px;"></ha-icon>
+        <ha-icon icon="mdi:lock" style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 32px; margin-bottom: 8px;"></ha-icon>
         <div style="font-size: 14px; font-weight: 600;">Pro Feature</div>
         <div style="font-size: 12px; color: var(--secondary-text-color);">Upgrade to view sports scores</div>
       </div>
@@ -1510,7 +1511,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
               : html`<div class="score" style="font-size: 16px;">vs</div>`}
             ${module.show_status_detail
               ? html`
-                  <div class="status" style="color: ${statusColor}">
+                  <div class="status" style="color: ${ink(statusColor)}">
                     ${isLive
                       ? html`<span class="live-indicator"><span class="live-dot"></span> ${SportsDataService.getStatusText(data.status, data.statusDetail)}</span>`
                       : SportsDataService.getStatusText(data.status, data.statusDetail)}
@@ -1693,7 +1694,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
           : html`<span>${data.homeTeam.abbreviation}</span>`}
         
         ${isLive
-          ? html`<span class="status" style="color: ${statusColor};">● LIVE</span>`
+          ? html`<span class="status" style="color: ${ink(statusColor)};">● LIVE</span>`
           : ''}
       </div>
     `;

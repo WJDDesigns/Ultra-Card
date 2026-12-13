@@ -12,6 +12,12 @@
  * variable on `hui-view`, which is closer to the content and therefore wins,
  * so a user who wants a different page keeps it by setting it on the view.
  * A global switch (Hub > Themes) turns page painting off entirely.
+ *
+ * A `fixed` wallpaper needs one more step. iOS ignores
+ * `background-attachment: fixed`, so HA pins the background element itself when
+ * the value says `fixed`. HA only checks that when the view or HA theme changes,
+ * usually before our card has painted, so we set the same flag ourselves.
+ * Without it the wallpaper is stretched over the whole page and scrolls away.
  */
 
 const LOVELACE_BG = '--lovelace-background';
@@ -32,11 +38,31 @@ export function findHuiRoot(el: Element): HTMLElement | null {
   return null;
 }
 
+const FIXED_ATTR = 'fixed-background';
+const isFixed = (bg: string): boolean => bg.split(' ').includes('fixed');
+
+/** HA looks for `fixed` as a word of its own, so `fixed, #fff` needs one at the end. */
+function readableByHa(bg: string): string {
+  return /\sfixed\s*(,|$)/.test(bg) && !isFixed(bg) ? `${bg} fixed` : bg;
+}
+
+/** Same rule as HA's `hui-view-background`, run again after our paint. */
+function pin(root: HTMLElement): void {
+  const el = root.shadowRoot?.querySelector<HTMLElement & { background?: unknown }>(
+    'hui-view-background'
+  );
+  // A background set on the view itself wins and is HA's to handle.
+  if (!el || el.background) return;
+  // Read from the element: a view theme may override what we set on the root.
+  const value = getComputedStyle(el).getPropertyValue(LOVELACE_BG);
+  el.toggleAttribute(FIXED_ATTR, isFixed(value));
+}
+
 function paint(root: HTMLElement): void {
   const claims = CLAIMS.get(root);
   const bg = claims && claims.size ? Array.from(claims.values()).pop() : undefined;
   if (bg) {
-    root.style.setProperty(LOVELACE_BG, bg);
+    root.style.setProperty(LOVELACE_BG, readableByHa(bg));
     // HA derives other colours from the primary background (header, gaps
     // between sections), so keep it in step, but only with a plain colour:
     // a gradient there would break every `var()` that expects one.
@@ -48,6 +74,7 @@ function paint(root: HTMLElement): void {
     root.style.removeProperty(PRIMARY_BG);
     root.removeAttribute('data-uc-theme-page');
   }
+  pin(root);
 }
 
 class UcThemePageService {

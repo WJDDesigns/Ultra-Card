@@ -1849,7 +1849,8 @@ export class UltraEnergyPriceModule extends BaseUltraModule {
     const span = range.end.getTime() - t0;
     if (span <= 0) return [];
     const hours = span / HOUR_MS;
-    const step = hours <= 8 ? 2 : hours <= 14 ? 3 : 6;
+    // At most about 5 labels: more than that runs together on a phone.
+    const step = [1, 2, 3, 4, 6, 8, 12, 24].find(h => hours / h <= 5) ?? 24;
     const out: Array<{ pct: number; label: string }> = [];
     const cursor = new Date(t0);
     cursor.setMinutes(0, 0, 0);
@@ -1858,7 +1859,8 @@ export class UltraEnergyPriceModule extends BaseUltraModule {
       if (cursor.getHours() % step === 0) {
         let label: string;
         try {
-          label = cursor.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+          // Whole hours only, so "6 AM" / "06" rather than "06:00 AM".
+          label = cursor.toLocaleTimeString(lang, { hour: 'numeric' });
         } catch {
           label = `${String(cursor.getHours()).padStart(2, '0')}:00`;
         }
@@ -2245,7 +2247,7 @@ export class UltraEnergyPriceModule extends BaseUltraModule {
       .uc-ep-ed-chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .uc-ep-ed-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-size: 13px; cursor: pointer; max-width: 100%; }
       .uc-ep-ed-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .uc-ep-ed-chip ha-icon { --mdc-icon-size: 18px; color: var(--primary-color); flex: none; }
+      .uc-ep-ed-chip ha-icon { --mdc-icon-size: 18px; color: var(--uc-primary-ink, var(--primary-color)); flex: none; }
       ${BaseUltraModule.getSliderStyles()}
     `;
   }
@@ -2255,7 +2257,7 @@ export class UltraEnergyPriceModule extends BaseUltraModule {
       .uc-ep-wrapper { box-sizing: border-box; padding: 14px; border-radius: var(--uc-r-12, 12px); color: var(--primary-text-color); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
       .uc-ep-wrapper > * { min-width: 0; }
       .uc-ep-header { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
-      .uc-ep-header ha-icon { --mdc-icon-size: 20px; color: var(--primary-color); }
+      .uc-ep-header ha-icon { --mdc-icon-size: 20px; color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-ep-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .uc-ep-source { font-size: 12px; font-weight: 500; color: var(--secondary-text-color); white-space: nowrap; }
       .uc-ep-muted { font-size: 12px; color: var(--secondary-text-color); line-height: 1.4; }
@@ -2296,12 +2298,12 @@ export class UltraEnergyPriceModule extends BaseUltraModule {
       .uc-ep-legend i.plan { background: var(--primary-color); height: 4px; }
       .uc-ep-nochart { padding: 8px 0; }
       .uc-ep-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color); }
-      .uc-ep-row > ha-icon { --mdc-icon-size: 22px; color: var(--primary-color); flex: none; }
+      .uc-ep-row > ha-icon { --mdc-icon-size: 22px; color: var(--uc-primary-ink, var(--primary-color)); flex: none; }
       .uc-ep-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
       .uc-ep-row-title { font-size: 14px; font-weight: 600; }
       .uc-ep-ev { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; border: 1px solid var(--divider-color); }
       .uc-ep-ev-head { display: flex; align-items: center; gap: 8px; }
-      .uc-ep-ev-head > ha-icon { --mdc-icon-size: 22px; color: var(--primary-color); }
+      .uc-ep-ev-head > ha-icon { --mdc-icon-size: 22px; color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-ep-ev-head .uc-ep-row-title { flex: 1; min-width: 0; }
       .uc-ep-charger { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--secondary-background-color); color: var(--secondary-text-color); white-space: nowrap; }
       .uc-ep-charger.on { color: var(--primary-text-color); background: color-mix(in srgb, var(--success-color, #43a047) 20%, transparent); }
