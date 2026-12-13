@@ -106,7 +106,7 @@
       <div class="blk-head"><h2>Design and UI</h2><p>Rebuilt from <code>main</code> after every merge.</p></div>
       <div class="links">
         <a class="ucds-card ucds-card-link" href="gallery/"><span class="ucds-icon-tile"><i class="mdi mdi-palette-swatch-variant"></i></span><div><div class="ucds-card-title">UI gallery</div><p class="ucds-card-text">Every module and style in every theme, light and dark side by side.</p><p class="ucds-card-text" id="galleryMeta"></p></div></a>
-        <a class="ucds-card ucds-card-link" href="scan/"><span class="ucds-icon-tile"><i class="mdi mdi-magnify-scan"></i></span><div><div class="ucds-card-title">Visual scan report</div><p class="ucds-card-text">Cut-off text, odd corners, uneven gaps and wording, with pictures.</p><p class="ucds-card-text" id="scanMeta"></p></div></a>
+        <a class="ucds-card ucds-card-link" href="scan/" id="scanCard"><span class="ucds-icon-tile"><i class="mdi mdi-magnify-scan"></i></span><div><div class="ucds-card-title">Visual scan report</div><p class="ucds-card-text">Cut-off text, odd corners, uneven gaps and wording, with pictures.</p><p class="ucds-card-text" id="scanMeta"></p></div></a>
         <a class="ucds-card ucds-card-link" href="#modules"><span class="ucds-icon-tile is-pro"><i class="mdi mdi-view-grid-plus"></i></span><div><div class="ucds-card-title">Modules, Free and Pro</div><p class="ucds-card-text">Every module with its preview picture, filtered by who gets it.</p></div></a>
         <a class="ucds-card ucds-card-link" href="design-system/"><span class="ucds-icon-tile is-violet"><i class="mdi mdi-format-paint"></i></span><div><div class="ucds-card-title">ultracard.io design system</div><p class="ucds-card-text">Colours, type and components for website pages.</p></div></a>
         <a class="ucds-card ucds-card-link" href="https://claude.ai/artifact/TNDee5gSwnhyE7gQbqE1s9" target="_blank" rel="noopener"><span class="ucds-icon-tile"><i class="mdi mdi-cellphone-link"></i></span><div><div class="ucds-card-title">Gallery away from home</div><p class="ucds-card-text">The private copy on claude.ai, for when you're not on the home network.</p></div></a>
@@ -221,7 +221,11 @@
     ].join('');
 
     $('galleryMeta').innerHTML = gallery ? `Built from ${esc(gallery.version)} ${short(gallery.sha)}, ${ago(gallery.at)}` : 'First build in progress';
-    $('scanMeta').innerHTML = scan ? `${scan.new} new, ${scan.known} known · ${short(scan.sha)}, ${ago(scan.at)}` : 'Appears after the first scan';
+    $('scanMeta').innerHTML = scan ? `${scan.new} new, ${scan.known} known · ${short(scan.sha)}, ${ago(scan.at)}`
+      : build && build.state === 'scanning' ? 'First scan is running. Opens its progress log until the report is ready.'
+      : 'Appears after the first scan';
+    // Before the first scan there is no report yet: show the build log instead of a 404.
+    $('scanCard').setAttribute('href', scan ? 'scan/' : 'data/build-log.txt');
 
     // Scan findings
     if (scan && scan.top && scan.top.length) {
