@@ -451,6 +451,32 @@
       },
     },
     {
+      id: 'off-centre-button',
+      title: 'Button, or the word on it, sits off centre',
+      level: 'medium',
+      run(ctx) {
+        const { q: C } = ctx.card;
+        for (const t of ctx.texts) {
+          if (t.rects.length !== 1) continue;
+          let b = t.el;
+          for (let i = 0; b && i < 4 && !(/^(button|ha-button)$/.test(b.localName) || b.getAttribute?.('role') === 'button'); i++) b = parentOf(b);
+          if (!b?.getAttribute || !(/^(button|ha-button)$/.test(b.localName) || b.getAttribute('role') === 'button')) continue;
+          // Only plain word buttons: an icon or a status dot beside the word shifts it on purpose.
+          if (b.textContent.trim() !== t.text.trim() || [...b.querySelectorAll('*')].some(c => !c.textContent.trim() && c.getBoundingClientRect().width > 0) || !paints(getComputedStyle(b))) continue;
+          const q = b.getBoundingClientRect();
+          const left = t.rects[0].left - q.left;
+          const right = q.right - t.rects[0].right;
+          if (Math.abs(left - right) > 12 && Math.max(left, right) > 1.5 * Math.min(left, right)) {
+            ctx.add(b, `${quote(t.text)} is ${Math.round(left)}px from the left and ${Math.round(right)}px from the right`, Math.abs(left - right));
+          } else if (q.width > C.width * 0.7) {
+            const l = q.left - C.left;
+            const r = C.right - q.right;
+            if (Math.abs(l - r) > 8) ctx.add(b, `${quote(t.text)} button is ${Math.round(l)}px from the left edge and ${Math.round(r)}px from the right`, Math.abs(l - r));
+          }
+        }
+      },
+    },
+    {
       id: 'mixed-alignment',
       title: 'Wrapped text aligned differently from its neighbours',
       level: 'medium',

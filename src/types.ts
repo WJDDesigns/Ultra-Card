@@ -8268,6 +8268,10 @@ export interface FloorplanModule extends BaseModule {
   camera_presets?: FloorplanCameraPreset[] | undefined;
   /** 3D: let people drag to turn and pinch to zoom (default true). */
   allow_orbit?: boolean | undefined;
+  /** 3D: hide markers that a wall covers from the current angle (default false). */
+  hide_markers_behind_walls?: boolean | undefined;
+  /** 3D: zoom out while turning so the edges are never cut off (default false). */
+  auto_zoom?: boolean | undefined;
   /** 3D: render quality. Auto lowers it on phones. */
   quality_3d?: 'auto' | 'low' | 'high' | undefined;
 }

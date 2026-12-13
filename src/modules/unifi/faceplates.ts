@@ -174,6 +174,8 @@ function chassisFill(variant: string | undefined): string {
       return 'rgba(30,40,60,0.55)';
     case 'blueprint':
       return 'rgba(10,30,60,0.15)';
+    case 'blank':
+      return 'none';
     default:
       return '#1a1f2a';
   }
@@ -187,6 +189,8 @@ function chassisStroke(variant: string | undefined): string {
       return 'rgba(120,180,255,0.35)';
     case 'blueprint':
       return '#3d8bfd';
+    case 'blank':
+      return 'none';
     default:
       return '#2c3444';
   }
@@ -495,7 +499,7 @@ function renderPduFaceplate(
           stroke="${chassisStroke(options.styleVariant)}"
           stroke-width="1.5"
         />
-        ${renderScrews(w, h)}
+        ${options.styleVariant === 'blank' ? nothing : renderScrews(w, h)}
         ${outlets.map((o, i) => {
           const x = 28 + i * 58;
           const on = o.on === true || (o.powerW != null && o.powerW > 0);
@@ -549,7 +553,8 @@ function renderSwitchFaceplate(
   const rightPad = shape.sfpSlots > 0 ? 16 + shape.sfpSlots * 22 : 20;
   const portAreaW = w - leftPad - rightPad;
   const rowH = shape.portRows > 1 ? 18 : 22;
-  const startY = shape.portRows > 1 ? h / 2 - rowH - 2 : h / 2 - rowH / 2;
+  // Two rows sit a little high, clear of the name along the bottom edge.
+  const startY = shape.portRows > 1 ? h / 2 - rowH - 7 : h / 2 - rowH / 2;
 
   const upCount = ports.filter(p => p.up).length;
 
@@ -577,8 +582,10 @@ function renderSwitchFaceplate(
           stroke-width="${options.styleVariant === 'blueprint' ? 1 : 1.5}"
           stroke-dasharray="${options.styleVariant === 'blueprint' ? '4 3' : 'none'}"
         />
-        <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="5" fill="url(#fp-shine-${device.deviceId})" />
-        ${renderScrews(w, h)}
+        ${options.styleVariant === 'blank'
+          ? nothing
+          : svg`<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="5" fill="url(#fp-shine-${device.deviceId})" />`}
+        ${options.styleVariant === 'blank' ? nothing : renderScrews(w, h)}
 
         ${hasDisplay
           ? svg`
@@ -629,7 +636,7 @@ function renderSwitchFaceplate(
         <text x="18" y="${h - 6}" fill="currentColor" font-size="8" opacity="0.55">${device.model || device.kind}</text>
         <text x="${w / 2}" y="${h - 6}" text-anchor="middle" fill="currentColor" font-size="9" font-weight="600" opacity="0.85">${device.name}</text>
         ${device.state
-          ? svg`<text x="${w - 18}" y="${h - 6}" text-anchor="end" fill="${device.state === 'connected' ? '#69f0ae' : '#ff8a65'}" font-size="8">${device.state}</text>`
+          ? svg`<text class="uc-unifi-fp-state ${device.state === 'connected' ? 'ok' : 'bad'}" x="${w - 18}" y="${h - 6}" text-anchor="end" fill="${device.state === 'connected' ? '#69f0ae' : '#ff8a65'}" font-size="8">${device.state}</text>`
           : nothing}
       </svg>
     </div>

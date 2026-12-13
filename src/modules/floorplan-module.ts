@@ -1822,6 +1822,31 @@ export class UltraFloorplanModule extends BaseUltraModule {
                 (v: number) => set({ camera: { ...cam, zoom: v / 100 } }),
                 '%'
               )}
+              ${this.renderFieldSection(
+                t(lang, 'auto_zoom', 'Zoom out to fit while turning'),
+                t(
+                  lang,
+                  'auto_zoom_desc',
+                  'Keeps the whole plan in view from every angle. Zoom sets how close it may get.'
+                ),
+                hass,
+                { auto_zoom: m.auto_zoom === true },
+                [this.booleanField('auto_zoom')],
+                (e: CustomEvent) => set({ auto_zoom: e.detail.value?.auto_zoom === true })
+              )}
+              ${this.renderFieldSection(
+                t(lang, 'hide_markers_behind_walls', 'Hide markers behind walls'),
+                t(
+                  lang,
+                  'hide_markers_behind_walls_desc',
+                  'Markers disappear while a wall covers them, and come back as you turn.'
+                ),
+                hass,
+                { hide_markers_behind_walls: m.hide_markers_behind_walls === true },
+                [this.booleanField('hide_markers_behind_walls')],
+                (e: CustomEvent) =>
+                  set({ hide_markers_behind_walls: e.detail.value?.hide_markers_behind_walls === true })
+              )}
               <div class="uc-fp-3d-actions">
                 <button
                   class="uc-fp-3d-btn"
@@ -2113,6 +2138,8 @@ export class UltraFloorplanModule extends BaseUltraModule {
       view: cameraView(m.camera),
       interactive: m.allow_orbit !== false,
       quality: m.quality_3d || 'auto',
+      hideBehindWalls: m.hide_markers_behind_walls === true,
+      autoZoom: m.auto_zoom === true,
       dim,
       dark: this._isDarkMode(hass),
     };
@@ -2621,6 +2648,8 @@ export class UltraFloorplanModule extends BaseUltraModule {
       /* 3D view */
       /* The house floats on the card itself: no inner panel. */
       .uc-fp-stage.is-3d { background: transparent; }
+      .uc-fp-stage.is-3d .uc-fp-marker { transition: opacity 0.18s ease, visibility 0.18s; }
+      .uc-fp-stage.is-3d .uc-fp-marker[data-fp-behind] { opacity: 0; visibility: hidden; pointer-events: none; }
       .uc-fp-stage.is-3d uc-floorplan-3d { position: absolute; inset: 0; display: block; }
       .uc-fp-views {
         position: absolute;

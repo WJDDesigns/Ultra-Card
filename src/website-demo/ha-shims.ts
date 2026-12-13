@@ -149,8 +149,14 @@ class PassThrough extends HTMLElement {}
 /* ---- ha-button ---- */
 class HaButtonShim extends HTMLElement {
   connectedCallback() {
+    // Same box as Home Assistant's own button: a centred label in a 40px pill that keeps its
+    // padding inside its width, so `width: 100%` fits.
+    const outlined = this.hasAttribute('outlined') || this.getAttribute('appearance') === 'outlined';
     this.style.cssText +=
-      'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;gap:6px;padding:8px 16px;border-radius:8px;background:var(--primary-color,#03a9f4);color:#fff;font-weight:600;cursor:pointer;font-size:14px';
+      'display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:40px;max-width:100%;padding:0 16px;border-radius:9999px;font-weight:500;cursor:pointer;font-size:14px;' +
+      (outlined
+        ? 'background:transparent;border:1px solid currentColor;color:var(--uc-primary-ink,var(--primary-color,#03a9f4))'
+        : 'background:var(--primary-color,#03a9f4);color:var(--text-primary-color,#fff)');
   }
 }
 define('ha-button', HaButtonShim);
