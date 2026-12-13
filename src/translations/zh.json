@@ -4709,7 +4709,17 @@
       "refraction_soft": "柔和",
       "refraction_strong": "强烈",
       "reset": "恢复默认值",
-      "rim": "亮度"
+      "rim": "亮度",
+      "target_entities": "目标实体",
+      "target_entities_desc": "选择此预设控制哪些灯",
+      "target_areas": "目标区域",
+      "target_areas_desc": "控制这些区域中的所有灯。之后添加到区域的灯会自动包含。",
+      "target_labels": "目标标签",
+      "target_labels_desc": "控制带有这些标签的所有灯（标签可在灯、其设备或其区域上）。新加标签的灯会自动包含。",
+      "target_count_one": "此预设当前控制 1 盏灯。",
+      "target_count": "此预设当前控制 {count} 盏灯。",
+      "light_controls": "灯光控制",
+      "test_preset": "测试预设"
     },
     "accordion": {
       "preview": {

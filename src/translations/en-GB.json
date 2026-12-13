@@ -4379,7 +4379,17 @@
       "refraction_soft": "Soft",
       "refraction_strong": "Strong",
       "reset": "Reset to defaults",
-      "rim": "Brightness"
+      "rim": "Brightness",
+      "target_entities": "Target Entities",
+      "target_entities_desc": "Select which lights this preset will control",
+      "target_areas": "Target Areas",
+      "target_areas_desc": "Control every light in these areas. Lights added to an area later are included automatically.",
+      "target_labels": "Target Labels",
+      "target_labels_desc": "Control every light with these labels (on the light, its device, or its area). Newly labelled lights are included automatically.",
+      "target_count_one": "This preset controls 1 light right now.",
+      "target_count": "This preset controls {count} lights right now.",
+      "light_controls": "Light Controls",
+      "test_preset": "Test Preset"
     },
     "accordion": {
       "preview": {

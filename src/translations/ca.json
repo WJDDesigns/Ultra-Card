@@ -4347,7 +4347,17 @@
       "refraction_soft": "Suau",
       "refraction_strong": "Forta",
       "reset": "Restableix els valors per defecte",
-      "rim": "Brillantor"
+      "rim": "Brillantor",
+      "target_entities": "Entitats objectiu",
+      "target_entities_desc": "Selecciona quins llums controlarà aquesta preconfiguració",
+      "target_areas": "Àrees objectiu",
+      "target_areas_desc": "Controla tots els llums d'aquestes àrees. Els llums afegits més tard a una àrea s'inclouen automàticament.",
+      "target_labels": "Etiquetes objectiu",
+      "target_labels_desc": "Controla tots els llums amb aquestes etiquetes (al llum, al seu dispositiu o a la seva àrea). Els llums etiquetats nous s'inclouen automàticament.",
+      "target_count_one": "Aquesta preconfiguració controla 1 llum ara mateix.",
+      "target_count": "Aquesta preconfiguració controla {count} llums ara mateix.",
+      "light_controls": "Controls de llum",
+      "test_preset": "Prova la preconfiguració"
     },
     "accordion": {
       "preview": {

@@ -4351,7 +4351,17 @@
       "refraction_soft": "Sanft",
       "refraction_strong": "Stark",
       "reset": "Auf Standard zurücksetzen",
-      "rim": "Helligkeit"
+      "rim": "Helligkeit",
+      "target_entities": "Ziel-Entitäten",
+      "target_entities_desc": "Wählen Sie aus, welche Lichter diese Vorgabe steuert",
+      "target_areas": "Ziel-Bereiche",
+      "target_areas_desc": "Steuert alle Lichter in diesen Bereichen. Lichter, die Sie später einem Bereich hinzufügen, werden automatisch einbezogen.",
+      "target_labels": "Ziel-Labels",
+      "target_labels_desc": "Steuert alle Lichter mit diesen Labels (am Licht, seinem Gerät oder seinem Bereich). Neu gelabelte Lichter werden automatisch einbezogen.",
+      "target_count_one": "Diese Vorgabe steuert aktuell 1 Licht.",
+      "target_count": "Diese Vorgabe steuert aktuell {count} Lichter.",
+      "light_controls": "Lichtsteuerung",
+      "test_preset": "Vorgabe testen"
     },
     "accordion": {
       "preview": {

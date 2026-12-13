@@ -4347,7 +4347,17 @@
       "refraction_soft": "Suave",
       "refraction_strong": "Fuerte",
       "reset": "Restablecer valores por defecto",
-      "rim": "Brillo"
+      "rim": "Brillo",
+      "target_entities": "Entidades objetivo",
+      "target_entities_desc": "Selecciona qué luces controlará este preajuste",
+      "target_areas": "Áreas objetivo",
+      "target_areas_desc": "Controla todas las luces de estas áreas. Las luces que se añadan más tarde a un área se incluyen automáticamente.",
+      "target_labels": "Etiquetas objetivo",
+      "target_labels_desc": "Controla todas las luces con estas etiquetas (en la luz, su dispositivo o su área). Las luces etiquetadas nuevas se incluyen automáticamente.",
+      "target_count_one": "Este preajuste controla 1 luz ahora mismo.",
+      "target_count": "Este preajuste controla {count} luces ahora mismo.",
+      "light_controls": "Controles de luz",
+      "test_preset": "Probar preajuste"
     },
     "accordion": {
       "preview": {

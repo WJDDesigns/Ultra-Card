@@ -4347,7 +4347,17 @@
       "refraction_soft": "Mjuk",
       "refraction_strong": "Stark",
       "reset": "Återställ standard",
-      "rim": "Ljusstyrka"
+      "rim": "Ljusstyrka",
+      "target_entities": "Målentiteter",
+      "target_entities_desc": "Välj vilka lampor denna preset styr",
+      "target_areas": "Målområden",
+      "target_areas_desc": "Styr alla lampor i dessa områden. Lampor som läggs till i ett område senare tas med automatiskt.",
+      "target_labels": "Måletiketter",
+      "target_labels_desc": "Styr alla lampor med dessa etiketter (på lampan, dess enhet eller dess område). Nyetiketterade lampor tas med automatiskt.",
+      "target_count_one": "Denna preset styr 1 lampa just nu.",
+      "target_count": "Denna preset styr {count} lampor just nu.",
+      "light_controls": "Ljusreglage",
+      "test_preset": "Testa preset"
     },
     "accordion": {
       "preview": {
