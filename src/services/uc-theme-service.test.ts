@@ -72,19 +72,27 @@ describe('resolution order', () => {
 
   it('tokens alone style the card shell: radius, border and see-through surfaces', () => {
     // A builder/Hub-editor theme has no `card` block; the shell must still follow it.
-    expect(chromeFromTokens({ surface: 'flat', radius: 20, border_width: 3, border_color: '#f00' })).toEqual({
+    expect(
+      chromeFromTokens({ surface: 'flat', radius: 20, border_width: 3, border_color: '#f00' })
+    ).toEqual({
       card_border_radius: 20,
       card_border_width: 3,
       card_border_color: '#f00',
     });
     // Surfaces supply the border when the theme does not.
-    expect(chromeFromTokens({ surface: 'glossy', radius: 16 })).toEqual({ card_border_radius: 16, card_border_width: 0 });
+    expect(chromeFromTokens({ surface: 'glossy', radius: 16 })).toEqual({
+      card_border_radius: 16,
+      card_border_width: 0,
+    });
     expect(chromeFromTokens({ surface: 'outline', radius: 8 })).toMatchObject({
       card_border_width: 1,
       card_border_color: 'var(--divider-color)',
       card_background: 'transparent',
     });
-    expect(chromeFromTokens({ surface: 'minimal', radius: 8 })).toMatchObject({ card_border_width: 0, card_background: 'transparent' });
+    expect(chromeFromTokens({ surface: 'minimal', radius: 8 })).toMatchObject({
+      card_border_width: 0,
+      card_background: 'transparent',
+    });
     // An explicit `card` block still wins over what tokens imply.
     ucThemeService.saveToLibrary({
       id: 'tok',
@@ -93,7 +101,11 @@ describe('resolution order', () => {
       tokens: { surface: 'flat', radius: 30, border_width: 2 },
       card: { card_border_radius: 4 },
     });
-    expect(ucThemeService.getCardChrome(cfg('tok'))).toEqual({ card_border_radius: 4, card_border_width: 2, card_border_color: 'var(--divider-color)' });
+    expect(ucThemeService.getCardChrome(cfg('tok'))).toEqual({
+      card_border_radius: 4,
+      card_border_width: 2,
+      card_border_color: 'var(--divider-color)',
+    });
     expect(resolveThemeCardChrome(null)).toEqual({});
     // Background, shadow and backdrop ride the host variables via the base stylesheet.
     expect(UC_THEME_BASE_CSS).toMatch(/\.card-container \{[^}]*background: var\(--uc-surface-bg/);
@@ -162,7 +174,10 @@ describe('resolution order', () => {
       expect(vars['--uc-pane-shadow']).toBeTruthy();
     }
     // Explicit tokens win; otherwise the surface decides.
-    const neu = BUILTIN_THEMES.find(t => t.id === 'neumorphic-dark')!;
+    const neu = ucThemeService.forMode(
+      BUILTIN_THEMES.find(t => t.id === 'neumorphic')!,
+      true
+    );
     expect(ucThemeService.getHostVars(neu)['--uc-pane-shadow']).toContain('inset');
     expect(paneVars({ surface: 'outline', radius: 8 } as any)['--uc-pane-bg']).toBe('transparent');
     expect(
@@ -233,6 +248,36 @@ describe('resolution order', () => {
     expect(dark.tokens.radius).toBe(28);
   });
 
+  it('fluent uses the Fluent 2 web tokens in light and dark', () => {
+    const fluent = BUILTIN_THEMES.find(t => t.id === 'fluent')!;
+    expect(fluent.tokens.radius).toBe(8);
+    expect(fluent.tokens.radius_sm).toBe(4);
+    expect(fluent.tokens.palette?.primary).toBe('#0f6cbd');
+    expect(fluent.tokens.palette?.text).toBe('#242424');
+    expect(fluent.tokens.font_family).toContain('Segoe UI');
+    expect(fluent.css).toContain('--uc-button-radius: 4px');
+    expect(fluent.css).toContain('--uc-button-weight: 600');
+    const dark = ucThemeService.forMode(fluent, true)!;
+    expect(dark.tokens.palette?.primary).toBe('#479ef5');
+    expect(dark.tokens.palette?.card_bg).toBe('#292929');
+    expect(dark.tokens.page_background).toMatch(/#141414$/);
+    expect(dark.css).toContain('#1f1f1f');
+    expect(ucThemeService.getHostVars(fluent)['--text-primary-color']).toBe('#ffffff');
+  });
+
+  it('doom is limestone by day and iron by night, with corners that yield to a card image', () => {
+    const doom = BUILTIN_THEMES.find(t => t.id === 'doom')!;
+    expect(doom.tokens.palette?.primary).toBe('#0b6b40');
+    expect(doom.tokens.palette?.on_primary).toBe('#ffffff');
+    const night = ucThemeService.forMode(doom, true)!;
+    expect(night.tokens.palette?.primary).toBe('#1fd38a');
+    expect(night.tokens.palette?.on_primary).toBe('#03140b');
+    expect(night.tokens.page_background).toContain('data:image/webp;base64,');
+    expect(doom.tokens.page_background).not.toBe(night.tokens.page_background);
+    expect(doom.css).toContain(':not([style*="background-image"])');
+    expect(doom.css).not.toMatch(/background-color:[^;]*!important/);
+  });
+
   it('module style: explicit wins, inherit uses theme, then fallback', () => {
     const glass = cfg('glass');
     expect(ucThemeService.resolveModuleStyle(glass, 'button', 'style', 'outline', 'flat')).toBe(
@@ -261,12 +306,21 @@ describe('resolution order', () => {
       tokens: { surface: 'glass', radius: 16 },
     });
     const c = cfg('local-just-glass');
-    expect(ucThemeService.getRecipes(c)).toEqual({ control: 'glass', track: 'glass', fill: 'flat', pane: 'glass' });
+    expect(ucThemeService.getRecipes(c)).toEqual({
+      control: 'glass',
+      track: 'glass',
+      fill: 'flat',
+      pane: 'glass',
+    });
     expect(ucThemeService.resolveModuleStyle(c, 'button', 'style', 'theme', 'flat')).toBe('glass');
     expect(ucThemeService.resolveModuleStyle(c, 'bar', 'bar_style', 'theme', 'flat')).toBe('glass');
-    expect(ucThemeService.resolveModuleStyle(c, 'spinbox', 'button_style', 'theme', 'flat')).toBe('glass');
+    expect(ucThemeService.resolveModuleStyle(c, 'spinbox', 'button_style', 'theme', 'flat')).toBe(
+      'glass'
+    );
     // layout vocabularies are not surfaces: still the module fallback
-    expect(ucThemeService.resolveModuleStyle(c, 'grid', 'grid_style', 'theme', 'style_1')).toBe('style_1');
+    expect(ucThemeService.resolveModuleStyle(c, 'grid', 'grid_style', 'theme', 'style_1')).toBe(
+      'style_1'
+    );
     // an explicit module value in the theme still wins over the recipe
     ucThemeService.saveToLibrary({
       id: 'local-glass-flat-bars',
@@ -278,7 +332,9 @@ describe('resolution order', () => {
     const c2 = cfg('local-glass-flat-bars');
     expect(ucThemeService.getRecipes(c2).track).toBe('inset');
     expect(ucThemeService.resolveModuleStyle(c2, 'bar', 'bar_style', 'theme', 'flat')).toBe('dots');
-    expect(ucThemeService.resolveModuleStyle(c2, 'slider_control', 'slider_style', 'theme', 'flat')).toBe('inset');
+    expect(
+      ucThemeService.resolveModuleStyle(c2, 'slider_control', 'slider_style', 'theme', 'flat')
+    ).toBe('inset');
     // a recipe the role cannot render reads as flat for that role
     ucThemeService.saveToLibrary({
       id: 'local-dotty',
@@ -287,22 +343,38 @@ describe('resolution order', () => {
       tokens: { surface: 'flat', radius: 12, recipes: { control: 'dots' as any, track: 'dots' } },
     });
     const c3 = cfg('local-dotty');
-    expect(ucThemeService.getRecipes(c3)).toEqual({ control: 'flat', track: 'dots', fill: 'flat', pane: 'flat' });
+    expect(ucThemeService.getRecipes(c3)).toEqual({
+      control: 'flat',
+      track: 'dots',
+      fill: 'flat',
+      pane: 'flat',
+    });
     expect(ucThemeService.resolveModuleStyle(c3, 'button', 'style', 'theme', 'flat')).toBe('flat');
     // HA Native: flat everywhere, i.e. every module's own default
-    expect(ucThemeService.getRecipes(cfg())).toEqual({ control: 'flat', track: 'flat', fill: 'flat', pane: 'flat' });
+    expect(ucThemeService.getRecipes(cfg())).toEqual({
+      control: 'flat',
+      track: 'flat',
+      fill: 'flat',
+      pane: 'flat',
+    });
   });
 
   it('pane recipe: surface-derived leaves pane vars untouched, another recipe replaces them', () => {
     const glassTokens = { surface: 'glass', radius: 16 } as const;
     const base = paneVars(glassTokens);
-    expect(paneVars(glassTokens, 'glass')).toEqual({ ...base, '--uc-pane-backdrop': 'blur(6px) saturate(140%)' });
+    expect(paneVars(glassTokens, 'glass')).toEqual({
+      ...base,
+      '--uc-pane-backdrop': 'blur(6px) saturate(140%)',
+    });
     expect(base['--uc-pane-backdrop']).toBe('blur(6px) saturate(140%)');
     const inset = paneVars(glassTokens, 'inset');
     expect(inset['--uc-pane-shadow']).toContain('inset 0 2px 5px');
     expect(inset['--uc-pane-backdrop']).toBeUndefined();
     // explicit pane tokens still win over any recipe
-    const pinned = paneVars({ surface: 'flat', radius: 12, pane_background: '#123', pane_shadow: 'none' }, 'neon-glow');
+    const pinned = paneVars(
+      { surface: 'flat', radius: 12, pane_background: '#123', pane_shadow: 'none' },
+      'neon-glow'
+    );
     expect(pinned['--uc-pane-bg']).toBe('#123');
     expect(pinned['--uc-pane-shadow']).toBe('none');
     expect(pinned['--uc-pane-border']).toContain('rgba(var(--rgb-primary-color), 0.5)');
@@ -371,8 +443,10 @@ describe('built-ins', () => {
 
   it('material themes paint the page in their own colour; adaptive ones leave it to HA', () => {
     const paints = new Map(BUILTIN_THEMES.map(t => [t.id, t.tokens.page_background]));
-    expect(paints.get('neumorphic-light')).toBe('#e4e8ef');
-    expect(paints.get('neumorphic-dark')).toBe('#2a2e35');
+    expect(paints.get('neumorphic')).toBe('#e4e8ef');
+    expect(BUILTIN_THEMES.find(t => t.id === 'neumorphic')!.dark?.tokens?.page_background).toBe(
+      '#2a2e35'
+    );
     expect(paints.get('material')).toContain('#fef7ff');
     for (const id of ['ha-native', 'glass', 'bold', 'monochrome']) {
       expect(paints.get(id), id).toBeUndefined();
@@ -423,7 +497,10 @@ describe('background tokens with artwork', () => {
 
 describe('page painting switch', () => {
   it('is on by default, persists when turned off, and gates pageBackgroundFor', () => {
-    const neu = BUILTIN_THEMES.find(t => t.id === 'neumorphic-dark')!;
+    const neu = ucThemeService.forMode(
+      BUILTIN_THEMES.find(t => t.id === 'neumorphic')!,
+      true
+    );
     expect(ucThemeService.getPaintPage()).toBe(true);
     expect(ucThemeService.pageBackgroundFor(neu)).toBe('#2a2e35');
     expect(ucThemeService.pageBackgroundFor(null)).toBeUndefined();
@@ -471,7 +548,7 @@ describe('host vars', () => {
   });
 
   it('puts dark text on a bright phosphor primary', () => {
-    const vars = ucThemeService.getHostVars(GREEN_TERMINAL_THEME);
+    const vars = ucThemeService.getHostVars(ucThemeService.forMode(GREEN_TERMINAL_THEME, true));
     expect(vars['--text-primary-color']).toBe('#212121');
     expect(isLight(parseColor(vars['--secondary-background-color'])!)).toBe(false);
   });
@@ -695,7 +772,11 @@ describe('Connect sync of the global default', () => {
     await Promise.resolve();
     expect(ucThemeService.getGlobalDefaultId()).toBe('glass');
     expect(calls).toEqual([
-      { method: 'POST', path: 'ultra_card_pro_cloud/theme_settings', body: { global_theme: 'glass', global_light: {} } },
+      {
+        method: 'POST',
+        path: 'ultra_card_pro_cloud/theme_settings',
+        body: { global_theme: 'glass', global_light: {} },
+      },
     ]);
     // Later hass updates neither re-read nor re-post.
     ucThemeService.setHass(makeHass('', calls));
@@ -720,7 +801,9 @@ describe('Connect sync of the global default', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(ucThemeService.getGlobalDefaultId()).toBe('bold');
-    expect(calls.filter(c => c.method === 'POST').map(c => c.body)).toEqual([{ global_theme: 'bold', global_light: {} }]);
+    expect(calls.filter(c => c.method === 'POST').map(c => c.body)).toEqual([
+      { global_theme: 'bold', global_light: {} },
+    ]);
   });
 });
 
@@ -816,13 +899,22 @@ describe('global light and glass settings', () => {
     ucThemeService.resetGlobalLight();
     expect(ucThemeService.getGlobalLight()).toEqual({});
     ucThemeService.setGlobalLight({ opacity: 60, blur: 99, refraction: 'strong' });
-    expect(ucThemeService.getGlobalLight()).toEqual({ opacity: 60, blur: 40, refraction: 'strong' });
+    expect(ucThemeService.getGlobalLight()).toEqual({
+      opacity: 60,
+      blur: 40,
+      refraction: 'strong',
+    });
     ucThemeService.setGlobalLight({ opacity: undefined });
     expect(ucThemeService.getGlobalLight()).toEqual({ blur: 40, refraction: 'strong' });
-    expect(JSON.parse(localStorage.getItem('ultra-card-theme-light')!)).toEqual({ blur: 40, refraction: 'strong' });
+    expect(JSON.parse(localStorage.getItem('ultra-card-theme-light')!)).toEqual({
+      blur: 40,
+      refraction: 'strong',
+    });
     ucThemeService.resetGlobalLight();
     expect(ucThemeService.getGlobalLight()).toEqual({});
-    expect(sanitizeLightConfig({ refraction: 'wobbly', rim: -5, source: 'moon' })).toEqual({ rim: 0 });
+    expect(sanitizeLightConfig({ refraction: 'wobbly', rim: -5, source: 'moon' })).toEqual({
+      rim: 0,
+    });
   });
 });
 
@@ -850,7 +942,43 @@ describe('light / dark mode variants', () => {
 
   it('themes without a dark variant are the same in both modes', () => {
     ucThemeService.setDarkMode(true);
-    expect(ucThemeService.forMode(HILLARY_THEME)).toBe(HILLARY_THEME);
+    expect(ucThemeService.forMode(GLASS_THEME)).toBe(GLASS_THEME);
     ucThemeService.setDarkMode(false);
+  });
+});
+
+describe('light and dark for every theme', () => {
+  const ADAPTIVE = [UC_THEME_HA_NATIVE, 'glass', 'bold', 'monochrome'];
+
+  it('gives every built-in theme with its own colours a dark variant', () => {
+    for (const t of BUILTIN_THEMES) {
+      if (ADAPTIVE.includes(t.id)) continue;
+      expect(t.dark, t.id).toBeTruthy();
+      const light = t.tokens.palette!;
+      const dark = ucThemeService.forMode(t, true)!.tokens.palette!;
+      // Light and dark really differ, and each keeps body text readable on its card.
+      const c = (v?: string) => parseColor(v)!;
+      // Gummy's card hue is a CSS variable; the visual scan checks it rendered.
+      if (!parseColor(light.card_bg)) continue;
+      expect(isLight(c(light.card_bg)), `${t.id} light card`).toBe(true);
+      expect(isLight(c(dark.card_bg)), `${t.id} dark card`).toBe(false);
+      expect(
+        contrastRatio(c(light.text), c(light.card_bg)),
+        `${t.id} light`
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c(dark.text), c(dark.card_bg)), `${t.id} dark`).toBeGreaterThanOrEqual(
+        4.5
+      );
+    }
+  });
+
+  it('merges Neumorphic Light and Dark into one theme; the old ids keep working', () => {
+    const ids = BUILTIN_THEMES.map(t => t.id);
+    expect(ids).toContain('neumorphic');
+    expect(ids).not.toContain('neumorphic-light');
+    expect(ids).not.toContain('neumorphic-dark');
+    expect(ucThemeService.resolveThemeId(cfg('neumorphic-dark'))).toBe('neumorphic');
+    expect(ucThemeService.resolveThemeId(cfg('neumorphic-light'))).toBe('neumorphic');
+    expect(ucThemeService.getTheme('neumorphic-dark')?.id).toBe('neumorphic');
   });
 });
