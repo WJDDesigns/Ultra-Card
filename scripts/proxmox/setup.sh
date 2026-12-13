@@ -23,7 +23,7 @@ PW_PATH="$UC_HOME/ms-playwright"
 RUNNER="$UC_HOME/runner"
 
 [ "$(id -u)" = 0 ] || { echo "Run as root" >&2; exit 1; }
-as_uc() { runuser -u "$UC_USER" -- env HOME="/home/$UC_USER" PLAYWRIGHT_BROWSERS_PATH="$PW_PATH" "$@"; }
+as_uc() { (cd "/home/$UC_USER" && runuser -u "$UC_USER" -- env HOME="/home/$UC_USER" PLAYWRIGHT_BROWSERS_PATH="$PW_PATH" "$@"); }
 
 base() {
   export DEBIAN_FRONTEND=noninteractive
