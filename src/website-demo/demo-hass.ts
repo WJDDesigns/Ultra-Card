@@ -1679,7 +1679,7 @@ export function buildBambuDemoNetwork(): UnifiDemoRegistry {
   reg('button.studio_x1c_stop', x1c, 'DEMOX1C_stop', 'stop');
   st('button.studio_x1c_stop', 'unknown');
   reg('light.studio_x1c_chamber_light', x1c, 'DEMOX1C_chamber_light', 'chamber_light');
-  st('light.studio_x1c_chamber_light', 'on');
+  st('light.studio_x1c_chamber_light', 'on', { friendly_name: 'Printer Chamber Light' });
   reg('fan.studio_x1c_cooling_fan', x1c, 'DEMOX1C_cooling_fan', 'cooling_fan');
   st('fan.studio_x1c_cooling_fan', 'on', { percentage: 80 });
   reg('fan.studio_x1c_aux_fan', x1c, 'DEMOX1C_aux_fan', 'aux_fan');

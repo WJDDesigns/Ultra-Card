@@ -2781,7 +2781,12 @@ export class UltraSliderControlModule extends BaseUltraModule {
               `
             : ''}
 
-          <div style="position: relative; ${isNeonGlow ? 'overflow: visible;' : ''}">
+          <div
+            style="position: relative; ${isNeonGlow ? 'overflow: visible;' : ''} ${barSliderStyle ===
+              'minimal' && !isVertical
+              ? `min-height: ${barSliderHeight}px; display: flex; align-items: center;`
+              : ''}"
+          >
             ${isNeonGlow
               ? html`
                   <div
