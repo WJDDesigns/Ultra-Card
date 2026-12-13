@@ -80,6 +80,9 @@ github_json() {
     '{at:$at, card:{pulls:$ucp, releases:$ucr, runs:$runs}, connect:{pulls:$ccp, releases:$ccr}}' | put "$DATA/github.json"
 }
 
+# A build cut short by a restart never wrote "built": try that commit again.
+[ "$(cat "$STATE/tried" 2>/dev/null)" = "$(cat "$STATE/built" 2>/dev/null)" ] || rm -f "$STATE/tried"
+
 log "Home page at http://$(hostname -I 2>/dev/null | awk '{print $1}')/ ; building from main when it moves"
 build_pid=""
 i=0
