@@ -605,7 +605,7 @@ export class UltraAlertCenterModule extends BaseUltraModule {
 
     return html`
       ${this.injectModuleStyles()}
-      <div class="uc-ac" data-uc-role="pane" style="--uc-ac-accent: ${accent}; --uc-ac-radius: ${radius}px;">
+      <div class="uc-ac" data-uc-role="pane" style="--uc-ac-accent: ${accent}; --uc-ac-radius: ${radius}px;${m.accent_color?.trim() ? '' : ' --uc-ac-title-color: color-mix(in srgb, var(--error-color) 60%, var(--primary-text-color));'}">
         ${showTitle ? html`<div class="uc-ac-title">${title}</div>` : nothing}
         ${alerts.length
           ? html`
@@ -671,7 +671,7 @@ export class UltraAlertCenterModule extends BaseUltraModule {
         font-size: 0.98rem;
         font-weight: 800;
         letter-spacing: 0.02em;
-        color: var(--uc-ac-accent);
+        color: var(--uc-ac-title-color, var(--uc-ac-accent));
         margin-bottom: 10px;
       }
       .uc-ac-list {

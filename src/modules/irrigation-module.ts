@@ -1896,8 +1896,8 @@ export class UltraIrrigationModule extends BaseUltraModule {
         z-index: 1;
       }
       .uc-irr-moist-text { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; }
-      .uc-irr-moist-text.dry { color: var(--warning-color, #ffa600); }
-      .uc-irr-moist-text.wet { color: var(--info-color, #039be5); }
+      .uc-irr-moist-text.dry { color: color-mix(in srgb, var(--warning-color, #ffa600) 60%, var(--primary-text-color)); }
+      .uc-irr-moist-text.wet { color: color-mix(in srgb, var(--info-color, #039be5) 60%, var(--primary-text-color)); }
       .uc-irr-stepper { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
       .uc-irr-step {
         width: 44px;

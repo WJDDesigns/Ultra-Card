@@ -2608,7 +2608,9 @@ export class UltraFloorplanModule extends BaseUltraModule {
         gap: 1px;
         padding: 2px 7px;
         border-radius: 8px;
-        background: color-mix(in srgb, var(--uc-pane-bg, var(--card-background-color, #fff)) 86%, transparent);
+        /* The theme's pane (::before) over a solid backing: glass panes are see-through, and the plan
+           under a label can be dark in a light theme, so the label keeps a backing its text can be read on. */
+        background: var(--uc-ink-backing, var(--primary-background-color, #fff));
         color: var(--primary-text-color);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
         font-size: 11px;
@@ -2617,6 +2619,14 @@ export class UltraFloorplanModule extends BaseUltraModule {
         max-width: 160px;
         pointer-events: none;
         z-index: 1;
+      }
+      .uc-fp-label::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--uc-pane-bg, var(--card-background-color, #fff));
       }
       .uc-fp-label span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
       .uc-fp-label-name { font-weight: 600; }

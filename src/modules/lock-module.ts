@@ -1171,7 +1171,8 @@ export class UltraLockModule extends BaseUltraModule {
       .uc-lock-chip-btn--active {
         border-color: color-mix(in srgb, var(--uc-lock-accent, var(--primary-color)) 50%, transparent);
         background: color-mix(in srgb, var(--uc-lock-accent, var(--primary-color)) 14%, var(--uc-pane-bg, var(--card-background-color, var(--ha-card-background))));
-        color: var(--uc-lock-accent, var(--primary-color));
+        /* The accent, pulled toward the card's text so a light blue still reads on a light card. */
+        color: color-mix(in srgb, var(--uc-lock-accent, var(--primary-color)) 65%, var(--primary-text-color));
       }
 
       /* ═══ SHARED ═════════════════════════════════ */
@@ -1280,7 +1281,8 @@ export class UltraLockModule extends BaseUltraModule {
       .uc-lock-btn--active {
         border-color: color-mix(in srgb, var(--uc-lock-accent, var(--primary-color)) 50%, transparent);
         background: color-mix(in srgb, var(--uc-lock-accent, var(--primary-color)) 14%, var(--uc-pane-bg, var(--card-background-color, var(--ha-card-background))));
-        color: var(--uc-lock-accent, var(--primary-color));
+        /* The accent, pulled toward the card's text so a light blue still reads on a light card. */
+        color: color-mix(in srgb, var(--uc-lock-accent, var(--primary-color)) 65%, var(--primary-text-color));
       }
       .uc-lock-btn:hover:not(:disabled) {
         border-color: color-mix(in srgb, var(--uc-lock-accent, var(--primary-color)) 30%, transparent);

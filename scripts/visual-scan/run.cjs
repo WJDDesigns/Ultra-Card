@@ -125,16 +125,27 @@ async function scan(page, only) {
         s.textContent = css;
         (root.head || root).appendChild(s);
       };
+      const roots = [];
       const visit = root => {
-        set(root, 'still', '*,*::before,*::after{transition:none!important}');
-        set(root, 'hide', hide && '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}');
+        roots.push(root);
+        // Entrance animations finish at once, so the text and the picture without it match.
+        set(root, 'still', '*,*::before,*::after{transition:none!important;animation-delay:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}');
+        // Hide glyphs only: changing color would also blank backgrounds and borders drawn in currentColor.
+        set(root, 'hide', hide && '*,*::before,*::after{-webkit-text-fill-color:transparent!important;text-shadow:none!important}text,tspan,textPath{fill:transparent!important;stroke:transparent!important}');
         root.querySelectorAll('*').forEach(e => e.shadowRoot && visit(e.shadowRoot));
       };
       visit(document);
       document.body.offsetWidth;
+      // A module's own `transition: ... !important` outranks the rule above: end those at once too.
+      for (const root of roots) {
+        root.querySelectorAll('*').forEach(e => {
+          getComputedStyle(e).color;
+          for (const a of e.getAnimations?.() || []) if (a instanceof CSSTransition) a.finish();
+        });
+      }
     }, on);
   let shot = null;
-  if (!only || only === 'hard-to-read') {
+  if (!only || only === 'hard-to-read' || only === 'unreadable') {
     await toggle(true);
     shot = (await page.screenshot({ type: 'png' })).toString('base64');
     await toggle(false);
@@ -210,6 +221,12 @@ const mount = ({ type, key, value, theme, dark }) => `(async () => {
   const card = await H.mount(s, { uc_theme: ${JSON.stringify(theme)}, layout: { rows: [{ id: 'r', columns: [{ id: 'c', modules: [m] }] }] } });  await new Promise(r => setTimeout(r, 100));
   ${TRIAL ? `card.shadowRoot.appendChild(document.createElement('style')).textContent = ${JSON.stringify(TRIAL)};` : ''}
   await new Promise(r => setTimeout(r, 650));
+  // Pictures that arrive late move what sits on them (Bambu's hotspots): wait for them.
+  const imgs = [];
+  const look = root => root.querySelectorAll('*').forEach(e => (e.localName === 'img' && imgs.push(e), e.shadowRoot && look(e.shadowRoot)));
+  look(s);
+  await Promise.race([Promise.all(imgs.map(i => (i.complete ? 0 : i.decode().catch(() => 0)))), new Promise(r => setTimeout(r, 1500))]);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   return true;
 })()`;
 
@@ -237,7 +254,7 @@ function scanTranslations() {
 function report(results, titles, stats) {
   const shown = results.filter(r => r.state !== 'ignored');
   const groups = titles.map(t => [t, shown.filter(r => r.check === t.id)]).filter(([, r]) => r.length);
-  const card = r => `<article><h3>${esc(r.type)} <small class="${r.state}">${r.state}</small></h3>${r.shot ? `<img loading="lazy" src="${esc(r.shot)}" alt="${esc(r.type)}">` : ''}<p>${esc(r.detail)}</p><p class="w">Seen in ${r.where.length}: ${esc(r.where.slice(0, 4).join('; '))}${r.where.length > 4 ? '...' : ''}</p><code>${esc(r.key)}</code></article>`;
+  const card = r => `<article><h3>${esc(r.type)} <small class="${r.state}">${r.state}</small></h3>${r.shot ? `<img loading="lazy" src="${esc(r.shot)}" alt="${esc(r.type)}">` : ''}<p>${esc(r.detail)}</p><p class="w">Worst in ${esc(r.worst || r.where[0])}. Seen in ${r.where.length}: ${esc(r.where.slice(0, 4).join('; '))}${r.where.length > 4 ? '...' : ''}</p><code>${esc(r.key)}</code></article>`;
   fs.writeFileSync(
     path.join(OUT, 'index.html'),
     `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Visual scan</title><style>
@@ -302,7 +319,8 @@ ${groups.map(([t, r]) => `<h2 id="${t.id}">${esc(t.title)} (${r.length})</h2><se
               old.where.push(where);
               if (h.size <= old.size) continue;
             }
-            const r = { ...h, key, type: job.type, where: old ? old.where : [where], shot: old?.shot };
+            // The picture and the wording follow the worst case seen.
+            const r = { ...h, key, type: job.type, where: old ? old.where : [where], worst: where };
             if (!r.shot) {
               r.shot = `shots/${key.replace(/[^\w-]+/g, '_').slice(0, 120)}.png`;
               await page.evaluate(([x, y, w, hh]) => {

@@ -1318,6 +1318,8 @@ const HILLARY_HYDRANGEA_BLUSH = hydrangeaSvg({
  */
 interface HillaryColors {
   card: string;
+  /** Laid over the blooms so card text reads where a head sits behind it (dark cards: pale petals under pale type). */
+  bloomVeil?: string;
   page: string;
   pane: string;
   ink: string;
@@ -1409,10 +1411,11 @@ const hillaryTheme = (c: HillaryColors): UcThemeDefinition => ({
   --h-blush: calc(clamp(0, (var(--h-s3) - 0.55) * 20, 1) * var(--h-size) * 0.85);
   background-color: ${c.card} !important;
   /* Blue head off the right edge, blush head off the bottom-left, each cropped by the corner. */
-  background-image: ${HILLARY_HYDRANGEA_BLUE}, ${HILLARY_HYDRANGEA_BLUSH} !important;
+  background-image: ${c.bloomVeil ? `linear-gradient(${c.bloomVeil}, ${c.bloomVeil})` : 'none'}, ${HILLARY_HYDRANGEA_BLUE}, ${HILLARY_HYDRANGEA_BLUSH} !important;
   background-repeat: no-repeat !important;
-  background-size: var(--h-blue) var(--h-blue), var(--h-blush) var(--h-blush) !important;
+  background-size: 100% 100%, var(--h-blue) var(--h-blue), var(--h-blush) var(--h-blush) !important;
   background-position:
+    0 0,
     calc(100% + var(--h-size) * 0.3 - var(--h-s2) * 12px) calc(var(--h-size) * -0.3 + var(--h-side) * (100% + var(--h-size) * 0.55)),
     calc(var(--h-size) * -0.3 + var(--h-s1) * 10px) calc(100% + var(--h-size) * 0.22) !important;
   /* Gold piping along the top edge, then the navy-tinted shadow. */
@@ -1447,6 +1450,7 @@ export const HILLARY_THEME: UcThemeDefinition = {
     }),
     hillaryTheme({
       card: '#1d2b25', // deep pine
+      bloomVeil: 'rgba(29, 43, 37, 0.62)',
       page: '#121b17',
       pane: '#263830',
       ink: '#efe6d8', // linen type, 12.6:1
@@ -2009,10 +2013,11 @@ const beachTheme = (c: BeachColors): UcThemeDefinition => ({
   --b-tide: calc(16px + var(--b-s3) * 12px);
   --b-sun-x: calc(60% + var(--b-s1) * 40%);
   /* Each find is on the sand only when its seed clears the bar; otherwise its size collapses to 0. */
-  --b-crab: calc(clamp(0, (var(--b-s1) - 0.45) * 20, 1) * 44px);
-  --b-star: calc(clamp(0, (var(--b-s3) - 0.5) * 20, 1) * 32px);
-  --b-dollar: calc(clamp(0, (0.5 - (var(--b-s1) + var(--b-s2)) / 2) * 20, 1) * 22px);
-  --b-sand-line: calc(100% - var(--b-tide) - 4px);
+  /* Small, and down at the water's edge under the content, so a find never sits behind text. */
+  --b-crab: calc(clamp(0, (var(--b-s1) - 0.45) * 20, 1) * 28px);
+  --b-star: calc(clamp(0, (var(--b-s3) - 0.5) * 20, 1) * 20px);
+  --b-dollar: calc(clamp(0, (0.5 - (var(--b-s1) + var(--b-s2)) / 2) * 20, 1) * 15px);
+  --b-sand-line: calc(100% - 3px);
   background-color: ${c.card} !important;
   /* Layers, top to bottom: the finds on the sand, waves at the foot, rope under the top edge, sun glow, sand grain, sky wash. */
   background-image:
@@ -2032,7 +2037,7 @@ const beachTheme = (c: BeachColors): UcThemeDefinition => ({
     100% var(--b-tide), 12px 6px, auto, 56px 56px, auto !important;
   background-position:
     calc(64% + var(--b-s2) * 34%) var(--b-sand-line),
-    calc(30% + var(--b-s1) * 22%) calc(var(--b-sand-line) - 4px),
+    calc(30% + var(--b-s1) * 22%) var(--b-sand-line),
     calc(50% + var(--b-s3) * 18%) var(--b-sand-line),
     bottom center, left 9px, 0 0, 0 0, 0 0 !important;
   box-shadow:
@@ -2355,6 +2360,8 @@ const gummy = (s: number, l: number, a?: number) =>
 interface GummyColors {
   /** Scale on every jelly lightness: 1 for daylight candy, lower for dark jewel tones. */
   light: number;
+  /** Scale on the white glare (core, bloom, sheen): full on candy with dark ink, low under light ink at night. */
+  glare: number;
   page: string;
   ink: string;
   inkSoft: string;
@@ -2364,6 +2371,7 @@ interface GummyColors {
 }
 const gummyTheme = (c: GummyColors): UcThemeDefinition => {
   const g = (sat: number, l: number, a?: number): string => gummy(sat, Math.round(l * c.light), a);
+  const w = (a: number): string => `rgba(255, 255, 255, ${+(a * c.glare).toFixed(3)})`;
   const bodyShadow = `inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 3px ${g(92, 56, 0.42)}, inset 0 0 36px ${g(96, 46, 0.62)}, inset 0 -16px 22px ${g(96, 44, 0.5)}, 0 12px 26px ${g(80, 40, 0.42)}, 0 2px 6px ${g(80, 35, 0.35)}`;
   return {
     id: 'gummy',
@@ -2448,9 +2456,9 @@ const gummyTheme = (c: GummyColors): UcThemeDefinition => {
   background-color: ${g(88, 72)} !important;
   /* Layers, top to bottom: hot core, specular bloom, sheen band, floor reflection, saturated pool, jelly body. */
   background-image:
-    radial-gradient(ellipse calc(var(--g-w) * 0.32) calc(var(--g-h) * 0.42) at calc(var(--g-x) - var(--g-w) * 0.14) calc(var(--g-y) + 1%), rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 45%, rgba(255, 255, 255, 0) 100%),
-    radial-gradient(ellipse var(--g-w) var(--g-h) at var(--g-x) var(--g-y), rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(var(--g-a), rgba(255, 255, 255, 0) calc(var(--g-p) - 14%), rgba(255, 255, 255, 0.2) var(--g-p), rgba(255, 255, 255, 0) calc(var(--g-p) + 12%)),
+    radial-gradient(ellipse calc(var(--g-w) * 0.32) calc(var(--g-h) * 0.42) at calc(var(--g-x) - var(--g-w) * 0.14) calc(var(--g-y) + 1%), ${w(0.9)} 0%, ${w(0.7)} 45%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse var(--g-w) var(--g-h) at var(--g-x) var(--g-y), ${w(0.6)} 0%, ${w(0.2)} 45%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(var(--g-a), rgba(255, 255, 255, 0) calc(var(--g-p) - 14%), ${w(0.2)} var(--g-p), rgba(255, 255, 255, 0) calc(var(--g-p) + 12%)),
     radial-gradient(ellipse calc(18% + var(--g-s2) * 16%) 8% at calc(56% + var(--g-s3) * 34%) 95%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%),
     radial-gradient(ellipse 70% 45% at calc(30% + var(--g-s1) * 40%) 108%, ${g(95, 58, 0.9)} 0%, ${g(95, 58, 0)} 70%),
     radial-gradient(ellipse 110% 75% at calc(35% + var(--g-s2) * 30%) 45%, ${g(86, 80)} 0%, ${g(90, 72)} 60%, ${g(94, 62)} 100%) !important;
@@ -2479,6 +2487,7 @@ export const GUMMY_THEME: UcThemeDefinition = {
   ...lightDark(
     gummyTheme({
       light: 1,
+      glare: 1,
       page: '#f7f3ec',
       ink: GUMMY_INK,
       inkSoft: GUMMY_INK_SOFT,
@@ -2488,6 +2497,8 @@ export const GUMMY_THEME: UcThemeDefinition = {
     }),
     gummyTheme({
       light: 0.32,
+      // White glare under cream type washed it out (1.1:1); a dimmer gleam keeps the jelly look.
+      glare: 0.35,
       page: '#120d16',
       ink: '#fff1fb',
       inkSoft: '#f0dcf3',

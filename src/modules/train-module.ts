@@ -35,6 +35,14 @@ const DEFAULT_ON_TIME_COLOR = '#22c55e';
 const DEFAULT_DELAYED_COLOR = '#f59e0b';
 const DEFAULT_CANCELLED_COLOR = '#ef4444';
 const DEFAULT_LED_COLOR = '#ffb300';
+
+/** Dark or white text for a small badge filled with c (dark unless c is a dark hex colour). */
+function inkOn(c: string): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(c.trim());
+  if (!m) return '#1b1d22';
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b < 140 ? '#ffffff' : '#1b1d22';
+}
 /** Height, in SVG units under the 64-unit train, of the receding track. */
 const TRACK_H = 18;
 
@@ -1239,7 +1247,7 @@ export class UltraTrainModule extends BaseUltraModule {
           ? svg`
             <g class="uc-train-badge" transform="translate(46 4)">
               <rect x="0" y="0" width="${8 + badge.length * 6}" height="13" rx="6.5" fill="${color}" stroke="var(--card-background-color)" stroke-width="2" />
-              <text x="${(8 + badge.length * 6) / 2}" y="9.6" text-anchor="middle" font-size="9" font-weight="800" font-family="inherit" fill="#fff">${badge}</text>
+              <text x="${(8 + badge.length * 6) / 2}" y="9.6" text-anchor="middle" font-size="9" font-weight="800" font-family="inherit" fill="${inkOn(color)}">${badge}</text>
             </g>
           `
           : nothing}

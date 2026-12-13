@@ -1382,7 +1382,7 @@ export class UltraTimeMachineModule extends BaseUltraModule {
       .uc-tm-hint {
         margin-top: 8px;
         font-size: 11px;
-        color: var(--warning-color, #ff9800);
+        color: color-mix(in srgb, var(--warning-color, #ff9800) calc(100% - var(--uc-ink-shade, 0%)), #000);
         line-height: 1.4;
       }
       ${BaseUltraModule.getSliderStyles()}

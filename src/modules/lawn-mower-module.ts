@@ -12,6 +12,7 @@ import {
   findSibling,
   friendlyName,
   haptic,
+  ink,
   kitId,
   liveState,
   numericState,
@@ -308,14 +309,14 @@ export class UltraLawnMowerModule extends UcKitModule {
 
     const statusChip =
       m.show_status !== false
-        ? html`<span class="uc-mow-status" style="color:${color};background:color-mix(in srgb, ${color} 16%, transparent);">
+        ? html`<span class="uc-mow-status" style="color:${ink(color)};background:color-mix(in srgb, ${color} 16%, transparent);">
             <span class="uc-mow-dot" style="background:${color};"></span>${this._statusLabel(key, lang, raw)}
           </span>`
         : nothing;
 
     const battery =
       m.show_battery !== false && level !== null
-        ? html`<span class="uc-kit-chip" style="color:${batteryColor(level, m)};border-color:transparent;">
+        ? html`<span class="uc-kit-chip" style="color:${ink(batteryColor(level, m))};border-color:transparent;">
             <ha-icon icon=${batteryIcon(level, charging)}></ha-icon>${Math.round(level)}%
           </span>`
         : nothing;

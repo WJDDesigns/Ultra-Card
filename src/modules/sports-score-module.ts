@@ -14,6 +14,10 @@ import { ucCloudAuthService } from '../services/uc-cloud-auth-service';
 import { sportsDataService, LEAGUE_NAMES, SportsDataService } from '../services/sports-data-service';
 import { localize } from '../localize/localize';
 import { ink } from '../utils/uc-module-kit';
+
+/** A team's brand colour as text: same hue, pulled toward the card's text colour so it reads on any card. */
+const teamInk = (c: string): string =>
+  c === 'inherit' ? c : `color-mix(in srgb, ${c} 60%, var(--primary-text-color))`;
 import { getImageUrl } from '../utils/image-upload';
 import '../components/ultra-color-picker';
 import '../components/uc-spinner';
@@ -1497,7 +1501,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
               ? html`<img class="team-logo" src="${data.awayTeam.logo}" alt="${data.awayTeam.name}" />`
               : ''}
             ${module.show_team_names
-              ? html`<div class="team-name" style="color: ${awayColor}">${data.awayTeam.abbreviation || data.awayTeam.name}</div>`
+              ? html`<div class="team-name" style="color: ${teamInk(awayColor)}">${data.awayTeam.abbreviation || data.awayTeam.name}</div>`
               : ''}
             ${module.show_team_records && data.awayTeam.record
               ? html`<div class="team-record">${data.awayTeam.record}</div>`
@@ -1526,7 +1530,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
               ? html`<img class="team-logo" src="${data.homeTeam.logo}" alt="${data.homeTeam.name}" />`
               : ''}
             ${module.show_team_names
-              ? html`<div class="team-name" style="color: ${homeColor}">${data.homeTeam.abbreviation || data.homeTeam.name}</div>`
+              ? html`<div class="team-name" style="color: ${teamInk(homeColor)}">${data.homeTeam.abbreviation || data.homeTeam.name}</div>`
               : ''}
             ${module.show_team_records && data.homeTeam.record
               ? html`<div class="team-record">${data.homeTeam.record}</div>`
@@ -1820,7 +1824,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
         .sports-detailed .live-indicator {
           font-size: ${detailFontSize};
           font-weight: 600;
-          color: ${module.in_progress_color || '#ff9800'};
+          color: ${ink(module.in_progress_color || '#ff9800')};
           margin-top: 4px;
           animation: pulse 1.5s infinite;
         }
@@ -2153,7 +2157,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
             ? html`<img class="team-logo" src="${data.awayTeam.logo}" alt="${data.awayTeam.name}" />`
             : ''}
           ${module.show_team_names
-            ? html`<div class="team-abbr" style="color: ${module.use_team_colors && awayColor ? awayColor : 'inherit'}">${data.awayTeam.abbreviation || data.awayTeam.name.substring(0, 3).toUpperCase()}</div>`
+            ? html`<div class="team-abbr" style="color: ${module.use_team_colors && awayColor ? teamInk(awayColor) : 'inherit'}">${data.awayTeam.abbreviation || data.awayTeam.name.substring(0, 3).toUpperCase()}</div>`
             : ''}
         </div>
 
@@ -2166,7 +2170,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
           ${module.show_status_detail
             ? isLive
               ? html`
-                  <div class="status-line" style="color: ${statusColor}">
+                  <div class="status-line" style="color: ${ink(statusColor)}">
                     <span class="live-indicator">
                       <span class="live-dot" style="background: ${statusColor}"></span>
                       ${data.statusDetail || 'LIVE'}
@@ -2189,7 +2193,7 @@ export class UltraSportsScoreModule extends BaseUltraModule {
             ? html`<img class="team-logo" src="${data.homeTeam.logo}" alt="${data.homeTeam.name}" />`
             : ''}
           ${module.show_team_names
-            ? html`<div class="team-abbr" style="color: ${module.use_team_colors && homeColor ? homeColor : 'inherit'}">${data.homeTeam.abbreviation || data.homeTeam.name.substring(0, 3).toUpperCase()}</div>`
+            ? html`<div class="team-abbr" style="color: ${module.use_team_colors && homeColor ? teamInk(homeColor) : 'inherit'}">${data.homeTeam.abbreviation || data.homeTeam.name.substring(0, 3).toUpperCase()}</div>`
             : ''}
         </div>
       </div>
