@@ -215,6 +215,7 @@ describe('resolution order', () => {
     expect(material.tokens.font_family).toMatch(/Google Sans/);
     // Pill buttons that morph to 12dp corners while pressed, on a spring.
     expect(material.css).toContain('--uc-button-radius: 28px');
+    expect(material.css).toContain('--uc-button-weight: 700');
     expect(material.css).toMatch(/\.ultra-button:active \{\s*--uc-button-radius: 12px/);
     expect(material.css).toContain('linear(');
   });
