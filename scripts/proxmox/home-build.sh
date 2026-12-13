@@ -5,6 +5,9 @@
 #
 #   home-build.sh <sha>
 #
+# Faint-text findings (hard-to-read) are advisory in the scan, so they are counted
+# apart and left out of "new", matching the scan's own summary.
+#
 # Publishes to $UC_HOME/site:
 #   gallery/         npm run build:ui-gallery (every module, every theme, light + dark)
 #   scan/            visual scan report with pictures (scripts/visual-scan)
@@ -59,6 +62,13 @@ cd "$CO" || fail "No checkout"
 git fetch --quiet origin "+refs/heads/main:refs/remotes/origin/main" || fail "git fetch failed"
 git checkout --quiet --force --detach "$SHA" || fail "Commit ${SHA:0:7} not found"
 git clean --quiet -fdx -e node_modules
+# Build with this commit's own copy of this script, so changes to it on main
+# apply without updating the box's tools checkout.
+if [ -z "${UC_HOME_REEXEC:-}" ] && [ -f scripts/proxmox/home-build.sh ] && ! cmp -s "$0" scripts/proxmox/home-build.sh; then
+  cp scripts/proxmox/home-build.sh "$STATE/home-build.sh" && chmod +x "$STATE/home-build.sh"
+  log "Using home-build.sh from ${SHA:0:7}"
+  UC_HOME_REEXEC=1 exec "$STATE/home-build.sh" "$SHA"
+fi
 SUBJECT="$(git log -1 --format=%s)"
 VERSION="$(node -p "require('./package.json').version")"
 
@@ -89,10 +99,14 @@ jq --arg sha "$SHA" --arg subject "$SUBJECT" --arg version "$VERSION" --arg at "
   --argjson secs "$(( $(date +%s) - t0 ))" --argjson rc "$rc" \
   '{sha:$sha, subject:$subject, version:$version, at:$at, seconds:$secs, passed:($rc == 0), stats,
     errors:(.errors|length), fixed:(.fixed|length),
-    new:([.results[]|select(.state=="new")]|length),
+    new:([.results[]|select(.state=="new" and .check!="hard-to-read")]|length),
+    faint_new:([.results[]|select(.state=="new" and .check=="hard-to-read")]|length),
     known:([.results[]|select(.state=="known")]|length),
     ignored:([.results[]|select(.state=="ignored")]|length),
-    top:([.results[]|select(.state=="new")|{type, check, detail, where:(.where[0] // "")}][:30])}' \
+    faint:([.results[]|select(.check=="hard-to-read" and .state!="ignored")
+      |{type, state, detail, where:(.where[0] // ""), themes:(.where|length),
+        ratio:((.detail|capture("contrast (?<r>[0-9.]+)").r // "9")|tonumber)}]|sort_by(.ratio)|.[:60]),
+    top:([.results[]|select(.state=="new")|select(.check!="hard-to-read")|{type, check, detail, where:(.where[0] // "")}][:30])}' \
   "$report" >"$DATA/scan.json.tmp" && mv "$DATA/scan.json.tmp" "$DATA/scan.json"
 
 echo "$SHA" >"$STATE/built"

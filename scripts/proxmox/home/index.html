@@ -115,7 +115,11 @@
     </section>
 
     <section class="blk" id="scanblk" hidden>
-      <div class="cols"><div class="panel"><h3><i class="mdi mdi-alert-decagram-outline"></i>New in the last visual scan<a href="scan/">Full report</a></h3><ul class="rows" id="scanList"></ul></div></div>
+      <div class="cols">
+        <div class="panel" id="newPanel"><h3><i class="mdi mdi-alert-decagram-outline"></i>New in the last visual scan<a href="scan/">Full report</a></h3><ul class="rows" id="scanList"></ul></div>
+        <div class="panel" id="faintPanel"><h3><i class="mdi mdi-eye-off-outline"></i>Hard to read, worst first<a href="scan/#hard-to-read">In the report</a></h3><ul class="rows" id="faintList"></ul>
+          <div class="note">Contrast under 3:1 is hard to read; under 2:1 is close to invisible. Includes ones already on the known list. Click one to see it in the gallery.</div></div>
+      </div>
     </section>
 
     <section class="blk" id="test">
@@ -215,7 +219,7 @@
     $('tiles').innerHTML = [
       tile('On .55', ha55 ? `${esc(ha55.branch)} ${short(ha55.sha)}` : '—', ha55 ? `${esc(ha55.result)} ${ago(ha55.at)} · ${esc(ha55.message)}` : 'No deploy yet', ha55 ? stateDot(ha55.result) : ''),
       tile('Home page build', build ? esc(build.state) : '—', build ? `${esc(build.message)} · ${esc(build.version)} ${short(build.sha)}` : 'Waiting for the first build', build ? stateDot(build.state) : ''),
-      tile('Visual scan', scan ? `${scan.new} new` : '—', scan ? `${scan.known} known, ${scan.ignored} ignored, ${scan.fixed} fixed · ${ago(scan.at)}` : 'Runs after each merge to main', scan ? (scan.new ? 'bad' : 'ok') : ''),
+      tile('Visual scan', scan ? `${scan.new} new` : '—', scan ? `${scan.known} known, ${scan.ignored} ignored, ${scan.fixed} fixed${scan.faint_new ? `, ${scan.faint_new} faint text to look at` : ''} · ${ago(scan.at)}` : 'Runs after each merge to main', scan ? (scan.new ? 'bad' : 'ok') : ''),
       tile('Open pull requests', pulls ?? '—', gh ? `${gh.card.pulls.length} card, ${gh.connect.pulls.length} Connect` : 'Loading from GitHub'),
       tile('Latest release', lastRel ? esc(lastRel.tag) : '—', lastRel ? `${lastRel.pre ? 'Pre-release' : 'Stable'} · ${ago(lastRel.at)}` : ''),
     ].join('');
@@ -228,12 +232,18 @@
     $('scanCard').setAttribute('href', scan ? 'scan/' : 'data/build-log.txt');
 
     // Scan findings
-    if (scan && scan.top && scan.top.length) {
-      $('scanblk').hidden = false;
-      $('scanList').innerHTML = scan.top.map(f => row('bad',
-        `<a href="gallery/?module=${encodeURIComponent(f.type)}">${esc(f.type)}</a> <span class="tag">${esc(f.check)}</span>`,
-        `${esc(f.detail)}${f.where ? ` · ${esc(f.where)}` : ''}`)).join('');
-    } else $('scanblk').hidden = true;
+    const top = (scan && scan.top) || [], faint = (scan && scan.faint) || [];
+    $('scanblk').hidden = !top.length && !faint.length;
+    $('newPanel').hidden = !top.length;
+    $('faintPanel').hidden = !faint.length;
+    $('scanList').innerHTML = top.map(f => row('bad',
+      `<a href="gallery/?module=${encodeURIComponent(f.type)}">${esc(f.type)}</a> <span class="tag">${esc(f.check)}</span>`,
+      `${esc(f.detail)}${f.where ? ` · ${esc(f.where)}` : ''}`)).join('');
+    const theme = w => String(w || '').split(',')[0].trim();
+    $('faintList').innerHTML = faint.map(f => row(f.ratio < 2 ? 'bad' : 'busy',
+      `<a href="gallery/?module=${encodeURIComponent(f.type)}&theme=${encodeURIComponent(theme(f.where))}">${esc(f.type)}</a> <span class="tag${f.state === 'new' ? ' new' : ''}">${esc(f.state)}</span>`,
+      `${esc(f.detail)} · ${esc(f.where)}${f.themes > 1 ? ` and ${f.themes - 1} more` : ''}`)).join('');
+    $('faintList').querySelectorAll('.busy').forEach(d => { d.classList.remove('busy'); d.style.background = 'var(--ucds-orange, #ff9d2d)'; });
 
     // .55
     $('ha55').innerHTML = ha55
