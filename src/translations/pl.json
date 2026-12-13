@@ -4347,7 +4347,17 @@
       "refraction_soft": "Delikatne",
       "refraction_strong": "Mocne",
       "reset": "Przywróć domyślne",
-      "rim": "Jasność"
+      "rim": "Jasność",
+      "target_entities": "Encje docelowe",
+      "target_entities_desc": "Wybierz, którymi światłami steruje to ustawienie",
+      "target_areas": "Obszary docelowe",
+      "target_areas_desc": "Steruje wszystkimi światłami w tych obszarach. Światła dodane później do obszaru są uwzględniane automatycznie.",
+      "target_labels": "Etykiety docelowe",
+      "target_labels_desc": "Steruje wszystkimi światłami z tymi etykietami (na świetle, jego urządzeniu lub obszarze). Nowo oznaczone światła są uwzględniane automatycznie.",
+      "target_count_one": "To ustawienie steruje teraz 1 światłem.",
+      "target_count": "Liczba świateł sterowanych teraz przez to ustawienie: {count}.",
+      "light_controls": "Sterowanie światłem",
+      "test_preset": "Testuj ustawienie"
     },
     "accordion": {
       "preview": {

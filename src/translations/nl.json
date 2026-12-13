@@ -4347,7 +4347,17 @@
       "refraction_soft": "Zacht",
       "refraction_strong": "Sterk",
       "reset": "Standaardwaarden herstellen",
-      "rim": "Helderheid"
+      "rim": "Helderheid",
+      "target_entities": "Doelentiteiten",
+      "target_entities_desc": "Kies welke lampen deze voorkeur bedient",
+      "target_areas": "Doelruimtes",
+      "target_areas_desc": "Bedient alle lampen in deze ruimtes. Lampen die later aan een ruimte worden toegevoegd, doen automatisch mee.",
+      "target_labels": "Doellabels",
+      "target_labels_desc": "Bedient alle lampen met deze labels (op de lamp, het apparaat of de ruimte). Nieuw gelabelde lampen doen automatisch mee.",
+      "target_count_one": "Deze voorkeur bedient nu 1 lamp.",
+      "target_count": "Deze voorkeur bedient nu {count} lampen.",
+      "light_controls": "Lichtbediening",
+      "test_preset": "Voorkeur testen"
     },
     "accordion": {
       "preview": {

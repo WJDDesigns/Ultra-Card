@@ -4347,7 +4347,17 @@
       "refraction_soft": "Douce",
       "refraction_strong": "Forte",
       "reset": "Rétablir les valeurs par défaut",
-      "rim": "Luminosité"
+      "rim": "Luminosité",
+      "target_entities": "Entités cibles",
+      "target_entities_desc": "Sélectionnez les lumières que ce préréglage contrôle",
+      "target_areas": "Pièces cibles",
+      "target_areas_desc": "Contrôle toutes les lumières de ces pièces. Les lumières ajoutées plus tard à une pièce sont incluses automatiquement.",
+      "target_labels": "Étiquettes cibles",
+      "target_labels_desc": "Contrôle toutes les lumières portant ces étiquettes (sur la lumière, son appareil ou sa pièce). Les lumières nouvellement étiquetées sont incluses automatiquement.",
+      "target_count_one": "Ce préréglage contrôle actuellement 1 lumière.",
+      "target_count": "Ce préréglage contrôle actuellement {count} lumières.",
+      "light_controls": "Contrôles de la lumière",
+      "test_preset": "Tester le préréglage"
     },
     "accordion": {
       "preview": {

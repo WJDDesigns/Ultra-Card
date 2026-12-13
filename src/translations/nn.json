@@ -4347,7 +4347,17 @@
       "refraction_soft": "Mjuk",
       "refraction_strong": "Sterk",
       "reset": "Tilbakestill til standard",
-      "rim": "Lysstyrke"
+      "rim": "Lysstyrke",
+      "target_entities": "Mål-entitetar",
+      "target_entities_desc": "Vel kva lys denne forhåndsinnstillinga styrer",
+      "target_areas": "Målområde",
+      "target_areas_desc": "Styrer alle lys i desse områda. Lys som vert lagde til eit område seinare, vert tekne med automatisk.",
+      "target_labels": "Mål-etikettar",
+      "target_labels_desc": "Styrer alle lys med desse etikettane (på lyset, eininga eller området). Nymerkte lys vert tekne med automatisk.",
+      "target_count_one": "Denne forhåndsinnstillinga styrer 1 lys akkurat no.",
+      "target_count": "Denne forhåndsinnstillinga styrer {count} lys akkurat no.",
+      "light_controls": "Lysstyring",
+      "test_preset": "Test forhåndsinnstilling"
     },
     "accordion": {
       "preview": {

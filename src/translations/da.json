@@ -4347,7 +4347,17 @@
       "refraction_soft": "Blød",
       "refraction_strong": "Stærk",
       "reset": "Nulstil til standard",
-      "rim": "Lysstyrke"
+      "rim": "Lysstyrke",
+      "target_entities": "Mål-entiteter",
+      "target_entities_desc": "Vælg hvilke lys denne forudindstilling styrer",
+      "target_areas": "Målområder",
+      "target_areas_desc": "Styrer alle lys i disse områder. Lys, der senere tilføjes et område, kommer automatisk med.",
+      "target_labels": "Mål-etiketter",
+      "target_labels_desc": "Styrer alle lys med disse etiketter (på lyset, dets enhed eller dets område). Nyt-mærkede lys kommer automatisk med.",
+      "target_count_one": "Denne forudindstilling styrer 1 lys lige nu.",
+      "target_count": "Denne forudindstilling styrer {count} lys lige nu.",
+      "light_controls": "Lysstyring",
+      "test_preset": "Test forudindstilling"
     },
     "accordion": {
       "preview": {
