@@ -37,6 +37,12 @@ module.exports = [
   { check: 'uneven-gaps', bad: false, html: row('margin-bottom:8px') + row('margin-bottom:8px') + row('') },
   { check: 'lopsided-space', bad: true, html: '<div style="padding-bottom:50px">Vacation</div>' },
   { check: 'lopsided-space', bad: false, html: '<div>Vacation</div>' },
+  // Timer: the Start label sat on the left and the button ran past the right padding.
+  { check: 'off-centre-button', from: 'timer start', bad: true, html: '<button style="font:inherit;width:100%;border:0;background:#26c;color:#fff;padding:8px 16px;text-align:left">Start</button>' },
+  { check: 'off-centre-button', from: 'timer start', bad: true, html: '<button style="font:inherit;width:100%;border:0;background:#26c;color:#fff;padding:8px 16px;box-sizing:content-box">Start</button>' },
+  { check: 'off-centre-button', bad: false, html: '<button style="font:inherit;width:100%;border:0;background:#26c;color:#fff;padding:8px 16px;box-sizing:border-box">Start</button>' },
+  { check: 'off-centre-button', bad: false, html: '<button style="font:inherit;border:0;background:#26c;color:#fff;padding:8px 16px">5m</button>' },
+  { check: 'off-centre-button', from: 'printer status pill', bad: false, html: '<button style="font:inherit;border:0;background:#26c;color:#fff;padding:4px 10px;display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#fff"></span>Printing</button>' },
   // Grid style 18: "Living Room Blinds" wrapped centred in a left-aligned tile.
   { check: 'mixed-alignment', from: 'grid style_18', bad: true, html: '<div style="width:90px;display:flex;flex-direction:column;align-items:flex-start"><div class="n" style="text-align:center">Living Room Blinds</div><div class="st">Open</div></div>' },
   { check: 'mixed-alignment', bad: false, html: '<div style="width:90px;display:flex;flex-direction:column;align-items:center"><div class="n" style="text-align:center">Living Room Blinds</div><div class="st">Open</div></div>' },

@@ -176,8 +176,22 @@ export function unifiModuleStyles(): string {
   background: none;
   border: none;
   padding: 4px 2px;
-  box-shadow: none;
+  /* The theme gives every inner box its glass blur and shadow; there is no box here. */
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible;
 }
+.uc-unifi-rack.style-blank .uc-unifi-fp-svg {
+  filter: none;
+}
+.uc-unifi-rack.style-blank .uc-unifi-fp-state.ok {
+  fill: color-mix(in srgb, #2bd97c 45%, var(--uc-unifi-ink));
+}
+.uc-unifi-rack.style-blank .uc-unifi-fp-state.bad {
+  fill: color-mix(in srgb, #ff5252 60%, var(--uc-unifi-ink));
+}
+.uc-unifi.is-blank .uc-unifi-photo-unit,
 .uc-unifi-rack.style-blank .uc-unifi-photo-unit {
   background: transparent;
 }
@@ -188,7 +202,9 @@ export function unifiModuleStyles(): string {
 .uc-unifi.is-blank .uc-unifi-rack {
   background: none;
   border: none;
-  box-shadow: none;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   padding-left: 4px;
   padding-right: 4px;
 }
@@ -201,6 +217,8 @@ export function unifiModuleStyles(): string {
 .uc-unifi.is-blank .uc-unifi-topo-node text {
   fill: var(--uc-unifi-ink);
 }
+.uc-unifi.is-blank .uc-unifi-ap-label,
+.uc-unifi.is-blank .uc-unifi-ap-meta,
 .uc-unifi.is-blank .uc-unifi-photo-footer,
 .uc-unifi-rack.style-blank .uc-unifi-photo-footer {
   color: var(--uc-unifi-ink);

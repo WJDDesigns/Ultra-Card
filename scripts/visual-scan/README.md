@@ -36,6 +36,7 @@ npm run build:theme-harness && node scripts/visual-scan/run.cjs --modules my_mod
 | `ghost-box` | a box with no background that still blurs a visible strip |
 | `uneven-gaps` | gaps that differ within one list or row |
 | `lopsided-space` | much more empty space above the content than below, or the reverse |
+| `off-centre-button` | a word that isn't in the middle of its button, or a wide button closer to one side of the card |
 | `mixed-alignment` | a wrapped name centred while its neighbours are on the left |
 | `text-overlap` | text on top of other text |
 | `text-shortened` | text that ends in "..." |
