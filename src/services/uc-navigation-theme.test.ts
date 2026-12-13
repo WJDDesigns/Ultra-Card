@@ -19,7 +19,7 @@ describe('navigation dock follows the card theme', () => {
     expect(css).toContain('--navbar-border-color:rgba(51, 255, 102, 0.35);');
     // Card internals stay on the card.
     expect(css).not.toContain('--uc-');
-    // By day the dock follows the greenbar paper version.
+    // By day the dock follows the pale green paper version.
     ucThemeService.setDarkMode(false);
     const day = themeVars({ type: 'custom:ultra-card', uc_theme: 'green_terminal' });
     expect(day).toContain('--card-background-color:#eef5ea;');

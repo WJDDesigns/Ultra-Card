@@ -871,7 +871,7 @@ const GREEN_TERMINAL_DARK: UcThemeDefinition = {
 }
 `.trim(),
 };
-/** Green Terminal in light mode: line-printer greenbar paper, dark green ink. */
+/** Green Terminal in light mode: plain pale green paper, dark green ink (no stripes: Wayne, Dec 13 2026). */
 const GREENBAR_INK = '#0d4a1f'; // 9.1:1 on the paper
 const GREENBAR_LINE = 'rgba(13, 74, 31, 0.35)';
 const GREEN_TERMINAL_LIGHT: UcThemeDefinition = {
@@ -906,19 +906,14 @@ const GREEN_TERMINAL_LIGHT: UcThemeDefinition = {
 .card-container {
   letter-spacing: 0.02em;
 }
-/* Greenbar: alternating pale green bands, like continuous printer paper. A
-   card background image or a transparent card replaces them. */
-.card-container:not([style*="background-image"]):not([style*="transparent"]) {
-  background-image: repeating-linear-gradient(180deg, rgba(120, 190, 130, 0.16) 0 24px, rgba(120, 190, 130, 0) 24px 48px) !important;
-}
 `.trim(),
 };
-/** Green phosphor on black in dark mode, greenbar printer paper in light mode. */
+/** Green phosphor on black in dark mode, pale green paper in light mode. */
 export const GREEN_TERMINAL_THEME: UcThemeDefinition = {
   ...lightDark(GREEN_TERMINAL_LIGHT, GREEN_TERMINAL_DARK),
-  version: 2,
+  version: 3,
   description:
-    'A terminal: green phosphor on black in dark mode, greenbar printer paper in light mode. Monospace type, square corners, hairline borders. Everything on the card is tinted green.',
+    'A terminal: green phosphor on black in dark mode, dark green type on pale green paper in light mode. Monospace type, square corners, hairline borders. Everything on the card is tinted green.',
 };
 
 // Liquid Glass (iOS 26). The wallpaper is in the spirit of Apple's: a pale
