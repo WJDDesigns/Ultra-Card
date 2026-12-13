@@ -2260,6 +2260,7 @@ export class UltraLunarPhaseModule extends BaseUltraModule {
         padding-bottom: 3px;
       }
       .uc-lunar-day {
+        font-family: inherit;
         display: flex;
         flex-direction: column;
         align-items: center;

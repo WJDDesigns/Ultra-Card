@@ -3307,6 +3307,8 @@ export class UltraPeopleModule extends BaseUltraModule {
         left: 0;
         right: 0;
         z-index: 0;
+        border-radius: var(--uc-r-16, 16px) var(--uc-r-16, 16px) 0 0;
+        overflow: hidden;
       }
 
       .people-banner-overlay {

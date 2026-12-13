@@ -2035,6 +2035,7 @@ export class UltraStatusSummaryModule extends BaseUltraModule {
           background: ${summaryModule.header_background_color || 'var(--uc-pane-bg, var(--secondary-background-color))'};
           padding: 8px;
           text-align: left;
+          border-radius: var(--uc-r-8, 8px);
         }
 
         .header-cell:last-child {
@@ -2061,6 +2062,7 @@ export class UltraStatusSummaryModule extends BaseUltraModule {
           align-items: center;
           gap: 8px;
           cursor: pointer;
+          border-radius: var(--uc-r-8, 8px);
           transition: background-color 0.2s ease;
         }
 

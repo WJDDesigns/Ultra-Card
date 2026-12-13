@@ -355,7 +355,7 @@ export class UltraTimerModule extends BaseUltraModule {
                   `
               )}
             </div>
-            <ha-button raised style="width: 100%;" @click=${() => start(duration)}>
+            <ha-button raised style="display: flex; width: 100%; box-sizing: border-box; justify-content: center; text-align: center;" @click=${() => start(duration)}>
               ${localize('editor.timer.start', hass?.locale?.language || 'en', 'Start')}
             </ha-button>
           </div>

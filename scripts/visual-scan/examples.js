@@ -30,6 +30,22 @@ module.exports = [
   { check: 'corner-mismatch', from: 'external_card', bad: true, html: '<div class="inner" style="height:120px;border-radius:32px;background:#fff"></div>' },
   { check: 'corner-mismatch', bad: false, html: '<div class="inner" style="height:120px;border-radius:15px;background:#fff"></div>' },
   { check: 'corner-mismatch', bad: false, html: '<div class="pill" style="height:40px;border-radius:999px;background:#fff"></div>' },
+  // Status Summary header and Auto Entity List slim rows: square boxes in a rounded card.
+  { check: 'square-box', from: 'status_summary', bad: true, html: '<div class="head" style="height:30px;background:rgba(0,0,0,.08)">Entity</div>' },
+  { check: 'square-box', bad: false, html: '<div class="head" style="height:30px;border-radius:12px;background:rgba(0,0,0,.08)">Entity</div>' },
+  // Auto Entity List slim rows: no fill, but the glass blur and rim light still draw a square box.
+  { check: 'square-box', from: 'auto_entity_list slim', bad: true, html: '<div class="row" style="height:28px;backdrop-filter:blur(5px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)">Desk Lamp</div>' },
+  // A segment of a rounded control takes the control's corners.
+  { check: 'square-box', bad: false, html: '<div class="seg" style="display:flex;border-radius:12px;overflow:hidden"><div class="b" style="flex:1;height:30px;background:#ddd">A</div><div class="b" style="flex:1;height:30px;background:#ccc">B</div><div class="b" style="flex:1;height:30px;background:#bbb">C</div></div>' },
+  // Badge of Honor: a square gradient layer turning inside a round, clipping ring.
+  { check: 'square-box', bad: false, html: '<div style="width:120px;height:120px;border-radius:50%;overflow:hidden;position:relative"><div class="layer" style="position:absolute;left:-20px;top:-20px;width:160px;height:160px;background:conic-gradient(red,blue,red)"></div></div>' },
+  // A style that is square on purpose.
+  { check: 'square-box', bad: false, html: '<div data-uc-square class="row" style="height:30px;background:rgba(0,0,0,.08)">Row</div>' },
+  // Helper Slider: a theme rule beat the module's track, so only the knob showed.
+  { check: 'missing-track', from: 'slider_input', bad: true, html: '<input type="range" style="-webkit-appearance:none;appearance:none;width:100%;height:6px;background:transparent">' },
+  { check: 'missing-track', bad: false, html: '<input type="range" style="-webkit-appearance:none;appearance:none;width:100%;height:6px;background:#ccc;border-radius:3px">' },
+  { check: 'missing-track', bad: false, html: '<div style="position:relative;height:8px;border-radius:4px;background:#ccc"><input type="range" style="-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;background:transparent"></div>' },
+  { check: 'missing-track', bad: false, html: '<style>.t::-webkit-slider-runnable-track{background:#ccc;height:6px}</style><input class="t" type="range" style="-webkit-appearance:none;appearance:none;width:100%;background:transparent">' },
   // Button: a blurred strip behind a button with no background.
   { check: 'ghost-box', from: 'button strip', bad: true, html: '<div class="wrap" style="height:50px;backdrop-filter:blur(10px)">Button</div>' },
   { check: 'ghost-box', bad: false, html: '<div class="pane" style="height:50px;backdrop-filter:blur(10px);background:rgba(255,255,255,.3)">Button</div>' },

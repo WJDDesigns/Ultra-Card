@@ -22,6 +22,7 @@ import {
   findSibling,
   friendlyName,
   haptic,
+  ink,
   kitId,
   liveState,
   numericState,
@@ -920,7 +921,7 @@ export class UltraVehicleModule extends UcKitModule {
         <div class="uc-kit-grow">
           <div class="uc-kit-title" style="font-size:17px;">${name}</div>
           ${statusLine
-            ? html`<div class="uc-kit-sub" style="color:${charging ? chargingColor : look.secondary};">
+            ? html`<div class="uc-kit-sub" style="color:${charging ? ink(chargingColor) : look.secondary};">
                 ${charging
                   ? html`<ha-icon icon="mdi:lightning-bolt" class="uc-veh-bolt" style="--mdc-icon-size:14px;vertical-align:-2px;"></ha-icon>`
                   : nothing}
@@ -947,6 +948,7 @@ export class UltraVehicleModule extends UcKitModule {
             <input
               type="range"
               class="uc-veh-slider"
+              style="--p:${Math.max(0, Math.min(100, ((limit - Number(limitAttrs.min ?? 50)) / Math.max(1, Number(limitAttrs.max ?? 100) - Number(limitAttrs.min ?? 50))) * 100))}%"
               aria-label=${localize('editor.vehicle.charge_limit', lang, 'Charge limit')}
               min=${String(limitAttrs.min ?? 50)}
               max=${String(limitAttrs.max ?? 100)}
@@ -1290,7 +1292,7 @@ export class UltraVehicleModule extends UcKitModule {
       .uc-veh-limit { position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; border-radius:2px; background: var(--uc-kit-text); opacity:.75; }
       .uc-veh-bolt { animation: uc-kit-pulse 1.6s ease-in-out infinite; }
       .uc-veh-limit-row { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:13px; }
-      .uc-veh-slider { flex:1; height:6px; -webkit-appearance:none; appearance:none; border-radius:4px; background: rgba(127,127,127,.25); outline:none; cursor:pointer; }
+      .uc-veh-slider { flex:1; height:6px; -webkit-appearance:none; appearance:none; border-radius:4px; background: linear-gradient(to right, var(--uc-kit-accent) var(--p, 0%), rgba(127,127,127,.25) var(--p, 0%)); outline:none; cursor:pointer; }
       .uc-veh-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background: var(--uc-kit-accent); border:2px solid var(--uc-kit-bg); box-shadow:0 1px 4px rgba(0,0,0,.3); }
       .uc-veh-slider::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background: var(--uc-kit-accent); border:2px solid var(--uc-kit-bg); }
       .uc-veh-slider:focus-visible { outline:2px solid var(--uc-kit-accent); outline-offset:2px; }

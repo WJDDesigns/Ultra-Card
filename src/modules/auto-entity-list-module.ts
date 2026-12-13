@@ -1711,7 +1711,7 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
                   ${m.show_last_changed
                     ? html`<span>· ${this._relativeTime(r.lastChanged)}</span>`
                     : nothing}
-                  <span style="opacity:0.6;">· ${r.entityId}</span>
+                  <span style="opacity:0.85;">· ${r.entityId}</span>
                 </div>
               </div>
               ${this._renderRemove(m, r, o.showDel, o.lang)}
@@ -1742,9 +1742,11 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
             <div
               class="uc-ael-row"
               data-uc-role="pane"
-              style="display:flex;align-items:center;gap:8px;padding:6px 8px;${useDivider && !isLast
-                ? 'border-bottom:1px solid var(--divider-color);'
-                : ''}"
+              style="display:flex;align-items:center;gap:8px;padding:6px 8px;${useDivider
+                ? isLast
+                  ? ''
+                  : 'border-bottom:1px solid var(--divider-color);'
+                : 'border-radius:var(--uc-r-12, 12px);'}"
               @pointerdown=${g.onPointerDown}
               @pointermove=${g.onPointerMove}
               @pointerup=${g.onPointerUp}
@@ -1795,13 +1797,17 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
             <div
               class="uc-ael-row"
               data-uc-role="pane"
-              style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--uc-r-24, 24px);background:${o.cardBg};border-left:4px solid ${accent};box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;${sizeStyle}"
+              style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--uc-r-24, 24px);background:${o.cardBg};box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;${sizeStyle}"
               @pointerdown=${g.onPointerDown}
               @pointermove=${g.onPointerMove}
               @pointerup=${g.onPointerUp}
               @pointerleave=${g.onPointerLeave}
               @pointercancel=${g.onPointerCancel}
             >
+              <span
+                class="uc-ael-accent"
+                style="width:4px;align-self:stretch;margin:-2px 0 -2px -6px;border-radius:2px;background:${accent};flex-shrink:0;"
+              ></span>
               ${m.show_icon !== false
                 ? html`<ha-icon
                     icon=${r.icon}

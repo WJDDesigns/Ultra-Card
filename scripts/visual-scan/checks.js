@@ -291,6 +291,101 @@
       },
     },
     {
+      id: 'square-box',
+      title: 'Square box inside a rounded card',
+      level: 'medium',
+      run(ctx) {
+        const { q: C, s: cs } = ctx.card;
+        if (radii(cs, C.width, C.height).tl < 8) return;
+        const round = r => Math.max(r.tl, r.tr, r.br, r.bl) >= 2;
+        for (const { el, s, q } of ctx.all) {
+          if (el === ctx.card.el || q.width < 40 || q.height < 18 || q.width > C.width + 1) continue;
+          if (round(radii(s, q.width, q.height))) continue;
+          // Glass panes show as a box through their blur and rim light alone.
+          const glass = (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none' || /inset/.test(s.boxShadow);
+          if (!paints(s) && !glass) continue;
+          // A line under a tab or a rule is not a box.
+          if (!glass && alpha(s.backgroundColor) <= 0.06 && s.backgroundImage === 'none' && px(s.borderTopWidth) === 0) continue;
+          if (/^(img|video|canvas|svg|input|textarea|select|iframe|ha-camera-stream|ha-hls-player|ha-map)$/.test(el.localName)) continue;
+          if (DECOR.test(name(el))) continue;
+          // Background painted through the letters (dot-matrix text) is not a box.
+          if ((s.backgroundClip || s.webkitBackgroundClip) === 'text' && alpha(s.backgroundColor) <= 0.06) continue;
+          // Styles that are square on purpose say so.
+          if (/square|sharp|no-radius/i.test(name(el)) || el.closest('[data-uc-square], [data-uc-shape="square"]')) continue;
+          // A slice of a rounded shape (a segment, a full-width header) takes that shape's corners.
+          let part = false;
+          for (let a = parentOf(el); a; a = parentOf(a)) {
+            if (!(a instanceof Element)) continue;
+            const as = getComputedStyle(a);
+            const aq = a.getBoundingClientRect();
+            if (round(radii(as, aq.width, aq.height)) && (paints(as) || as.overflowX !== 'visible' || a === ctx.card.el)) {
+              // Reaching past the edge of a box that clips counts too (a spinning layer inside a ring).
+              const clip = as.overflowX !== 'visible';
+              const touch = [q.left - aq.left, aq.right - q.right, q.top - aq.top, aq.bottom - q.bottom].filter(d => Math.abs(d) < 3 || (clip && d < 0)).length;
+              if (touch >= 2) part = true;
+              break;
+            }
+            if (a === ctx.card.el) break;
+          }
+          if (part) continue;
+          ctx.add(el, `square corners on a ${Math.round(q.width)} x ${Math.round(q.height)}px box; the card has ${Math.round(radii(cs, C.width, C.height).tl)}px corners`, q.width * q.height > 4000 ? 2 : 1);
+        }
+      },
+    },
+    {
+      id: 'missing-track',
+      title: 'Slider track missing',
+      level: 'high',
+      run(ctx) {
+        const trackRules = new Map();
+        const pseudoTrack = el => {
+          const root = el.getRootNode();
+          if (!trackRules.has(root)) {
+            const sel = [];
+            const sheets = [...(root.adoptedStyleSheets || []), ...(root.styleSheets || [])];
+            const visit = rules => {
+              for (const r of rules) {
+                if (r.cssRules && !r.selectorText) visit(r.cssRules);
+                else if (r.selectorText && /slider-runnable-track/.test(r.selectorText) && r.style && (r.style.background || r.style.backgroundColor || r.style.backgroundImage)) {
+                  for (const one of r.selectorText.split(',')) if (/slider-runnable-track/.test(one)) sel.push(one.replace(/::?-webkit-slider-runnable-track.*$/, '').trim() || '*');
+                }
+              }
+            };
+            for (const sh of sheets) {
+              try {
+                visit(sh.cssRules);
+              } catch (e) {}
+            }
+            trackRules.set(root, sel);
+          }
+          return trackRules.get(root).some(x => {
+            try {
+              return el.matches(x);
+            } catch (e) {
+              return false;
+            }
+          });
+        };
+        for (const { el, s, q } of ctx.all) {
+          if (el.localName !== 'input' || el.type !== 'range' || q.width < 30) continue;
+          if (s.appearance !== 'none' && s.webkitAppearance !== 'none') continue;
+          if (paints(s) || pseudoTrack(el)) continue;
+          // A track drawn by a box behind or around the input.
+          const mid = q.top + q.height / 2;
+          const drawn = ctx.all.some(
+            o =>
+              o.el !== el &&
+              paints(o.s) &&
+              o.q.height <= Math.max(q.height * 3, 40) &&
+              o.q.top <= mid &&
+              o.q.bottom >= mid &&
+              Math.min(o.q.right, q.right) - Math.max(o.q.left, q.left) >= q.width * 0.6
+          );
+          if (!drawn) ctx.add(el, `a ${Math.round(q.width)}px slider shows only its knob: no track is drawn`);
+        }
+      },
+    },
+    {
       id: 'ghost-box',
       title: 'Invisible box showing a blurred strip',
       level: 'high',

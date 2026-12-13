@@ -607,7 +607,8 @@ export class UltraCoverModule extends BaseUltraModule {
         -webkit-appearance: none;
         appearance: none;
         height: 6px;
-        background: var(--divider-color);
+        /* divider-color is clear in some themes (Neumorphic), which hid the track */
+        background: color-mix(in srgb, var(--primary-text-color) 18%, transparent);
         border-radius: var(--uc-r-3, 3px);
       }
       .uc-cover input[type="range"]::-webkit-slider-thumb {

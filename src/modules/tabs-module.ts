@@ -1677,6 +1677,7 @@ export class UltraTabsModule extends BaseUltraModule {
           ? 'has-icon'
           : ''}"
         style="${buttonStyles}"
+        ?data-uc-square=${style === 'simple_2'}
         data-uc-role="control"
         data-uc-surface="${isActive && controlRecipe !== 'flat' ? controlRecipe : 'flat'}"
         role="tab"
@@ -1910,12 +1911,15 @@ export class UltraTabsModule extends BaseUltraModule {
     // Switch-style tracks are inner panes: they take the theme's pane border
     // and shadow unless the user painted the track themselves.
     let paneChrome = trackBg ? '' : 'border: var(--uc-pane-border, none); box-shadow: var(--uc-pane-shadow, none);';
+    // Underline styles have no track: keep the theme's glass blur and rim light off
+    // them too, or glass themes draw a square strip behind the tabs.
+    const NO_PANE_CHROME = 'box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;';
 
     if (style === 'default' || style === 'simple' || style === 'simple_2' || style === 'simple_3') {
       containerBg = trackBg || 'transparent';
       containerPadding = '0';
       containerRadius = '0';
-      paneChrome = '';
+      paneChrome = NO_PANE_CHROME;
     } else if (style === 'switch_2') {
       // Pill style - match the container radius to the button radius
       containerRadius = '50px';
@@ -1924,11 +1928,11 @@ export class UltraTabsModule extends BaseUltraModule {
     } else if (style === 'modern') {
       containerBg = trackBg || 'transparent';
       containerPadding = '0';
-      paneChrome = '';
+      paneChrome = NO_PANE_CHROME;
     } else if (style === 'trendy') {
       containerBg = trackBg || 'transparent';
       containerPadding = '0';
-      paneChrome = '';
+      paneChrome = NO_PANE_CHROME;
     }
 
     // Check if all sections are icon-only (have icon but no title)
@@ -2009,7 +2013,15 @@ export class UltraTabsModule extends BaseUltraModule {
     const alignment = tabsModule.alignment || 'left';
 
     const activeColor = tabsModule.active_tab_color || 'var(--primary-text-color)';
+    // Text sitting on the filled active tab reads on the accent, not on the card.
+    // createDefault() pre-fills primary-text-color, which is the old dark-on-accent default.
+    const onFill =
+      tabsModule.active_tab_color && tabsModule.active_tab_color !== 'var(--primary-text-color)'
+        ? tabsModule.active_tab_color
+        : 'var(--text-primary-color, #fff)';
     const activeBg = tabsModule.active_tab_background || 'var(--primary-color)';
+    // Accent-coloured text on the card itself: pulled toward the text colour so it reads in light and dark.
+    const accentText = `color-mix(in srgb, ${activeBg} 65%, var(--primary-text-color))`;
     const activeBorder = tabsModule.active_tab_border_color || 'transparent';
     const inactiveColor = tabsModule.inactive_tab_color || 'var(--secondary-text-color)';
     const inactiveBg = tabsModule.inactive_tab_background || 'var(--secondary-background-color)';
@@ -2040,7 +2052,7 @@ export class UltraTabsModule extends BaseUltraModule {
       case 'default':
         // Minimal underline style
         bgColor = isActive ? 'transparent' : customInactiveBg || 'transparent';
-        textColor = isActive ? activeBg : inactiveColor;
+        textColor = isActive ? accentText : inactiveColor;
         border = 'none';
         radius = '0';
         extraStyles = isActive
@@ -2064,7 +2076,7 @@ export class UltraTabsModule extends BaseUltraModule {
         bgColor = isActive
           ? 'rgba(var(--rgb-primary-color), 0.1)'
           : customInactiveBg || 'transparent';
-        textColor = isActive ? activeBg : inactiveColor;
+        textColor = isActive ? accentText : inactiveColor;
         border = 'none';
         radius = '0';
         extraStyles = isActive
@@ -2085,26 +2097,26 @@ export class UltraTabsModule extends BaseUltraModule {
       case 'switch_1':
         // Solid background switch (default)
         bgColor = isActive ? activeBg : customInactiveBg || 'transparent';
-        textColor = isActive ? activeColor : inactiveColor;
+        textColor = isActive ? onFill : inactiveColor;
         break;
 
       case 'switch_2':
         // Rounded pill switch
         radius = '50px';
         bgColor = isActive ? activeBg : customInactiveBg || 'transparent';
-        textColor = isActive ? activeColor : inactiveColor;
+        textColor = isActive ? onFill : inactiveColor;
         break;
 
       case 'switch_3':
         // Dark background container switch
         bgColor = isActive ? activeBg : customInactiveBg || 'transparent';
-        textColor = isActive ? activeColor : inactiveColor;
+        textColor = isActive ? onFill : inactiveColor;
         break;
 
       case 'modern':
         // Clean modern style with subtle indicator
         bgColor = isActive ? 'transparent' : customInactiveBg || 'transparent';
-        textColor = isActive ? activeBg : inactiveColor;
+        textColor = isActive ? accentText : inactiveColor;
         radius = '0';
         extraStyles = isActive
           ? `position: relative; &::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 20px; height: 3px; background: ${activeBg}; border-radius: var(--uc-r-3, 3px); }`
@@ -2120,7 +2132,7 @@ export class UltraTabsModule extends BaseUltraModule {
         bgColor = isActive
           ? `linear-gradient(135deg, ${activeBg}, color-mix(in srgb, ${activeBg} 70%, white))`
           : customInactiveBg || 'transparent';
-        textColor = isActive ? activeColor : inactiveColor;
+        textColor = isActive ? onFill : inactiveColor;
         radius = '8px';
         extraStyles = isActive ? 'box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);' : '';
         break;
@@ -2128,7 +2140,7 @@ export class UltraTabsModule extends BaseUltraModule {
       default:
         // Fallback to switch_1 style
         bgColor = isActive ? activeBg : customInactiveBg || 'transparent';
-        textColor = isActive ? activeColor : inactiveColor;
+        textColor = isActive ? onFill : inactiveColor;
     }
 
     // Handle stretch alignment
