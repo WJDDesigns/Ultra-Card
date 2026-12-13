@@ -198,10 +198,10 @@ describe('resolution order', () => {
     }
   });
 
-  it('material follows MD3: baseline scheme, 12dp corners, pill controls, level-1 elevation', () => {
+  it('material follows M3 Expressive: baseline scheme, 28dp corners, pill controls, level-1 elevation', () => {
     const material = BUILTIN_THEMES.find(t => t.id === 'material')!;
-    expect(material.tokens.radius).toBe(12);
-    expect(material.tokens.radius_sm).toBe(20);
+    expect(material.tokens.radius).toBe(28);
+    expect(material.tokens.radius_sm).toBe(16);
     expect(material.tokens.border_width).toBe(0);
     expect(material.tokens.shadow).toBe(
       '0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15)'
@@ -213,6 +213,23 @@ describe('resolution order', () => {
     expect(material.tokens.pane_border).toBe('none');
     expect(material.tokens.page_background).toMatch(/data:image\/svg\+xml.*#fef7ff$/);
     expect(material.tokens.font_family).toMatch(/Google Sans/);
+    // Pill buttons that morph to 12dp corners while pressed, on a spring.
+    expect(material.css).toContain('--uc-button-radius: 28px');
+    expect(material.css).toMatch(/\.ultra-button:active \{\s*--uc-button-radius: 12px/);
+    expect(material.css).toContain('linear(');
+  });
+
+  it('material has the M3 baseline dark scheme', () => {
+    const material = BUILTIN_THEMES.find(t => t.id === 'material')!;
+    const dark = ucThemeService.forMode(material, true)!;
+    expect(dark.tokens.palette?.primary).toBe('#d0bcff');
+    expect(dark.tokens.palette?.on_primary).toBe('#381e72');
+    expect(dark.tokens.palette?.card_bg).toBe('#1d1b20');
+    expect(dark.tokens.palette?.text).toBe('#e6e0e9');
+    expect(dark.tokens.pane_background).toBe('#2b2930');
+    expect(dark.tokens.page_background).toMatch(/#141218$/);
+    expect(dark.css).toContain('#1d1b20');
+    expect(dark.tokens.radius).toBe(28);
   });
 
   it('module style: explicit wins, inherit uses theme, then fallback', () => {
