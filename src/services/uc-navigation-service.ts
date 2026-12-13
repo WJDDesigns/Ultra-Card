@@ -28,6 +28,13 @@ import { collectNavLiveEntities } from '../utils/uc-nav-live-entities';
 import { getImageUrl } from '../utils/image-upload';
 import { navigationJsTemplatesAllowedForConfig } from './uc-navigation-js-gating';
 import { setVisibleInterval, UcVisibilityTimer } from '../utils/uc-visibility-timer';
+import { ucThemeService } from './uc-theme-service';
+import {
+  M3E_SPRING_DEFAULT,
+  M3E_SPRING_DEFAULT_MS,
+  M3E_SPRING_FAST,
+  M3E_SPRING_FAST_MS,
+} from '../themes/uc-m3-motion';
 
 export { navigationJsTemplatesAllowedForConfig } from './uc-navigation-js-gating';
 
@@ -1371,7 +1378,7 @@ class UcNavigationService {
           ? 'autohide-hidden'
           : ''} ${autohideEnabled ? 'autohide-enabled' : ''}${collapseClass} style-${navModule.nav_style ||
         'uc_modern'}"
-        style="${iconGapStyle}${railStyle}${handleStyleVars}"
+        style="${iconGapStyle}${railStyle}${handleStyleVars}${this.themeStyleVars(registered.config)}"
       >
         ${isDashboardEditMode
           ? viewLayer.editModePreviewExpanded
@@ -3482,6 +3489,31 @@ class UcNavigationService {
     }
   }
 
+  /**
+   * The card theme's colours, type and border for the dock. The dock lives
+   * outside the card, so without these every skin would draw in the HA
+   * theme's colours (a white bar under a Green Terminal card). Every skin
+   * reads the HA variables these set, so each one picks up the theme's
+   * palette; HA Native and cards opted out of themes get nothing.
+   */
+  private themeStyleVars(config: UltraCardConfig | undefined): string {
+    const theme = ucThemeService.resolveTheme(config);
+    if (!theme) return '';
+    const vars = ucThemeService.getHostVars(theme);
+    const t = theme.tokens;
+    let out = '';
+    for (const [name, value] of Object.entries(vars)) {
+      // HA colour variables only; the --uc-* card internals stay on the card.
+      if (name.startsWith('--uc-')) continue;
+      out += `${name}:${value};`;
+    }
+    if (t.font_family) out += `font-family:${t.font_family};`;
+    if ((t.border_width ?? 0) > 0 && t.border_color) {
+      out += `--navbar-border-color:${t.border_color};`;
+    }
+    return out;
+  }
+
   private buildBaseStyles(navStyle?: string): string {
     const styleMap: Record<string, string> = {
       uc_modern: `
@@ -3527,19 +3559,21 @@ class UcNavigationService {
         --navbar-icon-active-color: var(--primary-color);
         --navbar-button-radius: 14px;
       `,
+      // Material 3 Expressive: a rounder bar on surface-container, pill
+      // active indicators (no tint at rest), springy press.
       uc_material: `
         --navbar-primary-color: var(--primary-color);
-        --navbar-border-radius: 16px;
-        --navbar-route-icon-size: 22px;
+        --navbar-border-radius: 28px;
+        --navbar-route-icon-size: 24px;
         --navbar-background-color: var(--card-background-color);
         --navbar-box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
         --navbar-backdrop-blur: 0px;
-        --navbar-button-bg: rgba(var(--rgb-primary-color), 0.06);
-        --navbar-button-hover-bg: rgba(var(--rgb-primary-color), 0.12);
+        --navbar-button-bg: transparent;
+        --navbar-button-hover-bg: rgba(var(--rgb-primary-color), 0.08);
         --navbar-button-active-bg: rgba(var(--rgb-primary-color), 0.18);
-        --navbar-icon-color: var(--primary-text-color);
+        --navbar-icon-color: var(--secondary-text-color);
         --navbar-icon-active-color: var(--primary-color);
-        --navbar-button-radius: 50%;
+        --navbar-button-radius: 999px;
       `,
       uc_floating: `
         --navbar-primary-color: var(--primary-color);
@@ -3878,19 +3912,23 @@ class UcNavigationService {
         filter: brightness(1.1);
       }
 
-      /* Material: scale pulse (ripple-like) */
+      /* Material 3 Expressive: the indicator squashes on press and springs back. */
+      .style-uc_material .route > .button,
+      .style-uc_material .stack-child-item .button {
+        transition: transform ${M3E_SPRING_FAST_MS}ms ${M3E_SPRING_FAST},
+          background ${M3E_SPRING_DEFAULT_MS}ms ${M3E_SPRING_DEFAULT}, box-shadow 0.25s ease;
+      }
       .style-uc_material .route:not(.stack-item):hover,
       .style-uc_material .stack-child-item:hover {
         transform: none;
       }
       .style-uc_material .route:hover > .button,
       .style-uc_material .stack-child-item:hover .button {
-        transform: scale(1.12);
+        transform: scale(1.06);
       }
       .style-uc_material .route:active > .button,
       .style-uc_material .stack-child-item:active .button {
-        transform: scale(0.92);
-        transition-duration: 0.1s;
+        transform: scale(0.9, 0.84);
       }
 
       /* Floating: bounce up */

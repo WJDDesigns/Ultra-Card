@@ -2,6 +2,7 @@ import type { UcThemeDefinition } from './uc-theme-types';
 import { UC_THEME_HA_NATIVE } from './uc-theme-types';
 import { svgDataUrl, svgFilterUrl } from './uc-theme-artwork';
 import { lgRefractionFilter, LG_DEFAULTS } from './uc-liquid-glass-filter';
+import { M3E_SPRING_FAST, M3E_SPRING_FAST_MS } from './uc-m3-motion';
 
 /**
  * Built-in themes. The first group (Glass / Bold / Monochrome / Material)
@@ -186,6 +187,19 @@ const M3_SURFACE_CONTAINER_HIGH = '#ece6f0'; // nested panes
 const M3_ON_SURFACE = '#1d1b20'; // 15.6:1 on container-low
 const M3_ON_SURFACE_VARIANT = '#49454f'; // 8.3:1 on container-low
 const M3_OUTLINE_VARIANT = '#cac4d0';
+// Material 3 baseline scheme (dark).
+const M3_DARK_PRIMARY = '#d0bcff'; // on-primary on it 8.4:1
+const M3_DARK_ON_PRIMARY = '#381e72';
+const M3_DARK_PRIMARY_CONTAINER = '#4f378b';
+const M3_DARK_SECONDARY_CONTAINER = '#4a4458';
+const M3_DARK_TERTIARY_CONTAINER = '#633b48';
+const M3_DARK_SURFACE = '#141218';
+const M3_DARK_SURFACE_CONTAINER_LOW = '#1d1b20';
+const M3_DARK_SURFACE_CONTAINER = '#211f26';
+const M3_DARK_SURFACE_CONTAINER_HIGH = '#2b2930';
+const M3_DARK_ON_SURFACE = '#e6e0e9'; // 13.4:1 on container-low
+const M3_DARK_ON_SURFACE_VARIANT = '#cac4d0'; // 9.6:1 on container-low
+const M3_DARK_OUTLINE_VARIANT = '#49454f';
 /** M3 key colours at tone 40: room accents that sit in the baseline scheme. */
 export const M3_ROOM_PALETTE: readonly string[] = [
   M3_PRIMARY,
@@ -197,43 +211,126 @@ export const M3_ROOM_PALETTE: readonly string[] = [
   '#b3261e', // error red
   '#625b71', // secondary
 ];
-// The get-started hero, loosely: expressive shapes in container tones on the
-// surface. A primary-container circle, a tertiary pill, a secondary clover,
-// and one bold primary cookie. Cards are opaque, so these live between them.
+/**
+ * M3 Expressive shape scale (androidx material3 ShapeTokens): extra-large
+ * (28dp) for cards, medium (12dp) for a pressed button, full for buttons at
+ * rest. Expressive buttons morph from round to square-ish while pressed.
+ */
+const M3E_CARD_RADIUS = 28;
+const M3E_PRESSED_RADIUS = 12;
+// The get-started hero, loosely: Expressive shapes in container tones on the
+// surface. A primary-container sunny, a tertiary pill and arch, a secondary
+// clover, and one bold primary cookie. Cards are opaque, so these live
+// between them.
 const M3_COOKIE =
   'M 108.5 0.0 L 107.7 6.0 L 105.3 11.9 L 101.8 17.3 L 97.5 22.3 L 93.0 26.8 L 88.7 31.0 L 85.1 35.3 L 82.4 39.7 L 80.6 44.6 L 79.6 50.0 L 78.9 56.0 L 78.2 62.3 L 77.0 68.8 L 75.0 75.0 L 71.9 80.4 L 67.6 84.8 L 62.4 88.0 L 56.4 89.8 L 49.9 90.4 L 43.4 90.1 L 37.0 89.4 L 31.0 88.7 L 25.5 88.5 L 20.4 89.2 L 15.4 90.8 L 10.5 93.4 L 5.4 96.6 L 0.0 100.0 L -5.8 103.1 L -11.9 105.3 L -18.1 106.3 L -24.1 105.8 L -29.9 103.6 L -35.0 100.1 L -39.5 95.4 L -43.4 90.1 L -46.8 84.7 L -50.0 79.6 L -53.3 75.2 L -57.0 71.5 L -61.4 68.7 L -66.5 66.5 L -72.1 64.5 L -78.2 62.3 L -84.2 59.7 L -89.8 56.4 L -94.4 52.2 L -97.8 47.1 L -99.6 41.3 L -100.1 35.0 L -99.2 28.6 L -97.5 22.3 L -95.4 16.2 L -93.4 10.5 L -92.0 5.2 L -91.5 0.0 L -92.0 -5.2 L -93.4 -10.5 L -95.4 -16.2 L -97.5 -22.3 L -99.2 -28.6 L -100.1 -35.0 L -99.6 -41.3 L -97.8 -47.1 L -94.4 -52.2 L -89.8 -56.4 L -84.2 -59.7 L -78.2 -62.3 L -72.1 -64.5 L -66.5 -66.5 L -61.4 -68.7 L -57.0 -71.5 L -53.3 -75.2 L -50.0 -79.6 L -46.8 -84.7 L -43.4 -90.1 L -39.5 -95.4 L -35.0 -100.1 L -29.9 -103.6 L -24.1 -105.8 L -18.1 -106.3 L -11.9 -105.3 L -5.8 -103.1 L -0.0 -100.0 L 5.4 -96.6 L 10.5 -93.4 L 15.4 -90.8 L 20.4 -89.2 L 25.5 -88.5 L 31.0 -88.7 L 37.0 -89.4 L 43.4 -90.1 L 49.9 -90.4 L 56.4 -89.8 L 62.4 -88.0 L 67.6 -84.8 L 71.9 -80.4 L 75.0 -75.0 L 77.0 -68.8 L 78.2 -62.3 L 78.9 -56.0 L 79.6 -50.0 L 80.6 -44.6 L 82.4 -39.7 L 85.1 -35.3 L 88.7 -31.0 L 93.0 -26.8 L 97.5 -22.3 L 101.8 -17.3 L 105.3 -11.9 L 107.7 -6.0 Z';
-const M3_SHAPES = svgDataUrl(`
+/** The Expressive "sunny" shape: a circle with eight soft scallops. */
+const M3_SUNNY = (() => {
+  const pts: string[] = [];
+  for (let i = 0; i < 96; i++) {
+    const a = (Math.PI * 2 * i) / 96;
+    const r = 100 + 10 * Math.cos(8 * a);
+    pts.push(`${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `M ${pts.join(' L ')} Z`;
+})();
+interface M3Tones {
+  primary: string;
+  primaryContainer: string;
+  secondaryContainer: string;
+  tertiaryContainer: string;
+}
+const m3Shapes = (c: M3Tones): string =>
+  svgDataUrl(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
-  <circle cx="840" cy="130" r="250" fill="${M3_PRIMARY_CONTAINER}"/>
-  <rect x="-80" y="720" width="540" height="210" rx="105" fill="${M3_TERTIARY_CONTAINER}" transform="rotate(-18 190 825)"/>
-  <g fill="${M3_SECONDARY_CONTAINER}" transform="translate(170 400)">
+  <path d="${M3_SUNNY}" fill="${c.primaryContainer}" transform="translate(860 120) scale(2.5)"/>
+  <rect x="-80" y="720" width="540" height="210" rx="105" fill="${c.tertiaryContainer}" transform="rotate(-18 190 825)"/>
+  <g fill="${c.secondaryContainer}" transform="translate(170 400)">
     <circle cx="-58" cy="-58" r="88"/><circle cx="58" cy="-58" r="88"/><circle cx="-58" cy="58" r="88"/><circle cx="58" cy="58" r="88"/>
   </g>
-  <path d="${M3_COOKIE}" fill="${M3_PRIMARY}" transform="translate(760 790) scale(1.15)"/>
-  <circle cx="560" cy="560" r="60" fill="${M3_TERTIARY_CONTAINER}"/>
+  <path d="${M3_COOKIE}" fill="${c.primary}" transform="translate(760 790) scale(1.15)"/>
+  <path d="M 500 500 m -70 0 a 70 70 0 0 1 140 0 v 90 h -140 z" fill="${c.tertiaryContainer}" transform="rotate(12 500 545)"/>
 </svg>`);
+const M3_SHAPES = m3Shapes({
+  primary: M3_PRIMARY,
+  primaryContainer: M3_PRIMARY_CONTAINER,
+  secondaryContainer: M3_SECONDARY_CONTAINER,
+  tertiaryContainer: M3_TERTIARY_CONTAINER,
+});
+const M3_SHAPES_DARK = m3Shapes({
+  primary: M3_DARK_PRIMARY_CONTAINER,
+  primaryContainer: M3_DARK_SURFACE_CONTAINER_HIGH,
+  secondaryContainer: M3_DARK_SECONDARY_CONTAINER,
+  tertiaryContainer: M3_DARK_TERTIARY_CONTAINER,
+});
+
+interface M3ModeColors {
+  card: string;
+  container: string;
+  high: string;
+}
+const m3Css = (c: M3ModeColors): string =>
+  `
+.card-container {
+  --secondary-background-color: ${c.high};
+  --primary-background-color: ${c.container};
+  --input-fill-color: ${c.high};
+  --mdc-select-fill-color: ${c.high};
+  --mdc-text-field-fill-color: ${c.high};
+  --mdc-theme-surface: ${c.card};
+  /* Expressive buttons: full round at rest, medium corners while pressed. */
+  --uc-button-radius: ${M3E_CARD_RADIUS}px;
+  --uc-m3e-spring-fast: ${M3E_SPRING_FAST};
+  /* Background, corners and elevation come from the theme's card chrome,
+     so a colour set in the card's appearance settings still wins. */
+  /* MD3 body-medium tracking. */
+  letter-spacing: 0.25px;
+}
+/* Nested surfaces read as surface-container-high. */
+[style*="--uc-design-surface"] {
+  background-color: ${c.high};
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+/* Shape morph on press, on the fast spatial spring. */
+.card-container .ultra-button {
+  transition-property: border-radius, transform, box-shadow, filter !important;
+  transition-duration: ${M3E_SPRING_FAST_MS}ms !important;
+  transition-timing-function: var(--uc-m3e-spring-fast) !important;
+}
+.card-container .ultra-button:active {
+  --uc-button-radius: ${M3E_PRESSED_RADIUS}px;
+}
+.card-container .spinbox-button {
+  transition: border-radius ${M3E_SPRING_FAST_MS}ms var(--uc-m3e-spring-fast), transform ${M3E_SPRING_FAST_MS}ms var(--uc-m3e-spring-fast), background-color 150ms linear !important;
+}
+.card-container .spinbox-button:active {
+  border-radius: ${M3E_PRESSED_RADIUS}px !important;
+}
+`.trim();
 
 /**
- * Material Design 3 as on m3.material.io: the baseline light scheme pinned
- * (lavender-white surfaces, #6750A4 primary), elevated cards on
- * surface-container-low with a level-1 shadow and 12dp corners, pill
- * controls and circular icon buttons, Google Sans / Roboto, no outlines
- * (content is grouped by tonal surfaces). The page is the M3 surface with
- * the Expressive shapes from the site's hero in container tones.
+ * Material 3 Expressive (I/O 2025), built on the M3 baseline scheme with a
+ * matching dark scheme: tonal surfaces (no outlines), 28dp extra-large card
+ * corners, pill buttons that morph to 12dp corners while pressed, motion on
+ * the Expressive springs, Google Sans Flex, and the Expressive shape library
+ * (sunny, cookie, clover, pill, arch) on the page. Tokens from androidx
+ * material3 (ShapeTokens, ExpressiveMotionTokens, ColorLight/DarkTokens).
  */
 export const MATERIAL_THEME: UcThemeDefinition = {
   id: 'material',
   name: 'Material',
-  version: 2,
+  version: 3,
   author: 'Ultra Card',
   description:
-    'Material Design 3 baseline: lavender-white tonal surfaces, the M3 purple, elevated 12dp cards, pill controls, Google Sans, and expressive shapes on the page.',
+    'Material 3 Expressive: tonal surfaces in light and dark, the M3 purple, rounder 28dp cards, pill buttons that change shape when pressed, springy motion, Google Sans, and expressive shapes on the page.',
   icon: 'mdi:material-design',
   source: 'builtin',
   tokens: {
     surface: 'flat',
-    radius: 12,
-    radius_sm: 20,
+    radius: M3E_CARD_RADIUS,
+    radius_sm: 16,
     border_width: 0,
     border_color: 'transparent',
     shadow: MD3_ELEVATION_1,
@@ -243,7 +340,8 @@ export const MATERIAL_THEME: UcThemeDefinition = {
     pane_border: 'none',
     pane_shadow: 'none',
     density: 'regular',
-    font_family: '"Google Sans Text", "Google Sans", Roboto, "Roboto Flex", system-ui, sans-serif',
+    font_family:
+      '"Google Sans Flex", "Google Sans Text", "Google Sans", Roboto, "Roboto Flex", system-ui, sans-serif',
     palette: {
       primary: M3_PRIMARY,
       on_primary: M3_ON_PRIMARY,
@@ -256,7 +354,7 @@ export const MATERIAL_THEME: UcThemeDefinition = {
   },
   card: {
     card_background: M3_SURFACE_CONTAINER_LOW,
-    card_border_radius: 12,
+    card_border_radius: M3E_CARD_RADIUS,
     card_border_color: 'transparent',
     card_border_width: 0,
     card_padding: 16,
@@ -275,35 +373,38 @@ export const MATERIAL_THEME: UcThemeDefinition = {
     popup: { trigger_button_style: 'flat' },
     grid: { grid_style: 'style_14' },
     navigation: { nav_style: 'uc_material' },
-    area_summary: { style_preset: 'iconic_soft', tile_border_radius: 12 },
+    area_summary: { style_preset: 'iconic_soft', tile_border_radius: 20 },
     auto_entity_list: { row_style: 'detailed' },
     unifi: { rack_style: 'light' },
     activity_feed: { feed_card_style: 'elevated' },
     tabs: { style: 'simple' },
   },
-  css: `
-.card-container {
-  --secondary-background-color: ${M3_SURFACE_CONTAINER_HIGH};
-  --primary-background-color: ${M3_SURFACE_CONTAINER};
-  --input-fill-color: ${M3_SURFACE_CONTAINER_HIGH};
-  --mdc-select-fill-color: ${M3_SURFACE_CONTAINER_HIGH};
-  --mdc-text-field-fill-color: ${M3_SURFACE_CONTAINER_HIGH};
-  --mdc-theme-surface: ${M3_SURFACE_CONTAINER_LOW};
-  background-color: ${M3_SURFACE_CONTAINER_LOW} !important;
-  background-image: none !important;
-  border: none !important;
-  box-shadow: ${MD3_ELEVATION_1} !important;
-  /* MD3 body-medium tracking. */
-  letter-spacing: 0.25px;
-}
-/* Nested surfaces read as surface-container-high. */
-[style*="--uc-design-surface"] {
-  background-color: ${M3_SURFACE_CONTAINER_HIGH};
-  background-image: none;
-  border: none;
-  box-shadow: none;
-}
-`.trim(),
+  css: m3Css({
+    card: M3_SURFACE_CONTAINER_LOW,
+    container: M3_SURFACE_CONTAINER,
+    high: M3_SURFACE_CONTAINER_HIGH,
+  }),
+  dark: {
+    tokens: {
+      page_background: `${M3_SHAPES_DARK} center / cover no-repeat fixed, ${M3_DARK_SURFACE}`,
+      pane_background: M3_DARK_SURFACE_CONTAINER_HIGH,
+      palette: {
+        primary: M3_DARK_PRIMARY,
+        on_primary: M3_DARK_ON_PRIMARY,
+        accent: M3_DARK_PRIMARY,
+        card_bg: M3_DARK_SURFACE_CONTAINER_LOW,
+        text: M3_DARK_ON_SURFACE,
+        text_secondary: M3_DARK_ON_SURFACE_VARIANT,
+        divider: M3_DARK_OUTLINE_VARIANT,
+      },
+    },
+    card: { card_background: M3_DARK_SURFACE_CONTAINER_LOW },
+    css: m3Css({
+      card: M3_DARK_SURFACE_CONTAINER_LOW,
+      container: M3_DARK_SURFACE_CONTAINER,
+      high: M3_DARK_SURFACE_CONTAINER_HIGH,
+    }),
+  },
 };
 
 const PHOSPHOR = '#33ff66';
@@ -975,9 +1076,14 @@ const METAL_INK_SOFT = '#363e47'; // 5.3:1 on the plate, 4.6:1 on its darkest ra
 const METAL_BLUE = '#1f6aa8'; // primary and accent: the lit blue (white on it 5.7:1)
 const METAL_TRACK = '#2a2e32'; // sunk track behind fills (white on it 13.7:1)
 const METAL_EDGE = '#858c93'; // plate edge
-/** The plate: the same spun sweep as the controls, in the darkest alloy, with a soft highlight up top. */
-const METAL_BRUSH =
-  'radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 60%), conic-gradient(from 20deg, #c9ced3, #a3a9af 12%, #d5d9dc 24%, #a9afb5 38%, #d1d5d9 50%, #a3a9af 63%, #d3d7db 76%, #abb1b7 88%, #c9ced3)';
+/**
+ * The plate: brushed, not spun. Fine horizontal grain over one long, soft
+ * sheen, so the round spun finish stays special to the controls instead of
+ * repeating on every surface (Wayne, Dec 13 2026).
+ */
+const METAL_GRAIN =
+  'repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0px, rgba(255, 255, 255, 0.07) 1px, rgba(0, 0, 0, 0.035) 1px, rgba(0, 0, 0, 0.035) 2px, rgba(255, 255, 255, 0) 2px, rgba(255, 255, 255, 0) 3px)';
+const METAL_BRUSH = `linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 45%), ${METAL_GRAIN}, linear-gradient(100deg, #c3c8cd 0%, #aab0b6 38%, #c9cdd1 58%, #adb3b9 82%, #bcc1c6 100%)`;
 const METAL_PLATE_SHADOW =
   'inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 10px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3)';
 /** Spun metal: a conic sweep of light and dark rays with a soft highlight up top. Controls. */
@@ -985,27 +1091,26 @@ const METAL_SPUN =
   'radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 60%), conic-gradient(from 20deg, #e6e9ec, #b9bfc4 12%, #f2f4f6 24%, #c0c6cb 38%, #eef0f2 50%, #b7bdc2 63%, #f0f2f4 76%, #c2c8cd 88%, #e6e9ec)';
 const METAL_SPUN_SHADOW =
   'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 2px 3px rgba(0, 0, 0, 0.35), 0 6px 10px rgba(0, 0, 0, 0.16)';
-/** Panes: the same spun sweep in a lighter alloy, raised off the plate with a bright top lip. */
-const METAL_BRUSH_PANE =
-  'radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 60%), conic-gradient(from 20deg, #eef0f2, #c8ccd0 12%, #f4f5f7 24%, #cdd1d5 38%, #f0f2f4 50%, #c8ccd0 63%, #f2f4f6 76%, #cfd3d7 88%, #eef0f2)';
+/** Panes: the same brushed grain in a lighter alloy, raised off the plate with a bright top lip. */
+const METAL_BRUSH_PANE = `linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 50%), ${METAL_GRAIN}, linear-gradient(100deg, #e9ecee 0%, #d2d6da 40%, #eef0f2 60%, #d5d9dc 100%)`;
 const METAL_BRUSH_PANE_SHADOW =
   'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 3px rgba(0, 0, 0, 0.28), 0 5px 10px rgba(0, 0, 0, 0.14)';
 
 /**
- * "Metallic": spun aluminium all the way down, like a hi-fi front panel.
- * The card is the plate (a conic sweep of light and dark rays, a bright top
- * lip, a soft drop shadow) in the darkest alloy, with dark engraved type.
- * Everything mounted on it is lighter metal with the same spun finish: panes
- * raised off the plate, controls on top, bar tracks sunk near-black with a
- * lit blue fill. The one colour is the lit blue of an indicator.
+ * "Metallic": a hi-fi front panel. The card is a brushed aluminium plate
+ * (fine horizontal grain, one long sheen, a bright top lip, a soft drop
+ * shadow) in the darkest alloy, with dark engraved type. Panes are lighter
+ * brushed metal raised off the plate; controls are spun aluminium knobs and
+ * keys, the only round shine on the card. Bar tracks are sunk near-black
+ * with a lit blue fill. The one colour is the lit blue of an indicator.
  */
 export const METALLIC_THEME: UcThemeDefinition = {
   id: 'metallic',
   name: 'Metallic',
-  version: 4,
+  version: 5,
   author: 'Ultra Card',
   description:
-    'Spun aluminium all the way down, like a hi-fi front panel: a dark spun plate with lighter spun panes and controls mounted on it. Dark engraved type, near-black tracks with a lit blue fill.',
+    'A hi-fi front panel: a brushed aluminium plate with lighter brushed panes and spun-metal buttons mounted on it. Dark engraved type, near-black tracks with a lit blue fill.',
   icon: 'mdi:anvil',
   source: 'builtin',
   tokens: {

@@ -108,12 +108,22 @@ export class UltraButtonModule extends BaseUltraModule {
       (!!buttonModule.text_color && !isDefaultWhite(buttonModule.text_color)) ||
       (!!moduleWithDesign.text_color && !isDefaultWhite(moduleWithDesign.text_color));
 
-    const textColor =
-      designProperties.color ||
-      moduleWithDesign.color ||
-      buttonModule.text_color ||
-      moduleWithDesign.text_color ||
-      'white';
+    // On the theme's own primary fill, the default ink is the theme's
+    // on-primary (HA --text-primary-color), so a light primary in a dark
+    // scheme (Material dark) gets dark text. A colour set in General or the
+    // Design tab still wins.
+    const isPrimaryFill = (c: unknown) =>
+      !c || (typeof c === 'string' && c.replace(/\s+/g, '') === 'var(--primary-color)');
+    const usesThemeFill =
+      isPrimaryFill(designProperties.background_color) && isPrimaryFill(buttonModule.background_color);
+    const textColor = hasCustomTextColor
+      ? designProperties.color ||
+        moduleWithDesign.color ||
+        buttonModule.text_color ||
+        moduleWithDesign.text_color
+      : usesThemeFill
+        ? 'var(--text-primary-color, white)'
+        : 'white';
 
     const fontWeight = designProperties.font_weight || moduleWithDesign.font_weight || '500';
     const fontFamily = designProperties.font_family || moduleWithDesign.font_family || 'inherit';
@@ -161,7 +171,8 @@ export class UltraButtonModule extends BaseUltraModule {
       textTransform,
       borderRadius:
         this.addPixelUnit(designProperties.border_radius || moduleWithDesign.border_radius) ||
-        '8px',
+        // A theme may round buttons (Material: pill) without touching a radius the user set.
+        'var(--uc-button-radius, 8px)',
       cursor: 'pointer',
       transition: 'all 0.2s ease',
       display: 'flex',
