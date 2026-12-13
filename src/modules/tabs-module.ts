@@ -1,4 +1,4 @@
-import { TemplateResult, html, nothing } from 'lit';
+import { TemplateResult, html } from 'lit';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, UltraCardConfig, TabsModule, TabSection } from '../types';
@@ -1582,7 +1582,7 @@ export class UltraTabsModule extends BaseUltraModule {
         <!-- Tabs Header -->
         <div
           class="ultra-tabs-header"
-          data-uc-role=${/^switch/.test(style || 'switch_1') || tabsModule.track_background ? 'pane' : nothing}
+          data-uc-role="pane"
           style="${tabsContainerStyles}"
           role="tablist"
           aria-label="Tabs"
@@ -1903,12 +1903,15 @@ export class UltraTabsModule extends BaseUltraModule {
     // Switch-style tracks are inner panes: they take the theme's pane border
     // and shadow unless the user painted the track themselves.
     let paneChrome = trackBg ? '' : 'border: var(--uc-pane-border, none); box-shadow: var(--uc-pane-shadow, none);';
+    // Underline styles have no track: keep the theme's glass blur and rim light off
+    // them too, or glass themes draw a square strip behind the tabs.
+    const NO_PANE_CHROME = 'box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;';
 
     if (style === 'default' || style === 'simple' || style === 'simple_2' || style === 'simple_3') {
       containerBg = trackBg || 'transparent';
       containerPadding = '0';
       containerRadius = '0';
-      paneChrome = '';
+      paneChrome = NO_PANE_CHROME;
     } else if (style === 'switch_2') {
       // Pill style - match the container radius to the button radius
       containerRadius = '50px';
@@ -1917,11 +1920,11 @@ export class UltraTabsModule extends BaseUltraModule {
     } else if (style === 'modern') {
       containerBg = trackBg || 'transparent';
       containerPadding = '0';
-      paneChrome = '';
+      paneChrome = NO_PANE_CHROME;
     } else if (style === 'trendy') {
       containerBg = trackBg || 'transparent';
       containerPadding = '0';
-      paneChrome = '';
+      paneChrome = NO_PANE_CHROME;
     }
 
     // Check if all sections are icon-only (have icon but no title)

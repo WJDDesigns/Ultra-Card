@@ -1325,7 +1325,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
 
     const content = html`
       <style>${this._previewStyles()}</style>
-      <div class="vp-device">
+      <div class="vp-device" data-uc-role="pane">
         <div class="vp-screen ${lcdOn ? 'lcd-on' : ''}">
           ${pet.show_speech_bubble && speechMsg
             ? html`
@@ -1653,6 +1653,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
         justify-content: center;
         width: 100%;
         box-sizing: border-box;
+        border-radius: var(--uc-r-16, 16px);
       }
 
       /* ---- Dot-Matrix LCD Screen ---- */
