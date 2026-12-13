@@ -175,9 +175,10 @@ export class UltraButtonInputModule extends BaseUltraModule {
     // New buttons store white as their text colour. Treat that as "not chosen", so
     // Outline and Metallic pick readable ink and a theme fill gets the theme's
     // text-on-primary (dark on bright phosphor, say) instead of white.
-    const customText = !!btnMod.text_color && !/^(#fff(fff)?|white)$/i.test(btnMod.text_color.trim());
+    const storedText = btnMod.text_color ?? '';
+    const customText = !!storedText && !/^(#fff(fff)?|white)$/i.test(storedText.trim());
     const textColor = customText
-      ? btnMod.text_color!
+      ? storedText
       : buttonColor === 'var(--primary-color)'
         ? 'var(--text-primary-color, #fff)'
         : '#ffffff';

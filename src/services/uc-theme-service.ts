@@ -510,8 +510,9 @@ function deriveCompanionVars(
   // track. The module's own default (white, dark halo) is right for dark
   // cards; on a light card the track is pale too, so the text flips to the
   // card's ink with a light halo. Themes can pin either in their CSS.
-  if (lightCard) {
-    set('--uc-bar-text', toCss(text ?? contrastText(bg!)));
+  const barInk = text ?? (bg ? contrastText(bg) : undefined);
+  if (lightCard && barInk) {
+    set('--uc-bar-text', toCss(barInk));
     set('--uc-bar-text-shadow', '0 1px 0 rgba(255, 255, 255, 0.6)');
   }
 }
