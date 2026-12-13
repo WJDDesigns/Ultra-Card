@@ -485,6 +485,9 @@ function deriveCompanionVars(
   if (lightCard !== undefined) {
     set('--uc-ink-shade', lightCard ? '35%' : '0%');
     set('--uc-primary-ink', lightCard ? 'color-mix(in srgb, var(--primary-color) 68%, #000)' : 'var(--primary-color)');
+    // A solid colour the card's text reads on, for small backings (map labels) that
+    // sit over pictures. Glass themes have see-through cards, so they get a plain one.
+    set('--uc-ink-backing', bg && bg.a >= 0.95 ? toCss(bg) : lightCard ? '#f4f6f9' : '#1d2027');
   }
 
   // Value text drawn across a bar sits half on the fill and half on the

@@ -1481,7 +1481,9 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
     const secondary = m.secondary_text_color || 'var(--secondary-text-color)';
     const cardBg = m.card_background_color || 'var(--uc-pane-bg, var(--card-background-color))';
     const accent = m.accent_color || 'var(--primary-color)';
-    const active = m.active_color || 'var(--success-color)';
+    // Default "on" text is the theme's green leaned toward its text colour, so it reads on
+    // pastel and dark cards alike; a colour picked in the editor is used as is.
+    const active = m.active_color || 'color-mix(in srgb, var(--success-color) 60%, var(--primary-text-color))';
     const inactive = m.inactive_color || 'var(--secondary-text-color)';
 
     const opts: RenderOpts = {
