@@ -5,7 +5,7 @@
 # the test Home Assistant at 192.168.4.55 (ha55-deploy.sh). Newest push wins.
 #
 # Branches: UC_WATCH_BRANCHES (default "ha55-preview main").
-# Status:   $UC_HOME/status.json, log in `journalctl -u uc-ha55`.
+# Status:   $UC_HOME/status.json (history in deploys.jsonl), log in `journalctl -u uc-ha55`.
 
 set -u
 
@@ -28,6 +28,11 @@ fi
 status() { # branch sha result message
   printf '{"branch":"%s","sha":"%s","result":"%s","message":"%s","at":"%s"}\n' \
     "$1" "$2" "$3" "$(echo "$4" | tr -d '"\\' | head -c 200)" "$(date -Is)" >"$UC_HOME/status.json"
+  # History for the home page (home-watch.sh); the last 50 builds.
+  if [ "$3" != building ]; then
+    cat "$UC_HOME/status.json" >>"$UC_HOME/deploys.jsonl"
+    tail -n 50 "$UC_HOME/deploys.jsonl" >"$UC_HOME/deploys.jsonl.tmp" && mv "$UC_HOME/deploys.jsonl.tmp" "$UC_HOME/deploys.jsonl"
+  fi
 }
 
 build_and_deploy() { # branch sha

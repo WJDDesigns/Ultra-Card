@@ -6,6 +6,7 @@
 #   setup.sh smb       save the Samba login for .55 (asks; nothing is echoed)
 #   setup.sh runner    register the GitHub Actions runner for the visual scan (asks for a token)
 #   setup.sh claude    install Claude Code for the `uc` user
+#   setup.sh home      project home page on port 80 (gallery, scan, .55, PRs, box)
 #   setup.sh update    pull the latest scripts and restart the service
 #   setup.sh status    show what is running
 #
@@ -129,16 +130,74 @@ claude_code() {
   echo "  claude remote-control"
 }
 
+home() {
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get install -y -q nginx jq
+  mkdir -p "$UC_HOME/site/data"
+  chown -R "$UC_USER:$UC_USER" "$UC_HOME/site"
+  cat >/etc/nginx/sites-available/uc-home <<EOF
+# Ultra Card project home page (scripts/proxmox/home-watch.sh). Home network only.
+server {
+  listen 80 default_server;
+  listen [::]:80 default_server;
+  server_name _;
+  root $UC_HOME/site;
+  index index.html;
+  charset utf-8;
+  gzip on;
+  gzip_types text/css application/javascript application/json text/plain image/svg+xml;
+  location ~ /\. { deny all; }
+  location /data/ { add_header Cache-Control "no-store"; }
+  location = /index.html { add_header Cache-Control "no-cache"; }
+  location / { try_files \$uri \$uri/ =404; }
+}
+EOF
+  ln -sf ../sites-available/uc-home /etc/nginx/sites-enabled/uc-home
+  rm -f /etc/nginx/sites-enabled/default
+  nginx -t
+  systemctl enable --now nginx
+  systemctl reload nginx
+
+  cat >/etc/systemd/system/uc-home.service <<EOF
+[Unit]
+Description=Ultra Card project home page builder
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$UC_USER
+Environment=UC_HOME=$UC_HOME
+Environment=PLAYWRIGHT_BROWSERS_PATH=$PW_PATH
+Environment=NODE_OPTIONS=--max-old-space-size=3072
+ExecStart=$TOOLS/scripts/proxmox/home-watch.sh
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  systemctl daemon-reload
+  systemctl enable uc-home
+  systemctl restart uc-home
+  echo
+  echo "Home page: http://$(hostname -I | awk '{print $1}')/"
+  echo "The first build (gallery, then visual scan) takes about 20 minutes; the page fills in as it goes."
+}
+
 update() {
   as_uc git -C "$TOOLS" fetch -q origin "$TOOLS_REF"
   as_uc git -C "$TOOLS" checkout -q --force FETCH_HEAD
   systemctl restart uc-ha55
+  if systemctl is-enabled uc-home >/dev/null 2>&1; then systemctl restart uc-home; fi
   echo "Scripts at $(git -C "$TOOLS" log -1 --format='%h %s')"
 }
 
 status() {
   echo "Scripts: $(git -C "$TOOLS" log -1 --format='%h %s' 2>/dev/null || echo missing)"
   echo "Auto-deploy: $(systemctl is-active uc-ha55 2>/dev/null)  $(cat "$UC_HOME/status.json" 2>/dev/null)"
+  if systemctl is-enabled uc-home >/dev/null 2>&1; then
+    echo "Home page: $(systemctl is-active uc-home)  http://$(hostname -I | awk '{print $1}')/  $(jq -c '{state,message}' "$UC_HOME/site/data/build.json" 2>/dev/null)"
+  fi
   if [ -d "$RUNNER" ]; then
     echo "Runner: $(cd "$RUNNER" && ./svc.sh status 2>/dev/null | grep -m1 -o 'active ([a-z]*)' || echo 'not installed')"
   fi
@@ -153,6 +212,7 @@ case "${1:-base}" in
   runner) runner ;;
   claude) claude_code ;;
   update) update ;;
+  home) home ;;
   status) status ;;
-  *) sed -n '2,13p' "$0"; exit 1 ;;
+  *) sed -n '2,14p' "$0"; exit 1 ;;
 esac
