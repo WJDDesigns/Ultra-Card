@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**42.1% translated** — 3,722 of 8,826 entries. **5,104 still in English.**
+**42% translated** — 3,722 of 8,845 entries. **5,123 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,104)
+## Still in English (5,123)
 
 Biggest sections first. Click a section to open it.
 
@@ -3297,6 +3297,84 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Tv remote (editor)</strong> — 70 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Add shortcut | `editor.tv_remote.add_app` |
+| Advanced | `editor.tv_remote.advanced_section` |
+| App | `editor.tv_remote.app` |
+| Icon | `editor.tv_remote.app_icon` |
+| Label | `editor.tv_remote.app_name` |
+| Input, app or activity | `editor.tv_remote.app_target` |
+| App shortcuts | `editor.tv_remote.apps_section` |
+| One-tap buttons. The target is an input or app name from the media player, a Harmony activity, or an Android TV app link such as https://www.netflix.com/title. | `editor.tv_remote.apps_section_desc` |
+| Back | `editor.tv_remote.back` |
+| Button color | `editor.tv_remote.button_color` |
+| Fill of the round remote buttons. | `editor.tv_remote.button_color_desc` |
+| Channel down | `editor.tv_remote.channel_down` |
+| Channel up | `editor.tv_remote.channel_up` |
+| Key names | `editor.tv_remote.command_set` |
+| Automatic picks the right names for your TV brand. Change only if buttons do nothing. | `editor.tv_remote.command_set_desc` |
+| Pick your TV | `editor.tv_remote.config_needed` |
+| Choose its remote in the General tab | `editor.tv_remote.config_needed_desc` |
+| Automatic | `editor.tv_remote.cs_auto` |
+| Generic | `editor.tv_remote.cs_generic` |
+| Display | `editor.tv_remote.display_section` |
+| Down | `editor.tv_remote.down` |
+| Buttons | `editor.tv_remote.dpad_buttons` |
+| Circle | `editor.tv_remote.dpad_circle` |
+| D-pad style | `editor.tv_remote.dpad_style` |
+| Remote | `editor.tv_remote.entity` |
+| A remote entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media player. | `editor.tv_remote.entity_desc` |
+| Home | `editor.tv_remote.home` |
+| Left | `editor.tv_remote.left` |
+| Media player | `editor.tv_remote.media_player` |
+| Optional. Used for volume, inputs and what is playing. | `editor.tv_remote.media_player_desc` |
+| Menu | `editor.tv_remote.menu` |
+| Mute | `editor.tv_remote.mute` |
+| Name | `editor.tv_remote.name` |
+| Leave blank to use the TV name. | `editor.tv_remote.name_desc` |
+| Off | `editor.tv_remote.off` |
+| On | `editor.tv_remote.on` |
+| Play / pause | `editor.tv_remote.play_pause` |
+| Power | `editor.tv_remote.power` |
+| Right | `editor.tv_remote.right` |
+| Show channel up / down | `editor.tv_remote.show_channels` |
+| Show d-pad | `editor.tv_remote.show_dpad` |
+| Show name | `editor.tv_remote.show_name` |
+| Show back, home and menu | `editor.tv_remote.show_navigation` |
+| Show what is playing | `editor.tv_remote.show_now_playing` |
+| Show inputs and activities | `editor.tv_remote.show_sources` |
+| Show volume | `editor.tv_remote.show_volume` |
+| TV | `editor.tv_remote.tv_section` |
+| Pick the TV remote. The matching media player is found for you so volume, inputs and now playing work. | `editor.tv_remote.tv_section_desc` |
+| Up | `editor.tv_remote.up` |
+| Volume down | `editor.tv_remote.volume_down` |
+| Volume up | `editor.tv_remote.volume_up` |
+| Does | `editor.tv_remote.app_kind` |
+| Open input or app | `editor.tv_remote.app_kind_launch` |
+| Buttons | `editor.tv_remote.buttons_section` |
+| Automatic sends the key to your TV. Point any button at your own button entity, script or action instead, for IR blasters, rooted TVs, projectors or receivers, or hide the ones you never use. | `editor.tv_remote.buttons_section_desc` |
+| Fast forward | `editor.tv_remote.forward` |
+| Layout | `editor.tv_remote.layout` |
+| Classic | `editor.tv_remote.layout_classic` |
+| Compact | `editor.tv_remote.layout_compact` |
+| Side by side | `editor.tv_remote.layout_side` |
+| Run action | `editor.tv_remote.map_action` |
+| Action | `editor.tv_remote.map_action_field` |
+| Automatic | `editor.tv_remote.map_auto` |
+| Press entity | `editor.tv_remote.map_entity` |
+| Buttons are pressed, scripts and scenes run, automations trigger, anything else toggles. | `editor.tv_remote.map_entity_desc` |
+| Entity | `editor.tv_remote.map_entity_field` |
+| Hide | `editor.tv_remote.map_hidden` |
+| Rewind | `editor.tv_remote.rewind` |
+| Show rewind and fast forward | `editor.tv_remote.show_media` |
+| TV Remote | `editor.tv_remote.title` |
+
+</details>
+
+<details>
 <summary><strong>Bambu (editor)</strong> — 68 left</summary>
 
 | English text | Key |
@@ -3590,65 +3668,6 @@ Biggest sections first. Click a section to open it.
 | Space-separated class names applied to the module container (for card-mod or themes). | `editor.design.extra_class_desc` |
 | Element ID | `editor.design.element_id` |
 | Optional HTML id on the module root (use sparingly; must be unique on the page). | `editor.design.element_id_desc` |
-
-</details>
-
-<details>
-<summary><strong>Tv remote (editor)</strong> — 51 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Add shortcut | `editor.tv_remote.add_app` |
-| Advanced | `editor.tv_remote.advanced_section` |
-| App | `editor.tv_remote.app` |
-| Icon | `editor.tv_remote.app_icon` |
-| Label | `editor.tv_remote.app_name` |
-| Input, app or activity | `editor.tv_remote.app_target` |
-| App shortcuts | `editor.tv_remote.apps_section` |
-| One-tap buttons. The target is an input or app name from the media player, a Harmony activity, or an Android TV app link such as https://www.netflix.com/title. | `editor.tv_remote.apps_section_desc` |
-| Back | `editor.tv_remote.back` |
-| Button color | `editor.tv_remote.button_color` |
-| Fill of the round remote buttons. | `editor.tv_remote.button_color_desc` |
-| Channel down | `editor.tv_remote.channel_down` |
-| Channel up | `editor.tv_remote.channel_up` |
-| Key names | `editor.tv_remote.command_set` |
-| Automatic picks the right names for your TV brand. Change only if buttons do nothing. | `editor.tv_remote.command_set_desc` |
-| Pick your TV | `editor.tv_remote.config_needed` |
-| Choose its remote in the General tab | `editor.tv_remote.config_needed_desc` |
-| Automatic | `editor.tv_remote.cs_auto` |
-| Generic | `editor.tv_remote.cs_generic` |
-| Display | `editor.tv_remote.display_section` |
-| Down | `editor.tv_remote.down` |
-| Buttons | `editor.tv_remote.dpad_buttons` |
-| Circle | `editor.tv_remote.dpad_circle` |
-| D-pad style | `editor.tv_remote.dpad_style` |
-| Remote | `editor.tv_remote.entity` |
-| A remote entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media player. | `editor.tv_remote.entity_desc` |
-| Home | `editor.tv_remote.home` |
-| Left | `editor.tv_remote.left` |
-| Media player | `editor.tv_remote.media_player` |
-| Optional. Used for volume, inputs and what is playing. | `editor.tv_remote.media_player_desc` |
-| Menu | `editor.tv_remote.menu` |
-| Mute | `editor.tv_remote.mute` |
-| Name | `editor.tv_remote.name` |
-| Leave blank to use the TV name. | `editor.tv_remote.name_desc` |
-| Off | `editor.tv_remote.off` |
-| On | `editor.tv_remote.on` |
-| Play / pause | `editor.tv_remote.play_pause` |
-| Power | `editor.tv_remote.power` |
-| Right | `editor.tv_remote.right` |
-| Show channel up / down | `editor.tv_remote.show_channels` |
-| Show d-pad | `editor.tv_remote.show_dpad` |
-| Show name | `editor.tv_remote.show_name` |
-| Show back, home and menu | `editor.tv_remote.show_navigation` |
-| Show what is playing | `editor.tv_remote.show_now_playing` |
-| Show inputs and activities | `editor.tv_remote.show_sources` |
-| Show volume | `editor.tv_remote.show_volume` |
-| TV | `editor.tv_remote.tv_section` |
-| Pick the TV remote. The matching media player is found for you so volume, inputs and now playing work. | `editor.tv_remote.tv_section_desc` |
-| Up | `editor.tv_remote.up` |
-| Volume down | `editor.tv_remote.volume_down` |
-| Volume up | `editor.tv_remote.volume_up` |
 
 </details>
 

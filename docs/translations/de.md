@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**94.8% translated** — 8,373 of 8,826 entries. **453 still in English.**
+**94.6% translated** — 8,373 of 8,845 entries. **472 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,9 +19,40 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (453)
+## Still in English (472)
 
 Biggest sections first. Click a section to open it.
+
+<details>
+<summary><strong>Tv remote (editor)</strong> — 23 left</summary>
+
+| English text | Key |
+| --- | --- |
+| App | `editor.tv_remote.app` |
+| Home | `editor.tv_remote.home` |
+| Name | `editor.tv_remote.name` |
+| TV | `editor.tv_remote.tv_section` |
+| Does | `editor.tv_remote.app_kind` |
+| Open input or app | `editor.tv_remote.app_kind_launch` |
+| Buttons | `editor.tv_remote.buttons_section` |
+| Automatic sends the key to your TV. Point any button at your own button entity, script or action instead, for IR blasters, rooted TVs, projectors or receivers, or hide the ones you never use. | `editor.tv_remote.buttons_section_desc` |
+| Fast forward | `editor.tv_remote.forward` |
+| Layout | `editor.tv_remote.layout` |
+| Classic | `editor.tv_remote.layout_classic` |
+| Compact | `editor.tv_remote.layout_compact` |
+| Side by side | `editor.tv_remote.layout_side` |
+| Run action | `editor.tv_remote.map_action` |
+| Action | `editor.tv_remote.map_action_field` |
+| Automatic | `editor.tv_remote.map_auto` |
+| Press entity | `editor.tv_remote.map_entity` |
+| Buttons are pressed, scripts and scenes run, automations trigger, anything else toggles. | `editor.tv_remote.map_entity_desc` |
+| Entity | `editor.tv_remote.map_entity_field` |
+| Hide | `editor.tv_remote.map_hidden` |
+| Rewind | `editor.tv_remote.rewind` |
+| Show rewind and fast forward | `editor.tv_remote.show_media` |
+| TV Remote | `editor.tv_remote.title` |
+
+</details>
 
 <details>
 <summary><strong>Design (editor)</strong> — 19 left</summary>
@@ -756,18 +787,6 @@ Biggest sections first. Click a section to open it.
 | Standard | `editor.train.layout_standard` |
 | Template | `editor.train.source_template` |
 | Modern | `editor.train.style_modern` |
-
-</details>
-
-<details>
-<summary><strong>Tv remote (editor)</strong> — 4 left</summary>
-
-| English text | Key |
-| --- | --- |
-| App | `editor.tv_remote.app` |
-| Home | `editor.tv_remote.home` |
-| Name | `editor.tv_remote.name` |
-| TV | `editor.tv_remote.tv_section` |
 
 </details>
 
