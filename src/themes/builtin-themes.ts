@@ -629,6 +629,18 @@ interface DoomColors {
 /** A stone hall lit by stained glass: the page behind the cards (night and day). */
 const DOOM_HALL = `url("${DOOM_HALL_PHOTO}")`;
 const DOOM_HALL_DAY = `url("${DOOM_HALL_DAY_PHOTO}")`;
+/**
+ * Film grain over the photo: a fine speckle of light and dark that breaks up
+ * the soft gradients, so wide screens don't show banding (Wayne, Dec 13 2026).
+ */
+const DOOM_GRAIN = `${svgDataUrl(`
+<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>
+  <filter id='n' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
+    <feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4' stitchTiles='stitch'/>
+    <feColorMatrix type='matrix' values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/>
+  </filter>
+  <rect width='100%' height='100%' filter='url(#n)' opacity='0.07'/>
+</svg>`)} 0 0 / 180px 180px repeat fixed`;
 
 const DOOM_DARK: DoomColors = {
   primary: '#1fd38a', // on the iron card 9.6:1
@@ -645,7 +657,7 @@ const DOOM_DARK: DoomColors = {
   edge: 'rgba(31, 211, 138, 0.07)',
   glow: '0 0 0 1px rgba(217, 169, 58, 0.12), 0 0 28px rgba(31, 211, 138, 0.14), 0 14px 34px rgba(0, 0, 0, 0.6)',
   glowColor: 'rgba(31, 211, 138, 0.16)',
-  page: `linear-gradient(rgba(2, 4, 3, 0.25), rgba(2, 4, 3, 0.25)) fixed, ${DOOM_HALL} center / cover no-repeat fixed, #030504`,
+  page: `${DOOM_GRAIN}, linear-gradient(rgba(2, 4, 3, 0.25), rgba(2, 4, 3, 0.25)) fixed, ${DOOM_HALL} center / cover no-repeat fixed, #030504`,
 };
 
 /** Daylight: pale limestone cards, deep emerald controls, dark iron type. */
@@ -664,7 +676,7 @@ const DOOM_LIGHT: DoomColors = {
   edge: 'rgba(184, 137, 42, 0.10)',
   glow: '0 0 0 1px rgba(184, 137, 42, 0.18), 0 10px 28px rgba(40, 32, 12, 0.22)',
   glowColor: 'rgba(40, 32, 12, 0.18)',
-  page: `linear-gradient(rgba(250, 246, 236, 0.18), rgba(250, 246, 236, 0.18)) fixed, ${DOOM_HALL_DAY} center / cover no-repeat fixed, #e9e3d4`,
+  page: `${DOOM_GRAIN}, linear-gradient(rgba(250, 246, 236, 0.18), rgba(250, 246, 236, 0.18)) fixed, ${DOOM_HALL_DAY} center / cover no-repeat fixed, #e9e3d4`,
 };
 
 /** Gold deco corner brackets plus a faint lit edge along the top of the card. */
@@ -1256,7 +1268,15 @@ const HILLARY_SHADOW = 'rgba(30, 47, 75, 0.14)'; // navy-tinted shadow
 // Hydrangea heads for Hillary: a mophead of four-petal florets over two sage
 // leaves, in a dusty blue and a blush. Florets are laid out by hand so the
 // cluster reads as one bloom, with a darker shade toward the shadow side.
-type HydrangeaShades = { light: string; mid: string; deep: string; eye: string };
+type HydrangeaShades = {
+  light: string;
+  mid: string;
+  deep: string;
+  eye: string;
+  leaf?: string;
+  leafDeep?: string;
+  vein?: string;
+};
 const HYDRANGEA_FLORETS: ReadonlyArray<readonly [number, number, number, 0 | 1 | 2]> = [
   [60, 34, 9, 0],
   [44, 40, 9, 0],
@@ -1284,11 +1304,11 @@ function hydrangeaSvg(c: HydrangeaShades): string {
   }).join('');
   return svgDataUrl(`
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>
-  <g fill='#8a9a7b'>
+  <g fill='${c.leaf ?? '#8a9a7b'}'>
     <path d='M14 98 C30 70 62 78 78 100 C56 116 28 116 14 98Z'/>
-    <path d='M70 104 C80 84 106 84 114 100 C102 112 82 114 70 104Z' fill='#7c8d6e'/>
+    <path d='M70 104 C80 84 106 84 114 100 C102 112 82 114 70 104Z' fill='${c.leafDeep ?? '#7c8d6e'}'/>
   </g>
-  <g stroke='#6c7c5f' stroke-width='1' fill='none' stroke-linecap='round'>
+  <g stroke='${c.vein ?? '#6c7c5f'}' stroke-width='1' fill='none' stroke-linecap='round'>
     <path d='M18 99 C40 92 58 92 76 100 M74 104 C86 96 100 96 112 100'/>
   </g>
   ${florets}
@@ -1305,6 +1325,28 @@ const HILLARY_HYDRANGEA_BLUSH = hydrangeaSvg({
   mid: '#d9b3b8',
   deep: '#c497a0',
   eye: '#f7ecec',
+});
+/**
+ * The same heads by night: dusky indigo and mauve over deep sage, dark enough
+ * that the linen type stays readable where a bloom sits behind it.
+ */
+const HILLARY_HYDRANGEA_BLUE_NIGHT = hydrangeaSvg({
+  light: '#4d5f7c',
+  mid: '#435470',
+  deep: '#384763',
+  eye: '#7d90ad',
+  leaf: '#3f4c38',
+  leafDeep: '#364231',
+  vein: '#2d3829',
+});
+const HILLARY_HYDRANGEA_BLUSH_NIGHT = hydrangeaSvg({
+  light: '#6e4f58',
+  mid: '#62454f',
+  deep: '#553b45',
+  eye: '#a98691',
+  leaf: '#3f4c38',
+  leafDeep: '#364231',
+  vein: '#2d3829',
 });
 
 /**
@@ -1329,6 +1371,8 @@ interface HillaryColors {
   shadow: string;
   shadowSoft: string;
   paneLip: string;
+  bloomBlue: string;
+  bloomBlush: string;
 }
 const hillaryTheme = (c: HillaryColors): UcThemeDefinition => ({
   id: 'hillary',
@@ -1409,7 +1453,7 @@ const hillaryTheme = (c: HillaryColors): UcThemeDefinition => ({
   --h-blush: calc(clamp(0, (var(--h-s3) - 0.55) * 20, 1) * var(--h-size) * 0.85);
   background-color: ${c.card} !important;
   /* Blue head off the right edge, blush head off the bottom-left, each cropped by the corner. */
-  background-image: ${HILLARY_HYDRANGEA_BLUE}, ${HILLARY_HYDRANGEA_BLUSH} !important;
+  background-image: ${c.bloomBlue}, ${c.bloomBlush} !important;
   background-repeat: no-repeat !important;
   background-size: var(--h-blue) var(--h-blue), var(--h-blush) var(--h-blush) !important;
   background-position:
@@ -1444,6 +1488,8 @@ export const HILLARY_THEME: UcThemeDefinition = {
       shadow: HILLARY_SHADOW,
       shadowSoft: 'rgba(30, 47, 75, 0.06)',
       paneLip: 'rgba(255, 255, 255, 0.5)',
+      bloomBlue: HILLARY_HYDRANGEA_BLUE,
+      bloomBlush: HILLARY_HYDRANGEA_BLUSH,
     }),
     hillaryTheme({
       card: '#1d2b25', // deep pine
@@ -1458,6 +1504,8 @@ export const HILLARY_THEME: UcThemeDefinition = {
       shadow: 'rgba(0, 0, 0, 0.45)',
       shadowSoft: 'rgba(0, 0, 0, 0.3)',
       paneLip: 'rgba(239, 230, 216, 0.06)',
+      bloomBlue: HILLARY_HYDRANGEA_BLUE_NIGHT,
+      bloomBlush: HILLARY_HYDRANGEA_BLUSH_NIGHT,
     })
   ),
   version: 3,
@@ -1624,9 +1672,9 @@ const metalGrain = (strength: number) =>
     <feTurbulence type='fractalNoise' baseFrequency='0.002 0.8' numOctaves='3' seed='7' stitchTiles='stitch'/>
     <feColorMatrix type='matrix' values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/>
     <feComponentTransfer>
-      <feFuncR type='linear' slope='2.2' intercept='-0.6'/>
-      <feFuncG type='linear' slope='2.2' intercept='-0.6'/>
-      <feFuncB type='linear' slope='2.2' intercept='-0.6'/>
+      <feFuncR type='linear' slope='1.6' intercept='-0.3'/>
+      <feFuncG type='linear' slope='1.6' intercept='-0.3'/>
+      <feFuncB type='linear' slope='1.6' intercept='-0.3'/>
     </feComponentTransfer>
   </filter>
   <rect width='100%' height='100%' filter='url(#g)' opacity='${strength}'/>
@@ -1669,13 +1717,13 @@ const METAL_LIGHT: MetalColors = {
   onPrimary: '#ffffff',
   edge: '#858c93',
   sheen:
-    'linear-gradient(115deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0.34) 38%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, 0.06) 78%, rgba(255, 255, 255, 0.16) 100%)',
-  grain: 0.32,
+    'radial-gradient(120% 70% at 28% -10%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.08)), linear-gradient(100deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.22) 56%, rgba(255, 255, 255, 0) 74%)',
+  grain: 0.14,
   plateShadow:
     'inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 10px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3)',
   pane: '#dde1e4',
   paneSheen:
-    'linear-gradient(115deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.45) 40%, rgba(255, 255, 255, 0) 62%)',
+    'radial-gradient(90% 120% at 70% -20%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.06))',
   paneBorder: '#8f969d',
   paneShadow:
     'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 3px rgba(0, 0, 0, 0.28), 0 5px 10px rgba(0, 0, 0, 0.14)',
@@ -1688,23 +1736,23 @@ const METAL_LIGHT: MetalColors = {
 
 /** Gunmetal: a dark brushed plate with light type; the knobs stay silver. */
 const METAL_DARK: MetalColors = {
-  plate: '#3a3f45',
+  plate: '#34383e',
   ink: '#eef1f4', // 10.2:1 on the plate
   inkSoft: '#c3c9cf', // 7.0:1 on the plate
   primary: '#5aa9f0', // the lit blue, brighter on dark metal
   onPrimary: '#0a1826',
-  edge: '#22262a',
+  edge: '#5b6067',
   sheen:
-    'linear-gradient(115deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0.12) 38%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, 0.2) 78%, rgba(255, 255, 255, 0.06) 100%)',
-  grain: 0.4,
+    'radial-gradient(120% 70% at 28% -10%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.22)), linear-gradient(100deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.07) 56%, rgba(255, 255, 255, 0) 74%)',
+  grain: 0.18,
   plateShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 12px 28px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5)',
-  pane: '#4a5057',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 14px 30px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5)',
+  pane: '#4d5259',
   paneSheen:
-    'linear-gradient(115deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0) 62%)',
-  paneBorder: '#2a2e33',
+    'radial-gradient(90% 120% at 70% -20%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14))',
+  paneBorder: 'rgba(255, 255, 255, 0.16)',
   paneShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.45)',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.45)',
   engrave: '0 -1px 0 rgba(0, 0, 0, 0.55)',
   divider: 'rgba(255, 255, 255, 0.12)',
   trackLip: 'rgba(255, 255, 255, 0.14)',
@@ -1714,6 +1762,8 @@ const METAL_DARK: MetalColors = {
 
 const metallicTheme = (c: MetalColors): UcThemeDefinition => {
   const grain = metalGrain(c.grain);
+  // One entry per top-level gradient in the sheen, so sizes and blend modes line up.
+  const sheenLayers = c.sheen.split(/,\s*(?=(?:radial|linear|conic)-gradient\()/);
   return {
     id: 'metallic',
     name: 'Metallic',
@@ -1800,12 +1850,9 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
    transparent card replaces them. */
 .card-container:not([style*="background-image"]):not([style*="transparent"]) {
   background-image: ${c.sheen}, ${grain} !important;
-  background-size: 100% 100%, 640px 320px !important;
-  background-repeat: no-repeat, repeat !important;
-  background-blend-mode: normal, overlay !important;
-}
-[style*="--uc-design-surface"] {
-  background-blend-mode: normal, overlay;
+  background-size: ${sheenLayers.map(() => '100% 100%').join(', ')}, 640px 320px !important;
+  background-repeat: ${sheenLayers.map(() => 'no-repeat').join(', ')}, repeat !important;
+  background-blend-mode: ${sheenLayers.map(() => 'normal').join(', ')}, overlay !important;
 }
 /* Every metallic control is spun aluminium with dark type, in both modes.
    Only the metallic recipe is touched, so a control a user has switched to
@@ -2009,12 +2056,11 @@ const beachTheme = (c: BeachColors): UcThemeDefinition => ({
   --b-tide: calc(16px + var(--b-s3) * 12px);
   --b-sun-x: calc(60% + var(--b-s1) * 40%);
   /* Each find is on the sand only when its seed clears the bar; otherwise its size collapses to 0. */
-  --b-crab: calc(clamp(0, (var(--b-s1) - 0.45) * 20, 1) * 44px);
-  --b-star: calc(clamp(0, (var(--b-s3) - 0.5) * 20, 1) * 32px);
-  --b-dollar: calc(clamp(0, (0.5 - (var(--b-s1) + var(--b-s2)) / 2) * 20, 1) * 22px);
-  --b-sand-line: calc(100% - var(--b-tide) - 4px);
+  --b-crab: calc(clamp(0, (var(--b-s1) - 0.45) * 20, 1) * 30px);
+  --b-star: calc(clamp(0, (var(--b-s3) - 0.5) * 20, 1) * 20px);
+  --b-dollar: calc(clamp(0, (0.5 - (var(--b-s1) + var(--b-s2)) / 2) * 20, 1) * 16px);
   background-color: ${c.card} !important;
-  /* Layers, top to bottom: the finds on the sand, waves at the foot, rope under the top edge, sun glow, sand grain, sky wash. */
+  /* Layers, top to bottom: the finds (small, down in the card's bottom padding so they never sit behind text), waves at the foot, rope under the top edge, sun glow, sand grain, sky wash. */
   background-image:
     ${BEACH_CRAB},
     ${BEACH_STARFISH},
@@ -2031,9 +2077,9 @@ const beachTheme = (c: BeachColors): UcThemeDefinition => ({
     var(--b-dollar) var(--b-dollar),
     100% var(--b-tide), 12px 6px, auto, 56px 56px, auto !important;
   background-position:
-    calc(64% + var(--b-s2) * 34%) var(--b-sand-line),
-    calc(30% + var(--b-s1) * 22%) calc(var(--b-sand-line) - 4px),
-    calc(50% + var(--b-s3) * 18%) var(--b-sand-line),
+    calc(64% + var(--b-s2) * 34%) calc(100% - 3px),
+    calc(30% + var(--b-s1) * 22%) calc(100% - 2px),
+    calc(50% + var(--b-s3) * 18%) calc(100% - 3px),
     bottom center, left 9px, 0 0, 0 0, 0 0 !important;
   box-shadow:
     inset 0 1px 0 ${c.lip},
@@ -2355,6 +2401,8 @@ const gummy = (s: number, l: number, a?: number) =>
 interface GummyColors {
   /** Scale on every jelly lightness: 1 for daylight candy, lower for dark jewel tones. */
   light: number;
+  /** Scale on the white glare and highlights: 1 by day, lower on dark jelly. */
+  glare: number;
   page: string;
   ink: string;
   inkSoft: string;
@@ -2364,7 +2412,9 @@ interface GummyColors {
 }
 const gummyTheme = (c: GummyColors): UcThemeDefinition => {
   const g = (sat: number, l: number, a?: number): string => gummy(sat, Math.round(l * c.light), a);
-  const bodyShadow = `inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 3px ${g(92, 56, 0.42)}, inset 0 0 36px ${g(96, 46, 0.62)}, inset 0 -16px 22px ${g(96, 44, 0.5)}, 0 12px 26px ${g(80, 40, 0.42)}, 0 2px 6px ${g(80, 35, 0.35)}`;
+  /** White highlight, scaled by the theme's glare (dimmer on dark jelly, so light type over it stays readable). */
+  const w = (a: number): string => `rgba(255, 255, 255, ${+(a * c.glare).toFixed(3)})`;
+  const bodyShadow = `inset 0 1px 0 ${w(0.45)}, inset 0 -2px 0 ${w(0.55)}, inset 0 0 0 3px ${g(92, 56, 0.42)}, inset 0 0 36px ${g(96, 46, 0.62)}, inset 0 -16px 22px ${g(96, 44, 0.5)}, 0 12px 26px ${g(80, 40, 0.42)}, 0 2px 6px ${g(80, 35, 0.35)}`;
   return {
     id: 'gummy',
     name: 'Gummy',
@@ -2384,7 +2434,7 @@ const gummyTheme = (c: GummyColors): UcThemeDefinition => {
       page_background: c.page,
       pane_background: `linear-gradient(180deg, ${g(90, 88)}, ${g(92, 78)})`,
       pane_border: 'none',
-      pane_shadow: `inset 0 -1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 2px ${g(90, 66, 0.3)}, inset 0 0 12px ${g(95, 55, 0.45)}, inset 0 -6px 10px ${g(95, 50, 0.4)}, 0 3px 8px ${g(80, 40, 0.25)}`,
+      pane_shadow: `inset 0 -1px 0 ${w(0.6)}, inset 0 0 0 2px ${g(90, 66, 0.3)}, inset 0 0 12px ${g(95, 55, 0.45)}, inset 0 -6px 10px ${g(95, 50, 0.4)}, 0 3px 8px ${g(80, 40, 0.25)}`,
       density: 'comfortable',
       accent: `hsl(calc(${GUMMY_H} + 40) 90% 52%)`,
       font_family:
@@ -2448,10 +2498,10 @@ const gummyTheme = (c: GummyColors): UcThemeDefinition => {
   background-color: ${g(88, 72)} !important;
   /* Layers, top to bottom: hot core, specular bloom, sheen band, floor reflection, saturated pool, jelly body. */
   background-image:
-    radial-gradient(ellipse calc(var(--g-w) * 0.32) calc(var(--g-h) * 0.42) at calc(var(--g-x) - var(--g-w) * 0.14) calc(var(--g-y) + 1%), rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 45%, rgba(255, 255, 255, 0) 100%),
-    radial-gradient(ellipse var(--g-w) var(--g-h) at var(--g-x) var(--g-y), rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(var(--g-a), rgba(255, 255, 255, 0) calc(var(--g-p) - 14%), rgba(255, 255, 255, 0.2) var(--g-p), rgba(255, 255, 255, 0) calc(var(--g-p) + 12%)),
-    radial-gradient(ellipse calc(18% + var(--g-s2) * 16%) 8% at calc(56% + var(--g-s3) * 34%) 95%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse calc(var(--g-w) * 0.32) calc(var(--g-h) * 0.42) at calc(var(--g-x) - var(--g-w) * 0.14) calc(var(--g-y) + 1%), ${w(0.9)} 0%, ${w(0.7)} 45%, ${w(0)} 100%),
+    radial-gradient(ellipse var(--g-w) var(--g-h) at var(--g-x) var(--g-y), ${w(0.6)} 0%, ${w(0.2)} 45%, ${w(0)} 100%),
+    linear-gradient(var(--g-a), ${w(0)} calc(var(--g-p) - 14%), ${w(0.2)} var(--g-p), ${w(0)} calc(var(--g-p) + 12%)),
+    radial-gradient(ellipse calc(18% + var(--g-s2) * 16%) 8% at calc(56% + var(--g-s3) * 34%) 95%, ${w(0.42)} 0%, ${w(0)} 100%),
     radial-gradient(ellipse 70% 45% at calc(30% + var(--g-s1) * 40%) 108%, ${g(95, 58, 0.9)} 0%, ${g(95, 58, 0)} 70%),
     radial-gradient(ellipse 110% 75% at calc(35% + var(--g-s2) * 30%) 45%, ${g(86, 80)} 0%, ${g(90, 72)} 60%, ${g(94, 62)} 100%) !important;
   border: none !important;
@@ -2461,10 +2511,10 @@ const gummyTheme = (c: GummyColors): UcThemeDefinition => {
 [style*="--uc-design-surface"] {
   background-color: ${g(90, 84)};
   background-image:
-    radial-gradient(ellipse calc(14% + var(--g-s3) * 14%) 45% at calc(10% + var(--g-s2) * 30%) 0%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(calc(100deg + var(--g-s1) * 40deg), rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(ellipse calc(14% + var(--g-s3) * 14%) 45% at calc(10% + var(--g-s2) * 30%) 0%, ${w(0.65)} 0%, ${w(0)} 100%),
+    linear-gradient(calc(100deg + var(--g-s1) * 40deg), ${w(0)} 35%, ${w(0.18)} 50%, ${w(0)} 62%),
     linear-gradient(180deg, ${g(90, 88)}, ${g(92, 78)});
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 2px ${g(90, 66, 0.3)}, inset 0 0 12px ${g(95, 55, 0.45)}, inset 0 -6px 10px ${g(95, 50, 0.4)}, 0 3px 8px ${g(80, 40, 0.25)};
+  box-shadow: inset 0 -1px 0 ${w(0.6)}, inset 0 0 0 2px ${g(90, 66, 0.3)}, inset 0 0 12px ${g(95, 55, 0.45)}, inset 0 -6px 10px ${g(95, 50, 0.4)}, 0 3px 8px ${g(80, 40, 0.25)};
 }
 `.trim(),
   };
@@ -2479,6 +2529,7 @@ export const GUMMY_THEME: UcThemeDefinition = {
   ...lightDark(
     gummyTheme({
       light: 1,
+      glare: 1,
       page: '#f7f3ec',
       ink: GUMMY_INK,
       inkSoft: GUMMY_INK_SOFT,
@@ -2488,6 +2539,7 @@ export const GUMMY_THEME: UcThemeDefinition = {
     }),
     gummyTheme({
       light: 0.32,
+      glare: 0.35,
       page: '#120d16',
       ink: '#fff1fb',
       inkSoft: '#f0dcf3',

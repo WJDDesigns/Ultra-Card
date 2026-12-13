@@ -10,5 +10,9 @@
   "tiny-text | rain_radar | div.leaflet-control-attribution.leaflet-control": "Map credits, drawn small by the map library.",
   "tiny-text | rain_radar | a": "Map credits, drawn small by the map library.",
   "house-style | animated_forecast | titleSize": "That is the first weekday, not a title.",
-  "lopsided-space | detection_events | ha-card.card-container.uc-solo": "HA Native only; the space reads as even in the picture (a 1px invisible row at the top skews the measure)"
+  "lopsided-space | detection_events | ha-card.card-container.uc-solo": "HA Native only; the space reads as even in the picture (a 1px invisible row at the top skews the measure)",
+  "past-card-edge | map | button.uc-map-fs-btn": "Map tiles can't load in the scan, so the map has no height and its full-screen button sits below it.",
+  "past-card-edge | map | ha-icon": "Map tiles can't load in the scan, so the map has no height and its full-screen button sits below it.",
+  "past-card-edge | map | path": "Map tiles can't load in the scan, so the map has no height and its full-screen button sits below it.",
+  "past-card-edge | lawn_mower | rect": "The lawn strip is wider than the card on purpose; its ends fade out and are clipped by the drawing."
 }
