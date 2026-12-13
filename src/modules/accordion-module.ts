@@ -1847,6 +1847,16 @@ export class UltraAccordionModule extends BaseUltraModule {
       userSelect: 'none',
       gap: headerAlignment === 'center' ? '8px' : '0',
     };
+    // The header is a box of its own: on a single-module card the container's
+    // shell (and its clipping corners) is stripped, so it carries the corners itself.
+    {
+      const r = `min(calc(${containerBorderRadius}px * var(--uc-radius-scale, 1)), var(--uc-radius-inner, 999px))`;
+      headerStyles.borderRadius = isOpen && !isOverlay
+        ? isSide
+          ? opensRight ? `${r} 0 0 ${r}` : `0 ${r} ${r} 0`
+          : expandUp ? `0 0 ${r} ${r}` : `${r} ${r} 0 0`
+        : r;
+    }
     if (isSide) {
       headerStyles.flexShrink = '0';
       if (verticalTab) {

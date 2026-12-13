@@ -1325,7 +1325,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
 
     const content = html`
       <style>${this._previewStyles()}</style>
-      <div class="vp-device" data-uc-role="pane">
+      <div class="vp-device">
         <div class="vp-screen ${lcdOn ? 'lcd-on' : ''}">
           ${pet.show_speech_bubble && speechMsg
             ? html`
@@ -1670,6 +1670,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
         image-rendering: pixelated;
         background: #1a1e24;
         border: 2px solid rgba(255,255,255,0.08);
+        border-radius: var(--uc-r-12, 12px);
         overflow: hidden;
       }
 

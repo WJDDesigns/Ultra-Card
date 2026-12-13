@@ -308,6 +308,8 @@
           if (!glass && alpha(s.backgroundColor) <= 0.06 && s.backgroundImage === 'none' && px(s.borderTopWidth) === 0) continue;
           if (/^(img|video|canvas|svg|input|textarea|select|iframe|ha-camera-stream|ha-hls-player|ha-map)$/.test(el.localName)) continue;
           if (DECOR.test(name(el))) continue;
+          // Background painted through the letters (dot-matrix text) is not a box.
+          if ((s.backgroundClip || s.webkitBackgroundClip) === 'text' && alpha(s.backgroundColor) <= 0.06) continue;
           // Styles that are square on purpose say so.
           if (/square|sharp|no-radius/i.test(name(el)) || el.closest('[data-uc-square], [data-uc-shape="square"]')) continue;
           // A slice of a rounded shape (a segment, a full-width header) takes that shape's corners.
@@ -317,7 +319,9 @@
             const as = getComputedStyle(a);
             const aq = a.getBoundingClientRect();
             if (round(radii(as, aq.width, aq.height)) && (paints(as) || as.overflowX !== 'visible' || a === ctx.card.el)) {
-              const touch = [q.left - aq.left, aq.right - q.right, q.top - aq.top, aq.bottom - q.bottom].filter(d => Math.abs(d) < 3).length;
+              // Reaching past the edge of a box that clips counts too (a spinning layer inside a ring).
+              const clip = as.overflowX !== 'visible';
+              const touch = [q.left - aq.left, aq.right - q.right, q.top - aq.top, aq.bottom - q.bottom].filter(d => Math.abs(d) < 3 || (clip && d < 0)).length;
               if (touch >= 2) part = true;
               break;
             }
