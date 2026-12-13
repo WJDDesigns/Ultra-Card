@@ -2779,15 +2779,15 @@
         "slide_left": "Sklouznout zleva",
         "slide_right": "Sklouznout zprava",
         "slide_bottom": "Sklouznout zdola",
-        "duration": "Animation Speed",
-        "duration_desc": "How long the open animation runs, in milliseconds.",
-        "easing": "Animation Easing",
-        "easing_desc": "How the motion accelerates. Spring adds a little overshoot.",
-        "easing_ease": "Ease",
-        "easing_ease_in_out": "Ease In Out",
-        "easing_ease_out": "Ease Out",
-        "easing_linear": "Linear",
-        "easing_spring": "Spring",
+        "duration": "Délka animace",
+        "duration_desc": "Jak dlouho trvá animace otevření, v milisekundách.",
+        "easing": "Průběh animace",
+        "easing_desc": "Jak pohyb zrychluje. Pružina přidá mírný překmit.",
+        "easing_ease": "Plynule",
+        "easing_ease_in_out": "Plynulý rozjezd i dojezd",
+        "easing_ease_out": "Plynulé dobíhání",
+        "easing_linear": "Lineárně",
+        "easing_spring": "Pružina",
         "from_edge": "Slide From Screen Edge",
         "from_edge_desc": "Start the slide off-screen so the popup glides in like a panel instead of nudging into place."
       },
@@ -4270,9 +4270,9 @@
       "styling_desc": "Customize colors, fonts, and spacing for the calendar display.",
       "view_config": "View Configuration",
       "view_config_desc": "Configure the calendar view layout and date range.",
-      "day_popup_animation": "Popup animation",
-      "day_popup_animation_desc": "How the day popup opens, like the Popup module.",
-      "day_popup_animation_none": "None"
+      "day_popup_animation": "Animace vyskakovacího okna",
+      "day_popup_animation_desc": "Jak se otevírá okno dne, stejně jako modul Popup.",
+      "day_popup_animation_none": "Žádná"
     },
     "dynamic_list": {
       "error_waiting_ha": "Čekám na Home Assistant",
@@ -4347,7 +4347,17 @@
       "refraction_soft": "Jemný",
       "refraction_strong": "Silný",
       "reset": "Obnovit výchozí",
-      "rim": "Jas"
+      "rim": "Jas",
+      "target_entities": "Cílové entity",
+      "target_entities_desc": "Vyberte, která světla tato předvolba ovládá",
+      "target_areas": "Cílové oblasti",
+      "target_areas_desc": "Ovládá všechna světla v těchto oblastech. Světla přidaná do oblasti později se zahrnou automaticky.",
+      "target_labels": "Cílové štítky",
+      "target_labels_desc": "Ovládá všechna světla s těmito štítky (na světle, jeho zařízení nebo jeho oblasti). Nově označená světla se zahrnou automaticky.",
+      "target_count_one": "Tato předvolba nyní ovládá 1 světlo.",
+      "target_count": "Tato předvolba nyní ovládá světla: {count}.",
+      "light_controls": "Ovládání světla",
+      "test_preset": "Otestovat předvolbu"
     },
     "accordion": {
       "preview": {

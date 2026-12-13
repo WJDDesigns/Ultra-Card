@@ -7,6 +7,8 @@ if (!customElements.get('ha-card')) {
     class extends HTMLElement {
       connectedCallback(): void {
         this.style.display = 'block';
+        // HA's ha-card also sets its text colour from the theme.
+        this.style.color = 'var(--primary-text-color)';
       }
     }
   );

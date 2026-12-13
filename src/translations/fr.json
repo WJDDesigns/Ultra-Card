@@ -2779,15 +2779,15 @@
         "slide_left": "Glisser depuis la gauche",
         "slide_right": "Glisser depuis la droite",
         "slide_bottom": "Glisser depuis le bas",
-        "duration": "Animation Speed",
-        "duration_desc": "How long the open animation runs, in milliseconds.",
-        "easing": "Animation Easing",
-        "easing_desc": "How the motion accelerates. Spring adds a little overshoot.",
-        "easing_ease": "Ease",
-        "easing_ease_in_out": "Ease In Out",
-        "easing_ease_out": "Ease Out",
-        "easing_linear": "Linear",
-        "easing_spring": "Spring",
+        "duration": "Durée de l'animation",
+        "duration_desc": "Durée de l'animation d'ouverture, en millisecondes.",
+        "easing": "Courbe d'animation",
+        "easing_desc": "Comment le mouvement accélère. Ressort ajoute un léger rebond.",
+        "easing_ease": "Douce",
+        "easing_ease_in_out": "Douce au début et à la fin",
+        "easing_ease_out": "Douce en fin",
+        "easing_linear": "Linéaire",
+        "easing_spring": "Ressort",
         "from_edge": "Slide From Screen Edge",
         "from_edge_desc": "Start the slide off-screen so the popup glides in like a panel instead of nudging into place."
       },
@@ -4270,9 +4270,9 @@
       "styling_desc": "Customize colors, fonts, and spacing for the calendar display.",
       "view_config": "View Configuration",
       "view_config_desc": "Configure the calendar view layout and date range.",
-      "day_popup_animation": "Popup animation",
-      "day_popup_animation_desc": "How the day popup opens, like the Popup module.",
-      "day_popup_animation_none": "None"
+      "day_popup_animation": "Animation du popup",
+      "day_popup_animation_desc": "Comment s'ouvre le popup du jour, comme le module Popup.",
+      "day_popup_animation_none": "Aucune"
     },
     "dynamic_list": {
       "error_waiting_ha": "En attente de Home Assistant",
@@ -4347,7 +4347,17 @@
       "refraction_soft": "Douce",
       "refraction_strong": "Forte",
       "reset": "Rétablir les valeurs par défaut",
-      "rim": "Luminosité"
+      "rim": "Luminosité",
+      "target_entities": "Entités cibles",
+      "target_entities_desc": "Sélectionnez les lumières que ce préréglage contrôle",
+      "target_areas": "Pièces cibles",
+      "target_areas_desc": "Contrôle toutes les lumières de ces pièces. Les lumières ajoutées plus tard à une pièce sont incluses automatiquement.",
+      "target_labels": "Étiquettes cibles",
+      "target_labels_desc": "Contrôle toutes les lumières portant ces étiquettes (sur la lumière, son appareil ou sa pièce). Les lumières nouvellement étiquetées sont incluses automatiquement.",
+      "target_count_one": "Ce préréglage contrôle actuellement 1 lumière.",
+      "target_count": "Ce préréglage contrôle actuellement {count} lumières.",
+      "light_controls": "Contrôles de la lumière",
+      "test_preset": "Tester le préréglage"
     },
     "accordion": {
       "preview": {

@@ -171,8 +171,17 @@ export class UltraButtonInputModule extends BaseUltraModule {
 
     const designProperties = (btnMod as any).design || {};
     const fontSize = btnMod.font_size ?? 14;
-    const textColor = btnMod.text_color || '#ffffff';
     const buttonColor = btnMod.button_color || 'var(--primary-color)';
+    // New buttons store white as their text colour. Treat that as "not chosen", so
+    // Outline and Metallic pick readable ink and a theme fill gets the theme's
+    // text-on-primary (dark on bright phosphor, say) instead of white.
+    const storedText = btnMod.text_color ?? '';
+    const customText = !!storedText && !/^(#fff(fff)?|white)$/i.test(storedText.trim());
+    const textColor = customText
+      ? storedText
+      : buttonColor === 'var(--primary-color)'
+        ? 'var(--text-primary-color, #fff)'
+        : '#ffffff';
     const style = resolveThemedModuleStyle(
       config,
       'button_input',
@@ -189,7 +198,7 @@ export class UltraButtonInputModule extends BaseUltraModule {
     const surfaceCss = resolveControlButtonStyleString(style, {
       background: buttonColor,
       textColor,
-      hasCustomTextColor: !!btnMod.text_color,
+      hasCustomTextColor: customText,
     });
     const roleAttrs = surfaceAttrs(recipe as any, 'control');
 

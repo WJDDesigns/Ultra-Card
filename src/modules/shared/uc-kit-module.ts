@@ -205,7 +205,7 @@ export abstract class UcKitModule extends BaseUltraModule {
       }
       .uc-kit-chip ha-icon { --mdc-icon-size:14px; }
       button.uc-kit-chip { cursor:pointer; font-family:inherit; min-height:32px; }
-      .uc-kit-chip.active { color: var(--uc-kit-accent); border-color: var(--uc-kit-accent); background: color-mix(in srgb, var(--uc-kit-accent) 14%, transparent); }
+      .uc-kit-chip.active { color: color-mix(in srgb, var(--uc-kit-accent) calc(100% - var(--uc-ink-shade, 0%)), #000); border-color: var(--uc-kit-accent); background: color-mix(in srgb, var(--uc-kit-accent) 14%, transparent); }
       .uc-kit-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
       .uc-kit-muted { color: var(--uc-kit-secondary); font-size:13px; }
       .uc-kit-empty { display:flex; flex-direction:column; align-items:center; gap:6px; padding:18px 8px; text-align:center; color: var(--uc-kit-secondary); font-size:13px; }

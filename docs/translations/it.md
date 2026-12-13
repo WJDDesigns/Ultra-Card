@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**92% translated** — 8,146 of 8,845 entries. **699 still in English.**
+**92.1% translated** — 8,159 of 8,855 entries. **696 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (699)
+## Still in English (696)
 
 Biggest sections first. Click a section to open it.
 
@@ -835,18 +835,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Popup (editor)</strong> — 4 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Layout | `editor.popup.layout.type` |
-| Ease | `editor.popup.animation.easing_ease` |
-| Ease In Out | `editor.popup.animation.easing_ease_in_out` |
-| Ease Out | `editor.popup.animation.easing_ease_out` |
-
-</details>
-
-<details>
 <summary><strong>Qr code (editor)</strong> — 4 left</summary>
 
 | English text | Key |
@@ -1233,6 +1221,15 @@ Biggest sections first. Click a section to open it.
 | English text | Key |
 | --- | --- |
 | Spinbox | `editor.modules.spinbox` |
+
+</details>
+
+<details>
+<summary><strong>Popup (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Layout | `editor.popup.layout.type` |
 
 </details>
 

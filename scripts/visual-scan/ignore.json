@@ -14,5 +14,6 @@
   "past-card-edge | map | button.uc-map-fs-btn": "Map tiles can't load in the scan, so the map has no height and its full-screen button sits below it.",
   "past-card-edge | map | ha-icon": "Map tiles can't load in the scan, so the map has no height and its full-screen button sits below it.",
   "past-card-edge | map | path": "Map tiles can't load in the scan, so the map has no height and its full-screen button sits below it.",
-  "past-card-edge | lawn_mower | rect": "The lawn strip is wider than the card on purpose; its ends fade out and are clipped by the drawing."
+  "past-card-edge | lawn_mower | rect": "The lawn strip is wider than the card on purpose; its ends fade out and are clipped by the drawing.",
+  "unreadable | stack | p": "White caption the demo puts over a photo: the stand-in picture (and Green Terminal's green tint of it) sets this contrast, not the card. Users choose their own photo and caption colour."
 }

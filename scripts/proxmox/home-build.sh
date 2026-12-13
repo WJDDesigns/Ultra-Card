@@ -5,8 +5,9 @@
 #
 #   home-build.sh <sha>
 #
-# Faint-text findings (hard-to-read) are advisory in the scan, so they are counted
-# apart and left out of "new", matching the scan's own summary.
+# Faint-text findings (hard-to-read, 2:1 to 3:1) are advisory in the scan, so they
+# are counted apart and left out of "new", matching the scan's own summary. Text
+# under 2:1 (unreadable) fails the scan and counts as new; both are in the faint list.
 #
 # Publishes to $UC_HOME/site:
 #   gallery/         npm run build:ui-gallery (every module, every theme, light + dark)
@@ -103,7 +104,7 @@ jq --arg sha "$SHA" --arg subject "$SUBJECT" --arg version "$VERSION" --arg at "
     faint_new:([.results[]|select(.state=="new" and .check=="hard-to-read")]|length),
     known:([.results[]|select(.state=="known")]|length),
     ignored:([.results[]|select(.state=="ignored")]|length),
-    faint:([.results[]|select(.check=="hard-to-read" and .state!="ignored")
+    faint:([.results[]|select((.check=="hard-to-read" or .check=="unreadable") and .state!="ignored")
       |{type, state, detail, where:(.where[0] // ""), themes:(.where|length),
         ratio:((.detail|capture("contrast (?<r>[0-9.]+)").r // "9")|tonumber)}]|sort_by(.ratio)|.[:60]),
     top:([.results[]|select(.state=="new")|select(.check!="hard-to-read")|{type, check, detail, where:(.where[0] // "")}][:30])}' \

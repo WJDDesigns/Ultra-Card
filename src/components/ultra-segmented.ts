@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 
 export interface UltraSegmentedOption {
   value: string;
@@ -47,6 +47,25 @@ export class UltraSegmented extends LitElement {
    * flex-wrap row behavior.
    */
   @property({ type: Number }) columns?: number;
+
+  /**
+   * Show the choices as a dropdown instead of buttons. Use for long lists of
+   * options with long labels (e.g. animation styles). The buttons also fall
+   * back to a dropdown on their own when a translated label doesn't fit.
+   */
+  @property({ type: Boolean }) dropdown = false;
+
+  /** Set when a label overflowed its button at the current width. */
+  @state() private _autoDropdown = false;
+
+  /** Host width at which the buttons overflowed; wider than this, retry buttons. */
+  private _overflowWidth = 0;
+
+  private _resizeObserver?: ResizeObserver;
+
+  private _lastWidth = 0;
+
+  private _labelKey?: string;
 
   static override styles = css`
     :host {
@@ -121,7 +140,124 @@ export class UltraSegmented extends LitElement {
       flex-shrink: 0;
       --mdc-icon-size: 18px;
     }
+    /* Labels stay on one line; if one doesn't fit, the control turns into a
+       dropdown (see _checkOverflow) instead of overlapping or wrapping. */
+    .uc-seg-btn span {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .uc-seg-select-wrap {
+      position: relative;
+      display: block;
+    }
+    .uc-seg-select {
+      width: 100%;
+      box-sizing: border-box;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 10px 40px 10px 12px;
+      border: 2px solid var(--divider-color);
+      border-radius: 10px;
+      background: var(--card-background-color);
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+    .uc-seg-select:hover:not(:disabled),
+    .uc-seg-select:focus-visible {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+    .uc-seg-select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .uc-seg-select option {
+      background: var(--card-background-color);
+      color: var(--primary-text-color);
+    }
+    .uc-seg-chevron {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      fill: var(--secondary-text-color);
+    }
   `;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (typeof ResizeObserver !== 'undefined' && !this._resizeObserver) {
+      this._resizeObserver = new ResizeObserver(() => this._onResize());
+    }
+    this._resizeObserver?.observe(this);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._resizeObserver?.disconnect();
+  }
+
+  protected override updated(changed: Map<string, unknown>): void {
+    super.updated(changed);
+    // New labels (e.g. language change): give the buttons another chance.
+    // Compare labels, not the array, since editors pass a fresh array each render.
+    const key = `${this._resolveColumns() ?? ''}|${(this.options || []).map(o => o.label).join('\u0000')}`;
+    if (key !== this._labelKey) {
+      const first = this._labelKey === undefined;
+      this._labelKey = key;
+      if (!first && this._autoDropdown) {
+        this._autoDropdown = false;
+        this._overflowWidth = 0;
+        return;
+      }
+    }
+    this._checkOverflow();
+  }
+
+  private _onResize(): void {
+    const width = this.clientWidth;
+    if (width === this._lastWidth) return;
+    this._lastWidth = width;
+    if (this._autoDropdown && width > this._overflowWidth + 1) {
+      // More room now: try the buttons again (re-measured in updated()).
+      this._autoDropdown = false;
+      return;
+    }
+    this._checkOverflow();
+  }
+
+  /** Switch to the dropdown when any button label is cut off. */
+  private _checkOverflow(): void {
+    if (this.dropdown || this._autoDropdown) return;
+    const width = this.clientWidth;
+    // Hidden (collapsed section, display:none): nothing to measure yet.
+    if (!width) return;
+    const labels = this.renderRoot?.querySelectorAll<HTMLElement>('.uc-seg-btn span');
+    if (!labels?.length) return;
+    for (const label of Array.from(labels)) {
+      if (label.scrollWidth > label.clientWidth + 1) {
+        this._overflowWidth = width;
+        this._autoDropdown = true;
+        return;
+      }
+    }
+  }
+
+  /** True when the choices are currently shown as a dropdown. */
+  get showsDropdown(): boolean {
+    return this.dropdown || this._autoDropdown;
+  }
+
 
   private _select(v: string) {
     if (this.disabled || v === this.value) return;
@@ -149,6 +285,28 @@ export class UltraSegmented extends LitElement {
     return undefined;
   }
 
+  private _renderDropdown(opts: UltraSegmentedOption[]) {
+    const known = opts.some(o => o.value === this.value);
+    return html`
+      <div class="uc-seg-select-wrap">
+        <select
+          class="uc-seg-select"
+          aria-label=${this.label || nothing}
+          ?disabled=${this.disabled}
+          @change=${(e: Event) => this._select((e.target as HTMLSelectElement).value)}
+        >
+          ${known ? nothing : html`<option value="" .selected=${true} disabled hidden></option>`}
+          ${opts.map(
+            o => html`<option value=${o.value} .selected=${this.value === o.value}>${o.label}</option>`
+          )}
+        </select>
+        <svg class="uc-seg-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path>
+        </svg>
+      </div>
+    `;
+  }
+
   override render() {
     const opts = Array.isArray(this.options) ? this.options : [];
     const cols = this._resolveColumns();
@@ -156,6 +314,12 @@ export class UltraSegmented extends LitElement {
     return html`
       ${this.label ? html`<span class="uc-seg-label">${this.label}</span>` : nothing}
       ${this.description ? html`<span class="uc-seg-desc">${this.description}</span>` : nothing}
+      ${this.showsDropdown ? this._renderDropdown(opts) : this._renderButtons(opts, cols, rowStyle)}
+    `;
+  }
+
+  private _renderButtons(opts: UltraSegmentedOption[], cols: number | undefined, rowStyle: string) {
+    return html`
       <div
         class="uc-seg-row ${cols ? 'uc-seg-grid' : ''}"
         style=${rowStyle}

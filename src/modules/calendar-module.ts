@@ -2593,13 +2593,18 @@ export class UltraCalendarModule extends BaseUltraModule {
           updateModule({
             day_popup_animation: next as NonNullable<CalendarModule['day_popup_animation']>,
           }),
-        4
+        undefined,
+        true
       )}
       ${animation !== 'none'
         ? html`
             ${this.renderSegmentedField(
               localize('editor.popup.animation.easing', lang, 'Animation Easing'),
-              '',
+              localize(
+                'editor.popup.animation.easing_desc',
+                lang,
+                'How the motion accelerates. Spring adds a little overshoot.'
+              ),
               module.day_popup_animation_easing || 'ease-out',
               [
                 { value: 'ease', label: localize('editor.popup.animation.easing_ease', lang, 'Ease') },
@@ -2617,7 +2622,8 @@ export class UltraCalendarModule extends BaseUltraModule {
                     CalendarModule['day_popup_animation_easing']
                   >,
                 }),
-              5
+              undefined,
+              true
             )}
             ${this.renderSliderField(
               localize('editor.popup.animation.duration', lang, 'Animation Speed'),

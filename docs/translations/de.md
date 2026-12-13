@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**94.6% translated** — 8,373 of 8,845 entries. **472 still in English.**
+**94.6% translated** — 8,384 of 8,855 entries. **471 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (472)
+## Still in English (471)
 
 Biggest sections first. Click a section to open it.
 
@@ -503,20 +503,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Popup (editor)</strong> — 6 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Module | `editor.popup.trigger.module` |
-| Layout | `editor.popup.layout.type` |
-| Animation | `editor.popup.animation.type` |
-| Animation Speed | `editor.popup.animation.duration` |
-| Linear | `editor.popup.animation.easing_linear` |
-| Operator | `editor.popup.trigger_logic.operator` |
-
-</details>
-
-<details>
 <summary><strong>Qr code (editor)</strong> — 6 left</summary>
 
 | English text | Key |
@@ -606,6 +592,19 @@ Biggest sections first. Click a section to open it.
 | Name | `editor.plant_care.plant_name` |
 | Sensor | `editor.plant_care.source_sensor` |
 | Text | `editor.plant_care.text_color` |
+
+</details>
+
+<details>
+<summary><strong>Popup (editor)</strong> — 5 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Module | `editor.popup.trigger.module` |
+| Layout | `editor.popup.layout.type` |
+| Animation | `editor.popup.animation.type` |
+| Linear | `editor.popup.animation.easing_linear` |
+| Operator | `editor.popup.trigger_logic.operator` |
 
 </details>
 

@@ -59,13 +59,6 @@ interface FleetColors {
  * Discovery, drain analysis and ranking all live in
  * `src/services/uc-battery-fleet-service.ts`; this file is presentation only.
  */
-/**
- * A status colour used as small text: pulled 40% toward the card's text colour,
- * so a bright red or blue stays recognisable but reads on any theme's surface.
- */
-const readableOn = (color: string, text: string): string =>
-  `color-mix(in srgb, ${color} 60%, ${text})`;
-
 export class UltraBatteryFleetModule extends BaseUltraModule {
   metadata: ModuleMetadata = {
     type: 'battery_fleet',
@@ -362,16 +355,14 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
               </span>
             `
           )}
-          ${
-            remaining > 0
-              ? html`<span class="uc-bf-preview-more"
-                  >${localize('editor.battery_fleet.found_more', lang, '+{count} more').replace(
-                    '{count}',
-                    String(remaining)
-                  )}</span
-                >`
-              : nothing
-          }
+          ${remaining > 0
+            ? html`<span class="uc-bf-preview-more"
+                >${localize('editor.battery_fleet.found_more', lang, '+{count} more').replace(
+                  '{count}',
+                  String(remaining)
+                )}</span
+              >`
+            : nothing}
         </div>
       </div>
     `;
@@ -457,29 +448,27 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
           ),
         }
       )}
-      ${
-        areaOptions.length > 0
-          ? this.renderChipListField(
-              localize('editor.battery_fleet.area_filter', lang, 'Limit to areas'),
-              localize(
-                'editor.battery_fleet.area_filter_desc',
-                lang,
-                'Leave empty to include every area. Devices with no area are excluded once a filter is set.'
-              ),
-              hass,
-              (m.area_filter || []).slice(),
-              (next: string[]) => {
-                updateModule({ area_filter: next } as Partial<CardModule>);
-                this.triggerPreviewUpdate();
-              },
-              {
-                mode: 'select',
-                selectOptions: areaOptions,
-                selectAddLabel: localize('editor.battery_fleet.area_add', lang, 'Add area'),
-              }
-            )
-          : nothing
-      }
+      ${areaOptions.length > 0
+        ? this.renderChipListField(
+            localize('editor.battery_fleet.area_filter', lang, 'Limit to areas'),
+            localize(
+              'editor.battery_fleet.area_filter_desc',
+              lang,
+              'Leave empty to include every area. Devices with no area are excluded once a filter is set.'
+            ),
+            hass,
+            (m.area_filter || []).slice(),
+            (next: string[]) => {
+              updateModule({ area_filter: next } as Partial<CardModule>);
+              this.triggerPreviewUpdate();
+            },
+            {
+              mode: 'select',
+              selectOptions: areaOptions,
+              selectAddLabel: localize('editor.battery_fleet.area_add', lang, 'Add area'),
+            }
+          )
+        : nothing}
       ${this.renderChipListField(
         localize('editor.battery_fleet.hidden_entities', lang, 'Dismissed devices'),
         hiddenCount > 0
@@ -501,25 +490,23 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
         },
         { mode: 'entity', variant: 'exclude' }
       )}
-      ${
-        hiddenCount > 0
-          ? html`
-              <div class="uc-bf-inline-action">
-                <button
-                  type="button"
-                  class="uc-bf-btn uc-bf-btn--ghost"
-                  @click=${() => {
-                    updateModule({ hidden_entities: [] } as Partial<CardModule>);
-                    this.triggerPreviewUpdate();
-                  }}
-                >
-                  <ha-icon icon="mdi:eye-refresh-outline"></ha-icon>
-                  ${localize('editor.battery_fleet.restore_all', lang, 'Restore all dismissed')}
-                </button>
-              </div>
-            `
-          : nothing
-      }
+      ${hiddenCount > 0
+        ? html`
+            <div class="uc-bf-inline-action">
+              <button
+                type="button"
+                class="uc-bf-btn uc-bf-btn--ghost"
+                @click=${() => {
+                  updateModule({ hidden_entities: [] } as Partial<CardModule>);
+                  this.triggerPreviewUpdate();
+                }}
+              >
+                <ha-icon icon="mdi:eye-refresh-outline"></ha-icon>
+                ${localize('editor.battery_fleet.restore_all', lang, 'Restore all dismissed')}
+              </button>
+            </div>
+          `
+        : nothing}
     `;
   }
 
@@ -544,23 +531,21 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
         )}
       </div>
 
-      ${
-        rows.length === 0
-          ? html`
-              <div class="uc-bf-panel uc-bf-panel--empty" data-uc-role="pane">
-                <div class="uc-bf-panel-body">
-                  ${localize(
-                    'editor.battery_fleet.manual_empty',
-                    lang,
-                    'No manual batteries yet. Add one below.'
-                  )}
-                </div>
+      ${rows.length === 0
+        ? html`
+            <div class="uc-bf-panel uc-bf-panel--empty" data-uc-role="pane">
+              <div class="uc-bf-panel-body">
+                ${localize(
+                  'editor.battery_fleet.manual_empty',
+                  lang,
+                  'No manual batteries yet. Add one below.'
+                )}
               </div>
-            `
-          : rows.map((row, index) =>
-              this._renderManualRow(row, index, m, hass, config, updateModule, lang)
-            )
-      }
+            </div>
+          `
+        : rows.map((row, index) =>
+            this._renderManualRow(row, index, m, hass, config, updateModule, lang)
+          )}
 
       <button
         type="button"
@@ -614,15 +599,12 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
         <ha-icon class="uc-bf-row-icon" icon=${row.icon || 'mdi:battery-outline'}></ha-icon>
         <div class="entity-info ${row.entity ? '' : 'empty'}">
           <div class="uc-bf-row-title">
-            ${
-              friendly || localize('editor.battery_fleet.row_no_entity', lang, 'No entity selected')
-            }
+            ${friendly ||
+            localize('editor.battery_fleet.row_no_entity', lang, 'No entity selected')}
           </div>
-          ${
-            summaryParts.length > 0
-              ? html`<div class="uc-bf-row-sub">${summaryParts.join(' · ')}</div>`
-              : nothing
-          }
+          ${summaryParts.length > 0
+            ? html`<div class="uc-bf-row-sub">${summaryParts.join(' · ')}</div>`
+            : nothing}
         </div>
         <ha-icon
           class="expand-icon ${expanded ? 'expanded' : ''}"
@@ -652,58 +634,56 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
         ></ha-icon>
       </div>
 
-      ${
-        expanded
-          ? html`
-              <div class="uc-bf-row-body">
-                ${this.renderEntityPickerWithVariables(
-                  hass,
-                  config,
-                  `bf_entity_${row.id}`,
-                  row.entity || '',
-                  (value: string) => patch({ entity: value }),
-                  undefined,
-                  localize('editor.battery_fleet.row_entity', lang, 'Entity')
-                )}
-                ${this.renderFieldSection(
-                  localize('editor.battery_fleet.row_label', lang, 'Label'),
-                  localize(
-                    'editor.battery_fleet.row_label_desc',
-                    lang,
-                    'Leave blank to use the entity name.'
-                  ),
-                  hass,
-                  { label: row.label || '' },
-                  [this.textField('label')],
-                  (e: CustomEvent) => patch({ label: e.detail.value?.label ?? '' })
-                )}
-                ${this.renderIconField(
-                  localize('editor.battery_fleet.row_icon', lang, 'Icon'),
-                  localize(
-                    'editor.battery_fleet.row_icon_desc',
-                    lang,
-                    'Leave blank to use a battery icon that follows the level.'
-                  ),
-                  hass,
-                  row.icon || '',
-                  (value: string) => patch({ icon: value })
-                )}
-                ${this.renderFieldSection(
-                  localize('editor.battery_fleet.row_battery_type', lang, 'Battery type'),
-                  localize(
-                    'editor.battery_fleet.row_battery_type_desc',
-                    lang,
-                    'A note for shopping day, e.g. "CR2032 x2" or "AA x4".'
-                  ),
-                  hass,
-                  { battery_type: row.battery_type || '' },
-                  [this.textField('battery_type')],
-                  (e: CustomEvent) => patch({ battery_type: e.detail.value?.battery_type ?? '' })
-                )}
-              </div>
-            `
-          : nothing
-      }
+      ${expanded
+        ? html`
+            <div class="uc-bf-row-body">
+              ${this.renderEntityPickerWithVariables(
+                hass,
+                config,
+                `bf_entity_${row.id}`,
+                row.entity || '',
+                (value: string) => patch({ entity: value }),
+                undefined,
+                localize('editor.battery_fleet.row_entity', lang, 'Entity')
+              )}
+              ${this.renderFieldSection(
+                localize('editor.battery_fleet.row_label', lang, 'Label'),
+                localize(
+                  'editor.battery_fleet.row_label_desc',
+                  lang,
+                  'Leave blank to use the entity name.'
+                ),
+                hass,
+                { label: row.label || '' },
+                [this.textField('label')],
+                (e: CustomEvent) => patch({ label: e.detail.value?.label ?? '' })
+              )}
+              ${this.renderIconField(
+                localize('editor.battery_fleet.row_icon', lang, 'Icon'),
+                localize(
+                  'editor.battery_fleet.row_icon_desc',
+                  lang,
+                  'Leave blank to use a battery icon that follows the level.'
+                ),
+                hass,
+                row.icon || '',
+                (value: string) => patch({ icon: value })
+              )}
+              ${this.renderFieldSection(
+                localize('editor.battery_fleet.row_battery_type', lang, 'Battery type'),
+                localize(
+                  'editor.battery_fleet.row_battery_type_desc',
+                  lang,
+                  'A note for shopping day, e.g. "CR2032 x2" or "AA x4".'
+                ),
+                hass,
+                { battery_type: row.battery_type || '' },
+                [this.textField('battery_type')],
+                (e: CustomEvent) => patch({ battery_type: e.detail.value?.battery_type ?? '' })
+              )}
+            </div>
+          `
+        : nothing}
     `;
   }
 
@@ -753,87 +733,85 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
             },
           },
         ])}
-        ${
-          predicting
-            ? this.renderConditionalFieldsGroup(
-                localize('editor.battery_fleet.prediction_tuning', lang, 'Prediction tuning'),
-                html`
-                  ${this.renderSliderField(
-                    localize('editor.battery_fleet.history_days', lang, 'History window'),
-                    localize(
-                      'editor.battery_fleet.history_days_desc',
-                      lang,
-                      'How far back to read the recorder. Longer windows smooth out noise but cost more to load.'
-                    ),
-                    m.history_days ?? 14,
-                    14,
-                    1,
-                    30,
-                    1,
-                    (value: number) => {
-                      updateModule({ history_days: value } as Partial<CardModule>);
-                      this.triggerPreviewUpdate();
-                    },
-                    localize('editor.battery_fleet.unit_days', lang, ' days')
-                  )}
-                  ${this.renderSliderField(
-                    localize('editor.battery_fleet.replacement_floor', lang, 'Replacement floor'),
-                    localize(
-                      'editor.battery_fleet.replacement_floor_desc',
-                      lang,
-                      'The percentage you consider "dead". Predictions count down to this, not to zero.'
-                    ),
-                    m.replacement_floor ?? 5,
-                    5,
-                    0,
-                    30,
-                    1,
-                    (value: number) => {
-                      updateModule({ replacement_floor: value } as Partial<CardModule>);
-                      this.triggerPreviewUpdate();
-                    },
-                    '%'
-                  )}
-                  ${this.renderSliderField(
-                    localize('editor.battery_fleet.min_confidence_hours', lang, 'Minimum evidence'),
-                    localize(
-                      'editor.battery_fleet.min_confidence_hours_desc',
-                      lang,
-                      'How many hours of observed draining are required before any estimate is shown. Lower values give faster but shakier predictions.'
-                    ),
-                    m.min_confidence_hours ?? 12,
-                    12,
-                    1,
-                    72,
-                    1,
-                    (value: number) => {
-                      updateModule({ min_confidence_hours: value } as Partial<CardModule>);
-                      this.triggerPreviewUpdate();
-                    },
-                    localize('editor.battery_fleet.unit_hours', lang, ' h')
-                  )}
-                  ${this.renderSliderField(
-                    localize('editor.battery_fleet.urgent_days', lang, 'Urgent window'),
-                    localize(
-                      'editor.battery_fleet.urgent_days_desc',
-                      lang,
-                      'A battery projected to die within this many days is flagged urgent and sorted to the top.'
-                    ),
-                    m.urgent_days ?? 14,
-                    14,
-                    1,
-                    90,
-                    1,
-                    (value: number) => {
-                      updateModule({ urgent_days: value } as Partial<CardModule>);
-                      this.triggerPreviewUpdate();
-                    },
-                    localize('editor.battery_fleet.unit_days', lang, ' days')
-                  )}
-                `
-              )
-            : nothing
-        }
+        ${predicting
+          ? this.renderConditionalFieldsGroup(
+              localize('editor.battery_fleet.prediction_tuning', lang, 'Prediction tuning'),
+              html`
+                ${this.renderSliderField(
+                  localize('editor.battery_fleet.history_days', lang, 'History window'),
+                  localize(
+                    'editor.battery_fleet.history_days_desc',
+                    lang,
+                    'How far back to read the recorder. Longer windows smooth out noise but cost more to load.'
+                  ),
+                  m.history_days ?? 14,
+                  14,
+                  1,
+                  30,
+                  1,
+                  (value: number) => {
+                    updateModule({ history_days: value } as Partial<CardModule>);
+                    this.triggerPreviewUpdate();
+                  },
+                  localize('editor.battery_fleet.unit_days', lang, ' days')
+                )}
+                ${this.renderSliderField(
+                  localize('editor.battery_fleet.replacement_floor', lang, 'Replacement floor'),
+                  localize(
+                    'editor.battery_fleet.replacement_floor_desc',
+                    lang,
+                    'The percentage you consider "dead". Predictions count down to this, not to zero.'
+                  ),
+                  m.replacement_floor ?? 5,
+                  5,
+                  0,
+                  30,
+                  1,
+                  (value: number) => {
+                    updateModule({ replacement_floor: value } as Partial<CardModule>);
+                    this.triggerPreviewUpdate();
+                  },
+                  '%'
+                )}
+                ${this.renderSliderField(
+                  localize('editor.battery_fleet.min_confidence_hours', lang, 'Minimum evidence'),
+                  localize(
+                    'editor.battery_fleet.min_confidence_hours_desc',
+                    lang,
+                    'How many hours of observed draining are required before any estimate is shown. Lower values give faster but shakier predictions.'
+                  ),
+                  m.min_confidence_hours ?? 12,
+                  12,
+                  1,
+                  72,
+                  1,
+                  (value: number) => {
+                    updateModule({ min_confidence_hours: value } as Partial<CardModule>);
+                    this.triggerPreviewUpdate();
+                  },
+                  localize('editor.battery_fleet.unit_hours', lang, ' h')
+                )}
+                ${this.renderSliderField(
+                  localize('editor.battery_fleet.urgent_days', lang, 'Urgent window'),
+                  localize(
+                    'editor.battery_fleet.urgent_days_desc',
+                    lang,
+                    'A battery projected to die within this many days is flagged urgent and sorted to the top.'
+                  ),
+                  m.urgent_days ?? 14,
+                  14,
+                  1,
+                  90,
+                  1,
+                  (value: number) => {
+                    updateModule({ urgent_days: value } as Partial<CardModule>);
+                    this.triggerPreviewUpdate();
+                  },
+                  localize('editor.battery_fleet.unit_days', lang, ' days')
+                )}
+              `
+            )
+          : nothing}
       </div>
     `;
   }
@@ -1359,42 +1337,34 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
       <div class="uc-bf-root ${hoverClass}" style="${designStyles}">
         ${this.wrapWithAnimation(
           html`
-            ${
-              m.show_title !== false
-                ? html`
-                    <div class="uc-bf-title" style="color:${colors.text};">
-                      <ha-icon icon="mdi:battery-heart-variant"></ha-icon>
-                      <span
-                        >${
-                          m.title?.trim() ||
-                          localize('editor.battery_fleet.default_title', lang, 'Battery Fleet')
-                        }</span
-                      >
-                    </div>
-                  `
-                : nothing
-            }
-            ${
-              m.show_summary_bar !== false
-                ? this._renderSummaryBar(m, summary, colors, lang, loading)
-                : nothing
-            }
-            ${
-              historyError
-                ? html`
-                    <div class="uc-bf-notice uc-bf-notice--warn">
-                      <ha-icon icon="mdi:database-alert-outline"></ha-icon>
-                      <span
-                        >${localize(
-                          'editor.battery_fleet.err_history',
-                          lang,
-                          'Recorder history is unavailable, so levels are shown without predictions.'
-                        )}</span
-                      >
-                    </div>
-                  `
-                : nothing
-            }
+            ${m.show_title !== false
+              ? html`
+                  <div class="uc-bf-title" style="color:${colors.text};">
+                    <ha-icon icon="mdi:battery-heart-variant"></ha-icon>
+                    <span
+                      >${m.title?.trim() ||
+                      localize('editor.battery_fleet.default_title', lang, 'Battery Fleet')}</span
+                    >
+                  </div>
+                `
+              : nothing}
+            ${m.show_summary_bar !== false
+              ? this._renderSummaryBar(m, summary, colors, lang, loading)
+              : nothing}
+            ${historyError
+              ? html`
+                  <div class="uc-bf-notice uc-bf-notice--warn">
+                    <ha-icon icon="mdi:database-alert-outline"></ha-icon>
+                    <span
+                      >${localize(
+                        'editor.battery_fleet.err_history',
+                        lang,
+                        'Recorder history is unavailable, so levels are shown without predictions.'
+                      )}</span
+                    >
+                  </div>
+                `
+              : nothing}
             ${grouped ?? body} ${this._renderFooter(m, summary, colors, lang, days, loading)}
           `,
           m,
@@ -1477,7 +1447,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
 
     if (summary.critical > 0) {
       parts.push(
-        html`<span class="uc-bf-sum-part" style="color:${colors.critical};font-weight:700;"
+        html`<span class="uc-bf-sum-part" style="color:color-mix(in srgb, ${colors.critical} 60%, ${colors.text});font-weight:700;"
           >${localize('editor.battery_fleet.sum_critical', lang, '{count} critical').replace(
             '{count}',
             String(summary.critical)
@@ -1510,7 +1480,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
     }
     if (summary.critical === 0 && summary.low === 0) {
       parts.push(
-        html`<span class="uc-bf-sum-part" style="color:${colors.ok};font-weight:600;"
+        html`<span class="uc-bf-sum-part" style="color:color-mix(in srgb, ${colors.ok} 60%, ${colors.text});font-weight:600;"
           >${localize('editor.battery_fleet.sum_all_ok', lang, 'all healthy')}</span
         >`
       );
@@ -1523,7 +1493,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
             <div class="uc-bf-sum-urgent" style="color:${colors.secondary};">
               <ha-icon
                 icon="mdi:alert-decagram-outline"
-                style="color:${this._statusColor(urgent.status, colors)};"
+                style="color:color-mix(in srgb, ${this._statusColor(urgent.status, colors)} 60%, ${colors.text});"
               ></ha-icon>
               <span class="uc-bf-sum-urgent-text">
                 ${localize(
@@ -1531,26 +1501,22 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
                   lang,
                   'Most urgent: {name}'
                 ).replace('{name}', urgent.name)}
-                ${
-                  urgent.level !== null
-                    ? html`<span
-                        style="color:${readableOn(this._statusColor(urgent.status, colors), colors.text)};font-weight:700;"
-                        >${Math.round(urgent.level)}%</span
-                      >`
-                    : nothing
-                }
-                ${
-                  m.show_eta !== false
-                    ? html`<span
-                        >·
-                        ${this._etaText(
-                          describeEta(urgent, { predict: m.predict_replacement !== false }),
-                          lang,
-                          false
-                        )}</span
-                      >`
-                    : nothing
-                }
+                ${urgent.level !== null
+                  ? html`<span
+                      style="color:color-mix(in srgb, ${this._statusColor(urgent.status, colors)} 60%, ${colors.text});font-weight:700;"
+                      >${Math.round(urgent.level)}%</span
+                    >`
+                  : nothing}
+                ${m.show_eta !== false
+                  ? html`<span
+                      >·
+                      ${this._etaText(
+                        describeEta(urgent, { predict: m.predict_replacement !== false }),
+                        lang,
+                        false
+                      )}</span
+                    >`
+                  : nothing}
               </span>
             </div>
           `
@@ -1562,20 +1528,16 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
           ${parts.map((part, index) =>
             index === 0 ? part : html`<span class="uc-bf-sum-dot">·</span>${part}`
           )}
-          ${
-            loading
-              ? html`<span class="uc-bf-sum-dot">·</span
-                  ><span
-                    class="uc-bf-sum-part uc-bf-loading-text"
-                    style="color:${colors.secondary};"
-                    >${localize(
-                      'editor.battery_fleet.loading_history',
-                      lang,
-                      'reading history…'
-                    )}</span
-                  >`
-              : nothing
-          }
+          ${loading
+            ? html`<span class="uc-bf-sum-dot">·</span
+                ><span class="uc-bf-sum-part uc-bf-loading-text" style="color:${colors.secondary};"
+                  >${localize(
+                    'editor.battery_fleet.loading_history',
+                    lang,
+                    'reading history…'
+                  )}</span
+                >`
+            : nothing}
         </div>
         ${urgentLine}
       </div>
@@ -1638,15 +1600,24 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
                   icon=${group.areaId ? 'mdi:texture-box' : 'mdi:help-rhombus-outline'}
                 ></ha-icon>
                 <span
-                  >${
-                    group.areaName || localize('editor.battery_fleet.no_area', lang, 'No area')
-                  }</span
+                  >${group.areaName ||
+                  localize('editor.battery_fleet.no_area', lang, 'No area')}</span
                 >
                 <span class="uc-bf-group-count">${group.items.length}</span>
               </div>
-              ${
-                m.layout === 'cards'
-                  ? this._renderCards(
+              ${m.layout === 'cards'
+                ? this._renderCards(
+                    m,
+                    group.items,
+                    hass,
+                    config,
+                    colors,
+                    lang,
+                    loading,
+                    allowDismiss
+                  )
+                : m.layout === 'compact'
+                  ? this._renderCompact(
                       m,
                       group.items,
                       hass,
@@ -1656,28 +1627,16 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
                       loading,
                       allowDismiss
                     )
-                  : m.layout === 'compact'
-                    ? this._renderCompact(
-                        m,
-                        group.items,
-                        hass,
-                        config,
-                        colors,
-                        lang,
-                        loading,
-                        allowDismiss
-                      )
-                    : this._renderTable(
-                        m,
-                        group.items,
-                        hass,
-                        config,
-                        colors,
-                        lang,
-                        loading,
-                        allowDismiss
-                      )
-              }
+                  : this._renderTable(
+                      m,
+                      group.items,
+                      hass,
+                      config,
+                      colors,
+                      lang,
+                      loading,
+                      allowDismiss
+                    )}
             </div>
           `
         )}
@@ -1719,13 +1678,11 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
               <div class="uc-bf-row-main">
                 <div class="uc-bf-row-name" style="color:${colors.text};" title="${item.entityId}">
                   ${item.name} ${this._chargingBadge(m, item, colors)}
-                  ${
-                    item.batteryType
-                      ? html`<span class="uc-bf-battery-type" style="color:${colors.secondary};"
-                          >${item.batteryType}</span
-                        >`
-                      : nothing
-                  }
+                  ${item.batteryType
+                    ? html`<span class="uc-bf-battery-type" style="color:${colors.secondary};"
+                        >${item.batteryType}</span
+                      >`
+                    : nothing}
                 </div>
                 ${this._levelBar(item, color)}
               </div>
@@ -1734,55 +1691,43 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
                 ${item.level === null ? '—' : `${Math.round(item.level)}%`}
               </div>
 
-              ${
-                m.show_drain_rate !== false
-                  ? html`
-                      <div class="uc-bf-cell uc-bf-col-drain" style="color:${colors.secondary};">
-                        ${
-                          loading
-                            ? html`<span class="uc-bf-skel uc-bf-skel--sm"></span>`
-                            : rate === null
-                              ? html`<span class="uc-bf-muted">—</span>`
-                              : localize(
-                                  'editor.battery_fleet.rate_per_day',
-                                  lang,
-                                  '{rate}%/day'
-                                ).replace('{rate}', String(rate))
-                        }
-                      </div>
-                    `
-                  : nothing
-              }
-              ${
-                m.show_eta !== false
-                  ? html`
-                      <div
-                        class="uc-bf-cell uc-bf-col-eta"
-                        style="color:${this._etaColor(eta, item, colors)};"
-                        title=${this._confidenceTitle(item, lang)}
-                      >
-                        ${
-                          loading
-                            ? html`<span class="uc-bf-skel uc-bf-skel--md"></span>`
-                            : this._etaText(eta, lang, true)
-                        }
-                      </div>
-                    `
-                  : nothing
-              }
-              ${
-                m.show_sparkline !== false
-                  ? html`
-                      <div class="uc-bf-col-spark">
-                        ${
-                          loading
-                            ? html`<span class="uc-bf-skel uc-bf-skel--md"></span>`
-                            : this._sparkline(item.series, color)
-                        }
-                      </div>
-                    `
-                  : nothing
-              }
+              ${m.show_drain_rate !== false
+                ? html`
+                    <div class="uc-bf-cell uc-bf-col-drain" style="color:${colors.secondary};">
+                      ${loading
+                        ? html`<span class="uc-bf-skel uc-bf-skel--sm"></span>`
+                        : rate === null
+                          ? html`<span class="uc-bf-muted">—</span>`
+                          : localize(
+                              'editor.battery_fleet.rate_per_day',
+                              lang,
+                              '{rate}%/day'
+                            ).replace('{rate}', String(rate))}
+                    </div>
+                  `
+                : nothing}
+              ${m.show_eta !== false
+                ? html`
+                    <div
+                      class="uc-bf-cell uc-bf-col-eta"
+                      style="color:color-mix(in srgb, ${this._etaColor(eta, item, colors)} 60%, ${colors.text});"
+                      title=${this._confidenceTitle(item, lang)}
+                    >
+                      ${loading
+                        ? html`<span class="uc-bf-skel uc-bf-skel--md"></span>`
+                        : this._etaText(eta, lang, true)}
+                    </div>
+                  `
+                : nothing}
+              ${m.show_sparkline !== false
+                ? html`
+                    <div class="uc-bf-col-spark">
+                      ${loading
+                        ? html`<span class="uc-bf-skel uc-bf-skel--md"></span>`
+                        : this._sparkline(item.series, color)}
+                    </div>
+                  `
+                : nothing}
               ${this._dismissButton(m, item, allowDismiss, lang)}
             </div>
           `;
@@ -1827,48 +1772,37 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
               <div class="uc-bf-card-name" style="color:${colors.text};" title="${item.entityId}">
                 ${item.name}${this._chargingBadge(m, item, colors)}
               </div>
-              ${
-                m.show_eta !== false
-                  ? html`
-                      <div
-                        class="uc-bf-card-eta"
-                        style="color:${this._etaColor(eta, item, colors)};"
-                        title=${this._confidenceTitle(item, lang)}
-                      >
-                        ${
-                          loading
-                            ? html`<span class="uc-bf-skel uc-bf-skel--md"></span>`
-                            : this._etaText(eta, lang, false)
-                        }
-                      </div>
-                    `
-                  : nothing
-              }
-              ${
-                m.show_drain_rate !== false && !loading && rate !== null
-                  ? html`
-                      <div class="uc-bf-card-rate" style="color:${colors.secondary};">
-                        ${localize(
-                          'editor.battery_fleet.rate_per_day',
-                          lang,
-                          '{rate}%/day'
-                        ).replace('{rate}', String(rate))}
-                      </div>
-                    `
-                  : nothing
-              }
-              ${
-                m.show_sparkline !== false && !loading
-                  ? html`<div class="uc-bf-card-spark">${this._sparkline(item.series, color)}</div>`
-                  : nothing
-              }
-              ${
-                item.batteryType
-                  ? html`<div class="uc-bf-card-type" style="color:${colors.secondary};">
-                      ${item.batteryType}
-                    </div>`
-                  : nothing
-              }
+              ${m.show_eta !== false
+                ? html`
+                    <div
+                      class="uc-bf-card-eta"
+                      style="color:color-mix(in srgb, ${this._etaColor(eta, item, colors)} 60%, ${colors.text});"
+                      title=${this._confidenceTitle(item, lang)}
+                    >
+                      ${loading
+                        ? html`<span class="uc-bf-skel uc-bf-skel--md"></span>`
+                        : this._etaText(eta, lang, false)}
+                    </div>
+                  `
+                : nothing}
+              ${m.show_drain_rate !== false && !loading && rate !== null
+                ? html`
+                    <div class="uc-bf-card-rate" style="color:${colors.secondary};">
+                      ${localize('editor.battery_fleet.rate_per_day', lang, '{rate}%/day').replace(
+                        '{rate}',
+                        String(rate)
+                      )}
+                    </div>
+                  `
+                : nothing}
+              ${m.show_sparkline !== false && !loading
+                ? html`<div class="uc-bf-card-spark">${this._sparkline(item.series, color)}</div>`
+                : nothing}
+              ${item.batteryType
+                ? html`<div class="uc-bf-card-type" style="color:${colors.secondary};">
+                    ${item.batteryType}
+                  </div>`
+                : nothing}
             </div>
           `;
         })}
@@ -1903,10 +1837,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
               @pointerleave=${gestures.onPointerLeave}
               @pointercancel=${gestures.onPointerCancel}
             >
-              <span
-                class="uc-bf-compact-pct"
-                style="color:${readableOn(color, colors.text)};--uc-bf-accent:${color};"
-              >
+              <span class="uc-bf-compact-pct" style="color:color-mix(in srgb, ${color} 60%, ${colors.text});--uc-bf-accent:${color};">
                 ${item.level === null ? '—' : `${Math.round(item.level)}%`}
               </span>
               <span
@@ -1916,23 +1847,19 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
               >
                 ${item.name}${this._chargingBadge(m, item, colors)}
               </span>
-              ${
-                m.show_eta !== false
-                  ? html`
-                      <span
-                        class="uc-bf-compact-eta"
-                        style="color:${readableOn(this._etaColor(eta, item, colors), colors.text)};"
-                        title=${this._confidenceTitle(item, lang)}
-                      >
-                        ${
-                          loading
-                            ? html`<span class="uc-bf-skel uc-bf-skel--sm"></span>`
-                            : this._etaText(eta, lang, true)
-                        }
-                      </span>
-                    `
-                  : nothing
-              }
+              ${m.show_eta !== false
+                ? html`
+                    <span
+                      class="uc-bf-compact-eta"
+                      style="color:color-mix(in srgb, ${this._etaColor(eta, item, colors)} 60%, ${colors.text});"
+                      title=${this._confidenceTitle(item, lang)}
+                    >
+                      ${loading
+                        ? html`<span class="uc-bf-skel uc-bf-skel--sm"></span>`
+                        : this._etaText(eta, lang, true)}
+                    </span>
+                  `
+                : nothing}
               ${this._dismissButton(m, item, allowDismiss, lang)}
             </div>
           `;
@@ -2077,16 +2004,12 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
       <button
         type="button"
         class="uc-bf-dismiss"
-        title=${
-          isManual
-            ? localize('editor.battery_fleet.dismiss_manual', lang, 'Remove from the manual list')
-            : localize('editor.battery_fleet.dismiss_auto', lang, 'Hide this device from the card')
-        }
-        aria-label=${
-          isManual
-            ? localize('editor.battery_fleet.dismiss_manual', lang, 'Remove from the manual list')
-            : localize('editor.battery_fleet.dismiss_auto', lang, 'Hide this device from the card')
-        }
+        title=${isManual
+          ? localize('editor.battery_fleet.dismiss_manual', lang, 'Remove from the manual list')
+          : localize('editor.battery_fleet.dismiss_auto', lang, 'Hide this device from the card')}
+        aria-label=${isManual
+          ? localize('editor.battery_fleet.dismiss_manual', lang, 'Remove from the manual list')
+          : localize('editor.battery_fleet.dismiss_auto', lang, 'Hide this device from the card')}
         @click=${(ev: Event) => {
           ev.preventDefault();
           ev.stopPropagation();
@@ -2913,20 +2836,15 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
         }
       }
 
-      /* Narrow cards (a narrow column, or a theme with roomier type): drop the
-         optional columns before the device name is squeezed out or the
-         sparkline runs past the row's edge. */
+      /* Narrow cards (a narrow column, or a theme with roomier type): the
+         sparkline shrinks, then the optional columns drop, before anything is
+         squeezed out or runs past the row's edge. */
       .uc-bf-table {
         container-type: inline-size;
       }
       .uc-bf-row {
         min-width: 0;
         overflow: hidden;
-      }
-      @container (max-width: 440px) {
-        .uc-bf-col-drain {
-          display: none !important;
-        }
       }
       .uc-bf-col-spark {
         flex: 0 1 60px;
@@ -2936,6 +2854,11 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
       .uc-bf-col-spark .uc-bf-spark {
         width: 100%;
         max-width: 60px;
+      }
+      @container (max-width: 440px) {
+        .uc-bf-col-drain {
+          display: none !important;
+        }
       }
       @container (max-width: 280px) {
         .uc-bf-col-spark {

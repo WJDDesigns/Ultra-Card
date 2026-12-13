@@ -566,15 +566,15 @@
         "slide_left": "Llisca des de l'esquerra",
         "slide_right": "Llisca des de la dreta",
         "slide_bottom": "Llisca des de baix",
-        "duration": "Animation Speed",
-        "duration_desc": "How long the open animation runs, in milliseconds.",
-        "easing": "Animation Easing",
-        "easing_desc": "How the motion accelerates. Spring adds a little overshoot.",
-        "easing_ease": "Ease",
-        "easing_ease_in_out": "Ease In Out",
-        "easing_ease_out": "Ease Out",
-        "easing_linear": "Linear",
-        "easing_spring": "Spring",
+        "duration": "Durada de l'animació",
+        "duration_desc": "Quant dura l'animació d'obertura, en mil·lisegons.",
+        "easing": "Corba d'animació",
+        "easing_desc": "Com s'accelera el moviment. Molla afegeix un lleuger rebot.",
+        "easing_ease": "Suau",
+        "easing_ease_in_out": "Suau a l'inici i al final",
+        "easing_ease_out": "Suau al final",
+        "easing_linear": "Lineal",
+        "easing_spring": "Molla",
         "from_edge": "Slide From Screen Edge",
         "from_edge_desc": "Start the slide off-screen so the popup glides in like a panel instead of nudging into place."
       },
@@ -4270,9 +4270,9 @@
       "styling_desc": "Customize colors, fonts, and spacing for the calendar display.",
       "view_config": "View Configuration",
       "view_config_desc": "Configure the calendar view layout and date range.",
-      "day_popup_animation": "Popup animation",
-      "day_popup_animation_desc": "How the day popup opens, like the Popup module.",
-      "day_popup_animation_none": "None"
+      "day_popup_animation": "Animació del popup",
+      "day_popup_animation_desc": "Com s'obre el popup del dia, com el mòdul Popup.",
+      "day_popup_animation_none": "Cap"
     },
     "dynamic_list": {
       "error_waiting_ha": "Esperant per Home Assistant",
@@ -4347,7 +4347,17 @@
       "refraction_soft": "Suau",
       "refraction_strong": "Forta",
       "reset": "Restableix els valors per defecte",
-      "rim": "Brillantor"
+      "rim": "Brillantor",
+      "target_entities": "Entitats objectiu",
+      "target_entities_desc": "Selecciona quins llums controlarà aquesta preconfiguració",
+      "target_areas": "Àrees objectiu",
+      "target_areas_desc": "Controla tots els llums d'aquestes àrees. Els llums afegits més tard a una àrea s'inclouen automàticament.",
+      "target_labels": "Etiquetes objectiu",
+      "target_labels_desc": "Controla tots els llums amb aquestes etiquetes (al llum, al seu dispositiu o a la seva àrea). Els llums etiquetats nous s'inclouen automàticament.",
+      "target_count_one": "Aquesta preconfiguració controla 1 llum ara mateix.",
+      "target_count": "Aquesta preconfiguració controla {count} llums ara mateix.",
+      "light_controls": "Controls de llum",
+      "test_preset": "Prova la preconfiguració"
     },
     "accordion": {
       "preview": {

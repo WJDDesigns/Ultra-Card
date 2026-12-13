@@ -2450,7 +2450,9 @@ export class UltraGraphsModule extends BaseUltraModule {
               overflow: hidden;
               padding: 4px 8px;
               border-radius: var(--uc-r-6, 6px);
-              background: rgba(var(--rgb-card-background-color, 0, 0, 0), 0.45);
+              /* Frosted card colour (an overlay, not a pane): light themes get a light pill, so dark text stays readable. */
+              --uc-graph-pill: var(--card-background-color, #1c1c1c);
+              background: color-mix(in srgb, var(--uc-graph-pill) 72%, transparent);
               backdrop-filter: blur(4px);
               -webkit-backdrop-filter: blur(4px);
             "
@@ -3498,7 +3500,9 @@ export class UltraGraphsModule extends BaseUltraModule {
         white-space: nowrap;
         padding: 4px 8px;
         border-radius: var(--uc-r-6, 6px);
-        background: rgba(var(--rgb-card-background-color, 0, 0, 0), 0.45);
+        /* Frosted card colour (an overlay, not a pane): light themes get a light pill, so dark text stays readable. */
+        --uc-graph-pill: var(--card-background-color, #1c1c1c);
+        background: color-mix(in srgb, var(--uc-graph-pill) 72%, transparent);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
       "

@@ -103,7 +103,7 @@ const MODULE_RADIUS_VARS = UC_MODULE_RADII.map(
  * stays. A pane straight under the module wrapper is a shell by definition;
  * deeper ones only when listed (module root classes), so inner panes (a
  * summary tile inside a module) keep their look. Printer presets that bring their own dark surface (dark, carbon,
- * glass) keep it: their text is white. `scripts/theme-harness` fails when a
+ * glass) keep it: their text is white. So does the Train LED board. `scripts/theme-harness` fails when a
  * module paints a shell that is not covered here.
  */
 export const UC_MODULE_SHELL_SELECTORS = [
@@ -133,7 +133,7 @@ const SOLO_SHELL = UC_MODULE_SHELL_SELECTORS.map(
 ).join(', ');
 
 export const UC_THEME_BASE_CSS = `
-.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > [data-uc-role="pane"]:not([style*="--uc-design-surface"]):not(.style-dark, .style-carbon, .style-glass),
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > [data-uc-role="pane"]:not([style*="--uc-design-surface"]):not(.style-dark, .style-carbon, .style-glass, .uc-train--led),
 .card-container.uc-solo > .card-row > .card-column > .uc-module-wrap :is(${SOLO_SHELL}) {
   background: transparent !important;
   border: none !important;
@@ -145,7 +145,7 @@ export const UC_THEME_BASE_CSS = `
 /* With their padding gone, these shells' rounded clip would cut whatever
    touches their edge: Area Summary's first letter and badge circles, the
    glow on a due bin, Alert Center's title. Maps and album art keep their clip. The card's own edge does the clipping now. */
-.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > [data-uc-role="pane"]:not([style*="--uc-design-surface"]):not(.style-dark, .style-carbon, .style-glass, .uc-rain-radar, .media-player-container),
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > [data-uc-role="pane"]:not([style*="--uc-design-surface"]):not(.style-dark, .style-carbon, .style-glass, .uc-train--led, .uc-rain-radar, .media-player-container),
 .card-container.uc-solo > .card-row > .card-column > .uc-module-wrap .uc-ar:not(.uc-ar--photo):not([style*="--uc-design-surface"]),
 .card-container.uc-solo > .card-row > .card-column > .uc-module-wrap .uc-kit-pane:not([style*="--uc-design-surface"]) {
   border-radius: 0 !important;
@@ -158,6 +158,17 @@ export const UC_THEME_BASE_CSS = `
   --uc-lunar-sky-dim: var(--secondary-text-color);
   --uc-lunar-sky-line: color-mix(in srgb, var(--divider-color) 60%, transparent);
   --uc-lunar-sky-chip: color-mix(in srgb, var(--divider-color) 12%, transparent);
+}
+/* A solo 3D printer card in the Light preset loses its light panel the same way,
+   so it takes the theme's colours instead of dark text on a dark card. */
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > .uc-printer-root.style-light:not([style*="--uc-design-surface"]) {
+  --primary-text-color: inherit;
+  --secondary-text-color: inherit;
+  --card-background-color: inherit;
+  --uc-printer-text: var(--primary-text-color);
+  --uc-printer-text-2: var(--secondary-text-color);
+  --uc-printer-surface-2: var(--secondary-background-color);
+  --uc-printer-border: var(--divider-color);
 }
 /* Media Player's blurred album-art backdrop is clipped to the module's own
    rounded box: in a solo card that is the box in the box, so the card is the backdrop. */
@@ -483,12 +494,25 @@ function deriveCompanionVars(
     set('--mdc-theme-on-primary', toCss(onPrimary));
   }
 
+  // Status colours drawn as text (ink()) and primary-coloured text darken on a
+  // light card. Which kind of card this is comes from the theme's own text (dark
+  // ink means a light card), not HA's mode: a pink Gummy card is light in dark mode.
+  const lightCard = text ? !isLight(text) : bg && bg.a >= 0.5 ? isLight(bg) : undefined;
+  if (lightCard !== undefined) {
+    set('--uc-ink-shade', lightCard ? '35%' : '0%');
+    set('--uc-primary-ink', lightCard ? 'color-mix(in srgb, var(--primary-color) 68%, #000)' : 'var(--primary-color)');
+    // A solid colour the card's text reads on, for small backings (map labels) that
+    // sit over pictures. Glass themes have see-through cards, so they get a plain one.
+    set('--uc-ink-backing', bg && bg.a >= 0.95 ? toCss(bg) : lightCard ? '#f4f6f9' : '#1d2027');
+  }
+
   // Value text drawn across a bar sits half on the fill and half on the
   // track. The module's own default (white, dark halo) is right for dark
   // cards; on a light card the track is pale too, so the text flips to the
   // card's ink with a light halo. Themes can pin either in their CSS.
-  if (bg && bg.a >= 0.5 && isLight(bg)) {
-    set('--uc-bar-text', toCss(text ?? contrastText(bg)));
+  const barInk = text ?? (bg ? contrastText(bg) : undefined);
+  if (lightCard && barInk) {
+    set('--uc-bar-text', toCss(barInk));
     set('--uc-bar-text-shadow', '0 1px 0 rgba(255, 255, 255, 0.6)');
   }
 }

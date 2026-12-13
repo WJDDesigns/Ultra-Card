@@ -2783,9 +2783,9 @@
         "duration_desc": "Quanto dura l'animazione, in millisecondi.",
         "easing": "Curva di animazione",
         "easing_desc": "Controlla l'accelerazione del movimento. L'effetto molla produce un leggero rimbalzo.",
-        "easing_ease": "Ease",
-        "easing_ease_in_out": "Ease In Out",
-        "easing_ease_out": "Ease Out",
+        "easing_ease": "Morbida",
+        "easing_ease_in_out": "Morbida in entrata e uscita",
+        "easing_ease_out": "Morbida in uscita",
         "easing_linear": "Lineare",
         "easing_spring": "Molla",
         "from_edge": "Scorri dal bordo dello schermo",
@@ -4347,7 +4347,17 @@
       "refraction_soft": "Leggera",
       "refraction_strong": "Forte",
       "reset": "Ripristina predefiniti",
-      "rim": "Luminosità"
+      "rim": "Luminosità",
+      "target_entities": "Entità di destinazione",
+      "target_entities_desc": "Seleziona quali luci controlla questa impostazione",
+      "target_areas": "Aree di destinazione",
+      "target_areas_desc": "Controlla tutte le luci in queste aree. Le luci aggiunte in seguito a un'area vengono incluse automaticamente.",
+      "target_labels": "Etichette di destinazione",
+      "target_labels_desc": "Controlla tutte le luci con queste etichette (sulla luce, sul suo dispositivo o sulla sua area). Le luci etichettate in seguito vengono incluse automaticamente.",
+      "target_count_one": "Questa impostazione controlla 1 luce al momento.",
+      "target_count": "Questa impostazione controlla {count} luci al momento.",
+      "light_controls": "Controlli luce",
+      "test_preset": "Prova impostazione"
     },
     "accordion": {
       "preview": {

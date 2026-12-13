@@ -361,6 +361,25 @@ const GRID_STYLES_WITH_OWN_CHROME = new Set(['style_9', 'style_11', 'style_12', 
 export class UltraGridModule extends BaseUltraModule {
   private _autoFilterMemo = new UcStatesMemo<string[]>();
 
+  /** Text colours that read on the Gradient style's tiles, or null when its colours aren't plain hex. */
+  static inkOnGradient(module: GridModule): { name: string; state: string } | null {
+    const lum = (c: string) => {
+      const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c.trim());
+      if (!m) return null;
+      const h = m[1].length === 3 ? m[1].replace(/./g, x => x + x) : m[1];
+      const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v =>
+        v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+      );
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const a = lum(module.gradient_start_color || '#6666FF');
+    const b = lum(module.gradient_end_color || '#000070');
+    if (a === null || b === null) return null;
+    return (a + b) / 2 < 0.25
+      ? { name: '#ffffff', state: 'rgba(255, 255, 255, 0.78)' }
+      : { name: '#1b1d22', state: 'rgba(27, 29, 34, 0.72)' };
+  }
+
   metadata: ModuleMetadata = {
     type: 'grid',
     title: 'Entity Grid',
@@ -2981,8 +3000,20 @@ export class UltraGridModule extends BaseUltraModule {
   ): TemplateResult {
     const iconSize = module.global_icon_size || styleConfig.defaultIconSize;
     const fontSize = module.global_font_size || styleConfig.defaultFontSize;
-    const nameColor = module.global_name_color || 'var(--primary-text-color)';
-    const stateColor = module.global_state_color || 'var(--secondary-text-color)';
+    // The Gradient style paints its own tiles, so the theme's text colours only
+    // read on them when the gradient happens to match the card. Unless the user
+    // picked text colours, follow the gradient's own lightness instead.
+    const themeName = 'var(--primary-text-color)';
+    const themeState = 'var(--secondary-text-color)';
+    const gradientInk = module.grid_style === 'style_17' ? UltraGridModule.inkOnGradient(module) : null;
+    const nameColor =
+      gradientInk && (!module.global_name_color || module.global_name_color === themeName)
+        ? gradientInk.name
+        : module.global_name_color || themeName;
+    const stateColor =
+      gradientInk && (!module.global_state_color || module.global_state_color === themeState)
+        ? gradientInk.state
+        : module.global_state_color || themeState;
 
     // Helper to render icon or entity picture (for person, camera, media_player entities)
     const renderIconOrPicture = (size: number, color: string) => {
@@ -3754,8 +3785,9 @@ export class UltraGridModule extends BaseUltraModule {
         -webkit-line-clamp: 3;
       }
 
+      /* The state colour is already the muted secondary text; fading it again on
+         top of a dimmed off tile left it unreadable. */
       .grid-item-state {
-        opacity: 0.8;
         line-height: 1.3;
         text-transform: capitalize;
       }

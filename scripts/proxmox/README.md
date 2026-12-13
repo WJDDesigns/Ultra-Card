@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/WJDDesigns/Ultra-Card/main/scripts/
 
 ## Day to day
 
-- Bookmark `http://192.168.4.130/`. It refreshes itself; a merge to `main` shows up in the gallery in a few minutes and in the scan about 15 minutes later.
+- Bookmark `http://192.168.4.130/`. It refreshes itself; a merge to `main` shows up in the gallery in a few minutes and in the scan about 15 minutes later. Unmerged work (open pull requests, `ha55-preview`) gets its own preview gallery, listed under Design and UI.
 
 - Test something on .55: push it to `ha55-preview`. It is live about a minute later; refresh the dashboard.
 - See what happened: `journalctl -u uc-ha55 -f`, or `/opt/uc-dev/status.json`.
@@ -38,6 +38,7 @@ curl -fsSL https://raw.githubusercontent.com/WJDDesigns/Ultra-Card/main/scripts/
 | --- | --- |
 | `/` | `scripts/proxmox/home/index.html`, taken from the commit it was built from |
 | `/gallery/` | `npm run build:ui-gallery` |
+| `/preview/<slug>/` | `home-previews.sh`: the UI gallery built from `ha55-preview` and from each open pull request whose branch is in this repository (newest 6; forks are never built on the box), rebuilt when the branch moves, removed when the pull request closes |
 | `/scan/` | `scripts/visual-scan` (4 pages at a time, low priority; `UC_HOME_SCAN_JOBS`) |
 | `/previews/` | `docs/previews` (module pictures and the Free / Pro manifest) |
 | `/design-system/` | `website/design-system` |
