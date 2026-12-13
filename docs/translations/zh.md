@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**66.9% translated** — 5,923 of 8,845 entries. **2,922 still in English.**
+**67% translated** — 5,933 of 8,855 entries. **2,922 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜
 
