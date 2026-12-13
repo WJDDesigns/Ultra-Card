@@ -23,6 +23,10 @@ import {
 } from '../components/uc-template-cheatsheet-data';
 import { PLAYGROUND_SIM, PLAYGROUND_SOURCES } from './template-playground-data';
 import { VERSION } from '../version';
+import { BUILTIN_THEMES } from '../themes/builtin-themes';
+import { UC_THEME_HA_NATIVE } from '../themes/uc-theme-types';
+import { ucThemeService } from '../services/uc-theme-service';
+import { UI_GALLERY_VARIANTS } from './ui-gallery-variants';
 
 const registry = getModuleRegistry();
 const demoHass = createDemoHass();
@@ -1173,7 +1177,32 @@ const THEME_VARS = `
   --card-primary-font-size:14px;
 `;
 
+/** Home Assistant's default light theme, for the light / dark switch. */
+const THEME_VARS_LIGHT = `
+  --card-background-color:#ffffff;
+  --ha-card-background:#ffffff;
+  --rgb-card-background-color:255,255,255;
+  --primary-background-color:#fafafa;
+  --secondary-background-color:#e5e5e5;
+  --primary-text-color:#212121;
+  --rgb-primary-text-color:33,33,33;
+  --secondary-text-color:#727272;
+  --disabled-text-color:#bdbdbd;
+  --divider-color:rgba(0,0,0,.12);
+  --state-icon-color:#44739e;
+  --paper-item-icon-color:#44739e;
+  --ha-card-border-color:rgba(0,0,0,.12);
+  color-scheme:light;
+`;
+
 const THEME_CSS = `
+:host([ucd-light]){
+${THEME_VARS_LIGHT}
+}
+:host([ucd-light]) input[type=range]::-webkit-slider-runnable-track{background:rgba(0,0,0,.16)}
+:host([ucd-light]) input[type=range]::-moz-range-track{background:rgba(0,0,0,.16)}
+/* Themed previews: the real card draws its own chrome. */
+.ucd-card.ucd-bare{background:none;border:0;border-radius:0;padding:0;overflow:visible}
 :host{
 ${THEME_VARS}
   display:block;
@@ -1237,7 +1266,7 @@ function injectPortalThemeVars(): void {
   themeVarsInjected = true;
   const style = document.createElement('style');
   style.id = 'ucd-portal-theme-vars';
-  style.textContent = `body{${THEME_VARS}}`;
+  style.textContent = `body{${THEME_VARS}}\nbody.ucd-light{${THEME_VARS_LIGHT}}`;
   document.head.appendChild(style);
 }
 
@@ -1268,6 +1297,73 @@ function deepPatch(target: any, patch: any): void {
   }
 }
 
+/* ------------------------------------------------------------------ look
+ * The Modules page's theme picker and light / dark switch. One look for the
+ * whole page. Picking a theme loads the themed-preview chunk (the real
+ * <ultra-card>) on first use, so visitors who never touch the picker never
+ * download it. The theme list is the card's own registry (BUILTIN_THEMES), so
+ * new and changed themes reach the site with every demo bundle rebuild.
+ */
+type ThemeKit = typeof import('./ucm-theme-entry');
+let themeKit: ThemeKit | null = null;
+let themeKitLoading: Promise<ThemeKit> | null = null;
+function loadThemeKit(): Promise<ThemeKit> {
+  if (!themeKitLoading) {
+    themeKitLoading = import(/* webpackChunkName: "themes", webpackMode: "lazy" */ './ucm-theme-entry')
+      .then(k => (themeKit = k))
+      .catch(err => {
+        themeKitLoading = null;
+        throw err;
+      });
+  }
+  return themeKitLoading;
+}
+
+const UCD_LOOK_EVENT = 'ucd-look-change';
+const look = { theme: UC_THEME_HA_NATIVE as string, dark: true };
+
+/** Previews drawn by hand above (not the module's own render): these follow a
+ *  theme's colours only. */
+const HTML_DEMOS = new Set([...STATIC_DEMOS, 'screensaver']);
+
+/** Staging that only drives simulated state, so it still works on a themed card. */
+const STAGE_WHEN_THEMED = new Set(['state_switcher']);
+
+function themedCards(): boolean {
+  return look.theme !== UC_THEME_HA_NATIVE && !!themeKit;
+}
+
+async function setLook(next: { theme?: string; dark?: boolean }): Promise<{ theme: string; dark: boolean }> {
+  let theme = look.theme;
+  if (next.theme !== undefined) {
+    theme = next.theme && ucThemeService.getTheme(next.theme) ? next.theme : UC_THEME_HA_NATIVE;
+  }
+  if (theme !== UC_THEME_HA_NATIVE) await loadThemeKit();
+  look.theme = theme;
+  if (typeof next.dark === 'boolean') look.dark = next.dark;
+  const h = demoHass as unknown as { themes?: Record<string, unknown> };
+  h.themes = { ...(h.themes || {}), darkMode: look.dark };
+  ucThemeService.setDarkMode(look.dark);
+  document.body.classList.toggle('ucd-light', !look.dark);
+  window.dispatchEvent(new CustomEvent(UCD_LOOK_EVENT, { detail: { ...look } }));
+  return { ...look };
+}
+
+/** Set a style variant on a module config, and on items that copy the setting
+ *  (Slider Control bars), as the UI gallery does. */
+function applyVariant<T>(mod: T, key: string, value: string): T {
+  if (!mod || typeof mod !== 'object') return mod;
+  const rec = mod as Record<string, unknown>;
+  rec[key] = value;
+  for (const arr of Object.values(rec)) {
+    if (!Array.isArray(arr)) continue;
+    for (const it of arr) {
+      if (it && typeof it === 'object' && key in it) (it as Record<string, unknown>)[key] = value;
+    }
+  }
+  return mod;
+}
+
 class UcModuleDemo extends HTMLElement {
   static get observedAttributes() {
     return ['type'];
@@ -1283,6 +1379,19 @@ class UcModuleDemo extends HTMLElement {
   private _visible = false;
   private _vio?: IntersectionObserver;
   private _tplListener = () => this._scheduleRender();
+  private _lookListener = () => {
+    if (!this._module) {
+      this._applyLook();
+      return;
+    }
+    // A fresh holder: Lit keeps its render state on the container, and a
+    // themed card replaces the module's own markup.
+    const fresh = document.createElement('div');
+    fresh.className = 'ucd-card';
+    this._holder.replaceWith(fresh);
+    this._holder = fresh;
+    this._boot();
+  };
   private _patch?: Record<string, any> | undefined;
   private _configure?: ((mod: any) => void) | undefined;
   private _styleEl?: HTMLStyleElement;
@@ -1341,6 +1450,7 @@ class UcModuleDemo extends HTMLElement {
     // window event — same mechanism the real card listens to.
     window.addEventListener('ultra-card-template-update', this._tplListener);
     window.addEventListener('uc-qr-data-ready', this._tplListener);
+    window.addEventListener(UCD_LOOK_EVENT, this._lookListener);
     this._vio = new IntersectionObserver(entries => {
       // Count only real transitions — elements must start uncounted or the
       // global visible-counter drifts negative and the ambient loop never runs.
@@ -1363,6 +1473,7 @@ class UcModuleDemo extends HTMLElement {
   disconnectedCallback() {
     window.removeEventListener('ultra-card-template-update', this._tplListener);
     window.removeEventListener('uc-qr-data-ready', this._tplListener);
+    window.removeEventListener(UCD_LOOK_EVENT, this._lookListener);
     if (this._visible) {
       const w = window as any;
       w.__ucdVisible = Math.max(0, (w.__ucdVisible || 0) - 1);
@@ -1389,6 +1500,7 @@ class UcModuleDemo extends HTMLElement {
     if (!type) return;
     this._clearTimers();
     this._staticDone = false;
+    this._applyLook();
     try {
       const [, sheet] = await Promise.all([
         allModulesReady,
@@ -1430,9 +1542,12 @@ class UcModuleDemo extends HTMLElement {
       // rewrite the very fields a template is supposed to be driving (the text
       // typewriter, the spinbox value), which reads as the template flickering.
       const ambient = !this.hasAttribute('no-animate');
+      // Staging reaches into the module's markup, which a themed card keeps in
+      // its own shadow root.
+      const themedCard = this._themedCard();
 
       const stage = DEMO_STAGE[type];
-      if (stage && ambient) setTimeout(() => { try { stage(this._holder, this); } catch (e) { /* staging is best-effort */ } }, 400);
+      if (stage && ambient && (!themedCard || STAGE_WHEN_THEMED.has(type))) setTimeout(() => { try { stage(this._holder, this); } catch (e) { /* staging is best-effort */ } }, 400);
 
       // Wall-clock modules tick every second so the time is always real.
       if (TIME_MODULES.has(type)) this._addTimer(setInterval(() => this._scheduleRender(), 1000));
@@ -1445,6 +1560,24 @@ class UcModuleDemo extends HTMLElement {
       // eslint-disable-next-line no-console
       console.warn(`[uc-module-demo] ${type}:`, err);
     }
+  }
+
+  /** This preview renders as a real themed card (not a hand-drawn one). */
+  private _themedCard(): boolean {
+    return themedCards() && !HTML_DEMOS.has(this.getAttribute('type') || '');
+  }
+
+  /** Reflect the page look: light vars, bare holder for themed cards, and the
+   *  theme's colours on hand-drawn previews. */
+  private _applyLook() {
+    this.toggleAttribute('ucd-light', !look.dark);
+    const themed = this._themedCard();
+    this._holder.classList.toggle('ucd-bare', themed);
+    const drawnInTheme = !themed && look.theme !== UC_THEME_HA_NATIVE;
+    ucThemeService.applyThemeToHost(
+      this._holder,
+      drawnInTheme ? ucThemeService.forMode(ucThemeService.getTheme(look.theme) ?? null, look.dark) : null
+    );
   }
 
   private _lastRender = 0;
@@ -1713,6 +1846,21 @@ class UcModuleDemo extends HTMLElement {
         </div>`;
       return;
     }
+    if (themeKit && this._themedCard()) {
+      try {
+        themeKit.renderThemedCard(
+          this._holder,
+          this._module,
+          look.theme,
+          demoHass as unknown as Record<string, unknown>
+        );
+      } catch (err) {
+        this._holder.innerHTML = `<div class="ucd-error">Preview unavailable in this theme.</div>`;
+        // eslint-disable-next-line no-console
+        console.warn(`[uc-module-demo] themed ${type}:`, err);
+      }
+      return;
+    }
     try {
       // A few other modules render view-wide effects on the dashboard, so they
       // use the 'live' editor representation instead.
@@ -1792,6 +1940,29 @@ if (!customElements.get('uc-module-demo')) {
   /** Drive a demo entity, e.g. from a playground slider. */
   setState: (entityId: string, state: string, attributes?: Record<string, any>) =>
     demoHass.__setState(entityId, state, attributes),
+
+  /** The card's built-in themes, from its own registry (HA Native first). */
+  themes: () =>
+    BUILTIN_THEMES.map(t => ({ id: t.id, name: t.name, description: t.description || '', hasDark: !!t.dark })),
+
+  /** Current page look. */
+  look: () => ({ ...look }),
+
+  /**
+   * Restyle every preview on the page: `theme` (an id from themes()) and/or
+   * `dark`. Resolves once a theme's preview code has loaded.
+   */
+  setLook,
+
+  /** CSS background a theme paints behind cards (its wallpaper), if any. */
+  wallpaper: (themeId: string, dark: boolean = look.dark): string | undefined =>
+    ucThemeService.pageBackgroundFor(ucThemeService.forMode(ucThemeService.getTheme(themeId) ?? null, dark)),
+
+  /** Style variants worth showing per module type (shared with the UI gallery). */
+  variants: Object.fromEntries(Object.entries(UI_GALLERY_VARIANTS).filter(([type]) => !HTML_DEMOS.has(type))),
+
+  /** Apply one variant to a module config (mutates and returns it). */
+  applyVariant,
 
   /** Called on every demo state change. Returns an unsubscribe function. */
   subscribe: (listener: () => void) => demoHass.__subscribe(listener),

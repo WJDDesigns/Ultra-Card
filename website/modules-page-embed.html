@@ -86,6 +86,25 @@
         <button class="ucm-chip" data-cat="media"><i class="mdi mdi-image-multiple-outline"></i> Media</button>
       </div>
       <div class="ucm-result-count" id="ucm-count"></div>
+      <!-- Preview look. Filled from UCDemo.themes() (the card's own theme
+           registry) once the demo bundle loads; hidden on older bundles. -->
+      <div class="ucm-look" id="ucm-look" hidden>
+        <label class="ucm-look-pick"><i class="mdi mdi-palette-outline" aria-hidden="true"></i>
+          <span class="ucm-look-lbl">Theme</span>
+          <select id="ucm-theme" aria-label="Preview theme"></select></label>
+        <div class="ucm-seg ucm-seg-sm" role="group" aria-label="Light or dark mode">
+          <button type="button" class="ucm-mode-btn active" data-mode="dark" aria-pressed="true"><i class="mdi mdi-weather-night"></i><span>Dark</span></button>
+          <button type="button" class="ucm-mode-btn" data-mode="light" aria-pressed="false"><i class="mdi mdi-white-balance-sunny"></i><span>Light</span></button>
+        </div>
+        <label class="ucm-look-pick"><i class="mdi mdi-image-filter-hdr" aria-hidden="true"></i>
+          <span class="ucm-look-lbl">Wallpaper</span>
+          <select id="ucm-wall" aria-label="Wallpaper behind the previews">
+            <option value="theme">Theme's own</option>
+            <option value="photo">Photo</option>
+            <option value="plain">Plain</option>
+          </select></label>
+        <span class="ucm-look-status" id="ucm-look-status" aria-live="polite"></span>
+      </div>
     </div>
   </nav>
 
@@ -364,6 +383,32 @@ body.admin-bar .ucm-controls{--ucm-adminbar:var(--wp-admin--admin-bar--height,32
   padding:12px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d6dde8;white-space:pre}
 .ucm-btn-sm{font-size:13.5px;padding:8px 14px;border-radius:10px}
 
+/* ---------- preview look (theme, light/dark, wallpaper) ---------- */
+.ucm-look{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1 1 100%}
+.ucm-look[hidden]{display:none}
+.ucm-look-pick{position:relative;display:inline-flex;align-items:center;gap:7px;padding:4px 6px 4px 13px;border-radius:999px;
+  border:1px solid var(--uc-line);background:rgba(255,255,255,.03);color:var(--uc-dim);font-size:13.5px;font-weight:600}
+.ucm-look-pick:focus-within{border-color:var(--uc-blue)}
+.ucm-look-pick .mdi{font-size:16px}
+.ucm-look-pick select{appearance:none;-webkit-appearance:none;background:var(--uc-card2);color:#fff;border:0;border-radius:999px;
+  font:inherit;font-weight:700;padding:5px 28px 5px 12px;cursor:pointer;outline:0;
+  background-image:linear-gradient(45deg,transparent 50%,#9aa3b2 50%),linear-gradient(135deg,#9aa3b2 50%,transparent 50%);
+  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.ucm-look-pick select option{background:#14171d;color:#eef1f6}
+.ucm-seg-sm{padding:3px}
+.ucm-mode-btn{padding:6px 14px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--uc-dim);display:flex;align-items:center;gap:6px}
+.ucm-mode-btn .mdi{display:inline-flex;align-items:center;font-size:16px}
+.ucm-mode-btn.active{background:linear-gradient(92deg,var(--uc-blue),var(--uc-purple));color:#fff}
+.ucm-look-status{font-size:12.5px;color:var(--uc-dim)}
+/* A picked look paints the preview stage like a dashboard: the theme's
+   wallpaper, a photo (shows off glass themes) or Home Assistant's plain
+   background for the mode. */
+.ucm.ucm-looked .ucm-pv,.ucm.ucm-looked .ucm-modal-pv,.ucm.ucm-looked .ucm-proband-art .ucm-pv{
+  background:var(--ucm-wall,#111)!important;background-size:cover!important;background-position:center!important}
+.ucm-variants{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 20px}
+.ucm-variants b{font-size:13px;color:var(--uc-dim);font-weight:700;margin-right:2px}
+.ucm-variants .ucm-chip{padding:6px 12px;font-size:12.5px}
+
 /* ---------- responsive ---------- */
 @media (max-width:900px){
   .ucm-proband-in{grid-template-columns:1fr}
@@ -378,6 +423,18 @@ body.admin-bar .ucm-controls{--ucm-adminbar:var(--wp-admin--admin-bar--height,32
             mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent)}
   .ucm-chips::-webkit-scrollbar{display:none}
   .ucm-chip{flex:0 0 auto;white-space:nowrap}
+  .ucm-look{gap:8px}
+  .ucm-look-lbl,.ucm-look-status{display:none}
+}
+@media (max-width:600px){
+  /* One short row on phones: icons for the mode, compact pickers. */
+  .ucm-look{flex-wrap:nowrap;gap:6px}
+  .ucm-look .ucm-seg{width:auto;flex:0 0 auto}
+  .ucm-mode-btn span{display:none}
+  .ucm-mode-btn{padding:6px 9px}
+  .ucm-look-pick{padding:3px;min-width:0;flex:1 1 0}
+  .ucm-look-pick > .mdi{display:none}
+  .ucm-look-pick select{width:100%;font-size:12.5px;padding:5px 24px 5px 10px}
 }
 @media (max-width:600px){
   .ucm-controls{padding:10px 0}
@@ -583,8 +640,8 @@ const FALLBACK_CATEGORIES = [
   { id:'media', label:'Media', icon:'mdi:image-multiple-outline' },
 ];
 function bindChipClicks(){
-  $$('.ucm-chip',root).forEach(b=>b.addEventListener('click',()=>{
-    $$('.ucm-chip',root).forEach(x=>x.classList.toggle('active',x===b));
+  $$('#ucm-chips .ucm-chip',root).forEach(b=>b.addEventListener('click',()=>{
+    $$('#ucm-chips .ucm-chip',root).forEach(x=>x.classList.toggle('active',x===b));
     state.cat=b.dataset.cat; applyFilters();
   }));
 }
@@ -707,6 +764,9 @@ function mountReal(pv, type){
   const wrap = document.createElement('div'); wrap.className='pv ucm-realpv';
   const demo = document.createElement('uc-module-demo');
   demo.setAttribute('type', type);
+  if(pv===modalPv && modalVariant && modalVariant.type===type){
+    const v=modalVariant; demo.configure=mod=>window.UCDemo.applyVariant(mod,v.key,v.value);
+  }
   wrap.appendChild(demo); pv.appendChild(wrap);
   // Modules render at a fixed dashboard-like width, then scale gently to fit.
   // Never shrink below 0.72x — very tall modules crop at the bottom instead of
@@ -758,6 +818,8 @@ const modal=$('#ucm-modal'), modalPv=$('#ucm-modal-pv');
 let modalOpenedAt=0;
 function openModal(m){
   modalOpenedAt=Date.now();
+  modalVariant=null;
+  if(modalVariantsBox){ modalVariantsBox.remove(); modalVariantsBox=null; }
   if(modalCodeBox){ modalCodeBox.remove(); modalCodeBox=null; }
   destroyPreview(modalPv);
   $('#ucm-modal-title').textContent=m.title;
@@ -796,16 +858,43 @@ function openModal(m){
     });
     $('#ucm-modal-ctas').after(box); modalCodeBox=box;
   }
+  renderVariants(m);
   modal.hidden=false; document.documentElement.style.overflow='hidden';
   renderPreview(modalPv, m.type, true);
 }
-let modalCodeBox=null;
+let modalCodeBox=null, modalVariantsBox=null, modalVariant=null;
+/* Style variations (Bars, Gauge, Buttons, Clock...): chips under the tags that
+   restyle the modal preview and the Card code. List comes from the bundle. */
+function variantLabel(v){ return String(v).replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b3d\b/i,'3D'); }
+function renderVariants(m){
+  const UC=window.UCDemo; const groups=UC&&UC.variants&&UC.variants[m.type];
+  if(!groups||!groups.length) return;
+  const g=groups[0];
+  const box=document.createElement('div'); box.className='ucm-variants';
+  box.innerHTML='<b>Style</b>'+['__default'].concat(g.values).map(v=>
+    `<button type="button" class="ucm-chip ucm-vchip${v==='__default'?' active':''}" data-v="${v}">${v==='__default'?'Default':variantLabel(v)}</button>`).join('');
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('[data-v]'); if(!b) return;
+    $$('.ucm-vchip',box).forEach(x=>x.classList.toggle('active',x===b));
+    modalVariant = b.dataset.v==='__default' ? null : { type:m.type, key:g.key, value:b.dataset.v };
+    const demo=modalPv.querySelector('uc-module-demo');
+    if(demo){ const v=modalVariant;
+      demo.configure = v ? (mod=>UC.applyVariant(mod,v.key,v.value)) : (()=>{}); }
+    const pre=modalCodeBox&&modalCodeBox.querySelector('pre');
+    if(pre&&pre.textContent) pre.textContent=moduleCardYaml(m.type)||pre.textContent;
+  });
+  $('#ucm-modal-tags').after(box); modalVariantsBox=box;
+}
 /* Ready-to-paste Ultra Card YAML holding one default instance of a module. */
 function moduleCardYaml(type, mod){
   const UC=window.UCDemo; const h=UC&&UC.registry&&UC.registry.getModule(type); if(!h) return '';
   if(!mod){ try{ mod=h.createDefault(type+'_1', UC.hass); }catch(e){ return ''; } }
   mod=JSON.parse(JSON.stringify(mod));
-  const cfg={ type:'custom:ultra-card', layout:{ rows:[{ id:'row_1', columns:[{ id:'col_1', modules:[mod] }] }] } };
+  if(modalVariant && modalVariant.type===type && UC.applyVariant) UC.applyVariant(mod, modalVariant.key, modalVariant.value);
+  const theme = UC.look ? UC.look().theme : '';
+  const cfg={ type:'custom:ultra-card' };
+  if(theme && theme!=='ha_native') cfg.uc_theme=theme;
+  Object.assign(cfg,{ layout:{ rows:[{ id:'row_1', columns:[{ id:'col_1', modules:[mod] }] }] } });
   return toYaml(cfg,0).replace(/^\n/,'')+'\n';
 }
 function yamlScalar(v){
@@ -835,7 +924,8 @@ function toYaml(v,ind){
   }
   return ' '+yamlScalar(v);
 }
-function closeModal(){ if(modalCodeBox){ modalCodeBox.remove(); modalCodeBox=null; } modal.hidden=true; document.documentElement.style.overflow=''; destroyPreview(modalPv); }
+function closeModal(){ if(modalCodeBox){ modalCodeBox.remove(); modalCodeBox=null; }
+  if(modalVariantsBox){ modalVariantsBox.remove(); modalVariantsBox=null; } modalVariant=null; modal.hidden=true; document.documentElement.style.overflow=''; destroyPreview(modalPv); }
 modal.addEventListener('click',e=>{ if(Date.now()-modalOpenedAt<350) return; if(e.target.closest('[data-close]')) closeModal(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!modal.hidden) closeModal(); });
 root.addEventListener('click',e=>{
@@ -863,6 +953,51 @@ function bootProArt(){
 function boot(){ renderAll(); applyFilters(); bootProArt(); watchBundle(); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 
+/* ---------- preview look: theme, light/dark, wallpaper ----------
+   Themes come from the bundle (the card's own theme registry), so new or
+   changed themes show up here with every demo bundle rebuild. Picking one
+   loads the themed-preview code on demand; the default look costs nothing. */
+const WALL_PHOTO = 'url("https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1000&q=60") center/cover';
+function bootLook(UC){
+  const box=$('#ucm-look'); if(!box || box.dataset.booted || typeof UC.themes!=='function' || !UC.setLook) return;
+  let themes; try{ themes=UC.themes(); }catch(e){ return; }
+  if(!Array.isArray(themes) || !themes.length) return;
+  box.dataset.booted='1';
+  const sel=$('#ucm-theme'), wall=$('#ucm-wall'), status=$('#ucm-look-status');
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  sel.innerHTML=themes.map(t=>`<option value="${esc(t.id)}" title="${esc(t.description||'')}">${esc(t.name)}${t.id==='ha_native'?' (default)':''}</option>`).join('');
+  const cur=UC.look?UC.look():{theme:'ha_native',dark:true};
+  sel.value=cur.theme;
+  let dark=cur.dark, busy=0;
+  const paint=()=>{
+    const theme=sel.value, plain=dark?'#111111':'#fafafa';
+    const looked = theme!=='ha_native' || !dark || wall.value==='photo';
+    root.classList.toggle('ucm-looked', looked);
+    const own = UC.wallpaper ? UC.wallpaper(theme, dark) : '';
+    const bg = wall.value==='photo' ? WALL_PHOTO : wall.value==='theme' && own ? own : plain;
+    root.style.setProperty('--ucm-wall', bg);
+  };
+  const apply=async next=>{
+    const ticket=++busy;
+    if(next.theme && next.theme!=='ha_native') status.textContent='Loading theme…';
+    try{ await UC.setLook(next); if(ticket===busy) status.textContent=''; }
+    catch(e){ if(ticket===busy){ status.textContent='Theme previews could not load. Try again.'; sel.value=UC.look().theme; } }
+    paint();
+    /* Card code follows the look. */
+    const pre=modalCodeBox&&modalCodeBox.querySelector('pre'), t=$('#ucm-modal-title');
+    if(pre&&pre.textContent&&!modal.hidden){ const m=CATALOG.find(x=>x.title===t.textContent); if(m) pre.textContent=moduleCardYaml(m.type)||pre.textContent; }
+  };
+  sel.addEventListener('change',()=>apply({theme:sel.value}));
+  wall.addEventListener('change',paint);
+  $$('.ucm-mode-btn',box).forEach(b=>b.addEventListener('click',()=>{
+    dark = b.dataset.mode==='dark';
+    $$('.ucm-mode-btn',box).forEach(x=>{ const on=x===b; x.classList.toggle('active',on); x.setAttribute('aria-pressed',String(on)); });
+    apply({dark});
+  }));
+  box.hidden=false;
+  paint();
+}
+
 /* ---------- self-updating catalog ----------
    Once the demo bundle loads, rebuild the catalog + category chips from ITS
    manifest so a new Ultra Card release updates this page automatically. */
@@ -873,6 +1008,7 @@ function watchBundle(){
       if(typeof UC.categories === 'function'){
         renderChips(UC.categories());
       }
+      bootLook(UC);
       const manifests = UC.types(); if(!Array.isArray(manifests) || manifests.length < 10) return;
       const fresh = manifests.map(m=>({ type:m.type, title:m.title, description:m.description,
         icon:m.icon, category:m.category, tags:m.tags||[],
