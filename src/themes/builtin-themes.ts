@@ -2,6 +2,7 @@ import type { UcThemeDefinition } from './uc-theme-types';
 import { UC_THEME_HA_NATIVE } from './uc-theme-types';
 import { svgDataUrl, svgFilterUrl } from './uc-theme-artwork';
 import { lgRefractionFilter, LG_DEFAULTS } from './uc-liquid-glass-filter';
+import { DOOM_HALL_PHOTO } from './uc-doom-hall-photo';
 import { M3E_SPRING_FAST, M3E_SPRING_FAST_MS } from './uc-m3-motion';
 
 /**
@@ -409,6 +410,317 @@ export const MATERIAL_THEME: UcThemeDefinition = {
   },
 };
 
+// Fluent 2 (Microsoft), web tokens from microsoft/fluentui packages/tokens:
+// alias light/dark colours, the web brand ramp, borderRadius, durations,
+// curves, fontFamilies and shadow4.
+const FL_BRAND = '#0f6cbd'; // brand 80, colorBrandBackground; white on it 5.2:1
+const FL_BRAND_DARK = '#479ef5'; // brand 100, colorBrandForeground1 (dark)
+const FL_ON_BRAND_DARK = '#061724'; // brand 10 on brand 100: 7.4:1
+const FL_BG1 = '#ffffff'; // colorNeutralBackground1
+const FL_BG3 = '#f5f5f5'; // colorNeutralBackground3
+const FL_FG1 = '#242424'; // colorNeutralForeground1
+const FL_FG3 = '#616161'; // colorNeutralForeground3
+const FL_STROKE2 = '#e0e0e0'; // colorNeutralStroke2
+const FL_DARK_BG1 = '#292929';
+const FL_DARK_BG2 = '#1f1f1f';
+const FL_DARK_BG3 = '#141414';
+const FL_DARK_FG1 = '#ffffff';
+const FL_DARK_FG3 = '#adadad';
+const FL_DARK_STROKE2 = '#525252';
+const FL_SHADOW4 = '0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14)';
+const FL_SHADOW4_DARK = '0 0 2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.28)';
+const FL_SHADOW8 = '0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14)';
+const FL_SHADOW8_DARK = '0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28)';
+/** borderRadiusXLarge for layers (cards), borderRadiusMedium for controls. */
+const FL_CARD_RADIUS = 8;
+const FL_CONTROL_RADIUS = 4;
+/** durationFaster + curveEasyEase: Fluent's hover and press feedback. */
+const FL_MOTION = '100ms cubic-bezier(0.33, 0, 0.67, 1)';
+// A soft brand bloom on the base layer, like the Windows 11 backdrop behind
+// Mica: depth from light and colour, not pattern.
+const flBloom = (base: string, a: string, b: string): string =>
+  `radial-gradient(1200px 800px at 0% 0%, ${a}, transparent 60%), radial-gradient(1000px 700px at 100% 100%, ${b}, transparent 60%), ${base}`;
+
+interface FluentModeColors {
+  card: string;
+  layer: string;
+  shadow8: string;
+  focus: string;
+}
+const fluentCss = (c: FluentModeColors): string =>
+  `
+.card-container {
+  --secondary-background-color: ${c.layer};
+  --primary-background-color: ${c.layer};
+  --input-fill-color: ${c.layer};
+  --mdc-select-fill-color: ${c.layer};
+  --mdc-text-field-fill-color: ${c.layer};
+  --mdc-theme-surface: ${c.card};
+  /* Fluent controls: 4px corners and semibold labels. */
+  --uc-button-radius: ${FL_CONTROL_RADIUS}px;
+  --uc-button-weight: 600;
+}
+/* Nested surfaces are a lower layer: no stroke, no shadow. */
+[style*="--uc-design-surface"] {
+  background-color: ${c.layer};
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+/* Elevation rises from shadow4 to shadow8 on hover; a press settles back. */
+.card-container .ultra-button {
+  transition-property: transform, box-shadow, filter !important;
+  transition-duration: 100ms !important;
+  transition-timing-function: cubic-bezier(0.33, 0, 0.67, 1) !important;
+}
+.card-container .ultra-button:hover {
+  box-shadow: ${c.shadow8};
+}
+.card-container .ultra-button:active {
+  box-shadow: none;
+  filter: brightness(0.92);
+}
+.card-container .spinbox-button {
+  transition: transform ${FL_MOTION}, filter ${FL_MOTION} !important;
+}
+.card-container .spinbox-button:active {
+  filter: brightness(0.92);
+}
+/* Fluent focus indicator: a 2px stroke in the foreground colour. */
+.card-container :focus-visible {
+  outline: 2px solid ${c.focus};
+  outline-offset: 1px;
+}
+`.trim();
+
+/**
+ * Fluent 2 (Microsoft's design system), built on the web tokens with the
+ * matching dark scheme: white layers on a neutral base with a soft brand
+ * bloom, 8px layer corners and 4px controls, shadow4 elevation, the
+ * Communication Blue brand ramp, Segoe UI Variable, quick eased motion and
+ * Fluent's 2px focus stroke.
+ */
+export const FLUENT_THEME: UcThemeDefinition = {
+  id: 'fluent',
+  name: 'Fluent',
+  version: 1,
+  author: 'Ultra Card',
+  description:
+    'Fluent 2: calm layered surfaces in light and dark, Fluent blue, 8px cards with soft depth, 4px controls with semibold labels, Segoe UI, quick eased motion and clear focus outlines.',
+  icon: 'mdi:layers-outline',
+  source: 'builtin',
+  tokens: {
+    surface: 'flat',
+    radius: FL_CARD_RADIUS,
+    radius_sm: FL_CONTROL_RADIUS,
+    border_width: 0,
+    border_color: 'transparent',
+    shadow: FL_SHADOW4,
+    page_background: flBloom(FL_BG3, 'rgba(15, 108, 189, 0.10)', 'rgba(71, 158, 245, 0.10)'),
+    pane_background: FL_BG3,
+    pane_border: 'none',
+    pane_shadow: 'none',
+    density: 'regular',
+    font_family:
+      '"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif',
+    palette: {
+      primary: FL_BRAND,
+      on_primary: FL_BG1,
+      accent: FL_BRAND,
+      card_bg: FL_BG1,
+      text: FL_FG1,
+      text_secondary: FL_FG3,
+      divider: FL_STROKE2,
+    },
+  },
+  card: {
+    card_background: FL_BG1,
+    card_border_radius: FL_CARD_RADIUS,
+    card_border_color: 'transparent',
+    card_border_width: 0,
+    card_padding: 16,
+    card_shadow_enabled: true,
+    card_shadow_color: 'rgba(0, 0, 0, 0.14)',
+    card_shadow_horizontal: 0,
+    card_shadow_vertical: 2,
+    card_shadow_blur: 4,
+    card_shadow_spread: 0,
+  },
+  modules: {
+    button: { style: 'flat' },
+    bar: { bar_style: 'flat' },
+    slider_control: { slider_style: 'flat' },
+    spinbox: { button_style: 'flat', button_shape: 'rounded' },
+    popup: { trigger_button_style: 'flat' },
+    grid: { grid_style: 'style_14' },
+    navigation: { nav_style: 'uc_docked' },
+    area_summary: { style_preset: 'iconic_soft', tile_border_radius: FL_CARD_RADIUS },
+    auto_entity_list: { row_style: 'card' },
+    unifi: { rack_style: 'light' },
+    activity_feed: { feed_card_style: 'elevated' },
+    tabs: { style: 'simple' },
+  },
+  css: fluentCss({ card: FL_BG1, layer: FL_BG3, shadow8: FL_SHADOW8, focus: FL_FG1 }),
+  dark: {
+    tokens: {
+      shadow: FL_SHADOW4_DARK,
+      page_background: flBloom(FL_DARK_BG3, 'rgba(71, 158, 245, 0.10)', 'rgba(15, 108, 189, 0.12)'),
+      pane_background: FL_DARK_BG2,
+      palette: {
+        primary: FL_BRAND_DARK,
+        on_primary: FL_ON_BRAND_DARK,
+        accent: FL_BRAND_DARK,
+        card_bg: FL_DARK_BG1,
+        text: FL_DARK_FG1,
+        text_secondary: FL_DARK_FG3,
+        divider: FL_DARK_STROKE2,
+      },
+    },
+    card: { card_background: FL_DARK_BG1, card_shadow_color: 'rgba(0, 0, 0, 0.28)' },
+    css: fluentCss({
+      card: FL_DARK_BG1,
+      layer: FL_DARK_BG2,
+      shadow8: FL_SHADOW8_DARK,
+      focus: FL_DARK_FG1,
+    }),
+  },
+};
+
+// Doom: an original dark citadel look. Iron panels lit by emerald and amber
+// stained glass, art deco lines, green fog. Drawn from scratch; no film
+// artwork, logos or glyphs.
+const DOOM_EMERALD = '#1fd38a'; // on the iron card 9.6:1
+const DOOM_ON_EMERALD = '#03140b';
+const DOOM_GOLD = '#d9a93a';
+const DOOM_IRON = '#0c120f';
+const DOOM_IRON_PANE = '#111a15';
+const DOOM_TEXT = '#e4ede6';
+const DOOM_TEXT_SOFT = '#9fb5a8';
+const DOOM_LINE = 'rgba(31, 211, 138, 0.28)';
+const DOOM_GLOW =
+  '0 0 0 1px rgba(217, 169, 58, 0.12), 0 0 28px rgba(31, 211, 138, 0.14), 0 14px 34px rgba(0, 0, 0, 0.6)';
+
+/** A dark stone hall lit by stained glass: the page behind the cards. */
+const DOOM_HALL = `url("${DOOM_HALL_PHOTO}")`;
+/** Gold deco corner brackets plus a faint lit edge along the top of the iron. */
+const DOOM_CORNERS = [
+  'left 6px top 6px',
+  'right 6px top 6px',
+  'left 6px bottom 6px',
+  'right 6px bottom 6px',
+];
+const DOOM_CARD_LAYERS = [
+  ...DOOM_CORNERS.flatMap(pos => [
+    { img: `linear-gradient(${DOOM_GOLD}, ${DOOM_GOLD})`, pos, size: '14px 2px' },
+    { img: `linear-gradient(${DOOM_GOLD}, ${DOOM_GOLD})`, pos, size: '2px 14px' },
+  ]),
+  {
+    img: 'linear-gradient(180deg, rgba(31, 211, 138, 0.07), transparent 38%)',
+    pos: '0 0',
+    size: '100% 100%',
+  },
+];
+
+/**
+ * Doom: a dark citadel. Iron cards with gold deco corner brackets and a thin
+ * emerald edge, lit stained-glass lancets and green fog on the page, glowing
+ * emerald controls, gold accents and a geometric deco face. Dark in both
+ * modes, like Green Terminal; every colour still follows the Design tab.
+ */
+export const DOOM_THEME: UcThemeDefinition = {
+  id: 'doom',
+  name: 'Doom',
+  version: 1,
+  author: 'Ultra Card',
+  description:
+    'A dark citadel: iron cards with gold deco corners and an emerald edge, stained-glass light and green fog behind them, glowing emerald controls and gold accents.',
+  icon: 'mdi:shield-crown-outline',
+  source: 'builtin',
+  tokens: {
+    surface: 'flat',
+    radius: 4,
+    radius_sm: 2,
+    border_width: 1,
+    border_color: DOOM_LINE,
+    shadow: DOOM_GLOW,
+    page_background: `linear-gradient(rgba(2, 4, 3, 0.25), rgba(2, 4, 3, 0.25)) fixed, ${DOOM_HALL} center / cover no-repeat fixed, #030504`,
+    pane_background: DOOM_IRON_PANE,
+    pane_border: `1px solid rgba(31, 211, 138, 0.18)`,
+    pane_shadow: 'inset 0 1px 0 rgba(217, 169, 58, 0.10)',
+    density: 'regular',
+    font_family:
+      '"Josefin Sans", "Futura", "Century Gothic", "Avenir Next", "Trebuchet MS", system-ui, sans-serif',
+    palette: {
+      primary: DOOM_EMERALD,
+      on_primary: DOOM_ON_EMERALD,
+      accent: DOOM_GOLD,
+      card_bg: DOOM_IRON,
+      text: DOOM_TEXT,
+      text_secondary: DOOM_TEXT_SOFT,
+      divider: DOOM_LINE,
+    },
+  },
+  card: {
+    card_background: DOOM_IRON,
+    card_border_radius: 4,
+    card_border_color: DOOM_LINE,
+    card_border_width: 1,
+    card_padding: 18,
+    card_shadow_enabled: true,
+    card_shadow_color: 'rgba(31, 211, 138, 0.16)',
+    card_shadow_horizontal: 0,
+    card_shadow_vertical: 0,
+    card_shadow_blur: 28,
+    card_shadow_spread: 0,
+  },
+  modules: {
+    button: { style: 'neon-glow' },
+    bar: { bar_style: 'neon-glow' },
+    slider_control: { slider_style: 'neon-glow' },
+    spinbox: { button_style: 'outline', button_shape: 'square' },
+    popup: { trigger_button_style: 'neon-glow' },
+    grid: { grid_style: 'style_8' },
+    navigation: { nav_style: 'uc_minimal' },
+    area_summary: { style_preset: 'graph_glow', accent_color: DOOM_EMERALD, tile_border_radius: 4 },
+    auto_entity_list: { row_style: 'card' },
+    unifi: { rack_style: 'dark' },
+    activity_feed: { feed_card_style: 'outlined' },
+    tabs: { style: 'simple_2' },
+  },
+  css: `
+.card-container {
+  --secondary-background-color: ${DOOM_IRON_PANE};
+  --primary-background-color: ${DOOM_IRON_PANE};
+  --input-fill-color: ${DOOM_IRON_PANE};
+  --mdc-select-fill-color: ${DOOM_IRON_PANE};
+  --mdc-text-field-fill-color: ${DOOM_IRON_PANE};
+  --mdc-theme-surface: ${DOOM_IRON};
+  --uc-button-radius: 2px;
+  --uc-button-weight: 700;
+  letter-spacing: 0.03em;
+}
+[style*="--uc-design-surface"] {
+  background-color: ${DOOM_IRON_PANE};
+  background-image: none;
+  border: 1px solid rgba(31, 211, 138, 0.18);
+  box-shadow: inset 0 1px 0 rgba(217, 169, 58, 0.10);
+}
+/* Gold corners and a lit top edge laid over the card colour, so a colour
+   from the Design tab still shows through. A card background image or a
+   transparent card replaces them. */
+.card-container:not([style*="background-image"]):not([style*="transparent"]) {
+  background-image: ${DOOM_CARD_LAYERS.map(l => l.img).join(', ')} !important;
+  background-position: ${DOOM_CARD_LAYERS.map(l => l.pos).join(', ')} !important;
+  background-size: ${DOOM_CARD_LAYERS.map(l => l.size).join(', ')} !important;
+  background-repeat: no-repeat !important;
+}
+.card-container .ultra-button {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+`.trim(),
+};
+
 const PHOSPHOR = '#33ff66';
 const PHOSPHOR_DIM = 'rgba(51, 255, 102, 0.6)';
 const PHOSPHOR_LINE = 'rgba(51, 255, 102, 0.35)';
@@ -540,7 +852,8 @@ const LG_LENSES = svgDataUrl(`
   <path d="M 120 340 Q 500 296 880 340" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="5" filter="url(#s)" clip-path="url(#cb)"/>
 </svg>`);
 /** The wallpaper without `fixed`, for previews inside a box. */
-export const LG_WALLPAPER_BOX = (dark = false) => (dark ? LG_WALLPAPER_DARK : LG_WALLPAPER).replace(/ fixed/g, '');
+export const LG_WALLPAPER_BOX = (dark = false) =>
+  (dark ? LG_WALLPAPER_DARK : LG_WALLPAPER).replace(/ fixed/g, '');
 const LG_WALLPAPER = [
   `${LG_LENSES} center / 100% 100% no-repeat fixed`,
   'radial-gradient(60% 28% at 50% 100%, rgba(150, 225, 245, 0.55) 0%, rgba(150, 225, 245, 0) 70%) fixed',
@@ -1988,6 +2301,7 @@ export const BUILTIN_THEMES: readonly UcThemeDefinition[] = [
   BOLD_THEME,
   MONOCHROME_THEME,
   MATERIAL_THEME,
+  FLUENT_THEME,
   NEUMORPHIC_LIGHT_THEME,
   NEUMORPHIC_DARK_THEME,
   LIQUID_GLASS_THEME,
@@ -1999,4 +2313,5 @@ export const BUILTIN_THEMES: readonly UcThemeDefinition[] = [
   GUMMY_THEME,
   WOOD_THEME,
   GREEN_TERMINAL_THEME,
+  DOOM_THEME,
 ];
