@@ -409,6 +409,354 @@ export const MATERIAL_THEME: UcThemeDefinition = {
   },
 };
 
+// Fluent 2 (Microsoft), web tokens from microsoft/fluentui packages/tokens:
+// alias light/dark colours, the web brand ramp, borderRadius, durations,
+// curves, fontFamilies and shadow4.
+const FL_BRAND = '#0f6cbd'; // brand 80, colorBrandBackground; white on it 5.2:1
+const FL_BRAND_DARK = '#479ef5'; // brand 100, colorBrandForeground1 (dark)
+const FL_ON_BRAND_DARK = '#061724'; // brand 10 on brand 100: 7.4:1
+const FL_BG1 = '#ffffff'; // colorNeutralBackground1
+const FL_BG3 = '#f5f5f5'; // colorNeutralBackground3
+const FL_FG1 = '#242424'; // colorNeutralForeground1
+const FL_FG3 = '#616161'; // colorNeutralForeground3
+const FL_STROKE2 = '#e0e0e0'; // colorNeutralStroke2
+const FL_DARK_BG1 = '#292929';
+const FL_DARK_BG2 = '#1f1f1f';
+const FL_DARK_BG3 = '#141414';
+const FL_DARK_FG1 = '#ffffff';
+const FL_DARK_FG3 = '#adadad';
+const FL_DARK_STROKE2 = '#525252';
+const FL_SHADOW4 = '0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14)';
+const FL_SHADOW4_DARK = '0 0 2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.28)';
+const FL_SHADOW8 = '0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14)';
+const FL_SHADOW8_DARK = '0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28)';
+/** borderRadiusXLarge for layers (cards), borderRadiusMedium for controls. */
+const FL_CARD_RADIUS = 8;
+const FL_CONTROL_RADIUS = 4;
+/** durationFaster + curveEasyEase: Fluent's hover and press feedback. */
+const FL_MOTION = '100ms cubic-bezier(0.33, 0, 0.67, 1)';
+// A soft brand bloom on the base layer, like the Windows 11 backdrop behind
+// Mica: depth from light and colour, not pattern.
+const flBloom = (base: string, a: string, b: string): string =>
+  `radial-gradient(1200px 800px at 0% 0%, ${a}, transparent 60%), radial-gradient(1000px 700px at 100% 100%, ${b}, transparent 60%), ${base}`;
+
+interface FluentModeColors {
+  card: string;
+  layer: string;
+  shadow8: string;
+  focus: string;
+}
+const fluentCss = (c: FluentModeColors): string =>
+  `
+.card-container {
+  --secondary-background-color: ${c.layer};
+  --primary-background-color: ${c.layer};
+  --input-fill-color: ${c.layer};
+  --mdc-select-fill-color: ${c.layer};
+  --mdc-text-field-fill-color: ${c.layer};
+  --mdc-theme-surface: ${c.card};
+  /* Fluent controls: 4px corners and semibold labels. */
+  --uc-button-radius: ${FL_CONTROL_RADIUS}px;
+  --uc-button-weight: 600;
+}
+/* Nested surfaces are a lower layer: no stroke, no shadow. */
+[style*="--uc-design-surface"] {
+  background-color: ${c.layer};
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+/* Elevation rises from shadow4 to shadow8 on hover; a press settles back. */
+.card-container .ultra-button {
+  transition-property: transform, box-shadow, filter !important;
+  transition-duration: 100ms !important;
+  transition-timing-function: cubic-bezier(0.33, 0, 0.67, 1) !important;
+}
+.card-container .ultra-button:hover {
+  box-shadow: ${c.shadow8};
+}
+.card-container .ultra-button:active {
+  box-shadow: none;
+  filter: brightness(0.92);
+}
+.card-container .spinbox-button {
+  transition: transform ${FL_MOTION}, filter ${FL_MOTION} !important;
+}
+.card-container .spinbox-button:active {
+  filter: brightness(0.92);
+}
+/* Fluent focus indicator: a 2px stroke in the foreground colour. */
+.card-container :focus-visible {
+  outline: 2px solid ${c.focus};
+  outline-offset: 1px;
+}
+`.trim();
+
+/**
+ * Fluent 2 (Microsoft's design system), built on the web tokens with the
+ * matching dark scheme: white layers on a neutral base with a soft brand
+ * bloom, 8px layer corners and 4px controls, shadow4 elevation, the
+ * Communication Blue brand ramp, Segoe UI Variable, quick eased motion and
+ * Fluent's 2px focus stroke.
+ */
+export const FLUENT_THEME: UcThemeDefinition = {
+  id: 'fluent',
+  name: 'Fluent',
+  version: 1,
+  author: 'Ultra Card',
+  description:
+    'Fluent 2: calm layered surfaces in light and dark, Fluent blue, 8px cards with soft depth, 4px controls with semibold labels, Segoe UI, quick eased motion and clear focus outlines.',
+  icon: 'mdi:layers-outline',
+  source: 'builtin',
+  tokens: {
+    surface: 'flat',
+    radius: FL_CARD_RADIUS,
+    radius_sm: FL_CONTROL_RADIUS,
+    border_width: 0,
+    border_color: 'transparent',
+    shadow: FL_SHADOW4,
+    page_background: flBloom(FL_BG3, 'rgba(15, 108, 189, 0.10)', 'rgba(71, 158, 245, 0.10)'),
+    pane_background: FL_BG3,
+    pane_border: 'none',
+    pane_shadow: 'none',
+    density: 'regular',
+    font_family:
+      '"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif',
+    palette: {
+      primary: FL_BRAND,
+      on_primary: FL_BG1,
+      accent: FL_BRAND,
+      card_bg: FL_BG1,
+      text: FL_FG1,
+      text_secondary: FL_FG3,
+      divider: FL_STROKE2,
+    },
+  },
+  card: {
+    card_background: FL_BG1,
+    card_border_radius: FL_CARD_RADIUS,
+    card_border_color: 'transparent',
+    card_border_width: 0,
+    card_padding: 16,
+    card_shadow_enabled: true,
+    card_shadow_color: 'rgba(0, 0, 0, 0.14)',
+    card_shadow_horizontal: 0,
+    card_shadow_vertical: 2,
+    card_shadow_blur: 4,
+    card_shadow_spread: 0,
+  },
+  modules: {
+    button: { style: 'flat' },
+    bar: { bar_style: 'flat' },
+    slider_control: { slider_style: 'flat' },
+    spinbox: { button_style: 'flat', button_shape: 'rounded' },
+    popup: { trigger_button_style: 'flat' },
+    grid: { grid_style: 'style_14' },
+    navigation: { nav_style: 'uc_docked' },
+    area_summary: { style_preset: 'iconic_soft', tile_border_radius: FL_CARD_RADIUS },
+    auto_entity_list: { row_style: 'card' },
+    unifi: { rack_style: 'light' },
+    activity_feed: { feed_card_style: 'elevated' },
+    tabs: { style: 'simple' },
+  },
+  css: fluentCss({ card: FL_BG1, layer: FL_BG3, shadow8: FL_SHADOW8, focus: FL_FG1 }),
+  dark: {
+    tokens: {
+      shadow: FL_SHADOW4_DARK,
+      page_background: flBloom(FL_DARK_BG3, 'rgba(71, 158, 245, 0.10)', 'rgba(15, 108, 189, 0.12)'),
+      pane_background: FL_DARK_BG2,
+      palette: {
+        primary: FL_BRAND_DARK,
+        on_primary: FL_ON_BRAND_DARK,
+        accent: FL_BRAND_DARK,
+        card_bg: FL_DARK_BG1,
+        text: FL_DARK_FG1,
+        text_secondary: FL_DARK_FG3,
+        divider: FL_DARK_STROKE2,
+      },
+    },
+    card: { card_background: FL_DARK_BG1, card_shadow_color: 'rgba(0, 0, 0, 0.28)' },
+    css: fluentCss({ card: FL_DARK_BG1, layer: FL_DARK_BG2, shadow8: FL_SHADOW8_DARK, focus: FL_DARK_FG1 }),
+  },
+};
+
+// Doom: an original dark citadel look. Iron panels lit by emerald and amber
+// stained glass, art deco lines, green fog. Drawn from scratch; no film
+// artwork, logos or glyphs.
+const DOOM_EMERALD = '#1fd38a'; // on the iron card 9.6:1
+const DOOM_ON_EMERALD = '#03140b';
+const DOOM_GOLD = '#d9a93a';
+const DOOM_IRON = '#0c120f';
+const DOOM_IRON_PANE = '#111a15';
+const DOOM_TEXT = '#e4ede6';
+const DOOM_TEXT_SOFT = '#9fb5a8';
+const DOOM_LINE = 'rgba(31, 211, 138, 0.28)';
+const DOOM_GLOW = '0 0 0 1px rgba(217, 169, 58, 0.12), 0 0 28px rgba(31, 211, 138, 0.14), 0 14px 34px rgba(0, 0, 0, 0.6)';
+
+/** One pointed deco lancet: leaded panes in emerald and amber glass. */
+const doomLancet = (x: number, w: number, top: number, bottom: number, amber: boolean): string => {
+  const mid = x + w / 2;
+  const tip = top - w * 0.9;
+  const panes: string[] = [];
+  const rows = Math.round((bottom - top) / (w * 0.8));
+  for (let i = 0; i < rows; i++) {
+    const y = top + ((bottom - top) * i) / rows;
+    const h = (bottom - top) / rows;
+    const warm = amber ? i % 3 !== 1 : i % 4 === 2;
+    panes.push(
+      `<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" fill="${warm ? '#c98f1e' : '#1aa865'}" opacity="${(0.55 + 0.35 * ((i * 7) % 5) / 4).toFixed(2)}"/>`,
+      `<path d="M ${x} ${(y + h).toFixed(1)} L ${mid} ${(y + h * 0.35).toFixed(1)} L ${x + w} ${(y + h).toFixed(1)}" fill="none" stroke="#050806" stroke-width="3"/>`,
+      `<line x1="${x}" y1="${y.toFixed(1)}" x2="${x + w}" y2="${y.toFixed(1)}" stroke="#050806" stroke-width="4"/>`
+    );
+  }
+  return `<g>
+    <path d="M ${x} ${top} L ${mid} ${tip.toFixed(1)} L ${x + w} ${top} Z" fill="${amber ? '#e2b443' : '#2bd48a'}" opacity="0.8"/>
+    ${panes.join('')}
+    <line x1="${mid}" y1="${tip.toFixed(1)}" x2="${mid}" y2="${bottom}" stroke="#050806" stroke-width="3"/>
+    <path d="M ${x} ${bottom} L ${x} ${top} L ${mid} ${tip.toFixed(1)} L ${x + w} ${top} L ${x + w} ${bottom}" fill="none" stroke="#050806" stroke-width="7"/>
+  </g>`;
+};
+const DOOM_HALL = svgDataUrl(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="g" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fe39a" stop-opacity="0.18"/><stop offset="1" stop-color="#3fe39a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g opacity="0.42">
+    <g filter="url(#g)" opacity="0.9">
+      <rect x="470" y="60" width="60" height="560" fill="#e0b13c"/>
+      <rect x="140" y="170" width="40" height="420" fill="#29c97f"/>
+      <rect x="820" y="170" width="40" height="420" fill="#29c97f"/>
+    </g>
+    ${doomLancet(470, 60, 110, 620, true)}
+    ${doomLancet(400, 34, 300, 600, false)}
+    ${doomLancet(566, 34, 300, 600, false)}
+    ${doomLancet(345, 26, 400, 590, false)}
+    ${doomLancet(629, 26, 400, 590, false)}
+    ${doomLancet(140, 40, 210, 600, false)}
+    ${doomLancet(820, 40, 210, 600, false)}
+    <polygon points="470,120 530,120 760,1000 240,1000" fill="url(#s)"/>
+    <polygon points="140,220 180,220 420,1000 260,1000" fill="url(#s)" opacity="0.6"/>
+    <polygon points="820,220 860,220 740,1000 580,1000" fill="url(#s)" opacity="0.6"/>
+    <g fill="none" stroke="#c9a227" stroke-opacity="0.35" stroke-width="2">
+      <path d="M 300 660 H 700 M 260 690 H 740 M 220 720 H 780"/>
+      <ellipse cx="500" cy="900" rx="420" ry="70"/>
+      <ellipse cx="500" cy="900" rx="300" ry="48"/>
+    </g>
+  </g>
+</svg>`);
+const DOOM_FOG =
+  'radial-gradient(1400px 500px at 50% 105%, rgba(31, 160, 100, 0.22), transparent 70%), radial-gradient(900px 700px at 50% 20%, rgba(217, 169, 58, 0.10), transparent 70%)';
+/** Gold deco corner brackets plus a faint lit edge along the top of the iron. */
+const DOOM_CORNERS = ['left 6px top 6px', 'right 6px top 6px', 'left 6px bottom 6px', 'right 6px bottom 6px'];
+const DOOM_CARD_LAYERS = [
+  ...DOOM_CORNERS.flatMap(pos => [
+    { img: `linear-gradient(${DOOM_GOLD}, ${DOOM_GOLD})`, pos, size: '14px 2px' },
+    { img: `linear-gradient(${DOOM_GOLD}, ${DOOM_GOLD})`, pos, size: '2px 14px' },
+  ]),
+  { img: 'linear-gradient(180deg, rgba(31, 211, 138, 0.07), transparent 38%)', pos: '0 0', size: '100% 100%' },
+];
+
+/**
+ * Doom: a dark citadel. Iron cards with gold deco corner brackets and a thin
+ * emerald edge, lit stained-glass lancets and green fog on the page, glowing
+ * emerald controls, gold accents and a geometric deco face. Dark in both
+ * modes, like Green Terminal; every colour still follows the Design tab.
+ */
+export const DOOM_THEME: UcThemeDefinition = {
+  id: 'doom',
+  name: 'Doom',
+  version: 1,
+  author: 'Ultra Card',
+  description:
+    'A dark citadel: iron cards with gold deco corners and an emerald edge, stained-glass light and green fog behind them, glowing emerald controls and gold accents.',
+  icon: 'mdi:shield-crown-outline',
+  source: 'builtin',
+  tokens: {
+    surface: 'flat',
+    radius: 4,
+    radius_sm: 2,
+    border_width: 1,
+    border_color: DOOM_LINE,
+    shadow: DOOM_GLOW,
+    page_background: `${DOOM_FOG}, ${DOOM_HALL} center / cover no-repeat fixed, #050806`,
+    pane_background: DOOM_IRON_PANE,
+    pane_border: `1px solid rgba(31, 211, 138, 0.18)`,
+    pane_shadow: 'inset 0 1px 0 rgba(217, 169, 58, 0.10)',
+    density: 'regular',
+    font_family:
+      '"Josefin Sans", "Futura", "Century Gothic", "Avenir Next", "Trebuchet MS", system-ui, sans-serif',
+    palette: {
+      primary: DOOM_EMERALD,
+      on_primary: DOOM_ON_EMERALD,
+      accent: DOOM_GOLD,
+      card_bg: DOOM_IRON,
+      text: DOOM_TEXT,
+      text_secondary: DOOM_TEXT_SOFT,
+      divider: DOOM_LINE,
+    },
+  },
+  card: {
+    card_background: DOOM_IRON,
+    card_border_radius: 4,
+    card_border_color: DOOM_LINE,
+    card_border_width: 1,
+    card_padding: 18,
+    card_shadow_enabled: true,
+    card_shadow_color: 'rgba(31, 211, 138, 0.16)',
+    card_shadow_horizontal: 0,
+    card_shadow_vertical: 0,
+    card_shadow_blur: 28,
+    card_shadow_spread: 0,
+  },
+  modules: {
+    button: { style: 'neon-glow' },
+    bar: { bar_style: 'neon-glow' },
+    slider_control: { slider_style: 'neon-glow' },
+    spinbox: { button_style: 'outline', button_shape: 'square' },
+    popup: { trigger_button_style: 'neon-glow' },
+    grid: { grid_style: 'style_8' },
+    navigation: { nav_style: 'uc_minimal' },
+    area_summary: { style_preset: 'graph_glow', accent_color: DOOM_EMERALD, tile_border_radius: 4 },
+    auto_entity_list: { row_style: 'card' },
+    unifi: { rack_style: 'dark' },
+    activity_feed: { feed_card_style: 'outlined' },
+    tabs: { style: 'simple_2' },
+  },
+  css: `
+.card-container {
+  --secondary-background-color: ${DOOM_IRON_PANE};
+  --primary-background-color: ${DOOM_IRON_PANE};
+  --input-fill-color: ${DOOM_IRON_PANE};
+  --mdc-select-fill-color: ${DOOM_IRON_PANE};
+  --mdc-text-field-fill-color: ${DOOM_IRON_PANE};
+  --mdc-theme-surface: ${DOOM_IRON};
+  --uc-button-radius: 2px;
+  --uc-button-weight: 700;
+  letter-spacing: 0.03em;
+}
+[style*="--uc-design-surface"] {
+  background-color: ${DOOM_IRON_PANE};
+  background-image: none;
+  border: 1px solid rgba(31, 211, 138, 0.18);
+  box-shadow: inset 0 1px 0 rgba(217, 169, 58, 0.10);
+}
+/* Gold corners and a lit top edge laid over the card colour, so a colour
+   from the Design tab still shows through. A card background image or a
+   transparent card replaces them. */
+.card-container:not([style*="background-image"]):not([style*="transparent"]) {
+  background-image: ${DOOM_CARD_LAYERS.map(l => l.img).join(', ')} !important;
+  background-position: ${DOOM_CARD_LAYERS.map(l => l.pos).join(', ')} !important;
+  background-size: ${DOOM_CARD_LAYERS.map(l => l.size).join(', ')} !important;
+  background-repeat: no-repeat !important;
+}
+.card-container .ultra-button {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+`.trim(),
+};
+
 const PHOSPHOR = '#33ff66';
 const PHOSPHOR_DIM = 'rgba(51, 255, 102, 0.6)';
 const PHOSPHOR_LINE = 'rgba(51, 255, 102, 0.35)';
@@ -1988,6 +2336,7 @@ export const BUILTIN_THEMES: readonly UcThemeDefinition[] = [
   BOLD_THEME,
   MONOCHROME_THEME,
   MATERIAL_THEME,
+  FLUENT_THEME,
   NEUMORPHIC_LIGHT_THEME,
   NEUMORPHIC_DARK_THEME,
   LIQUID_GLASS_THEME,
@@ -1999,4 +2348,5 @@ export const BUILTIN_THEMES: readonly UcThemeDefinition[] = [
   GUMMY_THEME,
   WOOD_THEME,
   GREEN_TERMINAL_THEME,
+  DOOM_THEME,
 ];

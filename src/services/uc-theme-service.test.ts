@@ -233,6 +233,32 @@ describe('resolution order', () => {
     expect(dark.tokens.radius).toBe(28);
   });
 
+  it('fluent uses the Fluent 2 web tokens in light and dark', () => {
+    const fluent = BUILTIN_THEMES.find(t => t.id === 'fluent')!;
+    expect(fluent.tokens.radius).toBe(8);
+    expect(fluent.tokens.radius_sm).toBe(4);
+    expect(fluent.tokens.palette?.primary).toBe('#0f6cbd');
+    expect(fluent.tokens.palette?.text).toBe('#242424');
+    expect(fluent.tokens.font_family).toContain('Segoe UI');
+    expect(fluent.css).toContain('--uc-button-radius: 4px');
+    expect(fluent.css).toContain('--uc-button-weight: 600');
+    const dark = ucThemeService.forMode(fluent, true)!;
+    expect(dark.tokens.palette?.primary).toBe('#479ef5');
+    expect(dark.tokens.palette?.card_bg).toBe('#292929');
+    expect(dark.tokens.page_background).toMatch(/#141414$/);
+    expect(dark.css).toContain('#1f1f1f');
+    expect(ucThemeService.getHostVars(fluent)['--text-primary-color']).toBe('#ffffff');
+  });
+
+  it('doom is dark in both modes, with corners that yield to a card image', () => {
+    const doom = BUILTIN_THEMES.find(t => t.id === 'doom')!;
+    expect(doom.dark).toBeUndefined();
+    expect(doom.tokens.palette?.primary).toBe('#1fd38a');
+    expect(doom.tokens.palette?.on_primary).toBe('#03140b');
+    expect(doom.css).toContain(':not([style*="background-image"])');
+    expect(doom.css).not.toMatch(/background-color:[^;]*!important/);
+  });
+
   it('module style: explicit wins, inherit uses theme, then fallback', () => {
     const glass = cfg('glass');
     expect(ucThemeService.resolveModuleStyle(glass, 'button', 'style', 'outline', 'flat')).toBe(
