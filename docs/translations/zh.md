@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**66.6% translated** — 5,843 of 8,767 entries. **2,924 still in English.**
+**67.1% translated** — 5,923 of 8,826 entries. **2,903 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (2,924)
+## Still in English (2,903)
 
 Biggest sections first. Click a section to open it.
 
@@ -595,7 +595,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Floorplan (editor)</strong> — 115 left</summary>
+<summary><strong>Floorplan (editor)</strong> — 113 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -646,8 +646,6 @@ Biggest sections first. Click a section to open it.
 | Hold action | `editor.floorplan.hold_action` |
 | Double-tap action | `editor.floorplan.double_tap_action` |
 | Add a floor plan image above to place markers by clicking on it. You can still add markers and set their position with the sliders. | `editor.floorplan.placement_needs_image` |
-| Click to add corners. Drag a corner or + to reshape, the room to move it. Double-click a corner to remove it. | `editor.floorplan.hint_polygon` |
-| Drag on the plan to draw a room. Drag a room to move it, or any corner to resize it. | `editor.floorplan.hint_zones` |
 | Click on the plan to move the selected marker there, or drag any marker. | `editor.floorplan.hint_place` |
 | Select a marker (or add one) and then click on the plan to place it. | `editor.floorplan.hint_select` |
 | Editing | `editor.floorplan.edit_mode` |
@@ -3053,33 +3051,6 @@ Biggest sections first. Click a section to open it.
 | Responsive | `editor.tabs_module.responsive.title` |
 | Wrap Tabs | `editor.tabs_module.responsive.wrap_tabs` |
 | Allow tabs to wrap to multiple lines instead of overflowing. | `editor.tabs_module.responsive.wrap_tabs_desc` |
-
-</details>
-
-<details>
-<summary><strong>Light (editor)</strong> — 19 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Light angle | `editor.light.angle` |
-| This theme has a rim light. Every card on the page shares one light, so they all catch it from the same side. | `editor.light.desc` |
-| Moving light (sun, pointer, tilt) needs Ultra Card Pro. Fixed angle is free. | `editor.light.pro_note` |
-| Glass quality | `editor.light.quality` |
-| Auto (no refraction on weak devices) | `editor.light.quality_auto` |
-| Full (blur + refraction) | `editor.light.quality_full` |
-| Matte (fastest, no blur) | `editor.light.quality_matte` |
-| Light source | `editor.light.source` |
-| Fixed angle | `editor.light.source_fixed` |
-| Follow the pointer | `editor.light.source_pointer` |
-| Real sun (follows sun.sun and the weather) | `editor.light.source_sun` |
-| Follow phone tilt | `editor.light.source_tilt` |
-| Sun entity (default sun.sun) | `editor.light.sun_entity` |
-| Tint the glass with an entity colour (optional) | `editor.light.tint_entity` |
-| Tint strength | `editor.light.tint_strength` |
-| Light & glass | `editor.light.title` |
-| Weather (dims the light when cloudy) | `editor.light.weather_entity` |
-| Light, glass opacity, blur and tint are shared by every card. Change them in the Hub under Themes. | `editor.light.global_note` |
-| Open Light & glass in the Hub | `editor.light.open_hub` |
 
 </details>
 
