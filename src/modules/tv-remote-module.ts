@@ -1,10 +1,20 @@
 import { TemplateResult, html, nothing } from 'lit';
 import type { HomeAssistant } from '../ha/types';
 import type { ModuleMetadata } from './base-module';
-import type { CardModule, TvRemoteAppShortcut, TvRemoteModule, UltraCardConfig } from '../types';
+import type {
+  CardModule,
+  ModuleActionConfig,
+  TvRemoteAppShortcut,
+  TvRemoteButtonId,
+  TvRemoteButtonMap,
+  TvRemoteModule,
+  UltraCardConfig,
+} from '../types';
+import { UltraLinkComponent } from '../components/ultra-link';
 import { localize } from '../localize/localize';
 import { UcKitModule } from './shared/uc-kit-module';
 import {
+  buildEntityPressCall,
   buildKeyCall,
   buildLaunchCall,
   resolveCommandSet,
@@ -27,7 +37,57 @@ export function findPairedMediaPlayer(hass: HomeAssistant | undefined, remoteId:
   return deviceSiblings(hass, remoteId).find(id => id.startsWith('media_player.')) || '';
 }
 
-const REPEAT_KEYS = new Set<TvKey>(['up', 'down', 'left', 'right', 'volume_up', 'volume_down', 'channel_up', 'channel_down']);
+/** Buttons in the order the editor lists them, with their default label and icon. */
+const MAPPABLE_BUTTONS: Array<[TvRemoteButtonId, string, string]> = [
+  ['power', 'Power', 'mdi:power'],
+  ['up', 'Up', 'mdi:chevron-up'],
+  ['down', 'Down', 'mdi:chevron-down'],
+  ['left', 'Left', 'mdi:chevron-left'],
+  ['right', 'Right', 'mdi:chevron-right'],
+  ['ok', 'OK', 'mdi:circle-medium'],
+  ['back', 'Back', 'mdi:arrow-left'],
+  ['home', 'Home', 'mdi:home-outline'],
+  ['menu', 'Menu', 'mdi:menu'],
+  ['play_pause', 'Play / pause', 'mdi:play-pause'],
+  ['rewind', 'Rewind', 'mdi:rewind'],
+  ['forward', 'Fast forward', 'mdi:fast-forward'],
+  ['volume_down', 'Volume down', 'mdi:volume-minus'],
+  ['mute', 'Mute', 'mdi:volume-high'],
+  ['volume_up', 'Volume up', 'mdi:volume-plus'],
+  ['channel_down', 'Channel down', 'mdi:minus'],
+  ['channel_up', 'Channel up', 'mdi:plus'],
+];
+
+function hasAction(a: ModuleActionConfig | undefined): boolean {
+  return !!a && !!a.action && a.action !== 'nothing';
+}
+
+/** True when a button is mapped to an entity or action of its own. */
+export function isCustomMapped(map: TvRemoteButtonMap | undefined): boolean {
+  if (!map) return false;
+  if (map.mode === 'entity') return !!map.entity;
+  if (map.mode === 'action') return hasAction(map.action);
+  return false;
+}
+
+/** The remote works without a TV entity as long as something is mapped by hand. */
+export function hasCustomControls(m: TvRemoteModule): boolean {
+  if (Object.values(m.buttons || {}).some(b => isCustomMapped(b))) return true;
+  return (m.apps || []).some(
+    a => (a.kind === 'entity' && !!a.entity) || (a.kind === 'action' && hasAction(a.action))
+  );
+}
+
+const REPEAT_KEYS = new Set<TvKey>([
+  'up',
+  'down',
+  'left',
+  'right',
+  'volume_up',
+  'volume_down',
+  'channel_up',
+  'channel_down',
+]);
 
 export class UltraTvRemoteModule extends UcKitModule {
   metadata: ModuleMetadata = {
@@ -38,7 +98,18 @@ export class UltraTvRemoteModule extends UcKitModule {
     version: '1.0.0',
     icon: 'mdi:remote-tv',
     category: 'interactive',
-    tags: ['remote', 'tv', 'android tv', 'apple tv', 'roku', 'samsung', 'lg', 'harmony', 'media', 'interactive'],
+    tags: [
+      'remote',
+      'tv',
+      'android tv',
+      'apple tv',
+      'roku',
+      'samsung',
+      'lg',
+      'harmony',
+      'media',
+      'interactive',
+    ],
   };
 
   private _repeatTimer: ReturnType<typeof setTimeout> | null = null;
@@ -51,7 +122,9 @@ export class UltraTvRemoteModule extends UcKitModule {
   }
 
   createDefault(id?: string, hass?: HomeAssistant): TvRemoteModule {
-    const remote = hass ? Object.keys(hass.states || {}).find(e => e.startsWith('remote.')) || '' : '';
+    const remote = hass
+      ? Object.keys(hass.states || {}).find(e => e.startsWith('remote.')) || ''
+      : '';
     return {
       id: id || this.generateId('tv_remote'),
       type: 'tv_remote',
@@ -93,12 +166,22 @@ export class UltraTvRemoteModule extends UcKitModule {
       set({ apps: apps.map((a, idx) => (idx === i ? { ...a, ...patch } : a)) });
     const toggles: Array<[keyof TvRemoteModule, string]> = [
       ['show_name', localize('editor.tv_remote.show_name', lang, 'Show name')],
-      ['show_now_playing', localize('editor.tv_remote.show_now_playing', lang, 'Show what is playing')],
+      [
+        'show_now_playing',
+        localize('editor.tv_remote.show_now_playing', lang, 'Show what is playing'),
+      ],
       ['show_dpad', localize('editor.tv_remote.show_dpad', lang, 'Show d-pad')],
-      ['show_navigation', localize('editor.tv_remote.show_navigation', lang, 'Show back, home and menu')],
+      [
+        'show_navigation',
+        localize('editor.tv_remote.show_navigation', lang, 'Show back, home and menu'),
+      ],
       ['show_volume', localize('editor.tv_remote.show_volume', lang, 'Show volume')],
       ['show_channels', localize('editor.tv_remote.show_channels', lang, 'Show channel up / down')],
-      ['show_sources', localize('editor.tv_remote.show_sources', lang, 'Show inputs and activities')],
+      ['show_media', localize('editor.tv_remote.show_media', lang, 'Show rewind and fast forward')],
+      [
+        'show_sources',
+        localize('editor.tv_remote.show_sources', lang, 'Show inputs and activities'),
+      ],
     ];
 
     return html`
@@ -117,11 +200,13 @@ export class UltraTvRemoteModule extends UcKitModule {
               description: localize(
                 'editor.tv_remote.entity_desc',
                 lang,
-                'A remote entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media player.'
+                'A remote entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media player. Optional when you map the buttons yourself below.'
               ),
               hass,
               data: { entity: m.entity || '' },
-              schema: [{ name: 'entity', selector: { entity: { domain: ['remote', 'media_player'] } } }],
+              schema: [
+                { name: 'entity', selector: { entity: { domain: ['remote', 'media_player'] } } },
+              ],
               onChange: (e: CustomEvent) => {
                 const entity = e.detail.value?.entity ?? '';
                 set({
@@ -139,13 +224,19 @@ export class UltraTvRemoteModule extends UcKitModule {
               ),
               hass,
               data: { media_player_entity: m.media_player_entity || '' },
-              schema: [{ name: 'media_player_entity', selector: { entity: { domain: 'media_player' } } }],
+              schema: [
+                { name: 'media_player_entity', selector: { entity: { domain: 'media_player' } } },
+              ],
               onChange: (e: CustomEvent) =>
                 set({ media_player_entity: e.detail.value?.media_player_entity ?? '' }),
             },
             {
               title: localize('editor.tv_remote.name', lang, 'Name'),
-              description: localize('editor.tv_remote.name_desc', lang, 'Leave blank to use the TV name.'),
+              description: localize(
+                'editor.tv_remote.name_desc',
+                lang,
+                'Leave blank to use the TV name.'
+              ),
               hass,
               data: { name: m.name || '' },
               schema: [this.textField('name')],
@@ -160,10 +251,36 @@ export class UltraTvRemoteModule extends UcKitModule {
             title,
             description: '',
             hass,
-            data: { [key]: key === 'show_channels' ? m.show_channels === true : m[key] !== false },
+            data: {
+              [key]:
+                key === 'show_channels' || key === 'show_media'
+                  ? m[key] === true
+                  : m[key] !== false,
+            },
             schema: [this.booleanField(key as string)],
-            onChange: (e: CustomEvent) => set({ [key]: e.detail.value?.[key] } as Partial<TvRemoteModule>),
+            onChange: (e: CustomEvent) =>
+              set({ [key]: e.detail.value?.[key] } as Partial<TvRemoteModule>),
           }))
+        )}
+        ${this.renderSegmentedField(
+          localize('editor.tv_remote.layout', lang, 'Layout'),
+          '',
+          m.layout || 'classic',
+          [
+            {
+              value: 'classic',
+              label: localize('editor.tv_remote.layout_classic', lang, 'Classic'),
+            },
+            {
+              value: 'compact',
+              label: localize('editor.tv_remote.layout_compact', lang, 'Compact'),
+            },
+            {
+              value: 'side',
+              label: localize('editor.tv_remote.layout_side', lang, 'Side by side'),
+            },
+          ],
+          (v: string) => set({ layout: v as TvRemoteModule['layout'] })
         )}
         ${this.renderSegmentedField(
           localize('editor.tv_remote.dpad_style', lang, 'D-pad style'),
@@ -185,38 +302,84 @@ export class UltraTvRemoteModule extends UcKitModule {
           [],
           html`
             ${apps.map(
-              (app, i) => html`${this.renderConditionalFieldsGroup(
-                app.name || localize('editor.tv_remote.app', lang, 'App'),
-                html`
-                  ${this.renderFieldSection(
-                    localize('editor.tv_remote.app_name', lang, 'Label'),
-                    '',
-                    hass,
-                    { name: app.name || '' },
-                    [this.textField('name')],
-                    (e: CustomEvent) => setApp(i, { name: e.detail.value?.name ?? '' })
-                  )}
-                  ${this.renderFieldSection(
-                    localize('editor.tv_remote.app_target', lang, 'Input, app or activity'),
-                    '',
-                    hass,
-                    { target: app.target || '' },
-                    [this.textField('target')],
-                    (e: CustomEvent) => setApp(i, { target: e.detail.value?.target ?? '' })
-                  )}
-                  ${this.renderIconField(
-                    localize('editor.tv_remote.app_icon', lang, 'Icon'),
-                    '',
-                    hass,
-                    app.icon || '',
-                    (v: string) => setApp(i, { icon: v })
-                  )}
-                  <button class="uc-kit-btn" @click=${() => set({ apps: apps.filter((_, idx) => idx !== i) })}>
-                    <ha-icon icon="mdi:delete-outline"></ha-icon>
-                    ${localize('editor.uc_kit.remove', lang, 'Remove')}
-                  </button>
-                `
-              )}`
+              (app, i) =>
+                html`${this.renderConditionalFieldsGroup(
+                  app.name || localize('editor.tv_remote.app', lang, 'App'),
+                  html`
+                    ${this.renderFieldSection(
+                      localize('editor.tv_remote.app_name', lang, 'Label'),
+                      '',
+                      hass,
+                      { name: app.name || '' },
+                      [this.textField('name')],
+                      (e: CustomEvent) => setApp(i, { name: e.detail.value?.name ?? '' })
+                    )}
+                    ${this.renderSegmentedField(
+                      localize('editor.tv_remote.app_kind', lang, 'Does'),
+                      '',
+                      app.kind || 'launch',
+                      [
+                        {
+                          value: 'launch',
+                          label: localize(
+                            'editor.tv_remote.app_kind_launch',
+                            lang,
+                            'Open input or app'
+                          ),
+                        },
+                        {
+                          value: 'entity',
+                          label: localize('editor.tv_remote.map_entity', lang, 'Press entity'),
+                        },
+                        {
+                          value: 'action',
+                          label: localize('editor.tv_remote.map_action', lang, 'Run action'),
+                        },
+                      ],
+                      (v: string) => setApp(i, { kind: v as TvRemoteAppShortcut['kind'] })
+                    )}
+                    ${
+                      (app.kind || 'launch') === 'launch'
+                        ? this.renderFieldSection(
+                            localize('editor.tv_remote.app_target', lang, 'Input, app or activity'),
+                            '',
+                            hass,
+                            { target: app.target || '' },
+                            [this.textField('target')],
+                            (e: CustomEvent) => setApp(i, { target: e.detail.value?.target ?? '' })
+                          )
+                        : app.kind === 'entity'
+                          ? this.renderFieldSection(
+                              localize('editor.tv_remote.map_entity_field', lang, 'Entity'),
+                              localize(
+                                'editor.tv_remote.map_entity_desc',
+                                lang,
+                                'Buttons are pressed, scripts and scenes run, automations trigger, anything else toggles.'
+                              ),
+                              hass,
+                              { entity: app.entity || '' },
+                              [{ name: 'entity', selector: { entity: {} } }],
+                              (e: CustomEvent) =>
+                                setApp(i, { entity: e.detail.value?.entity ?? '' })
+                            )
+                          : this._actionForm(hass, app.action, a => setApp(i, { action: a }))
+                    }
+                    ${this.renderIconField(
+                      localize('editor.tv_remote.app_icon', lang, 'Icon'),
+                      '',
+                      hass,
+                      app.icon || '',
+                      (v: string) => setApp(i, { icon: v })
+                    )}
+                    <button
+                      class="uc-kit-btn"
+                      @click=${() => set({ apps: apps.filter((_, idx) => idx !== i) })}
+                    >
+                      <ha-icon icon="mdi:delete-outline"></ha-icon>
+                      ${localize('editor.uc_kit.remove', lang, 'Remove')}
+                    </button>
+                  `
+                )}`
             )}
             <button
               class="uc-kit-btn"
@@ -228,6 +391,7 @@ export class UltraTvRemoteModule extends UcKitModule {
             </button>
           `
         )}
+        ${this._renderButtonsSection(m, hass, lang, set)}
         ${this.renderSettingsSection(
           localize('editor.tv_remote.advanced_section', lang, 'Advanced'),
           '',
@@ -250,11 +414,17 @@ export class UltraTvRemoteModule extends UcKitModule {
                   { value: 'samsung', label: 'Samsung' },
                   { value: 'lg_webos', label: 'LG webOS' },
                   { value: 'harmony', label: 'Logitech Harmony' },
-                  { value: 'generic', label: localize('editor.tv_remote.cs_generic', lang, 'Generic') },
+                  {
+                    value: 'generic',
+                    label: localize('editor.tv_remote.cs_generic', lang, 'Generic'),
+                  },
                 ]),
               ],
               onChange: (e: CustomEvent) =>
-                set({ command_set: (e.detail.value?.command_set || 'auto') as TvRemoteModule['command_set'] }),
+                set({
+                  command_set: (e.detail.value?.command_set ||
+                    'auto') as TvRemoteModule['command_set'],
+                }),
             },
           ]
         )}
@@ -267,7 +437,11 @@ export class UltraTvRemoteModule extends UcKitModule {
             m,
             'button_color',
             localize('editor.tv_remote.button_color', lang, 'Button color'),
-            localize('editor.tv_remote.button_color_desc', lang, 'Fill of the round remote buttons.'),
+            localize(
+              'editor.tv_remote.button_color_desc',
+              lang,
+              'Fill of the round remote buttons.'
+            ),
             'rgba(127,127,127,0.14)',
             hass,
             updateModule
@@ -275,6 +449,85 @@ export class UltraTvRemoteModule extends UcKitModule {
         )}
       </div>
     `;
+  }
+
+  private _actionForm(
+    hass: HomeAssistant,
+    value: ModuleActionConfig | undefined,
+    onChange: (a: ModuleActionConfig) => void
+  ): TemplateResult {
+    return html`<div class="field-container" style="margin-bottom:12px;">
+      <ha-form
+        .hass=${hass}
+        .data=${{ action: value || { action: 'nothing' } }}
+        .schema=${[{ name: 'action', selector: { ui_action: {} } }]}
+        .computeLabel=${() => localize('editor.tv_remote.map_action_field', hass?.locale?.language || 'en', 'Action')}
+        @value-changed=${(e: CustomEvent) => {
+          const v = e.detail.value?.action;
+          if (v) onChange(v as ModuleActionConfig);
+        }}
+      ></ha-form>
+    </div>`;
+  }
+
+  private _renderButtonsSection(
+    m: TvRemoteModule,
+    hass: HomeAssistant,
+    lang: string,
+    set: (updates: Partial<TvRemoteModule>) => void
+  ): TemplateResult {
+    const buttons = m.buttons || {};
+    const setButton = (id: TvRemoteButtonId, patch: Partial<TvRemoteButtonMap>) => {
+      const next = { ...(buttons[id] || {}), ...patch };
+      const all = { ...buttons, [id]: next };
+      if (!next.mode || next.mode === 'auto') delete all[id];
+      set({ buttons: all });
+    };
+    const modes = [
+      { value: 'auto', label: localize('editor.tv_remote.map_auto', lang, 'Automatic') },
+      { value: 'entity', label: localize('editor.tv_remote.map_entity', lang, 'Press entity') },
+      { value: 'action', label: localize('editor.tv_remote.map_action', lang, 'Run action') },
+      { value: 'hidden', label: localize('editor.tv_remote.map_hidden', lang, 'Hide') },
+    ];
+    return this.renderSettingsSection(
+      localize('editor.tv_remote.buttons_section', lang, 'Buttons'),
+      localize(
+        'editor.tv_remote.buttons_section_desc',
+        lang,
+        'Automatic sends the key to your TV. Point any button at your own button entity, script or action instead, for IR blasters, rooted TVs, projectors or receivers, or hide the ones you never use.'
+      ),
+      [],
+      html`${MAPPABLE_BUTTONS.map(([id, label]) => {
+        const b = buttons[id] || {};
+        const mode = b.mode || 'auto';
+        const title = localize(`editor.tv_remote.${id === 'ok' ? 'ok' : id}`, lang, label);
+        return html`<div class="uc-tv-map-row">
+          ${this.renderFieldSection(
+            title,
+            '',
+            hass,
+            { mode },
+            [this.selectField('mode', modes)],
+            (e: CustomEvent) =>
+              setButton(id, { mode: (e.detail.value?.mode || 'auto') as TvRemoteButtonMap['mode'] })
+          )}
+          ${
+            mode === 'entity'
+              ? this.renderFieldSection(
+                  localize('editor.tv_remote.map_entity_field', lang, 'Entity'),
+                  '',
+                  hass,
+                  { entity: b.entity || '' },
+                  [{ name: 'entity', selector: { entity: {} } }],
+                  (e: CustomEvent) => setButton(id, { entity: e.detail.value?.entity ?? '' })
+                )
+              : mode === 'action'
+                ? this._actionForm(hass, b.action, a => setButton(id, { action: a }))
+                : nothing
+          }
+        </div>`;
+      })}`
+    );
   }
 
   private _press(hass: HomeAssistant, call: TvServiceCall | null): void {
@@ -297,28 +550,73 @@ export class UltraTvRemoteModule extends UcKitModule {
   ): TemplateResult {
     const m = module as TvRemoteModule;
     const lang = hass?.locale?.language || 'en';
-    const entityId = this.resolveEntity(m.entity, config) || m.entity;
-    if (!entityId || !hass?.states?.[entityId]) {
+    const resolved = this.resolveEntity(m.entity, config) || m.entity || '';
+    const custom = hasCustomControls(m);
+    if ((!resolved || !hass?.states?.[resolved]) && !custom) {
       return this.renderGradientErrorState(
         localize('editor.tv_remote.config_needed', lang, 'Pick your TV'),
-        localize('editor.tv_remote.config_needed_desc', lang, 'Choose its remote in the General tab'),
+        localize(
+          'editor.tv_remote.config_needed_desc',
+          lang,
+          'Choose its remote in the General tab'
+        ),
         'mdi:remote-tv'
       );
     }
 
+    const entityId = resolved && hass.states[resolved] ? resolved : '';
     const look = resolveLook(m);
-    const mp = m.media_player_entity && hass.states[m.media_player_entity] ? m.media_player_entity : undefined;
+    const mp =
+      m.media_player_entity && hass.states[m.media_player_entity]
+        ? m.media_player_entity
+        : undefined;
     const mpState = mp ? hass.states[mp] : undefined;
-    const set = resolveCommandSet(m.command_set, entityPlatform(hass, entityId), entityId);
+    const set = resolveCommandSet(
+      m.command_set,
+      entityId ? entityPlatform(hass, entityId) : '',
+      entityId
+    );
     const muted = mpState?.attributes?.is_volume_muted === true;
-    const powerState = liveState(hass, entityId);
-    const isOn = powerState !== null && powerState !== 'off' && powerState !== 'standby';
+    const powerState = entityId ? liveState(hass, entityId) : mp ? liveState(hass, mp) : null;
+    const known = powerState !== null && powerState !== 'unavailable' && powerState !== 'unknown';
+    const isOn = known && powerState !== 'off' && powerState !== 'standby';
+    const layout = m.layout || 'classic';
+
+    /** What pressing a button does: the hand mapping wins, else the TV's own key. */
+    const fireFor = (
+      id: TvRemoteButtonId,
+      auto: TvServiceCall | null
+    ): ((el: HTMLElement) => void) | null => {
+      const map = m.buttons?.[id];
+      const mode = map?.mode || 'auto';
+      if (mode === 'hidden') return null;
+      if (mode === 'entity') {
+        const call = buildEntityPressCall(map?.entity || '');
+        return call ? () => this._press(hass, call) : null;
+      }
+      if (mode === 'action') {
+        const action = map?.action;
+        if (!action || !hasAction(action)) return null;
+        return (el: HTMLElement) =>
+          void UltraLinkComponent.handleAction(
+            action as never,
+            hass,
+            el,
+            config,
+            map?.entity || entityId || undefined,
+            module
+          );
+      }
+      return auto && entityId ? () => this._press(hass, auto) : null;
+    };
     const btnBg = m.button_color || 'rgba(127,127,127,0.14)';
 
     const key = (k: TvKey, icon: string, label: string, extraClass = '') => {
-      const call = buildKeyCall(set, k, entityId, mp, muted);
-      if (!call) return nothing;
-      const fire = () => this._press(hass, call);
+      const auto = entityId ? buildKeyCall(set, k, entityId, mp, muted) : null;
+      const press = fireFor(k as TvRemoteButtonId, auto);
+      if (!press) return nothing;
+      let target: HTMLElement | null = null;
+      const fire = () => press(target as HTMLElement);
       const repeat = REPEAT_KEYS.has(k);
       return html`<button
         class="uc-tv-key uc-tv-ctl ${extraClass}"
@@ -327,6 +625,7 @@ export class UltraTvRemoteModule extends UcKitModule {
         title=${label}
         @pointerdown=${(ev: PointerEvent) => {
           ev.stopPropagation();
+          target = ev.currentTarget as HTMLElement;
           if (!repeat) return;
           this._stopRepeat();
           this._repeated = false;
@@ -347,6 +646,7 @@ export class UltraTvRemoteModule extends UcKitModule {
             this._repeated = false;
             return;
           }
+          target = ev.currentTarget as HTMLElement;
           haptic(ev.currentTarget, 'selection');
           fire();
         }}
@@ -355,7 +655,11 @@ export class UltraTvRemoteModule extends UcKitModule {
       </button>`;
     };
 
-    const title = m.name?.trim() || friendlyName(hass, mp || entityId);
+    const title =
+      m.name?.trim() ||
+      (mp || entityId
+        ? friendlyName(hass, mp || entityId)
+        : localize('editor.tv_remote.title', lang, 'TV Remote'));
     const nowPlaying = (() => {
       if (!mpState || m.show_now_playing === false) return '';
       const a = mpState.attributes || {};
@@ -365,38 +669,69 @@ export class UltraTvRemoteModule extends UcKitModule {
 
     const sources: string[] = (() => {
       if (m.show_sources === false) return [];
-      const fromMp = Array.isArray(mpState?.attributes?.source_list) ? (mpState?.attributes?.source_list as string[]) : [];
-      const fromRemote = Array.isArray(hass.states[entityId]?.attributes?.activity_list)
-        ? (hass.states[entityId]?.attributes?.activity_list as string[])
+      const fromMp = Array.isArray(mpState?.attributes?.source_list)
+        ? (mpState?.attributes?.source_list as string[])
+        : [];
+      const remoteAttrs = entityId ? hass.states[entityId]?.attributes : undefined;
+      const fromRemote = Array.isArray(remoteAttrs?.activity_list)
+        ? (remoteAttrs?.activity_list as string[])
         : [];
       return [...fromMp, ...fromRemote.filter(a => a !== 'PowerOff')].slice(0, 16);
     })();
-    const sourceList = Array.isArray(mpState?.attributes?.source_list) ? (mpState?.attributes?.source_list as string[]) : [];
-    const currentSource = String(mpState?.attributes?.source || hass.states[entityId]?.attributes?.current_activity || '');
+    const sourceList = Array.isArray(mpState?.attributes?.source_list)
+      ? (mpState?.attributes?.source_list as string[])
+      : [];
+    const currentSource = String(
+      mpState?.attributes?.source ||
+        (entityId ? hass.states[entityId]?.attributes?.current_activity : '') ||
+        ''
+    );
+    const powerFire = fireFor(
+      'power',
+      entityId
+        ? {
+            domain: entityId.split('.')[0] || 'remote',
+            service: isOn ? 'turn_off' : 'turn_on',
+            data: { entity_id: entityId },
+          }
+        : null
+    );
 
     const header = html`
       <div class="uc-kit-head" style="margin-bottom:12px;">
-        ${artwork && nowPlaying
-          ? html`<img class="uc-tv-art" src=${artwork} alt="" />`
-          : html`<ha-icon icon="mdi:television" style="color:${isOn ? look.accent : look.secondary};"></ha-icon>`}
+        ${
+          artwork && nowPlaying
+            ? html`<img class="uc-tv-art" src=${artwork} alt="" />`
+            : html`<ha-icon
+                icon="mdi:television"
+                style="color:${isOn ? look.accent : look.secondary};"
+              ></ha-icon>`
+        }
         <div class="uc-kit-grow">
           ${m.show_name !== false ? html`<div class="uc-kit-title">${title}</div>` : nothing}
-          <div class="uc-kit-sub">
-            ${isOn ? nowPlaying || localize('editor.tv_remote.on', lang, 'On') : localize('editor.tv_remote.off', lang, 'Off')}
-          </div>
+          ${
+            known
+              ? html`<div class="uc-kit-sub">
+                  ${isOn ? nowPlaying || localize('editor.tv_remote.on', lang, 'On') : localize('editor.tv_remote.off', lang, 'Off')}
+                </div>`
+              : nothing
+          }
         </div>
-        <button
-          class="uc-kit-btn round uc-tv-ctl ${isOn ? 'primary' : ''}"
-          aria-label=${localize('editor.tv_remote.power', lang, 'Power')}
-          @click=${(ev: Event) => {
-            ev.stopPropagation();
-            haptic(ev.currentTarget);
-            const domain = entityId.split('.')[0] || 'remote';
-            hass.callService(domain, isOn ? 'turn_off' : 'turn_on', { entity_id: entityId });
-          }}
-        >
-          <ha-icon icon="mdi:power"></ha-icon>
-        </button>
+        ${
+          powerFire
+            ? html`<button
+                class="uc-kit-btn round uc-tv-ctl ${isOn ? 'primary' : ''}"
+                aria-label=${localize('editor.tv_remote.power', lang, 'Power')}
+                @click=${(ev: Event) => {
+                  ev.stopPropagation();
+                  haptic(ev.currentTarget);
+                  powerFire(ev.currentTarget as HTMLElement);
+                }}
+              >
+                <ha-icon icon="mdi:power"></ha-icon>
+              </button>`
+            : nothing
+        }
       </div>
     `;
 
@@ -405,11 +740,15 @@ export class UltraTvRemoteModule extends UcKitModule {
         ? nothing
         : m.dpad_style === 'buttons'
           ? html`<div class="uc-tv-grid3">
-              <span></span>${key('up', 'mdi:chevron-up', localize('editor.tv_remote.up', lang, 'Up'))}<span></span>
+              <span></span
+              >${key('up', 'mdi:chevron-up', localize('editor.tv_remote.up', lang, 'Up'))}<span
+              ></span>
               ${key('left', 'mdi:chevron-left', localize('editor.tv_remote.left', lang, 'Left'))}
               ${key('ok', 'mdi:circle-medium', localize('editor.tv_remote.ok', lang, 'OK'), 'ok')}
               ${key('right', 'mdi:chevron-right', localize('editor.tv_remote.right', lang, 'Right'))}
-              <span></span>${key('down', 'mdi:chevron-down', localize('editor.tv_remote.down', lang, 'Down'))}<span></span>
+              <span></span
+              >${key('down', 'mdi:chevron-down', localize('editor.tv_remote.down', lang, 'Down'))}<span
+              ></span>
             </div>`
           : html`<div class="uc-tv-ring" style="background:${btnBg};">
               ${key('up', 'mdi:chevron-up', localize('editor.tv_remote.up', lang, 'Up'), 'ring up')}
@@ -426,59 +765,104 @@ export class UltraTvRemoteModule extends UcKitModule {
             ${key('back', 'mdi:arrow-left', localize('editor.tv_remote.back', lang, 'Back'))}
             ${key('home', 'mdi:home-outline', localize('editor.tv_remote.home', lang, 'Home'))}
             ${key('menu', 'mdi:menu', localize('editor.tv_remote.menu', lang, 'Menu'))}
+            ${
+              m.show_media === true
+                ? nothing
+                : key(
+                    'play_pause',
+                    'mdi:play-pause',
+                    localize('editor.tv_remote.play_pause', lang, 'Play / pause')
+                  )
+            }
+          </div>`;
+
+    const media =
+      m.show_media !== true
+        ? nothing
+        : html`<div class="uc-tv-row">
+            ${key('rewind', 'mdi:rewind', localize('editor.tv_remote.rewind', lang, 'Rewind'))}
             ${key('play_pause', 'mdi:play-pause', localize('editor.tv_remote.play_pause', lang, 'Play / pause'))}
+            ${key('forward', 'mdi:fast-forward', localize('editor.tv_remote.forward', lang, 'Fast forward'))}
           </div>`;
 
     const rockers =
       m.show_volume === false && m.show_channels !== true
         ? nothing
         : html`<div class="uc-tv-row">
-            ${m.show_volume !== false
-              ? html`<div class="uc-tv-rocker" style="background:${btnBg};">
-                  ${key('volume_down', 'mdi:volume-minus', localize('editor.tv_remote.volume_down', lang, 'Volume down'), 'flat')}
-                  ${key('mute', muted ? 'mdi:volume-off' : 'mdi:volume-high', localize('editor.tv_remote.mute', lang, 'Mute'), 'flat')}
-                  ${key('volume_up', 'mdi:volume-plus', localize('editor.tv_remote.volume_up', lang, 'Volume up'), 'flat')}
-                </div>`
-              : nothing}
-            ${m.show_channels === true
-              ? html`<div class="uc-tv-rocker" style="background:${btnBg};">
-                  ${key('channel_down', 'mdi:minus', localize('editor.tv_remote.channel_down', lang, 'Channel down'), 'flat')}
-                  <span class="uc-tv-ch">CH</span>
-                  ${key('channel_up', 'mdi:plus', localize('editor.tv_remote.channel_up', lang, 'Channel up'), 'flat')}
-                </div>`
-              : nothing}
+            ${
+              m.show_volume !== false
+                ? html`<div class="uc-tv-rocker" style="background:${btnBg};">
+                    ${key('volume_down', 'mdi:volume-minus', localize('editor.tv_remote.volume_down', lang, 'Volume down'), 'flat')}
+                    ${key('mute', muted ? 'mdi:volume-off' : 'mdi:volume-high', localize('editor.tv_remote.mute', lang, 'Mute'), 'flat')}
+                    ${key('volume_up', 'mdi:volume-plus', localize('editor.tv_remote.volume_up', lang, 'Volume up'), 'flat')}
+                  </div>`
+                : nothing
+            }
+            ${
+              m.show_channels === true
+                ? html`<div class="uc-tv-rocker" style="background:${btnBg};">
+                    ${key('channel_down', 'mdi:minus', localize('editor.tv_remote.channel_down', lang, 'Channel down'), 'flat')}
+                    <span class="uc-tv-ch">CH</span>
+                    ${key('channel_up', 'mdi:plus', localize('editor.tv_remote.channel_up', lang, 'Channel up'), 'flat')}
+                  </div>`
+                : nothing
+            }
           </div>`;
 
-    const apps = (m.apps || []).filter(a => a.target);
+    const apps = (m.apps || []).filter(a =>
+      a.kind === 'entity'
+        ? !!a.entity
+        : a.kind === 'action'
+          ? hasAction(a.action)
+          : !!a.target && !!(entityId || mp)
+    );
     const launchers =
       !apps.length && !sources.length
         ? nothing
         : html`<div class="uc-kit-row" style="margin-top:14px;justify-content:center;">
             ${apps.map(
-              a => html`<button
-                class="uc-kit-chip uc-tv-ctl ${a.target === currentSource ? 'active' : ''}"
-                @click=${(ev: Event) => {
-                  ev.stopPropagation();
-                  haptic(ev.currentTarget);
-                  this._press(hass, buildLaunchCall(a.target, entityId, mp, sourceList));
-                }}
-              >
-                ${a.icon ? html`<ha-icon icon=${a.icon}></ha-icon>` : nothing}${a.name || a.target}
-              </button>`
-            )}
-            ${sources
-              .filter(s => !apps.some(a => a.target === s))
-              .map(
-                s => html`<button
-                  class="uc-kit-chip uc-tv-ctl ${s === currentSource ? 'active' : ''}"
+              a =>
+                html`<button
+                  class="uc-kit-chip uc-tv-ctl ${(a.kind || 'launch') === 'launch' && a.target === currentSource ? 'active' : ''}"
                   @click=${(ev: Event) => {
                     ev.stopPropagation();
                     haptic(ev.currentTarget);
-                    this._press(hass, buildLaunchCall(s, entityId, mp, sourceList));
+                    if (a.kind === 'entity') {
+                      this._press(hass, buildEntityPressCall(a.entity || ''));
+                    } else if (a.kind === 'action') {
+                      void UltraLinkComponent.handleAction(
+                        a.action as never,
+                        hass,
+                        ev.currentTarget as HTMLElement,
+                        config,
+                        entityId || undefined,
+                        module
+                      );
+                    } else {
+                      this._press(
+                        hass,
+                        buildLaunchCall(a.target, entityId || mp || '', mp, sourceList)
+                      );
+                    }
                   }}
                 >
-                  ${s}
+                  ${a.icon ? html`<ha-icon icon=${a.icon}></ha-icon>` : nothing}${a.name || a.target}
                 </button>`
+            )}
+            ${sources
+              .filter(s => !apps.some(a => (a.kind || 'launch') === 'launch' && a.target === s))
+              .map(
+                s =>
+                  html`<button
+                    class="uc-kit-chip uc-tv-ctl ${s === currentSource ? 'active' : ''}"
+                    @click=${(ev: Event) => {
+                      ev.stopPropagation();
+                      haptic(ev.currentTarget);
+                      this._press(hass, buildLaunchCall(s, entityId, mp, sourceList));
+                    }}
+                  >
+                    ${s}
+                  </button>`
               )}
           </div>`;
 
@@ -486,8 +870,15 @@ export class UltraTvRemoteModule extends UcKitModule {
       module,
       hass,
       config,
-      html`${header}${dpad}${nav}${rockers}${launchers}`,
-      { className: 'uc-tv-remote', entity: mp || entityId }
+      layout === 'side'
+        ? html`${header}
+            <div class="uc-tv-side">
+              <div class="uc-tv-side-pad">${dpad}</div>
+              <div class="uc-tv-side-col">${nav}${media}${rockers}</div>
+            </div>
+            ${launchers}`
+        : html`${header}${dpad}${nav}${media}${rockers}${launchers}`,
+      { className: `uc-tv-remote uc-tv-${layout}`, entity: mp || entityId || undefined }
     );
   }
 
@@ -522,6 +913,19 @@ export class UltraTvRemoteModule extends UcKitModule {
       .uc-tv-row { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:10px; }
       .uc-tv-rocker { display:flex; align-items:center; gap:2px; border-radius:28px; padding:2px; }
       .uc-tv-key.flat { background: transparent !important; width:48px; height:48px; }
+      .uc-tv-compact .uc-tv-key { width:42px; height:42px; }
+      .uc-tv-compact .uc-tv-key ha-icon { --mdc-icon-size:20px; }
+      .uc-tv-compact .uc-tv-ring { width:156px; height:156px; margin: 2px auto 10px; }
+      .uc-tv-compact .uc-tv-key.ring.center { width:60px; height:60px; }
+      .uc-tv-compact .uc-tv-key.ring.center ha-icon { --mdc-icon-size:24px; }
+      .uc-tv-compact .uc-tv-grid3 { grid-template-columns: repeat(3, 46px); gap:6px; }
+      .uc-tv-compact .uc-tv-key.flat { width:38px; height:38px; }
+      .uc-tv-compact .uc-tv-row { gap:8px; margin-top:6px; }
+      .uc-tv-side { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; }
+      .uc-tv-side .uc-tv-ring, .uc-tv-side .uc-tv-grid3 { margin: 0; }
+      .uc-tv-side-col { display:flex; flex-direction:column; align-items:center; }
+      .uc-tv-side-col .uc-tv-row:first-child { margin-top:0; }
+      .uc-tv-map-row { border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.2)); padding-bottom: 4px; margin-bottom: 8px; }
       .uc-tv-ch { font-size:12px; font-weight:700; color: var(--uc-kit-secondary); padding: 0 4px; }
     `;
   }
