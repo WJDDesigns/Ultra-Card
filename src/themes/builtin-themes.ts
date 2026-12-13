@@ -576,7 +576,12 @@ export const FLUENT_THEME: UcThemeDefinition = {
       },
     },
     card: { card_background: FL_DARK_BG1, card_shadow_color: 'rgba(0, 0, 0, 0.28)' },
-    css: fluentCss({ card: FL_DARK_BG1, layer: FL_DARK_BG2, shadow8: FL_SHADOW8_DARK, focus: FL_DARK_FG1 }),
+    css: fluentCss({
+      card: FL_DARK_BG1,
+      layer: FL_DARK_BG2,
+      shadow8: FL_SHADOW8_DARK,
+      focus: FL_DARK_FG1,
+    }),
   },
 };
 
@@ -591,70 +596,219 @@ const DOOM_IRON_PANE = '#111a15';
 const DOOM_TEXT = '#e4ede6';
 const DOOM_TEXT_SOFT = '#9fb5a8';
 const DOOM_LINE = 'rgba(31, 211, 138, 0.28)';
-const DOOM_GLOW = '0 0 0 1px rgba(217, 169, 58, 0.12), 0 0 28px rgba(31, 211, 138, 0.14), 0 14px 34px rgba(0, 0, 0, 0.6)';
+const DOOM_GLOW =
+  '0 0 0 1px rgba(217, 169, 58, 0.12), 0 0 28px rgba(31, 211, 138, 0.14), 0 14px 34px rgba(0, 0, 0, 0.6)';
 
-/** One pointed deco lancet: leaded panes in emerald and amber glass. */
-const doomLancet = (x: number, w: number, top: number, bottom: number, amber: boolean): string => {
-  const mid = x + w / 2;
-  const tip = top - w * 0.9;
-  const panes: string[] = [];
-  const rows = Math.round((bottom - top) / (w * 0.8));
-  for (let i = 0; i < rows; i++) {
-    const y = top + ((bottom - top) * i) / rows;
-    const h = (bottom - top) / rows;
-    const warm = amber ? i % 3 !== 1 : i % 4 === 2;
-    panes.push(
-      `<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" fill="${warm ? '#c98f1e' : '#1aa865'}" opacity="${(0.55 + 0.35 * ((i * 7) % 5) / 4).toFixed(2)}"/>`,
-      `<path d="M ${x} ${(y + h).toFixed(1)} L ${mid} ${(y + h * 0.35).toFixed(1)} L ${x + w} ${(y + h).toFixed(1)}" fill="none" stroke="#050806" stroke-width="3"/>`,
-      `<line x1="${x}" y1="${y.toFixed(1)}" x2="${x + w}" y2="${y.toFixed(1)}" stroke="#050806" stroke-width="4"/>`
+/**
+ * The Doom backdrop, drawn from scratch: a dark stone hall lit by deco
+ * lancet windows of emerald and amber glass, with light shafts, dust,
+ * stairs, a gilt floor medallion, low fog, a vignette and film grain.
+ * Seeded, so it renders the same every time.
+ */
+const doomHall = (): string => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const f = (n: number): string => n.toFixed(1);
+  const GLASS_G = ['#0f7a43', '#15a35a', '#22c46f', '#3fe08a', '#0b5c34', '#6ff0a8'];
+  const GLASS_A = ['#c9851a', '#e2a92e', '#f4cf5a', '#a8650f', '#ffe08a'];
+  const defs: string[] = [];
+  const body: string[] = [];
+  // One deco lancet: leaded cells of emerald and amber glass, light bleeding
+  // over the leading, a halo on the stone and a shaft falling forward.
+  let wid = 0;
+  const lancet = (x: number, w: number, top: number, bottom: number, warmth: number): void => {
+    const id = `w${wid++}`;
+    const mid = x + w / 2;
+    const tip = top - w * 1.1;
+    const shape = `M ${x} ${bottom} L ${x} ${top} Q ${x} ${f(top - w * 0.55)} ${mid} ${f(tip)} Q ${x + w} ${f(top - w * 0.55)} ${x + w} ${top} L ${x + w} ${bottom} Z`;
+    defs.push(`<clipPath id="${id}"><path d="${shape}"/></clipPath>`);
+    const cells: string[] = [];
+    const lead: string[] = [];
+    const cols = w > 50 ? 3 : 2;
+    const cw = w / cols;
+    const rowH = cw * (w > 50 ? 1.1 : 1.6);
+    for (let y = tip; y < bottom; y += rowH) {
+      for (let c = 0; c < cols; c++) {
+        const cx = x + c * cw;
+        // brighter toward the centre column and the upper half
+        const warm = rnd() < warmth;
+        const pal = warm ? GLASS_A : GLASS_G;
+        const col = pal[Math.floor(rnd() * pal.length)];
+        cells.push(
+          `<rect x="${f(cx)}" y="${f(y)}" width="${f(cw)}" height="${f(rowH)}" fill="${col}" fill-opacity="${f(0.45 + rnd() * 0.55)}"/>`
+        );
+        // deco chevron and diamond tracery inside each cell
+        if (rnd() < 0.55) {
+          cells.push(
+            `<path d="M ${f(cx)} ${f(y + rowH)} L ${f(cx + cw / 2)} ${f(y + rowH * 0.45)} L ${f(cx + cw)} ${f(y + rowH)} Z" fill="${pal[Math.floor(rnd() * pal.length)]}"/>`
+          );
+          lead.push(
+            `M ${f(cx)} ${f(y + rowH)} L ${f(cx + cw / 2)} ${f(y + rowH * 0.45)} L ${f(cx + cw)} ${f(y + rowH)}`
+          );
+        } else {
+          const r = cw * 0.28;
+          cells.push(
+            `<path d="M ${f(cx + cw / 2)} ${f(y + rowH / 2 - r)} l ${f(r)} ${f(r)} l ${f(-r)} ${f(r)} l ${f(-r)} ${f(-r)} Z" fill="${warm ? '#ffe9a6' : '#a6ffd0'}"/>`
+          );
+          lead.push(
+            `M ${f(cx + cw / 2)} ${f(y + rowH / 2 - r)} l ${f(r)} ${f(r)} l ${f(-r)} ${f(r)} l ${f(-r)} ${f(-r)} Z`
+          );
+        }
+        lead.push(`M ${f(cx)} ${f(y)} H ${f(cx + cw)}`);
+      }
+    }
+    if (w > 50) {
+      const ry = top - w * 0.15;
+      const rr = w * 0.32;
+      cells.push(`<circle cx="${f(mid)}" cy="${f(ry)}" r="${f(rr)}" fill="#ffe08a"/>`);
+      lead.push(
+        `M ${f(mid - rr)} ${f(ry)} a ${f(rr)} ${f(rr)} 0 1 0 ${f(rr * 2)} 0 a ${f(rr)} ${f(rr)} 0 1 0 ${f(-rr * 2)} 0`
+      );
+      for (let k = 0; k < 8; k++) {
+        const a = (Math.PI * k) / 4;
+        lead.push(
+          `M ${f(mid)} ${f(ry)} L ${f(mid + rr * Math.cos(a))} ${f(ry + rr * Math.sin(a))}`
+        );
+      }
+    }
+    for (let c = 1; c < cols; c++) lead.push(`M ${f(x + c * cw)} ${f(tip)} V ${bottom}`);
+    const glow = warmth > 0.5 ? '#f1b53a' : '#2fd47f';
+    // halo on the wall around the window
+    body.push(`<path d="${shape}" fill="${glow}" opacity="0.55" filter="url(#halo)"/>`);
+    body.push(`<g clip-path="url(#${id})">
+      <rect x="${x}" y="${f(tip)}" width="${w}" height="${f(bottom - tip)}" fill="#04120a"/>
+      <g filter="url(#bleed)">${cells.join('')}</g>
+      <rect x="${x}" y="${f(tip)}" width="${w}" height="${f(bottom - tip)}" filter="url(#glassNoise)" style="mix-blend-mode:multiply"/>
+      <path d="${lead.join(' ')}" fill="none" stroke="#06100a" stroke-width="${w > 50 ? 2.2 : 1.6}" opacity="0.9"/>
+      <rect x="${x}" y="${f(tip)}" width="${w}" height="${f(bottom - tip)}" fill="url(#glassLight)"/>
+    </g>`);
+    // emissive bloom spilling over the leading and frame
+    body.push(
+      `<g filter="url(#bloom)" opacity="0.55" style="mix-blend-mode:screen">${cells.filter((_, i) => i % 2 === 0).join('')}</g>`
+    );
+    // stone frame and a thin gilt line
+    body.push(`<path d="${shape}" fill="none" stroke="#050806" stroke-width="${w > 50 ? 9 : 6}"/>`);
+    body.push(
+      `<path d="${shape}" fill="none" stroke="#b8902e" stroke-opacity="0.35" stroke-width="1"/>`
+    );
+    // light shaft falling forward
+    const spread = w * 6;
+    body.push(
+      `<polygon points="${x},${f(top)} ${x + w},${f(top)} ${f(mid + spread)},1000 ${f(mid - spread)},1000" fill="url(#shaft${warmth > 0.5 ? 'A' : 'G'})" filter="url(#soft)" style="mix-blend-mode:screen"/>`
+    );
+  };
+  defs.push(`
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040705"/><stop offset="0.55" stop-color="#050a07"/><stop offset="1" stop-color="#020302"/></linearGradient>
+    <radialGradient id="apse" cx="0.5" cy="0.38" r="0.5"><stop offset="0" stop-color="#2f5a33" stop-opacity="0.3"/><stop offset="0.6" stop-color="#16301c" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="glassLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity="0.35"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></linearGradient>
+    <linearGradient id="shaftA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.38"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+    <linearGradient id="shaftG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffb4" stop-opacity="0.22"/><stop offset="1" stop-color="#7dffb4" stop-opacity="0"/></linearGradient>
+    <linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#020302"/><stop offset="0.7" stop-color="#0c1810"/><stop offset="1" stop-color="#2c5a36"/></linearGradient>
+    <linearGradient id="pillarR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#020302"/><stop offset="0.7" stop-color="#0c1810"/><stop offset="1" stop-color="#2c5a36"/></linearGradient>
+    <linearGradient id="step" x1="0" y1="0" x2="1" y2="0"><stop offset="0.2" stop-color="#6a8a4a" stop-opacity="0"/><stop offset="0.5" stop-color="#d9bd6c" stop-opacity="0.6"/><stop offset="0.8" stop-color="#6a8a4a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.45" r="0.75"><stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.92"/></radialGradient>
+    <linearGradient id="fogMask" x1="0" y1="0" x2="0" y2="1"><stop offset="0.6" stop-color="#fff" stop-opacity="0"/><stop offset="0.92" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <mask id="fogM"><rect width="1000" height="1000" fill="url(#fogMask)"/></mask>
+    <filter id="halo" x="-150%" y="-30%" width="400%" height="160%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="bleed" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="b"/></feMerge></filter>
+    <filter id="bloom" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="glassNoise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.08 0.03" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 0.9  0 0 0 0 0.9  0 0 0 0 0.85  -0.9 0 0 0 1.05"/></filter>
+    <filter id="soft" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="fog" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0035 0.011" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.42  0 0 0 0 0.24  0 0 0 1.4 -0.45"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.9 0"/></filter>
+    <filter id="stone" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 0.05  0 0 0 0 0.09  0 0 0 0 0.06  0 0 0 0.35 0"/></filter>`);
+  // wall, apse light, stone texture
+  const scene: string[] = [];
+  scene.push(`<rect width="1000" height="1000" fill="url(#wall)"/>`);
+  scene.push(`<rect width="1000" height="1000" filter="url(#stone)"/>`);
+  scene.push(`<rect width="1000" height="1000" fill="url(#apse)"/>`);
+  // perspective side walls
+  scene.push(`<polygon points="0,0 230,120 230,640 0,760" fill="#020403" opacity="0.92"/>`);
+  scene.push(`<polygon points="1000,0 770,120 770,640 1000,760" fill="#020403" opacity="0.92"/>`);
+  // windows (centre warm, flanks green, side walls green with amber)
+  lancet(462, 76, 150, 600, 0.82);
+  lancet(394, 38, 300, 600, 0.15);
+  lancet(568, 38, 300, 600, 0.15);
+  lancet(344, 28, 390, 590, 0.1);
+  lancet(628, 28, 390, 590, 0.1);
+  lancet(128, 40, 210, 610, 0.35);
+  lancet(832, 40, 210, 610, 0.35);
+  scene.push(...body);
+  // pillars between the groups
+  scene.push(`<rect x="262" y="80" width="46" height="600" fill="url(#pillar)"/>`);
+  scene.push(`<rect x="692" y="80" width="46" height="600" fill="url(#pillarR)"/>`);
+  const flutes: string[] = [];
+  for (const px of [268, 278, 288, 298, 698, 708, 718, 728]) flutes.push(`M ${px} 90 V 670`);
+  for (let i = 0; i < 6; i++)
+    flutes.push(
+      `M ${40 + i * 30} ${f(20 + i * 15)} V ${f(740 - i * 15)}`,
+      `M ${960 - i * 30} ${f(20 + i * 15)} V ${f(740 - i * 15)}`
+    );
+  scene.push(
+    `<path d="${flutes.join(' ')}" stroke="#3f8a55" stroke-opacity="0.16" stroke-width="1.2"/>`
+  );
+  // stairs: lit nosings, widening toward the viewer
+  for (let i = 0; i < 14; i++) {
+    const y = 640 + i * 15 + i * i * 0.35;
+    const half = 190 + i * 26;
+    scene.push(
+      `<rect x="${500 - half}" y="${f(y)}" width="${half * 2}" height="${f(9 + i * 0.6)}" fill="#030604"/>`
+    );
+    scene.push(
+      `<rect x="${500 - half}" y="${f(y)}" width="${half * 2}" height="1.6" fill="url(#step)" opacity="${f(0.9 - i * 0.04)}"/>`
     );
   }
-  return `<g>
-    <path d="M ${x} ${top} L ${mid} ${tip.toFixed(1)} L ${x + w} ${top} Z" fill="${amber ? '#e2b443' : '#2bd48a'}" opacity="0.8"/>
-    ${panes.join('')}
-    <line x1="${mid}" y1="${tip.toFixed(1)}" x2="${mid}" y2="${bottom}" stroke="#050806" stroke-width="3"/>
-    <path d="M ${x} ${bottom} L ${x} ${top} L ${mid} ${tip.toFixed(1)} L ${x + w} ${top} L ${x + w} ${bottom}" fill="none" stroke="#050806" stroke-width="7"/>
-  </g>`;
+  scene.push(
+    `<ellipse cx="500" cy="700" rx="230" ry="120" fill="#e9b44a" opacity="0.12" filter="url(#halo)"/>`
+  );
+  // floor medallion
+  const star: string[] = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (Math.PI * 2 * i) / 16;
+    const r = i % 2 ? 150 : 380;
+    star.push(`${f(500 + r * Math.cos(a))},${f(930 + r * 0.16 * Math.sin(a))}`);
+  }
+  scene.push(`<g fill="none" stroke="#c9a23f" stroke-opacity="0.28" stroke-width="1.5">
+    <ellipse cx="500" cy="930" rx="440" ry="70"/><ellipse cx="500" cy="930" rx="330" ry="52"/><ellipse cx="500" cy="930" rx="150" ry="24"/>
+    <polygon points="${star.join(' ')}"/></g>`);
+  scene.push(
+    `<ellipse cx="500" cy="920" rx="260" ry="60" fill="#e0a83a" opacity="0.10" filter="url(#halo)"/>`
+  );
+  // fog, dust, vignette, grain
+  scene.push(
+    `<rect width="1000" height="1000" filter="url(#fog)" mask="url(#fogM)" opacity="0.6"/>`
+  );
+  const dust: string[] = [];
+  for (let i = 0; i < 90; i++) {
+    const x = 330 + rnd() * 340;
+    const y = 200 + rnd() * 650;
+    dust.push(
+      `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.6 + rnd() * 1.4)}" fill="#ffe7a8" opacity="${f(0.15 + rnd() * 0.45)}"/>`
+    );
+  }
+  scene.push(`<g>${dust.join('')}</g>`);
+  scene.push(`<rect width="1000" height="1000" fill="url(#vig)"/>`);
+  scene.push(`<rect width="1000" height="1000" filter="url(#grain)" opacity="0.07"/>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"><defs>${defs.join('')}</defs>${scene.join('')}</svg>`;
 };
-const DOOM_HALL = svgDataUrl(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <filter id="g" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
-    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fe39a" stop-opacity="0.18"/><stop offset="1" stop-color="#3fe39a" stop-opacity="0"/></linearGradient>
-  </defs>
-  <g opacity="0.42">
-    <g filter="url(#g)" opacity="0.9">
-      <rect x="470" y="60" width="60" height="560" fill="#e0b13c"/>
-      <rect x="140" y="170" width="40" height="420" fill="#29c97f"/>
-      <rect x="820" y="170" width="40" height="420" fill="#29c97f"/>
-    </g>
-    ${doomLancet(470, 60, 110, 620, true)}
-    ${doomLancet(400, 34, 300, 600, false)}
-    ${doomLancet(566, 34, 300, 600, false)}
-    ${doomLancet(345, 26, 400, 590, false)}
-    ${doomLancet(629, 26, 400, 590, false)}
-    ${doomLancet(140, 40, 210, 600, false)}
-    ${doomLancet(820, 40, 210, 600, false)}
-    <polygon points="470,120 530,120 760,1000 240,1000" fill="url(#s)"/>
-    <polygon points="140,220 180,220 420,1000 260,1000" fill="url(#s)" opacity="0.6"/>
-    <polygon points="820,220 860,220 740,1000 580,1000" fill="url(#s)" opacity="0.6"/>
-    <g fill="none" stroke="#c9a227" stroke-opacity="0.35" stroke-width="2">
-      <path d="M 300 660 H 700 M 260 690 H 740 M 220 720 H 780"/>
-      <ellipse cx="500" cy="900" rx="420" ry="70"/>
-      <ellipse cx="500" cy="900" rx="300" ry="48"/>
-    </g>
-  </g>
-</svg>`);
-const DOOM_FOG =
-  'radial-gradient(1400px 500px at 50% 105%, rgba(31, 160, 100, 0.22), transparent 70%), radial-gradient(900px 700px at 50% 20%, rgba(217, 169, 58, 0.10), transparent 70%)';
+const DOOM_HALL = svgDataUrl(doomHall());
 /** Gold deco corner brackets plus a faint lit edge along the top of the iron. */
-const DOOM_CORNERS = ['left 6px top 6px', 'right 6px top 6px', 'left 6px bottom 6px', 'right 6px bottom 6px'];
+const DOOM_CORNERS = [
+  'left 6px top 6px',
+  'right 6px top 6px',
+  'left 6px bottom 6px',
+  'right 6px bottom 6px',
+];
 const DOOM_CARD_LAYERS = [
   ...DOOM_CORNERS.flatMap(pos => [
     { img: `linear-gradient(${DOOM_GOLD}, ${DOOM_GOLD})`, pos, size: '14px 2px' },
     { img: `linear-gradient(${DOOM_GOLD}, ${DOOM_GOLD})`, pos, size: '2px 14px' },
   ]),
-  { img: 'linear-gradient(180deg, rgba(31, 211, 138, 0.07), transparent 38%)', pos: '0 0', size: '100% 100%' },
+  {
+    img: 'linear-gradient(180deg, rgba(31, 211, 138, 0.07), transparent 38%)',
+    pos: '0 0',
+    size: '100% 100%',
+  },
 ];
 
 /**
@@ -679,7 +833,7 @@ export const DOOM_THEME: UcThemeDefinition = {
     border_width: 1,
     border_color: DOOM_LINE,
     shadow: DOOM_GLOW,
-    page_background: `${DOOM_FOG}, ${DOOM_HALL} center / cover no-repeat fixed, #050806`,
+    page_background: `${DOOM_HALL} center / cover no-repeat fixed, #030504`,
     pane_background: DOOM_IRON_PANE,
     pane_border: `1px solid rgba(31, 211, 138, 0.18)`,
     pane_shadow: 'inset 0 1px 0 rgba(217, 169, 58, 0.10)',
@@ -888,7 +1042,8 @@ const LG_LENSES = svgDataUrl(`
   <path d="M 120 340 Q 500 296 880 340" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="5" filter="url(#s)" clip-path="url(#cb)"/>
 </svg>`);
 /** The wallpaper without `fixed`, for previews inside a box. */
-export const LG_WALLPAPER_BOX = (dark = false) => (dark ? LG_WALLPAPER_DARK : LG_WALLPAPER).replace(/ fixed/g, '');
+export const LG_WALLPAPER_BOX = (dark = false) =>
+  (dark ? LG_WALLPAPER_DARK : LG_WALLPAPER).replace(/ fixed/g, '');
 const LG_WALLPAPER = [
   `${LG_LENSES} center / 100% 100% no-repeat fixed`,
   'radial-gradient(60% 28% at 50% 100%, rgba(150, 225, 245, 0.55) 0%, rgba(150, 225, 245, 0) 70%) fixed',
