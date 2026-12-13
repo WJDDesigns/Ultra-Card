@@ -927,6 +927,8 @@ export abstract class BaseUltraModule implements UltraModule {
    * @param columns Optional explicit columns count. If omitted, the component
    *   picks a sensible default (4 options → 2x2 grid, 6 → 3 cols, 9 → 3 cols,
    *   etc.) to avoid ugly "3 + 1 leftover" wrap patterns.
+   * @param dropdown Show a dropdown instead of buttons (long option lists).
+   *   Buttons also switch to a dropdown by themselves when a label doesn't fit.
    */
   protected renderSegmentedField(
     title: string,
@@ -934,7 +936,8 @@ export abstract class BaseUltraModule implements UltraModule {
     value: string,
     segments: UltraSegmentedOption[],
     onChange: (next: string) => void,
-    columns?: number
+    columns?: number,
+    dropdown = false
   ): TemplateResult {
     return html`
       <div class="field-container uc-ultra-field-wrap" style="margin-bottom: 16px;">
@@ -944,6 +947,7 @@ export abstract class BaseUltraModule implements UltraModule {
           .value=${value}
           .options=${segments}
           .columns=${columns as number | undefined}
+          .dropdown=${dropdown}
           @value-changed=${(e: CustomEvent<{ value: string }>) => {
             onChange(e.detail?.value ?? '');
             setTimeout(() => this.triggerPreviewUpdate(), 50);
