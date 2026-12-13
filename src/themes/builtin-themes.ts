@@ -2,7 +2,7 @@ import type { UcThemeDefinition } from './uc-theme-types';
 import { UC_THEME_HA_NATIVE } from './uc-theme-types';
 import { svgDataUrl, svgFilterUrl } from './uc-theme-artwork';
 import { lgRefractionFilter, LG_DEFAULTS } from './uc-liquid-glass-filter';
-import { DOOM_HALL_PHOTO } from './uc-doom-hall-photo';
+import { DOOM_HALL_PHOTO, DOOM_HALL_DAY_PHOTO } from './uc-doom-hall-photo';
 import { M3E_SPRING_FAST, M3E_SPRING_FAST_MS } from './uc-m3-motion';
 
 /**
@@ -12,6 +12,25 @@ import { M3E_SPRING_FAST, M3E_SPRING_FAST_MS } from './uc-m3-motion';
  */
 
 const HA_CARD_BG = 'var(--ha-card-background, var(--card-background-color, white))';
+
+/**
+ * One theme with a light and a dark version. The light one is the base; the
+ * dark one's tokens, card chrome and CSS apply while Home Assistant is dark
+ * (see ucThemeService.forMode). Module style defaults come from the light one.
+ */
+function lightDark(light: UcThemeDefinition, dark: UcThemeDefinition): UcThemeDefinition {
+  // forMode spreads the dark values over the light ones, so a key only the
+  // light version sets (an on_primary, a colour filter) would leak into dark.
+  // Spell every such key out as undefined so dark is exactly the dark version.
+  const only = <T extends object>(base: T | undefined, over: T | undefined): T => {
+    const out: Record<string, unknown> = {};
+    for (const k of Object.keys(base || {})) out[k] = undefined;
+    return { ...out, ...(over || {}) } as T;
+  };
+  const tokens = only(light.tokens, dark.tokens);
+  tokens.palette = only(light.tokens.palette, dark.tokens.palette);
+  return { ...light, dark: { tokens, card: only(light.card, dark.card), css: dark.css } };
+}
 
 /**
  * No-op theme. Reproduces exactly what Ultra Card rendered before the theme
@@ -586,132 +605,174 @@ export const FLUENT_THEME: UcThemeDefinition = {
   },
 };
 
-// Doom: an original dark citadel look. Iron panels lit by emerald and amber
+// Doom: an original citadel look. Stone and iron lit by emerald and amber
 // stained glass, art deco lines, green fog. Drawn from scratch; no film
 // artwork, logos or glyphs.
-const DOOM_EMERALD = '#1fd38a'; // on the iron card 9.6:1
-const DOOM_ON_EMERALD = '#03140b';
-const DOOM_GOLD = '#d9a93a';
-const DOOM_IRON = '#0c120f';
-const DOOM_IRON_PANE = '#111a15';
-const DOOM_TEXT = '#e4ede6';
-const DOOM_TEXT_SOFT = '#9fb5a8';
-const DOOM_LINE = 'rgba(31, 211, 138, 0.28)';
-const DOOM_GLOW =
-  '0 0 0 1px rgba(217, 169, 58, 0.12), 0 0 28px rgba(31, 211, 138, 0.14), 0 14px 34px rgba(0, 0, 0, 0.6)';
+interface DoomColors {
+  primary: string;
+  onPrimary: string;
+  gold: string;
+  corner: string;
+  iron: string;
+  pane: string;
+  text: string;
+  textSoft: string;
+  line: string;
+  paneLine: string;
+  paneLip: string;
+  edge: string;
+  glow: string;
+  glowColor: string;
+  page: string;
+}
 
-/** A dark stone hall lit by stained glass: the page behind the cards. */
+/** A stone hall lit by stained glass: the page behind the cards (night and day). */
 const DOOM_HALL = `url("${DOOM_HALL_PHOTO}")`;
-/** Gold deco corner brackets plus a faint lit edge along the top of the iron. */
+const DOOM_HALL_DAY = `url("${DOOM_HALL_DAY_PHOTO}")`;
+
+const DOOM_DARK: DoomColors = {
+  primary: '#1fd38a', // on the iron card 9.6:1
+  onPrimary: '#03140b',
+  gold: '#d9a93a',
+  corner: '#d9a93a',
+  iron: '#0c120f',
+  pane: '#111a15',
+  text: '#e4ede6',
+  textSoft: '#9fb5a8',
+  line: 'rgba(31, 211, 138, 0.28)',
+  paneLine: 'rgba(31, 211, 138, 0.18)',
+  paneLip: 'rgba(217, 169, 58, 0.10)',
+  edge: 'rgba(31, 211, 138, 0.07)',
+  glow: '0 0 0 1px rgba(217, 169, 58, 0.12), 0 0 28px rgba(31, 211, 138, 0.14), 0 14px 34px rgba(0, 0, 0, 0.6)',
+  glowColor: 'rgba(31, 211, 138, 0.16)',
+  page: `linear-gradient(rgba(2, 4, 3, 0.25), rgba(2, 4, 3, 0.25)) fixed, ${DOOM_HALL} center / cover no-repeat fixed, #030504`,
+};
+
+/** Daylight: pale limestone cards, deep emerald controls, dark iron type. */
+const DOOM_LIGHT: DoomColors = {
+  primary: '#0b6b40', // white on it 6.9:1, on the limestone card 6.1:1
+  onPrimary: '#ffffff',
+  gold: '#7d5c10',
+  corner: '#b8892a',
+  iron: '#f4f0e6',
+  pane: '#e9e3d4',
+  text: '#18201b',
+  textSoft: '#45524a',
+  line: 'rgba(11, 107, 64, 0.32)',
+  paneLine: 'rgba(11, 107, 64, 0.2)',
+  paneLip: 'rgba(255, 255, 255, 0.7)',
+  edge: 'rgba(184, 137, 42, 0.10)',
+  glow: '0 0 0 1px rgba(184, 137, 42, 0.18), 0 10px 28px rgba(40, 32, 12, 0.22)',
+  glowColor: 'rgba(40, 32, 12, 0.18)',
+  page: `linear-gradient(rgba(250, 246, 236, 0.18), rgba(250, 246, 236, 0.18)) fixed, ${DOOM_HALL_DAY} center / cover no-repeat fixed, #e9e3d4`,
+};
+
+/** Gold deco corner brackets plus a faint lit edge along the top of the card. */
 const DOOM_CORNERS = [
   'left 6px top 6px',
   'right 6px top 6px',
   'left 6px bottom 6px',
   'right 6px bottom 6px',
 ];
-const DOOM_CARD_LAYERS = [
+const doomCardLayers = (c: DoomColors) => [
   ...DOOM_CORNERS.flatMap(pos => [
-    { img: `linear-gradient(${DOOM_GOLD}, ${DOOM_GOLD})`, pos, size: '14px 2px' },
-    { img: `linear-gradient(${DOOM_GOLD}, ${DOOM_GOLD})`, pos, size: '2px 14px' },
+    { img: `linear-gradient(${c.corner}, ${c.corner})`, pos, size: '14px 2px' },
+    { img: `linear-gradient(${c.corner}, ${c.corner})`, pos, size: '2px 14px' },
   ]),
   {
-    img: 'linear-gradient(180deg, rgba(31, 211, 138, 0.07), transparent 38%)',
+    img: `linear-gradient(180deg, ${c.edge}, transparent 38%)`,
     pos: '0 0',
     size: '100% 100%',
   },
 ];
 
-/**
- * Doom: a dark citadel. Iron cards with gold deco corner brackets and a thin
- * emerald edge, lit stained-glass lancets and green fog on the page, glowing
- * emerald controls, gold accents and a geometric deco face. Dark in both
- * modes, like Green Terminal; every colour still follows the Design tab.
- */
-export const DOOM_THEME: UcThemeDefinition = {
-  id: 'doom',
-  name: 'Doom',
-  version: 1,
-  author: 'Ultra Card',
-  description:
-    'A dark citadel: iron cards with gold deco corners and an emerald edge, stained-glass light and green fog behind them, glowing emerald controls and gold accents.',
-  icon: 'mdi:shield-crown-outline',
-  source: 'builtin',
-  tokens: {
-    surface: 'flat',
-    radius: 4,
-    radius_sm: 2,
-    border_width: 1,
-    border_color: DOOM_LINE,
-    shadow: DOOM_GLOW,
-    page_background: `linear-gradient(rgba(2, 4, 3, 0.25), rgba(2, 4, 3, 0.25)) fixed, ${DOOM_HALL} center / cover no-repeat fixed, #030504`,
-    pane_background: DOOM_IRON_PANE,
-    pane_border: `1px solid rgba(31, 211, 138, 0.18)`,
-    pane_shadow: 'inset 0 1px 0 rgba(217, 169, 58, 0.10)',
-    density: 'regular',
-    font_family:
-      '"Josefin Sans", "Futura", "Century Gothic", "Avenir Next", "Trebuchet MS", system-ui, sans-serif',
-    palette: {
-      primary: DOOM_EMERALD,
-      on_primary: DOOM_ON_EMERALD,
-      accent: DOOM_GOLD,
-      card_bg: DOOM_IRON,
-      text: DOOM_TEXT,
-      text_secondary: DOOM_TEXT_SOFT,
-      divider: DOOM_LINE,
+const doomTheme = (c: DoomColors): UcThemeDefinition => {
+  const layers = doomCardLayers(c);
+  return {
+    id: 'doom',
+    name: 'Doom',
+    version: 2,
+    author: 'Ultra Card',
+    description:
+      'A citadel: gold deco corners and an emerald edge on every card, a stained-glass stone hall behind them, emerald controls and gold accents. Sunlit limestone in light mode, iron by night in dark mode.',
+    icon: 'mdi:shield-crown-outline',
+    source: 'builtin',
+    tokens: {
+      surface: 'flat',
+      radius: 4,
+      radius_sm: 2,
+      border_width: 1,
+      border_color: c.line,
+      shadow: c.glow,
+      page_background: c.page,
+      pane_background: c.pane,
+      pane_border: `1px solid ${c.paneLine}`,
+      pane_shadow: `inset 0 1px 0 ${c.paneLip}`,
+      density: 'regular',
+      font_family:
+        '"Josefin Sans", "Futura", "Century Gothic", "Avenir Next", "Trebuchet MS", system-ui, sans-serif',
+      palette: {
+        primary: c.primary,
+        on_primary: c.onPrimary,
+        accent: c.gold,
+        card_bg: c.iron,
+        text: c.text,
+        text_secondary: c.textSoft,
+        divider: c.line,
+      },
     },
-  },
-  card: {
-    card_background: DOOM_IRON,
-    card_border_radius: 4,
-    card_border_color: DOOM_LINE,
-    card_border_width: 1,
-    card_padding: 18,
-    card_shadow_enabled: true,
-    card_shadow_color: 'rgba(31, 211, 138, 0.16)',
-    card_shadow_horizontal: 0,
-    card_shadow_vertical: 0,
-    card_shadow_blur: 28,
-    card_shadow_spread: 0,
-  },
-  modules: {
-    button: { style: 'neon-glow' },
-    bar: { bar_style: 'neon-glow' },
-    slider_control: { slider_style: 'neon-glow' },
-    spinbox: { button_style: 'outline', button_shape: 'square' },
-    popup: { trigger_button_style: 'neon-glow' },
-    grid: { grid_style: 'style_8' },
-    navigation: { nav_style: 'uc_minimal' },
-    area_summary: { style_preset: 'graph_glow', accent_color: DOOM_EMERALD, tile_border_radius: 4 },
-    auto_entity_list: { row_style: 'card' },
-    unifi: { rack_style: 'dark' },
-    activity_feed: { feed_card_style: 'outlined' },
-    tabs: { style: 'simple_2' },
-  },
-  css: `
+    card: {
+      card_background: c.iron,
+      card_border_radius: 4,
+      card_border_color: c.line,
+      card_border_width: 1,
+      card_padding: 18,
+      card_shadow_enabled: true,
+      card_shadow_color: c.glowColor,
+      card_shadow_horizontal: 0,
+      card_shadow_vertical: 0,
+      card_shadow_blur: 28,
+      card_shadow_spread: 0,
+    },
+    modules: {
+      button: { style: 'neon-glow' },
+      bar: { bar_style: 'neon-glow' },
+      slider_control: { slider_style: 'neon-glow' },
+      spinbox: { button_style: 'outline', button_shape: 'square' },
+      popup: { trigger_button_style: 'neon-glow' },
+      grid: { grid_style: 'style_8' },
+      navigation: { nav_style: 'uc_minimal' },
+      area_summary: { style_preset: 'graph_glow', accent_color: c.primary, tile_border_radius: 4 },
+      auto_entity_list: { row_style: 'card' },
+      unifi: { rack_style: 'dark' },
+      activity_feed: { feed_card_style: 'outlined' },
+      tabs: { style: 'simple_2' },
+    },
+    css: `
 .card-container {
-  --secondary-background-color: ${DOOM_IRON_PANE};
-  --primary-background-color: ${DOOM_IRON_PANE};
-  --input-fill-color: ${DOOM_IRON_PANE};
-  --mdc-select-fill-color: ${DOOM_IRON_PANE};
-  --mdc-text-field-fill-color: ${DOOM_IRON_PANE};
-  --mdc-theme-surface: ${DOOM_IRON};
+  --secondary-background-color: ${c.pane};
+  --primary-background-color: ${c.pane};
+  --input-fill-color: ${c.pane};
+  --mdc-select-fill-color: ${c.pane};
+  --mdc-text-field-fill-color: ${c.pane};
+  --mdc-theme-surface: ${c.iron};
   --uc-button-radius: 2px;
   --uc-button-weight: 700;
   letter-spacing: 0.03em;
 }
 [style*="--uc-design-surface"] {
-  background-color: ${DOOM_IRON_PANE};
+  background-color: ${c.pane};
   background-image: none;
-  border: 1px solid rgba(31, 211, 138, 0.18);
-  box-shadow: inset 0 1px 0 rgba(217, 169, 58, 0.10);
+  border: 1px solid ${c.paneLine};
+  box-shadow: inset 0 1px 0 ${c.paneLip};
 }
 /* Gold corners and a lit top edge laid over the card colour, so a colour
    from the Design tab still shows through. A card background image or a
    transparent card replaces them. */
 .card-container:not([style*="background-image"]):not([style*="transparent"]) {
-  background-image: ${DOOM_CARD_LAYERS.map(l => l.img).join(', ')} !important;
-  background-position: ${DOOM_CARD_LAYERS.map(l => l.pos).join(', ')} !important;
-  background-size: ${DOOM_CARD_LAYERS.map(l => l.size).join(', ')} !important;
+  background-image: ${layers.map(l => l.img).join(', ')} !important;
+  background-position: ${layers.map(l => l.pos).join(', ')} !important;
+  background-size: ${layers.map(l => l.size).join(', ')} !important;
   background-repeat: no-repeat !important;
 }
 .card-container .ultra-button {
@@ -719,7 +780,16 @@ export const DOOM_THEME: UcThemeDefinition = {
   letter-spacing: 0.12em;
 }
 `.trim(),
+  };
 };
+
+/**
+ * Doom: an original citadel look (no film artwork, logos or glyphs). Gold deco
+ * corner brackets and an emerald edge on every card, a photographed-style
+ * stained-glass stone hall behind them. Light mode is the hall by day with
+ * limestone cards; dark mode is iron by night. Colours follow the Design tab.
+ */
+export const DOOM_THEME: UcThemeDefinition = lightDark(doomTheme(DOOM_LIGHT), doomTheme(DOOM_DARK));
 
 const PHOSPHOR = '#33ff66';
 const PHOSPHOR_DIM = 'rgba(51, 255, 102, 0.6)';
@@ -731,7 +801,7 @@ const PHOSPHOR_LINE = 'rgba(51, 255, 102, 0.35)';
  * so icons, images and modules with their own colours all read as one
  * terminal. Popups portal out of the card and stay in colour.
  */
-export const GREEN_TERMINAL_THEME: UcThemeDefinition = {
+const GREEN_TERMINAL_DARK: UcThemeDefinition = {
   id: 'green_terminal',
   name: 'Green Terminal',
   version: 1,
@@ -800,6 +870,55 @@ export const GREEN_TERMINAL_THEME: UcThemeDefinition = {
   letter-spacing: 0.02em;
 }
 `.trim(),
+};
+/** Green Terminal in light mode: line-printer greenbar paper, dark green ink. */
+const GREENBAR_INK = '#0d4a1f'; // 9.1:1 on the paper
+const GREENBAR_LINE = 'rgba(13, 74, 31, 0.35)';
+const GREEN_TERMINAL_LIGHT: UcThemeDefinition = {
+  ...GREEN_TERMINAL_DARK,
+  tokens: {
+    ...GREEN_TERMINAL_DARK.tokens,
+    border_color: GREENBAR_LINE,
+    shadow: '0 1px 3px rgba(13, 40, 20, 0.14)',
+    page_background: '#dde8d8',
+    accent: '#0d6b2b',
+    palette: {
+      primary: '#0d6b2b', // white on it 6.9:1
+      on_primary: '#ffffff',
+      accent: '#0d6b2b',
+      card_bg: '#eef5ea',
+      text: GREENBAR_INK,
+      text_secondary: '#2d5f39', // 6.6:1
+      divider: GREENBAR_LINE,
+    },
+    // Same green cast, but paper stays paper.
+    color_filter: 'grayscale(1) sepia(1) hue-rotate(80deg) saturate(1.8) brightness(0.97)',
+  },
+  card: {
+    ...GREEN_TERMINAL_DARK.card,
+    card_background: '#eef5ea',
+    card_border_color: GREENBAR_LINE,
+    card_shadow_color: 'rgba(13, 40, 20, 0.14)',
+    card_shadow_vertical: 1,
+    card_shadow_blur: 3,
+  },
+  css: `
+.card-container {
+  letter-spacing: 0.02em;
+}
+/* Greenbar: alternating pale green bands, like continuous printer paper. A
+   card background image or a transparent card replaces them. */
+.card-container:not([style*="background-image"]):not([style*="transparent"]) {
+  background-image: repeating-linear-gradient(180deg, rgba(120, 190, 130, 0.16) 0 24px, rgba(120, 190, 130, 0) 24px 48px) !important;
+}
+`.trim(),
+};
+/** Green phosphor on black in dark mode, greenbar printer paper in light mode. */
+export const GREEN_TERMINAL_THEME: UcThemeDefinition = {
+  ...lightDark(GREEN_TERMINAL_LIGHT, GREEN_TERMINAL_DARK),
+  version: 2,
+  description:
+    'A terminal: green phosphor on black in dark mode, greenbar printer paper in light mode. Monospace type, square corners, hairline borders. Everything on the card is tinted green.',
 };
 
 // Liquid Glass (iOS 26). The wallpaper is in the spirit of Apple's: a pale
@@ -1202,7 +1321,21 @@ const HILLARY_HYDRANGEA_BLUSH = hydrangeaSvg({
  * some carry none. The palette is pinned, so it reads the same over light and
  * dark HA themes: this one is the room, not a filter on it.
  */
-export const HILLARY_THEME: UcThemeDefinition = {
+interface HillaryColors {
+  card: string;
+  page: string;
+  pane: string;
+  ink: string;
+  inkSoft: string;
+  primary: string;
+  onPrimary: string;
+  gold: string;
+  hairline: string;
+  shadow: string;
+  shadowSoft: string;
+  paneLip: string;
+}
+const hillaryTheme = (c: HillaryColors): UcThemeDefinition => ({
   id: 'hillary',
   name: 'Hillary',
   version: 2,
@@ -1216,33 +1349,34 @@ export const HILLARY_THEME: UcThemeDefinition = {
     radius: 14,
     radius_sm: 10,
     border_width: 1,
-    border_color: HILLARY_HAIRLINE,
-    shadow: `0 8px 24px ${HILLARY_SHADOW}, 0 1px 2px rgba(30, 47, 75, 0.06)`,
-    page_background: '#f5f0e8',
-    pane_background: '#e1d8c9',
-    pane_border: `1px solid ${HILLARY_HAIRLINE}`,
-    pane_shadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.5)',
+    border_color: c.hairline,
+    shadow: `0 8px 24px ${c.shadow}, 0 1px 2px ${c.shadowSoft}`,
+    page_background: c.page,
+    pane_background: c.pane,
+    pane_border: `1px solid ${c.hairline}`,
+    pane_shadow: `inset 0 1px 0 ${c.paneLip}`,
     density: 'comfortable',
-    accent: HILLARY_GOLD,
+    accent: c.gold,
     font_family:
       "'Playfair Display', 'Didot', 'Bodoni 72', 'Cormorant Garamond', 'Libre Baskerville', Georgia, 'Times New Roman', serif",
     palette: {
-      primary: HILLARY_PINE,
-      accent: HILLARY_GOLD,
-      card_bg: HILLARY_LINEN,
-      text: HILLARY_PINE,
-      text_secondary: HILLARY_TAUPE_INK,
-      divider: HILLARY_HAIRLINE,
+      primary: c.primary,
+      on_primary: c.onPrimary,
+      accent: c.gold,
+      card_bg: c.card,
+      text: c.ink,
+      text_secondary: c.inkSoft,
+      divider: c.hairline,
     },
   },
   card: {
-    card_background: HILLARY_LINEN,
+    card_background: c.card,
     card_border_radius: 14,
-    card_border_color: HILLARY_HAIRLINE,
+    card_border_color: c.hairline,
     card_border_width: 1,
     card_padding: 20,
     card_shadow_enabled: true,
-    card_shadow_color: HILLARY_SHADOW,
+    card_shadow_color: c.shadow,
     card_shadow_horizontal: 0,
     card_shadow_vertical: 8,
     card_shadow_blur: 24,
@@ -1258,7 +1392,7 @@ export const HILLARY_THEME: UcThemeDefinition = {
     navigation: { nav_style: 'uc_minimal' },
     area_summary: {
       style_preset: 'iconic_soft',
-      accent_color: HILLARY_GOLD,
+      accent_color: c.gold,
       tile_border_radius: 12,
     },
     auto_entity_list: { row_style: 'card' },
@@ -1278,7 +1412,7 @@ export const HILLARY_THEME: UcThemeDefinition = {
   /* Each head shows only when its seed clears the bar; otherwise its size collapses to 0. */
   --h-blue: calc(clamp(0, (var(--h-s1) - 0.35) * 20, 1) * var(--h-size));
   --h-blush: calc(clamp(0, (var(--h-s3) - 0.55) * 20, 1) * var(--h-size) * 0.85);
-  background-color: ${HILLARY_LINEN} !important;
+  background-color: ${c.card} !important;
   /* Blue head off the right edge, blush head off the bottom-left, each cropped by the corner. */
   background-image: ${HILLARY_HYDRANGEA_BLUE}, ${HILLARY_HYDRANGEA_BLUSH} !important;
   background-repeat: no-repeat !important;
@@ -1288,12 +1422,50 @@ export const HILLARY_THEME: UcThemeDefinition = {
     calc(var(--h-size) * -0.3 + var(--h-s1) * 10px) calc(100% + var(--h-size) * 0.22) !important;
   /* Gold piping along the top edge, then the navy-tinted shadow. */
   box-shadow:
-    inset 0 2px 0 ${HILLARY_GOLD},
-    0 8px 24px ${HILLARY_SHADOW},
-    0 1px 2px rgba(30, 47, 75, 0.06) !important;
+    inset 0 2px 0 ${c.gold},
+    0 8px 24px ${c.shadow},
+    0 1px 2px ${c.shadowSoft} !important;
   letter-spacing: 0.01em;
 }
 `.trim(),
+});
+const HILLARY_DARK_GOLD = '#d9b675'; // gold on the night card 8.4:1
+/**
+ * Hillary has both rooms: linen by day; by night the same kitchen after dark,
+ * a deep pine card with linen type and the gold doing the lifting.
+ */
+export const HILLARY_THEME: UcThemeDefinition = {
+  ...lightDark(
+    hillaryTheme({
+      card: HILLARY_LINEN,
+      page: '#f5f0e8',
+      pane: '#e1d8c9',
+      ink: HILLARY_PINE,
+      inkSoft: HILLARY_TAUPE_INK,
+      primary: HILLARY_PINE,
+      onPrimary: '#ffffff',
+      gold: HILLARY_GOLD,
+      hairline: HILLARY_HAIRLINE,
+      shadow: HILLARY_SHADOW,
+      shadowSoft: 'rgba(30, 47, 75, 0.06)',
+      paneLip: 'rgba(255, 255, 255, 0.5)',
+    }),
+    hillaryTheme({
+      card: '#1d2b25', // deep pine
+      page: '#121b17',
+      pane: '#263830',
+      ink: '#efe6d8', // linen type, 12.6:1
+      inkSoft: '#c9b89e', // taupe, 7.6:1
+      primary: HILLARY_DARK_GOLD,
+      onPrimary: '#1d2b25',
+      gold: HILLARY_DARK_GOLD,
+      hairline: 'rgba(217, 182, 117, 0.26)',
+      shadow: 'rgba(0, 0, 0, 0.45)',
+      shadowSoft: 'rgba(0, 0, 0, 0.3)',
+      paneLip: 'rgba(239, 230, 216, 0.06)',
+    })
+  ),
+  version: 3,
 };
 
 // Moose: hide, antler and mud. Every colour is a brown.
@@ -1311,7 +1483,22 @@ const MOOSE_SHADOW = 'rgba(12, 7, 3, 0.45)';
  * it holds together on any HA theme. Rounded, a touch heavier than Soft,
  * with a low-slung shadow like something big standing in the shade.
  */
-export const MOOSE_THEME: UcThemeDefinition = {
+interface MooseColors {
+  card: string;
+  page: string;
+  text: string;
+  textSoft: string;
+  primary: string;
+  onPrimary: string;
+  accent: string;
+  hairline: string;
+  shadow: string;
+  shadowSoft: string;
+  sheen: string;
+  sheenFade: string;
+  lip: string;
+}
+const mooseTheme = (c: MooseColors): UcThemeDefinition => ({
   id: 'moose',
   name: 'Moose',
   version: 1,
@@ -1325,29 +1512,30 @@ export const MOOSE_THEME: UcThemeDefinition = {
     radius: 18,
     radius_sm: 12,
     border_width: 1,
-    border_color: MOOSE_HAIRLINE,
-    shadow: `0 10px 28px ${MOOSE_SHADOW}, 0 1px 2px rgba(12, 7, 3, 0.3)`,
-    page_background: '#1a110b',
+    border_color: c.hairline,
+    shadow: `0 10px 28px ${c.shadow}, 0 1px 2px ${c.shadowSoft}`,
+    page_background: c.page,
     density: 'regular',
-    accent: MOOSE_VELVET,
+    accent: c.accent,
     font_family: "'Bitter', 'Merriweather', 'Source Serif 4', 'Roboto Slab', Georgia, serif",
     palette: {
-      primary: MOOSE_SADDLE,
-      accent: MOOSE_VELVET,
-      card_bg: MOOSE_HIDE,
-      text: MOOSE_ANTLER,
-      text_secondary: MOOSE_TAN,
-      divider: MOOSE_HAIRLINE,
+      primary: c.primary,
+      on_primary: c.onPrimary,
+      accent: c.accent,
+      card_bg: c.card,
+      text: c.text,
+      text_secondary: c.textSoft,
+      divider: c.hairline,
     },
   },
   card: {
-    card_background: MOOSE_HIDE,
+    card_background: c.card,
     card_border_radius: 18,
-    card_border_color: MOOSE_HAIRLINE,
+    card_border_color: c.hairline,
     card_border_width: 1,
     card_padding: 18,
     card_shadow_enabled: true,
-    card_shadow_color: MOOSE_SHADOW,
+    card_shadow_color: c.shadow,
     card_shadow_horizontal: 0,
     card_shadow_vertical: 10,
     card_shadow_blur: 28,
@@ -1363,7 +1551,7 @@ export const MOOSE_THEME: UcThemeDefinition = {
     navigation: { nav_style: 'uc_minimal' },
     area_summary: {
       style_preset: 'iconic_soft',
-      accent_color: MOOSE_VELVET,
+      accent_color: c.accent,
       tile_border_radius: 14,
     },
     auto_entity_list: { row_style: 'card' },
@@ -1374,152 +1562,288 @@ export const MOOSE_THEME: UcThemeDefinition = {
   css: `
 .card-container {
   /* A faint antler highlight on the top edge over a warm hide gradient. */
-  background-image: linear-gradient(180deg, rgba(232, 217, 195, 0.05) 0%, rgba(232, 217, 195, 0) 40%) !important;
+  background-image: linear-gradient(180deg, ${c.sheen} 0%, ${c.sheenFade} 40%) !important;
   box-shadow:
-    inset 0 1px 0 rgba(232, 217, 195, 0.1),
-    0 10px 28px ${MOOSE_SHADOW},
-    0 1px 2px rgba(12, 7, 3, 0.3) !important;
+    inset 0 1px 0 ${c.lip},
+    0 10px 28px ${c.shadow},
+    0 1px 2px ${c.shadowSoft} !important;
 }
 `.trim(),
+});
+/**
+ * Moose in both lights: by day a pale antler card with cocoa type and saddle
+ * controls; by night the dark cocoa hide with antler-cream type.
+ */
+export const MOOSE_THEME: UcThemeDefinition = {
+  ...lightDark(
+    mooseTheme({
+      card: '#f1e7d8', // antler
+      page: '#e3d4bf',
+      text: '#2b1d14', // cocoa, 14.2:1
+      textSoft: '#6a4e33', // 7.0:1
+      primary: MOOSE_SADDLE, // white on it 5.8:1
+      onPrimary: '#ffffff',
+      accent: '#8b6a42',
+      hairline: 'rgba(139, 90, 43, 0.24)',
+      shadow: 'rgba(60, 35, 15, 0.18)',
+      shadowSoft: 'rgba(60, 35, 15, 0.1)',
+      sheen: 'rgba(255, 255, 255, 0.45)',
+      sheenFade: 'rgba(255, 255, 255, 0)',
+      lip: 'rgba(255, 255, 255, 0.7)',
+    }),
+    mooseTheme({
+      card: MOOSE_HIDE,
+      page: '#1a110b',
+      text: MOOSE_ANTLER,
+      textSoft: MOOSE_TAN,
+      primary: MOOSE_SADDLE,
+      onPrimary: '#ffffff',
+      accent: MOOSE_VELVET,
+      hairline: MOOSE_HAIRLINE,
+      shadow: MOOSE_SHADOW,
+      shadowSoft: 'rgba(12, 7, 3, 0.3)',
+      sheen: 'rgba(232, 217, 195, 0.05)',
+      sheenFade: 'rgba(232, 217, 195, 0)',
+      lip: 'rgba(232, 217, 195, 0.1)',
+    })
+  ),
+  version: 2,
+  description:
+    'All browns, like a moose: a pale antler card with cocoa type by day, a dark cocoa hide with antler-cream type by night, saddle-brown controls and a warm tan accent.',
 };
 
-// Metallic: a spun-aluminium plate, the way a hi-fi front panel is built.
-// The plate is the darker metal; everything mounted on it is lighter.
-const METAL_PLATE = '#b3b8be'; // the plate: palette base (content sits on it)
-const METAL_INK = '#1f2327'; // 7.9:1 on the plate, 6.7:1 on its darkest ray
-const METAL_INK_SOFT = '#363e47'; // 5.3:1 on the plate, 4.6:1 on its darkest ray
-const METAL_BLUE = '#1f6aa8'; // primary and accent: the lit blue (white on it 5.7:1)
+// Metallic: a hi-fi front panel. The plate is brushed metal with a real
+// grain; the knobs and keys mounted on it are spun aluminium.
 const METAL_TRACK = '#2a2e32'; // sunk track behind fills (white on it 13.7:1)
-const METAL_EDGE = '#858c93'; // plate edge
 /**
- * The plate: brushed, not spun. Fine horizontal grain over one long, soft
- * sheen, so the round spun finish stays special to the controls instead of
- * repeating on every surface (Wayne, Dec 13 2026).
+ * Brushed grain: fractal noise stretched hundreds of times wider than it is
+ * tall, so it reads as the fine, uneven streaks a brush leaves in metal. It
+ * is a mid-grey texture blended with "overlay", so it shades whatever colour
+ * the plate is (the theme's, or one picked in the Design tab) without
+ * changing it. Wayne (Dec 13 2026) wanted it to look real, not repeat.
  */
-const METAL_GRAIN =
-  'repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0px, rgba(255, 255, 255, 0.07) 1px, rgba(0, 0, 0, 0.035) 1px, rgba(0, 0, 0, 0.035) 2px, rgba(255, 255, 255, 0) 2px, rgba(255, 255, 255, 0) 3px)';
-const METAL_BRUSH = `linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 45%), ${METAL_GRAIN}, linear-gradient(100deg, #c3c8cd 0%, #aab0b6 38%, #c9cdd1 58%, #adb3b9 82%, #bcc1c6 100%)`;
-const METAL_PLATE_SHADOW =
-  'inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 10px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3)';
-/** Spun metal: a conic sweep of light and dark rays with a soft highlight up top. Controls. */
+const metalGrain = (strength: number) =>
+  svgDataUrl(`
+<svg xmlns='http://www.w3.org/2000/svg' width='640' height='320'>
+  <filter id='g' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
+    <feTurbulence type='fractalNoise' baseFrequency='0.002 0.8' numOctaves='3' seed='7' stitchTiles='stitch'/>
+    <feColorMatrix type='matrix' values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/>
+    <feComponentTransfer>
+      <feFuncR type='linear' slope='2.2' intercept='-0.6'/>
+      <feFuncG type='linear' slope='2.2' intercept='-0.6'/>
+      <feFuncB type='linear' slope='2.2' intercept='-0.6'/>
+    </feComponentTransfer>
+  </filter>
+  <rect width='100%' height='100%' filter='url(#g)' opacity='${strength}'/>
+</svg>`);
+/** Spun metal: a conic sweep of light and dark rays with a soft highlight up top. Controls, both modes. */
 const METAL_SPUN =
   'radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 60%), conic-gradient(from 20deg, #e6e9ec, #b9bfc4 12%, #f2f4f6 24%, #c0c6cb 38%, #eef0f2 50%, #b7bdc2 63%, #f0f2f4 76%, #c2c8cd 88%, #e6e9ec)';
 const METAL_SPUN_SHADOW =
   'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 2px 3px rgba(0, 0, 0, 0.35), 0 6px 10px rgba(0, 0, 0, 0.16)';
-/** Panes: the same brushed grain in a lighter alloy, raised off the plate with a bright top lip. */
-const METAL_BRUSH_PANE = `linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 50%), ${METAL_GRAIN}, linear-gradient(100deg, #e9ecee 0%, #d2d6da 40%, #eef0f2 60%, #d5d9dc 100%)`;
-const METAL_BRUSH_PANE_SHADOW =
-  'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 3px rgba(0, 0, 0, 0.28), 0 5px 10px rgba(0, 0, 0, 0.14)';
+const METAL_SPUN_INK = '#1f2327';
 
-/**
- * "Metallic": a hi-fi front panel. The card is a brushed aluminium plate
- * (fine horizontal grain, one long sheen, a bright top lip, a soft drop
- * shadow) in the darkest alloy, with dark engraved type. Panes are lighter
- * brushed metal raised off the plate; controls are spun aluminium knobs and
- * keys, the only round shine on the card. Bar tracks are sunk near-black
- * with a lit blue fill. The one colour is the lit blue of an indicator.
- */
-export const METALLIC_THEME: UcThemeDefinition = {
-  id: 'metallic',
-  name: 'Metallic',
-  version: 5,
-  author: 'Ultra Card',
-  description:
-    'A hi-fi front panel: a brushed aluminium plate with lighter brushed panes and spun-metal buttons mounted on it. Dark engraved type, near-black tracks with a lit blue fill.',
-  icon: 'mdi:anvil',
-  source: 'builtin',
-  tokens: {
-    surface: 'glossy',
-    radius: 18,
-    radius_sm: 12,
-    border_width: 1,
-    border_color: METAL_EDGE,
-    shadow: METAL_PLATE_SHADOW,
-    page_background: 'linear-gradient(180deg, #e3e6e9 0%, #d3d7db 60%, #c6cbd0 100%)',
-    pane_background: METAL_BRUSH_PANE,
-    pane_border: '1px solid #8f969d',
-    pane_shadow: METAL_BRUSH_PANE_SHADOW,
-    density: 'regular',
-    accent: METAL_BLUE,
-    recipes: { control: 'metallic', track: 'metallic', fill: 'metallic', pane: 'metallic' },
-    font_family:
-      "'Rajdhani', 'Barlow Semi Condensed', 'Roboto Condensed', 'Oswald', system-ui, sans-serif",
-    palette: {
-      primary: METAL_BLUE,
-      accent: METAL_BLUE,
-      card_bg: METAL_PLATE,
-      text: METAL_INK,
-      text_secondary: METAL_INK_SOFT,
-      divider: 'rgba(0, 0, 0, 0.14)',
+interface MetalColors {
+  plate: string;
+  ink: string;
+  inkSoft: string;
+  primary: string;
+  onPrimary: string;
+  edge: string;
+  /** One long, angled reflection across the plate (no repeats). */
+  sheen: string;
+  grain: number;
+  plateShadow: string;
+  pane: string;
+  paneSheen: string;
+  paneBorder: string;
+  paneShadow: string;
+  engrave: string;
+  divider: string;
+  trackLip: string;
+  page: string;
+  rack: 'light' | 'dark';
+}
+
+/** Silver: a bright aluminium plate with dark engraved type. */
+const METAL_LIGHT: MetalColors = {
+  plate: '#b9bec4',
+  ink: '#1f2327', // 8.1:1 on the plate
+  inkSoft: '#363e47', // 5.5:1 on the plate
+  primary: '#1f6aa8', // the lit blue (white on it 5.7:1)
+  onPrimary: '#ffffff',
+  edge: '#858c93',
+  sheen:
+    'linear-gradient(115deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0.34) 38%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, 0.06) 78%, rgba(255, 255, 255, 0.16) 100%)',
+  grain: 0.32,
+  plateShadow:
+    'inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 10px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3)',
+  pane: '#dde1e4',
+  paneSheen:
+    'linear-gradient(115deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.45) 40%, rgba(255, 255, 255, 0) 62%)',
+  paneBorder: '#8f969d',
+  paneShadow:
+    'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 3px rgba(0, 0, 0, 0.28), 0 5px 10px rgba(0, 0, 0, 0.14)',
+  engrave: '0 1px 0 rgba(255, 255, 255, 0.6)',
+  divider: 'rgba(0, 0, 0, 0.14)',
+  trackLip: 'rgba(255, 255, 255, 0.95)',
+  page: 'linear-gradient(180deg, #e3e6e9 0%, #d3d7db 60%, #c6cbd0 100%)',
+  rack: 'light',
+};
+
+/** Gunmetal: a dark brushed plate with light type; the knobs stay silver. */
+const METAL_DARK: MetalColors = {
+  plate: '#3a3f45',
+  ink: '#eef1f4', // 10.2:1 on the plate
+  inkSoft: '#c3c9cf', // 7.0:1 on the plate
+  primary: '#5aa9f0', // the lit blue, brighter on dark metal
+  onPrimary: '#0a1826',
+  edge: '#22262a',
+  sheen:
+    'linear-gradient(115deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0.12) 38%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, 0.2) 78%, rgba(255, 255, 255, 0.06) 100%)',
+  grain: 0.4,
+  plateShadow:
+    'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 12px 28px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5)',
+  pane: '#4a5057',
+  paneSheen:
+    'linear-gradient(115deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0) 62%)',
+  paneBorder: '#2a2e33',
+  paneShadow:
+    'inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.45)',
+  engrave: '0 -1px 0 rgba(0, 0, 0, 0.55)',
+  divider: 'rgba(255, 255, 255, 0.12)',
+  trackLip: 'rgba(255, 255, 255, 0.14)',
+  page: 'linear-gradient(180deg, #1f2327 0%, #16191c 60%, #101214 100%)',
+  rack: 'dark',
+};
+
+const metallicTheme = (c: MetalColors): UcThemeDefinition => {
+  const grain = metalGrain(c.grain);
+  return {
+    id: 'metallic',
+    name: 'Metallic',
+    version: 6,
+    author: 'Ultra Card',
+    description:
+      'A hi-fi front panel: a brushed metal plate with a real grain and spun-aluminium buttons mounted on it. Silver with engraved dark type in light mode, gunmetal with light type in dark mode, near-black tracks with a lit blue fill.',
+    icon: 'mdi:anvil',
+    source: 'builtin',
+    tokens: {
+      surface: 'glossy',
+      radius: 18,
+      radius_sm: 12,
+      border_width: 1,
+      border_color: c.edge,
+      shadow: c.plateShadow,
+      page_background: c.page,
+      pane_background: `${c.paneSheen}, ${grain} 0 0 / 640px 320px, ${c.pane}`,
+      pane_border: `1px solid ${c.paneBorder}`,
+      pane_shadow: c.paneShadow,
+      density: 'regular',
+      accent: c.primary,
+      recipes: { control: 'metallic', track: 'metallic', fill: 'metallic', pane: 'metallic' },
+      font_family:
+        "'Rajdhani', 'Barlow Semi Condensed', 'Roboto Condensed', 'Oswald', system-ui, sans-serif",
+      palette: {
+        primary: c.primary,
+        on_primary: c.onPrimary,
+        accent: c.primary,
+        card_bg: c.plate,
+        text: c.ink,
+        text_secondary: c.inkSoft,
+        divider: c.divider,
+      },
     },
-  },
-  card: {
-    card_background: METAL_PLATE,
-    card_border_radius: 18,
-    card_border_color: METAL_EDGE,
-    card_border_width: 1,
-    card_padding: 18,
-    card_shadow_enabled: true,
-    card_shadow_color: 'rgba(0, 0, 0, 0.26)',
-    card_shadow_horizontal: 0,
-    card_shadow_vertical: 10,
-    card_shadow_blur: 24,
-    card_shadow_spread: 0,
-  },
-  modules: {
-    button: { style: 'metallic' },
-    bar: { bar_style: 'metallic' },
-    slider_control: { slider_style: 'metallic' },
-    spinbox: { button_style: 'metallic', button_shape: 'circle' },
-    popup: { trigger_button_style: 'metallic' },
-    grid: { grid_style: 'style_12' },
-    navigation: { nav_style: 'uc_minimal' },
-    area_summary: {
-      style_preset: 'compact_controls',
-      accent_color: METAL_BLUE,
-      tile_border_radius: 12,
+    card: {
+      card_background: c.plate,
+      card_border_radius: 18,
+      card_border_color: c.edge,
+      card_border_width: 1,
+      card_padding: 18,
+      card_shadow_enabled: true,
+      card_shadow_color: 'rgba(0, 0, 0, 0.3)',
+      card_shadow_horizontal: 0,
+      card_shadow_vertical: 10,
+      card_shadow_blur: 24,
+      card_shadow_spread: 0,
     },
-    auto_entity_list: { row_style: 'detailed' },
-    unifi: { rack_style: 'light' },
-    activity_feed: { feed_card_style: 'outlined' },
-    tabs: { style: 'switch_1' },
-  },
-  css: `
+    modules: {
+      button: { style: 'metallic' },
+      bar: { bar_style: 'metallic' },
+      slider_control: { slider_style: 'metallic' },
+      spinbox: { button_style: 'metallic', button_shape: 'circle' },
+      popup: { trigger_button_style: 'metallic' },
+      grid: { grid_style: 'style_12' },
+      navigation: { nav_style: 'uc_minimal' },
+      area_summary: {
+        style_preset: 'compact_controls',
+        accent_color: c.primary,
+        tile_border_radius: 12,
+      },
+      auto_entity_list: { row_style: 'detailed' },
+      unifi: { rack_style: c.rack },
+      activity_feed: { feed_card_style: 'outlined' },
+      tabs: { style: 'switch_1' },
+    },
+    css: `
 .card-container {
-  /* The plate. */
-  background-color: ${METAL_PLATE} !important;
-  background-image: ${METAL_BRUSH} !important;
-  border: 1px solid ${METAL_EDGE} !important;
-  box-shadow: ${METAL_PLATE_SHADOW} !important;
-  /* Engraved type: a hairline of light under each glyph. */
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: ${c.plateShadow};
+  /* Engraved type: a hairline of light (or shadow, on gunmetal) on each glyph. */
+  text-shadow: ${c.engrave};
   letter-spacing: 0.02em;
   /* Bar value text sits on the dark well and the lit fill, so it stays white here. */
   --uc-bar-text: #ffffff;
   --uc-bar-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   /* Module backdrops (the flat grey wells many modules draw with HA's
-     secondary background) would sit as dull slabs on the spun plate; make
-     them a faint glaze so the metal shows through. */
-  --secondary-background-color: rgba(255, 255, 255, 0.12);
-  --primary-background-color: rgba(255, 255, 255, 0.08);
+     secondary background) would sit as dull slabs on the plate; make them a
+     faint glaze so the metal shows through. */
+  --secondary-background-color: rgba(255, 255, 255, 0.1);
+  --primary-background-color: rgba(255, 255, 255, 0.06);
 }
-/* Every metallic control is spun aluminium with dark type. Only the metallic
-   recipe is touched, so a control a user has switched to another style keeps it. */
+/* The brushed grain and one long reflection, laid over the card colour, so a
+   colour from the Design tab is brushed too. A card background image or a
+   transparent card replaces them. */
+.card-container:not([style*="background-image"]):not([style*="transparent"]) {
+  background-image: ${c.sheen}, ${grain} !important;
+  background-size: 100% 100%, 640px 320px !important;
+  background-repeat: no-repeat, repeat !important;
+  background-blend-mode: normal, overlay !important;
+}
+[style*="--uc-design-surface"] {
+  background-blend-mode: normal, overlay;
+}
+/* Every metallic control is spun aluminium with dark type, in both modes.
+   Only the metallic recipe is touched, so a control a user has switched to
+   another style keeps it. */
 [data-uc-surface="metallic"][data-uc-role="control"] {
   background: ${METAL_SPUN} !important;
   border: 1px solid #7f868d !important;
   box-shadow: ${METAL_SPUN_SHADOW} !important;
-  color: ${METAL_INK} !important;
+  color: ${METAL_SPUN_INK} !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
-/* Tracks are sunk into the plate: a near-black well with a white lip below it.
+/* Tracks are sunk into the plate: a near-black well with a lit lip below it.
    The bar's white value text reads on the well and on the lit fill alike. */
 [data-uc-surface="metallic"][data-uc-role="track"]:not([data-uc-palette]) {
   background: linear-gradient(180deg, #202428, ${METAL_TRACK} 40%, #383d42) !important;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 1px 0 ${c.trackLip} !important;
 }
 `.trim(),
+  };
 };
+
+/**
+ * "Metallic": a hi-fi front panel. The card is a brushed metal plate (a real
+ * stretched-noise grain, one long angled reflection, a lit top lip, a drop
+ * shadow). Panes are a lighter brushed alloy raised off the plate; controls
+ * are spun aluminium knobs and keys, the only round shine on the card. Bar
+ * tracks are sunk near-black with a lit blue fill. Silver in light mode,
+ * gunmetal in dark mode.
+ */
+export const METALLIC_THEME: UcThemeDefinition = lightDark(
+  metallicTheme(METAL_LIGHT),
+  metallicTheme(METAL_DARK)
+);
 
 // Beach: sand, sea, driftwood and a lick of coral.
 const BEACH_SAND = '#f3e9d2';
@@ -1595,7 +1919,28 @@ const BEACH_SAND_DOLLAR = svgDataUrl(`
  * is fetched. Deep-water text on sand, an ocean primary, a coral accent, and a
  * soft rounded sans.
  */
-export const BEACH_THEME: UcThemeDefinition = {
+interface BeachColors {
+  card: string;
+  page: string;
+  pane: string;
+  paneLine: string;
+  text: string;
+  textSoft: string;
+  primary: string;
+  onPrimary: string;
+  accent: string;
+  hairline: string;
+  lip: string;
+  shadow: string;
+  shadowSoft: string;
+  /** "r, g, b" of the sun (or moon) glow. */
+  sun: string;
+  sky: string;
+  waves: string;
+  grain: string;
+  rope: string;
+}
+const beachTheme = (c: BeachColors): UcThemeDefinition => ({
   id: 'beach',
   name: 'Beach',
   version: 2,
@@ -1609,33 +1954,34 @@ export const BEACH_THEME: UcThemeDefinition = {
     radius: 22,
     radius_sm: 14,
     border_width: 1,
-    border_color: 'rgba(107, 93, 74, 0.28)',
-    shadow: '0 10px 26px rgba(31, 58, 77, 0.14), 0 1px 2px rgba(31, 58, 77, 0.08)',
-    page_background: 'linear-gradient(180deg, #c8e1ee 0%, #eaf2f4 55%, #e6dbc3 100%)',
-    pane_background: 'rgba(255, 255, 255, 0.42)',
-    pane_border: '1px solid rgba(107, 93, 74, 0.22)',
-    pane_shadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+    border_color: c.hairline,
+    shadow: `0 10px 26px ${c.shadow}, 0 1px 2px ${c.shadowSoft}`,
+    page_background: c.page,
+    pane_background: c.pane,
+    pane_border: `1px solid ${c.paneLine}`,
+    pane_shadow: `inset 0 1px 0 ${c.lip}`,
     density: 'comfortable',
-    accent: BEACH_CORAL,
+    accent: c.accent,
     font_family:
       "'Nunito', 'Quicksand', 'Varela Round', 'Avenir Next Rounded', system-ui, sans-serif",
     palette: {
-      primary: BEACH_OCEAN,
-      accent: BEACH_CORAL,
-      card_bg: BEACH_SAND,
-      text: BEACH_SEA,
-      text_secondary: BEACH_DRIFTWOOD,
-      divider: 'rgba(107, 93, 74, 0.28)',
+      primary: c.primary,
+      on_primary: c.onPrimary,
+      accent: c.accent,
+      card_bg: c.card,
+      text: c.text,
+      text_secondary: c.textSoft,
+      divider: c.hairline,
     },
   },
   card: {
-    card_background: BEACH_SAND,
+    card_background: c.card,
     card_border_radius: 22,
-    card_border_color: 'rgba(107, 93, 74, 0.28)',
+    card_border_color: c.hairline,
     card_border_width: 1,
     card_padding: 22,
     card_shadow_enabled: true,
-    card_shadow_color: 'rgba(31, 58, 77, 0.14)',
+    card_shadow_color: c.shadow,
     card_shadow_horizontal: 0,
     card_shadow_vertical: 10,
     card_shadow_blur: 26,
@@ -1651,7 +1997,7 @@ export const BEACH_THEME: UcThemeDefinition = {
     navigation: { nav_style: 'uc_minimal' },
     area_summary: {
       style_preset: 'iconic_soft',
-      accent_color: BEACH_CORAL,
+      accent_color: c.accent,
       tile_border_radius: 16,
     },
     auto_entity_list: { row_style: 'card' },
@@ -1672,17 +2018,17 @@ export const BEACH_THEME: UcThemeDefinition = {
   --b-star: calc(clamp(0, (var(--b-s3) - 0.5) * 20, 1) * 32px);
   --b-dollar: calc(clamp(0, (0.5 - (var(--b-s1) + var(--b-s2)) / 2) * 20, 1) * 22px);
   --b-sand-line: calc(100% - var(--b-tide) - 4px);
-  background-color: ${BEACH_SAND} !important;
+  background-color: ${c.card} !important;
   /* Layers, top to bottom: the finds on the sand, waves at the foot, rope under the top edge, sun glow, sand grain, sky wash. */
   background-image:
     ${BEACH_CRAB},
     ${BEACH_STARFISH},
     ${BEACH_SAND_DOLLAR},
-    ${BEACH_WAVES},
-    ${BEACH_ROPE},
-    radial-gradient(circle at var(--b-sun-x) -8%, rgba(255, 196, 110, 0.55) 0%, rgba(255, 196, 110, 0.18) 18%, rgba(255, 196, 110, 0) 42%),
-    ${BEACH_GRAIN},
-    linear-gradient(180deg, rgba(24, 106, 122, 0.06) 0%, rgba(24, 106, 122, 0) 45%) !important;
+    ${c.waves},
+    ${c.rope},
+    radial-gradient(circle at var(--b-sun-x) -8%, rgba(${c.sun}, 0.55) 0%, rgba(${c.sun}, 0.18) 18%, rgba(${c.sun}, 0) 42%),
+    ${c.grain},
+    linear-gradient(180deg, ${c.sky} 0%, rgba(24, 106, 122, 0) 45%) !important;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, no-repeat, repeat, no-repeat !important;
   background-size:
     var(--b-crab) calc(var(--b-crab) * 0.7),
@@ -1695,11 +2041,83 @@ export const BEACH_THEME: UcThemeDefinition = {
     calc(50% + var(--b-s3) * 18%) var(--b-sand-line),
     bottom center, left 9px, 0 0, 0 0, 0 0 !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 10px 26px rgba(31, 58, 77, 0.14),
-    0 1px 2px rgba(31, 58, 77, 0.08) !important;
+    inset 0 1px 0 ${c.lip},
+    0 10px 26px ${c.shadow},
+    0 1px 2px ${c.shadowSoft} !important;
 }
 `.trim(),
+});
+const beachWaves = (sea: string, crest: string): string =>
+  svgDataUrl(`
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'>
+  <path d='M0 11 C30 3 50 19 80 11 S130 3 160 11 S210 19 240 11 V24 H0Z' fill='${sea}' fill-opacity='.22'/>
+  <path d='M0 16 C30 8 50 24 80 16 S130 8 160 16 S210 24 240 16 V24 H0Z' fill='${sea}' fill-opacity='.36'/>
+  <path d='M0 11 C30 3 50 19 80 11 S130 3 160 11 S210 19 240 11' fill='none' stroke='${crest}' stroke-opacity='.6' stroke-width='1.5'/>
+</svg>`);
+const beachGrain = (speck: string): string =>
+  svgDataUrl(`
+<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'>
+  <g fill='${speck}' fill-opacity='.16'>
+    <circle cx='6' cy='9' r='1'/><circle cx='23' cy='4' r='.8'/><circle cx='41' cy='12' r='1'/>
+    <circle cx='14' cy='26' r='.8'/><circle cx='33' cy='30' r='1.1'/><circle cx='50' cy='27' r='.7'/>
+    <circle cx='8' cy='45' r='1'/><circle cx='27' cy='49' r='.8'/><circle cx='45' cy='44' r='1'/><circle cx='52' cy='52' r='.7'/>
+  </g>
+</svg>`);
+const beachRope = (rope: string): string =>
+  svgDataUrl(`
+<svg xmlns='http://www.w3.org/2000/svg' width='12' height='6'>
+  <path d='M0 3 Q3 0 6 3 T12 3' fill='none' stroke='${rope}' stroke-opacity='.5' stroke-width='1.4'/>
+</svg>`);
+
+/**
+ * Beach by day and by night. Day: sand, sea and sun. Night: moonlit sand on
+ * a deep blue sky, pale sand type, a bright sea-glass primary and the coral
+ * warmed up so it still reads.
+ */
+export const BEACH_THEME: UcThemeDefinition = {
+  ...lightDark(
+    beachTheme({
+      card: BEACH_SAND,
+      page: 'linear-gradient(180deg, #c8e1ee 0%, #eaf2f4 55%, #e6dbc3 100%)',
+      pane: 'rgba(255, 255, 255, 0.42)',
+      paneLine: 'rgba(107, 93, 74, 0.22)',
+      text: BEACH_SEA,
+      textSoft: BEACH_DRIFTWOOD,
+      primary: BEACH_OCEAN,
+      onPrimary: '#ffffff',
+      accent: BEACH_CORAL,
+      hairline: 'rgba(107, 93, 74, 0.28)',
+      lip: 'rgba(255, 255, 255, 0.7)',
+      shadow: 'rgba(31, 58, 77, 0.14)',
+      shadowSoft: 'rgba(31, 58, 77, 0.08)',
+      sun: '255, 196, 110',
+      sky: 'rgba(24, 106, 122, 0.06)',
+      waves: BEACH_WAVES,
+      grain: BEACH_GRAIN,
+      rope: BEACH_ROPE,
+    }),
+    beachTheme({
+      card: '#1c2a35', // moonlit wet sand
+      page: 'linear-gradient(180deg, #08131d 0%, #0f2232 55%, #2a2b28 100%)',
+      pane: 'rgba(255, 255, 255, 0.06)',
+      paneLine: 'rgba(214, 200, 170, 0.16)',
+      text: '#f1e7d0', // sand, 13.1:1
+      textSoft: '#b5c0c6', // 8.2:1
+      primary: '#58bccb', // sea glass; dark ink on it 8.3:1
+      onPrimary: '#0b1e27',
+      accent: '#ff8f70',
+      hairline: 'rgba(214, 200, 170, 0.2)',
+      lip: 'rgba(255, 255, 255, 0.07)',
+      shadow: 'rgba(0, 0, 0, 0.45)',
+      shadowSoft: 'rgba(0, 0, 0, 0.3)',
+      sun: '210, 225, 255',
+      sky: 'rgba(88, 188, 203, 0.06)',
+      waves: beachWaves('#58bccb', '#dff4ff'),
+      grain: beachGrain('#d6c8aa'),
+      rope: beachRope('#b5a27f'),
+    })
+  ),
+  version: 3,
 };
 
 // Vapor: a e s t h e t i c. Midnight purple, hot pink, cyan, a striped sun and a perspective grid.
@@ -1743,7 +2161,24 @@ const VAPOR_GRID = svgDataUrl(`
  * at any size, tint and place the haze and scatter the stars. Hot-pink primary with dark text on it, cyan accent,
  * neon-glow controls, a wide techno sans.
  */
-export const VAPOR_THEME: UcThemeDefinition = {
+interface VaporColors {
+  card: string;
+  cardDeep: string;
+  page: string;
+  text: string;
+  textSoft: string;
+  primary: string;
+  onPrimary: string;
+  accent: string;
+  /** "r, g, b" of the pink neon and of the cyan. */
+  pink: string;
+  cyan: string;
+  glow: string;
+  grid: string;
+  /** Saturation and lightness of the sky at the top of the card. */
+  skySL: string;
+}
+const vaporTheme = (c: VaporColors): UcThemeDefinition => ({
   id: 'vapor',
   name: 'Vapor',
   version: 3,
@@ -1758,33 +2193,34 @@ export const VAPOR_THEME: UcThemeDefinition = {
     radius_sm: 10,
     blur: 10,
     border_width: 1,
-    border_color: 'rgba(255, 79, 216, 0.55)',
-    shadow: VAPOR_GLOW,
-    page_background: 'linear-gradient(180deg, #08041a 0%, #180b3a 55%, #2d1058 100%)',
-    pane_background: 'rgba(255, 79, 216, 0.08)',
-    pane_border: '1px solid rgba(255, 79, 216, 0.35)',
-    pane_shadow: '0 0 10px rgba(255, 79, 216, 0.15), inset 0 0 12px rgba(79, 240, 255, 0.06)',
+    border_color: `rgba(${c.pink}, 0.55)`,
+    shadow: c.glow,
+    page_background: c.page,
+    pane_background: `rgba(${c.pink}, 0.08)`,
+    pane_border: `1px solid rgba(${c.pink}, 0.35)`,
+    pane_shadow: `0 0 10px rgba(${c.pink}, 0.15), inset 0 0 12px rgba(${c.cyan}, 0.06)`,
     density: 'regular',
-    accent: VAPOR_CYAN,
+    accent: c.accent,
     font_family:
       "'Orbitron', 'Exo 2', 'Michroma', 'Audiowide', 'Trebuchet MS', system-ui, sans-serif",
     palette: {
-      primary: VAPOR_PINK,
-      accent: VAPOR_CYAN,
-      card_bg: VAPOR_NIGHT,
-      text: VAPOR_TEXT,
-      text_secondary: VAPOR_TEXT_SOFT,
-      divider: 'rgba(255, 79, 216, 0.3)',
+      primary: c.primary,
+      on_primary: c.onPrimary,
+      accent: c.accent,
+      card_bg: c.card,
+      text: c.text,
+      text_secondary: c.textSoft,
+      divider: `rgba(${c.pink}, 0.3)`,
     },
   },
   card: {
-    card_background: VAPOR_NIGHT,
+    card_background: c.card,
     card_border_radius: 14,
-    card_border_color: 'rgba(255, 79, 216, 0.55)',
+    card_border_color: `rgba(${c.pink}, 0.55)`,
     card_border_width: 1,
     card_padding: 18,
     card_shadow_enabled: true,
-    card_shadow_color: 'rgba(255, 79, 216, 0.28)',
+    card_shadow_color: `rgba(${c.pink}, 0.28)`,
     card_shadow_horizontal: 0,
     card_shadow_vertical: 0,
     card_shadow_blur: 22,
@@ -1798,7 +2234,7 @@ export const VAPOR_THEME: UcThemeDefinition = {
     popup: { trigger_button_style: 'neon-glow' },
     grid: { grid_style: 'style_17' },
     navigation: { nav_style: 'uc_minimal' },
-    area_summary: { style_preset: 'graph_glow', accent_color: VAPOR_CYAN, tile_border_radius: 12 },
+    area_summary: { style_preset: 'graph_glow', accent_color: c.accent, tile_border_radius: 12 },
     auto_entity_list: { row_style: 'slim' },
     unifi: { rack_style: 'blueprint' },
     activity_feed: { feed_card_style: 'flat' },
@@ -1820,26 +2256,82 @@ export const VAPOR_THEME: UcThemeDefinition = {
   --v-haze-x: calc(10% + var(--v-s3) * 80%);
   /* The grid runs off the foot of about two cards in three; the others end in haze. */
   --v-horizon: calc(clamp(0, (var(--v-s1) - 0.34) * 20, 1) * (48px + var(--v-s2) * 40px));
-  --v-sky: hsl(calc(250 + var(--v-s1) * 40) 62% 15%);
-  background-color: ${VAPOR_NIGHT} !important;
+  --v-sky: hsl(calc(250 + var(--v-s1) * 40) ${c.skySL});
+  background-color: ${c.card} !important;
   /* Layers, top to bottom: grid at the foot, sun, three stars, haze, scanlines, night gradient. */
   background-image:
-    ${VAPOR_GRID},
+    ${c.grid},
     ${VAPOR_SUN},
     radial-gradient(circle 1.2px at calc(var(--v-s2) * 100%) calc(6% + var(--v-s1) * 30%), rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0) 100%),
     radial-gradient(circle 1px at calc(var(--v-s3) * 100%) calc(4% + var(--v-s2) * 34%), rgba(255, 255, 255, 0.8) 0, rgba(255, 255, 255, 0) 100%),
-    radial-gradient(circle 1.5px at calc(100% - var(--v-s1) * 100%) calc(8% + var(--v-s3) * 26%), rgba(79, 240, 255, 0.9) 0, rgba(79, 240, 255, 0) 100%),
+    radial-gradient(circle 1.5px at calc(100% - var(--v-s1) * 100%) calc(8% + var(--v-s3) * 26%), rgba(${c.cyan}, 0.9) 0, rgba(${c.cyan}, 0) 100%),
     radial-gradient(ellipse at var(--v-haze-x) 110%, hsl(var(--v-haze) 100% 65% / 0.3) 0%, hsl(var(--v-haze) 100% 65% / 0) 55%),
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0 1px, rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(180deg, var(--v-sky) 0%, ${VAPOR_NIGHT} 55%, #0e0821 100%) !important;
+    linear-gradient(180deg, var(--v-sky) 0%, ${c.card} 55%, ${c.cardDeep} 100%) !important;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
   background-size: 100% var(--v-horizon), var(--v-sun) var(--v-sun), auto, auto, auto, auto, auto, auto !important;
   background-position: bottom center, var(--v-sun-x) var(--v-sun-y), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0 !important;
-  box-shadow: ${VAPOR_GLOW} !important;
-  text-shadow: 0 0 8px rgba(255, 79, 216, 0.25);
+  box-shadow: ${c.glow} !important;
+  text-shadow: 0 0 8px rgba(${c.pink}, 0.25);
   letter-spacing: 0.03em;
 }
 `.trim(),
+});
+const vaporGlow = (pink: string, cyan: string, drop: string): string =>
+  `0 0 0 1px rgba(${pink}, 0.55), 0 0 22px rgba(${pink}, 0.28), 0 0 44px rgba(${cyan}, 0.14), 0 12px 30px ${drop}`;
+const vaporGrid = (line: string): string =>
+  svgDataUrl(`
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 90' preserveAspectRatio='none'>
+  <defs>
+    <linearGradient id='f' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0' stop-color='${line}' stop-opacity='0'/><stop offset='1' stop-color='${line}' stop-opacity='.6'/>
+    </linearGradient>
+  </defs>
+  <path fill='none' stroke='url(#f)' stroke-width='1'
+    d='M-160 90 L200 -70 M-80 90 L200 -70 M0 90 L200 -70 M60 90 L200 -70 M120 90 L200 -70 M160 90 L200 -70 M200 90 L200 -70 M240 90 L200 -70 M280 90 L200 -70 M340 90 L200 -70 M400 90 L200 -70 M480 90 L200 -70 M560 90 L200 -70 M0 6 H400 M0 14 H400 M0 24 H400 M0 36 H400 M0 50 H400 M0 67 H400 M0 88 H400'/>
+</svg>`);
+
+/**
+ * Vapor by day and by night. Night: the midnight-purple original. Day: a
+ * pastel sunset sky (pink, lilac and pool blue) with deep purple type, a
+ * magenta primary and a teal grid.
+ */
+export const VAPOR_THEME: UcThemeDefinition = {
+  ...lightDark(
+    vaporTheme({
+      card: '#fbeaff',
+      cardDeep: '#e9e2ff',
+      page: 'linear-gradient(180deg, #ffd7f1 0%, #dccfff 55%, #bdf1fb 100%)',
+      text: '#2a1052', // 14.6:1
+      textSoft: '#5e3f8c', // 7.6:1
+      primary: '#b0168f', // white on it 6.3:1
+      onPrimary: '#ffffff',
+      accent: '#007f94',
+      pink: '176, 22, 143',
+      cyan: '0, 127, 148',
+      glow: vaporGlow('176, 22, 143', '0, 127, 148', 'rgba(90, 30, 120, 0.18)'),
+      grid: vaporGrid('#007f94'),
+      skySL: '85% 92%',
+    }),
+    vaporTheme({
+      card: VAPOR_NIGHT,
+      cardDeep: '#0e0821',
+      page: 'linear-gradient(180deg, #08041a 0%, #180b3a 55%, #2d1058 100%)',
+      text: VAPOR_TEXT,
+      textSoft: VAPOR_TEXT_SOFT,
+      primary: VAPOR_PINK,
+      onPrimary: '#1a0626',
+      accent: VAPOR_CYAN,
+      pink: '255, 79, 216',
+      cyan: '79, 240, 255',
+      glow: VAPOR_GLOW,
+      grid: VAPOR_GRID,
+      skySL: '62% 15%',
+    })
+  ),
+  version: 4,
+  description:
+    'Vaporwave: a pastel sunset sky by day, midnight purple by night, a striped sunset sun, a perspective grid, VHS scanlines and a neon rim. Every card is a different frame.',
 };
 
 // Gummy: every card is a different flavour. The card sets --uc-card-hue and
@@ -1852,15 +2344,6 @@ const GUMMY_INK_SOFT = '#35243f'; // 4.6:1 worst case
 const GUMMY_PRIMARY = '#3a2350'; // liquorice: white on it 13.7:1
 const gummy = (s: number, l: number, a?: number) =>
   a === undefined ? `hsl(${GUMMY_H} ${s}% ${l}%)` : `hsl(${GUMMY_H} ${s}% ${l}% / ${a})`;
-/**
- * Subsurface: light travels further through the edges of a gummy than the
- * middle, so the rim is deeper and more saturated and the centre glows. An
- * inner ring, a wide inner glow, a heavier pool at the bottom, a bright
- * refraction line along the bottom edge, and a coloured drop shadow. No
- * border: a hard outline reads as a sticker, so the edge is defined only by
- * a soft light catch along the top and the rim glow.
- */
-const GUMMY_BODY_SHADOW = `inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 3px ${gummy(92, 56, 0.42)}, inset 0 0 36px ${gummy(96, 46, 0.62)}, inset 0 -16px 22px ${gummy(96, 44, 0.5)}, 0 12px 26px ${gummy(80, 40, 0.42)}, 0 2px 6px ${gummy(80, 35, 0.35)}`;
 
 /**
  * "Gummy": gummy-bear cards. Each card gets its own candy hue (dealt so that
@@ -1874,76 +2357,89 @@ const GUMMY_BODY_SHADOW = `inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px
  * are smaller gummies with their own gloss. Dark-plum ink and liquorice
  * controls read on every flavour. Big soft radii, rounded type.
  */
-export const GUMMY_THEME: UcThemeDefinition = {
-  id: 'gummy',
-  name: 'Gummy',
-  version: 4,
-  author: 'Ultra Card',
-  description:
-    'Gummy-bear cards: every card its own candy colour, rendered as translucent jelly that catches the light differently on each card. Dark-plum ink, liquorice controls.',
-  icon: 'mdi:candy',
-  source: 'builtin',
-  tokens: {
-    surface: 'glossy',
-    radius: 26,
-    radius_sm: 18,
-    border_width: 0,
-    border_color: 'transparent',
-    shadow: GUMMY_BODY_SHADOW,
-    page_background: '#f7f3ec',
-    pane_background: `linear-gradient(180deg, ${gummy(90, 88)}, ${gummy(92, 78)})`,
-    pane_border: 'none',
-    pane_shadow: `inset 0 -1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 2px ${gummy(90, 66, 0.3)}, inset 0 0 12px ${gummy(95, 55, 0.45)}, inset 0 -6px 10px ${gummy(95, 50, 0.4)}, 0 3px 8px ${gummy(80, 40, 0.25)}`,
-    density: 'comfortable',
-    accent: `hsl(calc(${GUMMY_H} + 40) 90% 52%)`,
-    font_family:
-      "'Baloo 2', 'Fredoka', 'Nunito', 'Varela Round', 'Quicksand', system-ui, sans-serif",
-    palette: {
-      primary: GUMMY_PRIMARY,
-      on_primary: '#ffffff',
+interface GummyColors {
+  /** Scale on every jelly lightness: 1 for daylight candy, lower for dark jewel tones. */
+  light: number;
+  page: string;
+  ink: string;
+  inkSoft: string;
+  primary: string;
+  onPrimary: string;
+  divider: string;
+}
+const gummyTheme = (c: GummyColors): UcThemeDefinition => {
+  const g = (sat: number, l: number, a?: number): string => gummy(sat, Math.round(l * c.light), a);
+  const bodyShadow = `inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 3px ${g(92, 56, 0.42)}, inset 0 0 36px ${g(96, 46, 0.62)}, inset 0 -16px 22px ${g(96, 44, 0.5)}, 0 12px 26px ${g(80, 40, 0.42)}, 0 2px 6px ${g(80, 35, 0.35)}`;
+  return {
+    id: 'gummy',
+    name: 'Gummy',
+    version: 4,
+    author: 'Ultra Card',
+    description:
+      'Gummy-bear cards: every card its own candy colour, rendered as translucent jelly that catches the light differently on each card. Dark-plum ink, liquorice controls.',
+    icon: 'mdi:candy',
+    source: 'builtin',
+    tokens: {
+      surface: 'glossy',
+      radius: 26,
+      radius_sm: 18,
+      border_width: 0,
+      border_color: 'transparent',
+      shadow: bodyShadow,
+      page_background: c.page,
+      pane_background: `linear-gradient(180deg, ${g(90, 88)}, ${g(92, 78)})`,
+      pane_border: 'none',
+      pane_shadow: `inset 0 -1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 2px ${g(90, 66, 0.3)}, inset 0 0 12px ${g(95, 55, 0.45)}, inset 0 -6px 10px ${g(95, 50, 0.4)}, 0 3px 8px ${g(80, 40, 0.25)}`,
+      density: 'comfortable',
       accent: `hsl(calc(${GUMMY_H} + 40) 90% 52%)`,
-      card_bg: gummy(88, 72),
-      text: GUMMY_INK,
-      text_secondary: GUMMY_INK_SOFT,
-      divider: 'rgba(42, 24, 56, 0.18)',
+      font_family:
+        "'Baloo 2', 'Fredoka', 'Nunito', 'Varela Round', 'Quicksand', system-ui, sans-serif",
+      palette: {
+        primary: c.primary,
+        on_primary: c.onPrimary,
+        accent: `hsl(calc(${GUMMY_H} + 40) 90% 52%)`,
+        card_bg: g(88, 72),
+        text: c.ink,
+        text_secondary: c.inkSoft,
+        divider: c.divider,
+      },
     },
-  },
-  card: {
-    card_background: gummy(88, 72),
-    card_border_radius: 26,
-    card_border_color: 'transparent',
-    card_border_width: 0,
-    card_padding: 20,
-    card_shadow_enabled: true,
-    card_shadow_color: gummy(80, 40, 0.42),
-    card_shadow_horizontal: 0,
-    card_shadow_vertical: 12,
-    card_shadow_blur: 26,
-    card_shadow_spread: 0,
-  },
-  modules: {
-    button: { style: 'glossy' },
-    bar: { bar_style: 'glossy' },
-    slider_control: { slider_style: 'glossy' },
-    spinbox: { button_style: 'glossy', button_shape: 'circle' },
-    popup: { trigger_button_style: 'glossy' },
-    grid: { grid_style: 'style_14' },
-    navigation: { nav_style: 'uc_ios_glass' },
-    area_summary: { style_preset: 'iconic_soft', tile_border_radius: 20 },
-    auto_entity_list: { row_style: 'card' },
-    unifi: { rack_style: 'light' },
-    activity_feed: { feed_card_style: 'elevated' },
-    tabs: { style: 'switch_2' },
-  },
-  css: `
+    card: {
+      card_background: g(88, 72),
+      card_border_radius: 26,
+      card_border_color: 'transparent',
+      card_border_width: 0,
+      card_padding: 20,
+      card_shadow_enabled: true,
+      card_shadow_color: g(80, 40, 0.42),
+      card_shadow_horizontal: 0,
+      card_shadow_vertical: 12,
+      card_shadow_blur: 26,
+      card_shadow_spread: 0,
+    },
+    modules: {
+      button: { style: 'glossy' },
+      bar: { bar_style: 'glossy' },
+      slider_control: { slider_style: 'glossy' },
+      spinbox: { button_style: 'glossy', button_shape: 'circle' },
+      popup: { trigger_button_style: 'glossy' },
+      grid: { grid_style: 'style_14' },
+      navigation: { nav_style: 'uc_ios_glass' },
+      area_summary: { style_preset: 'iconic_soft', tile_border_radius: 20 },
+      auto_entity_list: { row_style: 'card' },
+      unifi: { rack_style: 'light' },
+      activity_feed: { feed_card_style: 'elevated' },
+      tabs: { style: 'switch_2' },
+    },
+    css: `
 .card-container {
   /* Companions that must follow the per-card hue rather than a fixed palette. */
-  --secondary-background-color: ${gummy(90, 86)};
-  --primary-background-color: ${gummy(90, 82)};
-  --input-fill-color: ${gummy(90, 86)};
-  --mdc-select-fill-color: ${gummy(90, 86)};
-  --mdc-text-field-fill-color: ${gummy(90, 86)};
-  --mdc-theme-surface: ${gummy(88, 72)};
+  --secondary-background-color: ${g(90, 86)};
+  --primary-background-color: ${g(90, 82)};
+  --input-fill-color: ${g(90, 86)};
+  --mdc-select-fill-color: ${g(90, 86)};
+  --mdc-text-field-fill-color: ${g(90, 86)};
+  --mdc-theme-surface: ${g(88, 72)};
   /* Where this card catches the light, from its own seeds. */
   --g-s1: var(--uc-card-seed-1, 0.5);
   --g-s2: var(--uc-card-seed-2, 0.5);
@@ -1954,28 +2450,58 @@ export const GUMMY_THEME: UcThemeDefinition = {
   --g-h: calc(9% + var(--g-s2) * 10%);
   --g-a: calc(96deg + var(--g-s3) * 48deg);
   --g-p: calc(28% + var(--g-s1) * 30%);
-  background-color: ${gummy(88, 72)} !important;
+  background-color: ${g(88, 72)} !important;
   /* Layers, top to bottom: hot core, specular bloom, sheen band, floor reflection, saturated pool, jelly body. */
   background-image:
     radial-gradient(ellipse calc(var(--g-w) * 0.32) calc(var(--g-h) * 0.42) at calc(var(--g-x) - var(--g-w) * 0.14) calc(var(--g-y) + 1%), rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 45%, rgba(255, 255, 255, 0) 100%),
     radial-gradient(ellipse var(--g-w) var(--g-h) at var(--g-x) var(--g-y), rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0) 100%),
     linear-gradient(var(--g-a), rgba(255, 255, 255, 0) calc(var(--g-p) - 14%), rgba(255, 255, 255, 0.2) var(--g-p), rgba(255, 255, 255, 0) calc(var(--g-p) + 12%)),
     radial-gradient(ellipse calc(18% + var(--g-s2) * 16%) 8% at calc(56% + var(--g-s3) * 34%) 95%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%),
-    radial-gradient(ellipse 70% 45% at calc(30% + var(--g-s1) * 40%) 108%, ${gummy(95, 58, 0.9)} 0%, ${gummy(95, 58, 0)} 70%),
-    radial-gradient(ellipse 110% 75% at calc(35% + var(--g-s2) * 30%) 45%, ${gummy(86, 80)} 0%, ${gummy(90, 72)} 60%, ${gummy(94, 62)} 100%) !important;
+    radial-gradient(ellipse 70% 45% at calc(30% + var(--g-s1) * 40%) 108%, ${g(95, 58, 0.9)} 0%, ${g(95, 58, 0)} 70%),
+    radial-gradient(ellipse 110% 75% at calc(35% + var(--g-s2) * 30%) 45%, ${g(86, 80)} 0%, ${g(90, 72)} 60%, ${g(94, 62)} 100%) !important;
   border: none !important;
-  box-shadow: ${GUMMY_BODY_SHADOW} !important;
+  box-shadow: ${bodyShadow} !important;
 }
 /* Nested surfaces are smaller gummies: lighter body, their own bloom and sheen, the same glowing rim. */
 [style*="--uc-design-surface"] {
-  background-color: ${gummy(90, 84)};
+  background-color: ${g(90, 84)};
   background-image:
     radial-gradient(ellipse calc(14% + var(--g-s3) * 14%) 45% at calc(10% + var(--g-s2) * 30%) 0%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%),
     linear-gradient(calc(100deg + var(--g-s1) * 40deg), rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0) 62%),
-    linear-gradient(180deg, ${gummy(90, 88)}, ${gummy(92, 78)});
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 2px ${gummy(90, 66, 0.3)}, inset 0 0 12px ${gummy(95, 55, 0.45)}, inset 0 -6px 10px ${gummy(95, 50, 0.4)}, 0 3px 8px ${gummy(80, 40, 0.25)};
+    linear-gradient(180deg, ${g(90, 88)}, ${g(92, 78)});
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 2px ${g(90, 66, 0.3)}, inset 0 0 12px ${g(95, 55, 0.45)}, inset 0 -6px 10px ${g(95, 50, 0.4)}, 0 3px 8px ${g(80, 40, 0.25)};
 }
 `.trim(),
+  };
+};
+
+/**
+ * Gummy by day and by night: bright candy jelly with plum ink in light mode,
+ * deep jewel-toned jelly with cream ink in dark mode (the jelly is dark
+ * enough on every hue, yellow included, for the cream to clear AA).
+ */
+export const GUMMY_THEME: UcThemeDefinition = {
+  ...lightDark(
+    gummyTheme({
+      light: 1,
+      page: '#f7f3ec',
+      ink: GUMMY_INK,
+      inkSoft: GUMMY_INK_SOFT,
+      primary: GUMMY_PRIMARY,
+      onPrimary: '#ffffff',
+      divider: 'rgba(42, 24, 56, 0.18)',
+    }),
+    gummyTheme({
+      light: 0.32,
+      page: '#120d16',
+      ink: '#fff1fb',
+      inkSoft: '#f0dcf3',
+      primary: '#ffd9f1', // candy cream; plum on it 13:1
+      onPrimary: GUMMY_INK,
+      divider: 'rgba(255, 241, 251, 0.18)',
+    })
+  ),
+  version: 5,
 };
 
 // Wood: a wall of varnished mahogany planks with pale maple controls.
@@ -1993,43 +2519,61 @@ const WOOD_PLANK_W = 52;
  * streaks and a fine pore. Each seam is a dark gap with a lit edge; two
  * knots sit in the field so a sweep of cards shows them in different places.
  */
-const WOOD_PLANKS = svgDataUrl(`
+interface WoodPlankColors {
+  base: string;
+  /** feColorMatrix colour rows for the dark figure and the pale streaks. */
+  figure: string;
+  streak: string;
+  knot: string;
+  seam: string;
+  seamLit: string;
+}
+const woodPlanks = (w: WoodPlankColors): string =>
+  svgDataUrl(`
 <svg xmlns='http://www.w3.org/2000/svg' width='${WOOD_PLANK_W * 4}' height='600'>
   <defs>
     <filter id='d' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
       <feTurbulence type='fractalNoise' baseFrequency='0.16 0.0035' numOctaves='4' seed='5' stitchTiles='stitch'/>
-      <feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0 0.01  1.7 0 0 0 -0.7'/>
+      <feColorMatrix values='${w.figure}  1.7 0 0 0 -0.7'/>
     </filter>
     <filter id='l' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
       <feTurbulence type='fractalNoise' baseFrequency='0.09 0.005' numOctaves='3' seed='13' stitchTiles='stitch'/>
-      <feColorMatrix values='0 0 0 0 0.85  0 0 0 0 0.55  0 0 0 0 0.3  1.4 0 0 0 -0.9'/>
+      <feColorMatrix values='${w.streak}  1.4 0 0 0 -0.9'/>
     </filter>
     <filter id='p' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
       <feTurbulence type='fractalNoise' baseFrequency='0.9 0.9' numOctaves='1' seed='2' stitchTiles='stitch'/>
       <feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.3 0 0 0 -0.08'/>
     </filter>
   </defs>
-  <rect width='100%' height='100%' fill='${WOOD_BASE}'/>
+  <rect width='100%' height='100%' fill='${w.base}'/>
   <rect width='100%' height='100%' filter='url(#l)'/>
   <rect width='100%' height='100%' filter='url(#d)'/>
   <rect width='100%' height='100%' filter='url(#p)'/>
   <g fill='none' stroke-width='1'>
-    <ellipse cx='78' cy='140' rx='5' ry='11' stroke='#2a160a' stroke-opacity='.7'/>
-    <ellipse cx='78' cy='140' rx='9' ry='19' stroke='#2a160a' stroke-opacity='.35'/>
-    <ellipse cx='78' cy='140' rx='2' ry='5' fill='#2a160a' fill-opacity='.6'/>
-    <ellipse cx='182' cy='420' rx='4' ry='9' stroke='#2a160a' stroke-opacity='.7'/>
-    <ellipse cx='182' cy='420' rx='8' ry='16' stroke='#2a160a' stroke-opacity='.35'/>
-    <ellipse cx='182' cy='420' rx='1.6' ry='4' fill='#2a160a' fill-opacity='.6'/>
+    <ellipse cx='78' cy='140' rx='5' ry='11' stroke='${w.knot}' stroke-opacity='.7'/>
+    <ellipse cx='78' cy='140' rx='9' ry='19' stroke='${w.knot}' stroke-opacity='.35'/>
+    <ellipse cx='78' cy='140' rx='2' ry='5' fill='${w.knot}' fill-opacity='.6'/>
+    <ellipse cx='182' cy='420' rx='4' ry='9' stroke='${w.knot}' stroke-opacity='.7'/>
+    <ellipse cx='182' cy='420' rx='8' ry='16' stroke='${w.knot}' stroke-opacity='.35'/>
+    <ellipse cx='182' cy='420' rx='1.6' ry='4' fill='${w.knot}' fill-opacity='.6'/>
   </g>
   <g>
-    <rect x='0' y='0' width='2' height='100%' fill='#1a0d05' fill-opacity='.85'/><rect x='2' y='0' width='1' height='100%' fill='#c48a55' fill-opacity='.3'/>
-    <rect x='52' y='0' width='2' height='100%' fill='#1a0d05' fill-opacity='.85'/><rect x='54' y='0' width='1' height='100%' fill='#c48a55' fill-opacity='.3'/>
-    <rect x='104' y='0' width='2' height='100%' fill='#1a0d05' fill-opacity='.85'/><rect x='106' y='0' width='1' height='100%' fill='#c48a55' fill-opacity='.3'/>
-    <rect x='156' y='0' width='2' height='100%' fill='#1a0d05' fill-opacity='.85'/><rect x='158' y='0' width='1' height='100%' fill='#c48a55' fill-opacity='.3'/>
-    <rect x='51' y='0' width='1' height='100%' fill='#1a0d05' fill-opacity='.35'/><rect x='103' y='0' width='1' height='100%' fill='#1a0d05' fill-opacity='.35'/>
-    <rect x='155' y='0' width='1' height='100%' fill='#1a0d05' fill-opacity='.35'/><rect x='207' y='0' width='1' height='100%' fill='#1a0d05' fill-opacity='.35'/>
+    <rect x='0' y='0' width='2' height='100%' fill='${w.seam}' fill-opacity='.85'/><rect x='2' y='0' width='1' height='100%' fill='${w.seamLit}' fill-opacity='.3'/>
+    <rect x='52' y='0' width='2' height='100%' fill='${w.seam}' fill-opacity='.85'/><rect x='54' y='0' width='1' height='100%' fill='${w.seamLit}' fill-opacity='.3'/>
+    <rect x='104' y='0' width='2' height='100%' fill='${w.seam}' fill-opacity='.85'/><rect x='106' y='0' width='1' height='100%' fill='${w.seamLit}' fill-opacity='.3'/>
+    <rect x='156' y='0' width='2' height='100%' fill='${w.seam}' fill-opacity='.85'/><rect x='158' y='0' width='1' height='100%' fill='${w.seamLit}' fill-opacity='.3'/>
+    <rect x='51' y='0' width='1' height='100%' fill='${w.seam}' fill-opacity='.35'/><rect x='103' y='0' width='1' height='100%' fill='${w.seam}' fill-opacity='.35'/>
+    <rect x='155' y='0' width='1' height='100%' fill='${w.seam}' fill-opacity='.35'/><rect x='207' y='0' width='1' height='100%' fill='${w.seam}' fill-opacity='.35'/>
   </g>
 </svg>`);
+const WOOD_PLANKS = woodPlanks({
+  base: WOOD_BASE,
+  figure: '0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0 0.01',
+  streak: '0 0 0 0 0.85  0 0 0 0 0.55  0 0 0 0 0.3',
+  knot: '#2a160a',
+  seam: '#1a0d05',
+  seamLit: '#c48a55',
+});
 
 /**
  * "Wood": a wall of varnished mahogany planks. Real procedural grain runs
@@ -2040,7 +2584,29 @@ const WOOD_PLANKS = svgDataUrl(`
  * type, the accent an amber indicator, nested surfaces are dark routed
  * recesses. Cream ink, an editorial serif.
  */
-export const WOOD_THEME: UcThemeDefinition = {
+interface WoodColors {
+  base: string;
+  edge: string;
+  page: string;
+  ink: string;
+  inkSoft: string;
+  primary: string;
+  onPrimary: string;
+  accent: string;
+  divider: string;
+  planks: string;
+  /** Recess gradient stops and shadows. */
+  recessTop: string;
+  recessBottom: string;
+  recessShadow: string;
+  /** "r, g, b" of the warm light catch on edges and the varnish. */
+  lit: string;
+  litVarnish: string;
+  drop: string;
+  vignette: string;
+  textShadow: string;
+}
+const woodTheme = (c: WoodColors): UcThemeDefinition => ({
   id: 'wood',
   name: 'Wood',
   version: 2,
@@ -2054,35 +2620,33 @@ export const WOOD_THEME: UcThemeDefinition = {
     radius: 12,
     radius_sm: 10,
     border_width: 1,
-    border_color: WOOD_EDGE,
-    shadow:
-      'inset 0 1px 0 rgba(255, 200, 140, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 10px 24px rgba(20, 8, 2, 0.55)',
-    page_background: '#1f120a',
-    pane_background: 'linear-gradient(180deg, #24120a 0%, #3b2010 100%)',
-    pane_border: `1px solid ${WOOD_EDGE}`,
-    pane_shadow:
-      'inset 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 200, 140, 0.12), 0 1px 0 rgba(255, 200, 140, 0.16)',
+    border_color: c.edge,
+    shadow: `inset 0 1px 0 rgba(${c.lit}, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 10px 24px ${c.drop}`,
+    page_background: c.page,
+    pane_background: `linear-gradient(180deg, ${c.recessTop} 0%, ${c.recessBottom} 100%)`,
+    pane_border: `1px solid ${c.edge}`,
+    pane_shadow: `inset 0 2px 6px ${c.recessShadow}, inset 0 -1px 0 rgba(${c.lit}, 0.12), 0 1px 0 rgba(${c.lit}, 0.16)`,
     density: 'regular',
-    accent: WOOD_AMBER,
+    accent: c.accent,
     font_family: "'Lora', 'Merriweather', 'Source Serif 4', Georgia, 'Times New Roman', serif",
     palette: {
-      primary: WOOD_MAPLE,
-      on_primary: WOOD_ON_MAPLE,
-      accent: WOOD_AMBER,
-      card_bg: WOOD_BASE,
-      text: WOOD_INK,
-      text_secondary: WOOD_INK_SOFT,
-      divider: 'rgba(243, 228, 200, 0.16)',
+      primary: c.primary,
+      on_primary: c.onPrimary,
+      accent: c.accent,
+      card_bg: c.base,
+      text: c.ink,
+      text_secondary: c.inkSoft,
+      divider: c.divider,
     },
   },
   card: {
-    card_background: WOOD_BASE,
+    card_background: c.base,
     card_border_radius: 12,
-    card_border_color: WOOD_EDGE,
+    card_border_color: c.edge,
     card_border_width: 1,
     card_padding: 18,
     card_shadow_enabled: true,
-    card_shadow_color: 'rgba(20, 8, 2, 0.55)',
+    card_shadow_color: `${c.drop}`,
     card_shadow_horizontal: 0,
     card_shadow_vertical: 10,
     card_shadow_blur: 24,
@@ -2096,7 +2660,7 @@ export const WOOD_THEME: UcThemeDefinition = {
     popup: { trigger_button_style: 'embossed' },
     grid: { grid_style: 'style_12' },
     navigation: { nav_style: 'uc_minimal' },
-    area_summary: { style_preset: 'iconic_soft', accent_color: WOOD_AMBER, tile_border_radius: 10 },
+    area_summary: { style_preset: 'iconic_soft', accent_color: c.accent, tile_border_radius: 10 },
     auto_entity_list: { row_style: 'card' },
     unifi: { rack_style: 'dark' },
     activity_feed: { feed_card_style: 'elevated' },
@@ -2107,30 +2671,88 @@ export const WOOD_THEME: UcThemeDefinition = {
   /* Which stretch of the wall this card shows. */
   --w-s1: var(--uc-card-seed-1, 0.5);
   --w-s2: var(--uc-card-seed-2, 0.5);
-  background-color: ${WOOD_BASE} !important;
+  background-color: ${c.base} !important;
   /* Layers, top to bottom: vignette, varnish sheen, planks. */
   background-image:
-    radial-gradient(ellipse 120% 95% at 50% 40%, rgba(0, 0, 0, 0) 55%, rgba(20, 8, 2, 0.5) 100%),
-    linear-gradient(180deg, rgba(255, 210, 150, 0.14) 0%, rgba(255, 210, 150, 0) 40%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.16) 100%),
-    ${WOOD_PLANKS} !important;
+    radial-gradient(ellipse 120% 95% at 50% 40%, rgba(0, 0, 0, 0) 55%, ${c.vignette} 100%),
+    linear-gradient(180deg, rgba(${c.litVarnish}, 0.14) 0%, rgba(${c.litVarnish}, 0) 40%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.16) 100%),
+    ${c.planks} !important;
   background-repeat: no-repeat, no-repeat, repeat !important;
   background-size: auto, auto, ${WOOD_PLANK_W * 4}px 600px !important;
   background-position: 0 0, 0 0, calc(var(--w-s1) * ${WOOD_PLANK_W * 4}px) calc(var(--w-s2) * 600px) !important;
-  border: 1px solid ${WOOD_EDGE} !important;
+  border: 1px solid ${c.edge} !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 200, 140, 0.18),
+    inset 0 1px 0 rgba(${c.lit}, 0.18),
     inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-    inset 1px 0 0 rgba(255, 200, 140, 0.06),
+    inset 1px 0 0 rgba(${c.lit}, 0.06),
     inset -1px 0 0 rgba(0, 0, 0, 0.3),
-    0 10px 24px rgba(20, 8, 2, 0.55) !important;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    0 10px 24px ${c.drop} !important;
+  text-shadow: ${c.textShadow};
 }
 /* Nested surfaces are routed recesses: dark, with a lit lower lip like the slider tracks. */
 [style*="--uc-design-surface"] {
-  background-image: linear-gradient(180deg, #24120a 0%, #3b2010 100%);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 200, 140, 0.12), 0 1px 0 rgba(255, 200, 140, 0.16);
+  background-image: linear-gradient(180deg, ${c.recessTop} 0%, ${c.recessBottom} 100%);
+  box-shadow: inset 0 2px 6px ${c.recessShadow}, inset 0 -1px 0 rgba(${c.lit}, 0.12), 0 1px 0 rgba(${c.lit}, 0.16);
 }
 `.trim(),
+});
+/**
+ * Wood in both lights: pale oak planks with walnut ink and controls by day,
+ * the varnished mahogany wall with maple controls by night.
+ */
+export const WOOD_THEME: UcThemeDefinition = {
+  ...lightDark(
+    woodTheme({
+      base: '#d8b78c', // oak
+      edge: '#9c7449',
+      page: '#efe5d4',
+      ink: '#2b170a', // 9.9:1 on oak
+      inkSoft: '#4f3219', // 6.8:1
+      primary: '#5a3218', // walnut; cream on it 8.4:1
+      onPrimary: '#f3e4c8',
+      accent: '#8a4a0f', // 4.9:1 on oak
+      divider: 'rgba(43, 23, 10, 0.18)',
+      planks: woodPlanks({
+        base: '#d8b78c',
+        figure: '0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.12',
+        streak: '0 0 0 0 1  0 0 0 0 0.93  0 0 0 0 0.8',
+        knot: '#6b4423',
+        seam: '#6b4423',
+        seamLit: '#fff3dc',
+      }),
+      recessTop: '#c4a074',
+      recessBottom: '#d6b58b',
+      recessShadow: 'rgba(70, 40, 15, 0.45)',
+      lit: '255, 248, 230',
+      litVarnish: '255, 250, 235',
+      drop: 'rgba(80, 50, 20, 0.22)',
+      vignette: 'rgba(90, 55, 20, 0.22)',
+      textShadow: '0 1px 0 rgba(255, 245, 225, 0.35)',
+    }),
+    woodTheme({
+      base: WOOD_BASE,
+      edge: WOOD_EDGE,
+      page: '#1f120a',
+      ink: WOOD_INK,
+      inkSoft: WOOD_INK_SOFT,
+      primary: WOOD_MAPLE,
+      onPrimary: WOOD_ON_MAPLE,
+      accent: WOOD_AMBER,
+      divider: 'rgba(243, 228, 200, 0.16)',
+      planks: WOOD_PLANKS,
+      recessTop: '#24120a',
+      recessBottom: '#3b2010',
+      recessShadow: 'rgba(0, 0, 0, 0.75)',
+      lit: '255, 200, 140',
+      litVarnish: '255, 210, 150',
+      drop: 'rgba(20, 8, 2, 0.55)',
+      vignette: 'rgba(20, 8, 2, 0.5)',
+      textShadow: '0 1px 0 rgba(0, 0, 0, 0.45)',
+    })
+  ),
+  version: 3,
+  description:
+    'Wooden planks with real grain, seams and knots, offset per card: pale oak with walnut controls by day, varnished mahogany with maple controls by night.',
 };
 
 // Neumorphism: one material, lit from the top-left. Everything is the same
@@ -2280,20 +2902,25 @@ function neumorphicTheme(
   };
 }
 
-export const NEUMORPHIC_LIGHT_THEME = neumorphicTheme(
-  'neumorphic-light',
-  'Neumorphic Light',
-  'mdi:white-balance-sunny',
-  'light',
-  NEU_LIGHT
-);
-export const NEUMORPHIC_DARK_THEME = neumorphicTheme(
-  'neumorphic-dark',
-  'Neumorphic Dark',
-  'mdi:weather-night',
-  'dark',
-  NEU_DARK
-);
+/** One Neumorphic theme: pale grey while HA is light, charcoal while it is dark. */
+export const NEUMORPHIC_THEME: UcThemeDefinition = {
+  ...lightDark(
+    neumorphicTheme('neumorphic', 'Neumorphic', 'mdi:circle-opacity', 'light', NEU_LIGHT),
+    neumorphicTheme('neumorphic', 'Neumorphic', 'mdi:circle-opacity', 'dark', NEU_DARK)
+  ),
+  version: 2,
+  description:
+    'Soft UI: one material lit from the top-left, raised cards and controls, recessed panels, no lines anywhere. Pale grey in light mode, charcoal in dark mode.',
+};
+
+/**
+ * Retired built-in ids and the theme that replaced them, so cards saved with
+ * an old id keep their look.
+ */
+export const UC_THEME_ID_ALIASES: Readonly<Record<string, string>> = {
+  'neumorphic-light': 'neumorphic',
+  'neumorphic-dark': 'neumorphic',
+};
 
 export const BUILTIN_THEMES: readonly UcThemeDefinition[] = [
   HA_NATIVE_THEME,
@@ -2302,8 +2929,7 @@ export const BUILTIN_THEMES: readonly UcThemeDefinition[] = [
   MONOCHROME_THEME,
   MATERIAL_THEME,
   FLUENT_THEME,
-  NEUMORPHIC_LIGHT_THEME,
-  NEUMORPHIC_DARK_THEME,
+  NEUMORPHIC_THEME,
   LIQUID_GLASS_THEME,
   HILLARY_THEME,
   MOOSE_THEME,

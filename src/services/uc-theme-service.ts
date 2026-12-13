@@ -22,7 +22,7 @@ import {
   UC_THEME_NONE,
   isUcThemeInherit,
 } from '../themes/uc-theme-types';
-import { BUILTIN_THEMES, HA_NATIVE_THEME } from '../themes/builtin-themes';
+import { BUILTIN_THEMES, HA_NATIVE_THEME, UC_THEME_ID_ALIASES } from '../themes/builtin-themes';
 import { sanitizeThemeDefinition } from '../themes/uc-theme-validate';
 import { getSurfaceTokens } from '../utils/uc-surface-styles';
 import {
@@ -78,10 +78,13 @@ export const UC_THEME_CHANGED_EVENT = 'ultra-card-theme-changed';
  * Outside a themed card the variables are unset and modules use their own
  * `Npx` fallback, so HA Native renders exactly as before.
  */
-export const UC_MODULE_RADII = [1, 1.5, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 18, 20, 22, 24] as const;
+export const UC_MODULE_RADII = [
+  1, 1.5, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 18, 20, 22, 24,
+] as const;
 
 const MODULE_RADIUS_VARS = UC_MODULE_RADII.map(
-  n => `  --uc-r-${String(n).replace('.', '_')}: min(calc(${n}px * var(--uc-radius-scale, 1)), var(--uc-radius-inner, 999px));`
+  n =>
+    `  --uc-r-${String(n).replace('.', '_')}: min(calc(${n}px * var(--uc-radius-scale, 1)), var(--uc-radius-inner, 999px));`
 ).join('\n');
 
 /**
@@ -125,7 +128,9 @@ export const UC_MODULE_SHELL_SELECTORS = [
   '.uc-printer-root.style-theme',
 ];
 
-const SOLO_SHELL = UC_MODULE_SHELL_SELECTORS.map(s => `${s}:not([style*="--uc-design-surface"])`).join(', ');
+const SOLO_SHELL = UC_MODULE_SHELL_SELECTORS.map(
+  s => `${s}:not([style*="--uc-design-surface"])`
+).join(', ');
 
 export const UC_THEME_BASE_CSS = `
 .card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > [data-uc-role="pane"]:not([style*="--uc-design-surface"]):not(.style-dark, .style-carbon, .style-glass),
@@ -219,7 +224,9 @@ export function chromeFromTokens(t: UcThemeTokens): UcThemeCardChrome {
 }
 
 /** `theme.card` layered over what its tokens imply; `{}` for no theme. */
-export function resolveThemeCardChrome(theme: UcThemeDefinition | null | undefined): UcThemeCardChrome {
+export function resolveThemeCardChrome(
+  theme: UcThemeDefinition | null | undefined
+): UcThemeCardChrome {
   if (!theme) return {};
   return { ...chromeFromTokens(theme.tokens), ...theme.card };
 }
@@ -327,7 +334,8 @@ export function paneVars(t: UcThemeTokens, recipe?: UcSurfaceRecipe): Record<str
     '--uc-pane-border': t.pane_border ?? border,
     '--uc-pane-shadow': t.pane_shadow ?? shadow,
   };
-  if (r === 'glass') vars['--uc-pane-backdrop'] = `blur(${Math.round((t.blur ?? 12) / 2)}px) saturate(140%)`;
+  if (r === 'glass')
+    vars['--uc-pane-backdrop'] = `blur(${Math.round((t.blur ?? 12) / 2)}px) saturate(140%)`;
   return vars;
 }
 
@@ -361,7 +369,11 @@ const PANE_RECIPES: Partial<Record<UcSurfaceRecipe, [string, string, string]>> =
     '1px solid rgba(var(--rgb-primary-text-color, 0, 0, 0), 0.1)',
     'none',
   ],
-  metallic: ['linear-gradient(90deg, #d7d7d7, #f0f0f0 50%, #d7d7d7)', '1px solid #bbb', 'inset 0 1px 0 rgba(255, 255, 255, 0.6)'],
+  metallic: [
+    'linear-gradient(90deg, #d7d7d7, #f0f0f0 50%, #d7d7d7)',
+    '1px solid #bbb',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.6)',
+  ],
   neumorphic: [
     'var(--card-background-color)',
     'none',
@@ -401,7 +413,11 @@ function hexToRgb(hex: string): string | null {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return null;
   let h = m[1];
-  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  if (h.length === 3)
+    h = h
+      .split('')
+      .map(c => c + c)
+      .join('');
   const n = parseInt(h, 16);
   return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
 }
@@ -485,11 +501,14 @@ export function sanitizeLightConfig(raw: unknown): UcCardLightConfig {
   const out: UcCardLightConfig = {};
   if (!raw || typeof raw !== 'object') return out;
   const r = raw as Record<string, unknown>;
-  const str = (v: unknown) => (typeof v === 'string' && v.length > 0 && v.length <= 255 ? v : undefined);
+  const str = (v: unknown) =>
+    typeof v === 'string' && v.length > 0 && v.length <= 255 ? v : undefined;
   const num = (v: unknown, lo: number, hi: number) =>
     typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined;
-  if (LIGHT_SOURCES.includes(r.source as never)) out.source = r.source as UcCardLightConfig['source'];
-  if (LIGHT_QUALITIES.includes(r.quality as never)) out.quality = r.quality as UcCardLightConfig['quality'];
+  if (LIGHT_SOURCES.includes(r.source as never))
+    out.source = r.source as UcCardLightConfig['source'];
+  if (LIGHT_QUALITIES.includes(r.quality as never))
+    out.quality = r.quality as UcCardLightConfig['quality'];
   const angle = num(r.angle, 0, 360);
   if (angle !== undefined) out.angle = angle;
   const strength = num(r.tint_strength, 0, 100);
@@ -587,11 +606,13 @@ class UcThemeService {
 
   getTheme(id: string | undefined | null): UcThemeDefinition | undefined {
     if (!id) return undefined;
-    return BUILTIN_THEMES.find(t => t.id === id) ?? this._library.get(id);
+    const builtinId = UC_THEME_ID_ALIASES[id] ?? id;
+    return BUILTIN_THEMES.find(t => t.id === builtinId) ?? this._library.get(id);
   }
 
   isBuiltin(id: string): boolean {
-    return BUILTIN_THEMES.some(t => t.id === id);
+    const builtinId = UC_THEME_ID_ALIASES[id] ?? id;
+    return BUILTIN_THEMES.some(t => t.id === builtinId);
   }
 
   /**
@@ -662,13 +683,15 @@ class UcThemeService {
   /** Back to the defaults: clears every saved light and glass setting. */
   resetGlobalLight(): void {
     const drop: Partial<UcCardLightConfig> = {};
-    for (const k of Object.keys(this._globalLight)) (drop as Record<string, undefined>)[k] = undefined;
+    for (const k of Object.keys(this._globalLight))
+      (drop as Record<string, undefined>)[k] = undefined;
     this.setGlobalLight(drop);
   }
 
   setGlobalLight(patch: Partial<UcCardLightConfig>): void {
     const merged: Record<string, unknown> = { ...this._globalLight, ...patch };
-    for (const k of Object.keys(merged)) if (merged[k] === undefined || merged[k] === '') delete merged[k];
+    for (const k of Object.keys(merged))
+      if (merged[k] === undefined || merged[k] === '') delete merged[k];
     const next = sanitizeLightConfig(merged);
     if (JSON.stringify(next) === JSON.stringify(this._globalLight)) return;
     this._globalLight = next;
@@ -685,8 +708,10 @@ class UcThemeService {
   resolveThemeId(config: UltraCardConfig | undefined | null): string {
     const explicit = config?.uc_theme;
     if (explicit === UC_THEME_NONE) return UC_THEME_NONE;
-    if (explicit && this.getTheme(explicit)) return explicit;
-    if (this._globalDefaultId && this.getTheme(this._globalDefaultId)) return this._globalDefaultId;
+    if (explicit && this.getTheme(explicit)) return UC_THEME_ID_ALIASES[explicit] ?? explicit;
+    if (this._globalDefaultId && this.getTheme(this._globalDefaultId)) {
+      return UC_THEME_ID_ALIASES[this._globalDefaultId] ?? this._globalDefaultId;
+    }
     return UC_THEME_HA_NATIVE;
   }
 
@@ -716,7 +741,10 @@ class UcThemeService {
    * The theme as it should look in the current HA mode: its `dark` variant
    * merged in while HA is dark, otherwise the theme itself. Cached per theme.
    */
-  forMode(theme: UcThemeDefinition | null, dark: boolean = this._darkMode): UcThemeDefinition | null {
+  forMode(
+    theme: UcThemeDefinition | null,
+    dark: boolean = this._darkMode
+  ): UcThemeDefinition | null {
     if (!theme?.dark || !dark) return theme;
     const cached = this._darkVariants.get(theme);
     if (cached) return cached;
@@ -865,7 +893,9 @@ class UcThemeService {
    */
   applyThemeToHost(el: HTMLElement, theme: UcThemeDefinition | null, seed?: UcCardSeed): boolean {
     const prev = HOST_VARS_APPLIED.get(el);
-    const key = theme ? `${theme.id}@${theme.version}${theme.mode ? `:${theme.mode}` : ''}#${seed ? `${seed.hue}/${seed.seeds.join(',')}` : ''}` : '';
+    const key = theme
+      ? `${theme.id}@${theme.version}${theme.mode ? `:${theme.mode}` : ''}#${seed ? `${seed.hue}/${seed.seeds.join(',')}` : ''}`
+      : '';
     if (prev?.key === key) return false;
     if (prev) for (const p of prev.props) el.style.removeProperty(p);
     if (!theme) {
@@ -901,7 +931,9 @@ class UcThemeService {
     }
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
-        new CustomEvent(UC_THEME_CHANGED_EVENT, { detail: { globalDefault: this._globalDefaultId } })
+        new CustomEvent(UC_THEME_CHANGED_EVENT, {
+          detail: { globalDefault: this._globalDefaultId },
+        })
       );
     }
   }
@@ -1060,7 +1092,13 @@ export function withThemedStyles<T extends object>(
   for (const [key, fallback] of Object.entries(fallbacks)) {
     const current = (module as Record<string, unknown>)[key];
     if (!isUcThemeInherit(current)) continue;
-    const resolved = ucThemeService.resolveModuleStyle(config, moduleType, key, current as any, fallback);
+    const resolved = ucThemeService.resolveModuleStyle(
+      config,
+      moduleType,
+      key,
+      current as any,
+      fallback
+    );
     if (resolved === current) continue;
     copy ??= { ...module };
     (copy as Record<string, unknown>)[key] = resolved;
