@@ -9,8 +9,8 @@ There are **8,767** pieces of text to translate.
 
 | Language | Progress | Translated | Still in English | To-do list |
 | --- | --- | ---: | ---: | --- |
+| 🇩🇪 German (`de`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 94.8% | 8,317 | 450 | [de.md](docs/translations/de.md) |
 | 🇮🇹 Italian (`it`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 92% | 8,070 | 697 | [it.md](docs/translations/it.md) |
-| 🇩🇪 German (`de`) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 88.8% | 7,793 | 974 | [de.md](docs/translations/de.md) |
 | 🇨🇳 Chinese (Simplified) (`zh`) | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 66.6% | 5,843 | 2,924 | [zh.md](docs/translations/zh.md) |
 | 🇪🇸 Spanish (`es`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.7% | 3,660 | 5,107 | [es.md](docs/translations/es.md) |
 | 🇨🇿 Czech (`cs`) | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41.5% | 3,643 | 5,124 | [cs.md](docs/translations/cs.md) |
