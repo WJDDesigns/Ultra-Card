@@ -280,6 +280,8 @@ const m3Css = (c: M3ModeColors): string =>
   --mdc-theme-surface: ${c.card};
   /* Expressive buttons: full round at rest, medium corners while pressed. */
   --uc-button-radius: ${M3E_CARD_RADIUS}px;
+  /* Emphasized label-large (M3 Expressive type scale): bold actions. */
+  --uc-button-weight: 700;
   --uc-m3e-spring-fast: ${M3E_SPRING_FAST};
   /* Background, corners and elevation come from the theme's card chrome,
      so a colour set in the card's appearance settings still wins. */
