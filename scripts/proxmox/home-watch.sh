@@ -104,8 +104,10 @@ while true; do
       build_pid=$!
     fi
   fi
-  # Unmerged work gets its own galleries, when main isn't building.
-  if (( i % 6 == 3 )) && [ -z "$build_pid" ] && { [ -z "$preview_pid" ] || ! kill -0 "$preview_pid" 2>/dev/null; }; then
+  # Unmerged work gets its own galleries, alongside main's build (its own checkout,
+  # niced): main moves after nearly every merge, so waiting for a quiet moment
+  # left the previews never built.
+  if (( i % 6 == 3 )) && { [ -z "$preview_pid" ] || ! kill -0 "$preview_pid" 2>/dev/null; }; then
     "$HERE/home-previews.sh" &
     preview_pid=$!
   fi
