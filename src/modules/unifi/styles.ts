@@ -181,6 +181,24 @@ export function unifiModuleStyles(): string {
 .uc-unifi-rack.style-blank .uc-unifi-photo-unit {
   background: transparent;
 }
+/* The rack is a pane, so glass themes would still blur and rim-light it:
+   blank means no box at all. */
+.uc-unifi-rack.style-blank,
+.uc-unifi.is-blank .uc-unifi-rack {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Drawn faceplates and AP pucks stay dark devices, so their own labels keep
+   light ink even though blank text follows the dashboard. */
+.uc-unifi-rack.style-blank .uc-unifi-faceplate,
+.uc-unifi-rack.style-blank .uc-unifi-ap-stage,
+.uc-unifi.is-blank .uc-unifi-faceplate,
+.uc-unifi.is-blank .uc-unifi-ap-stage {
+  color: #e6ebf3;
+}
 
 /* Blank background toggle: strips container/card backgrounds for every
    view — components float on the dashboard. (Rack style controls faceplate

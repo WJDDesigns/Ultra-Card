@@ -1453,26 +1453,25 @@ export class UltraHorizontalModule extends BaseUltraModule {
       }
 
       /* Custom Range Slider Styling */
-      input[type="range"] {
+      :where(input[type="range"]) {
         -webkit-appearance: none;
         appearance: none;
         height: 6px;
         border-radius: var(--uc-r-3, 3px);
-        background: var(--disabled-color);
+        background: var(--disabled-color, rgba(127, 127, 127, 0.3));
         outline: none;
-        opacity: 0.7;
         transition: opacity 0.2s;
       }
-      input[type="range"]:focus-visible {
+      :where(input[type="range"]):focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: 2px;
       }
 
-      input[type="range"]:hover {
+      :where(input[type="range"]):hover {
         opacity: 1;
       }
 
-      input[type="range"]::-webkit-slider-thumb {
+      :where(input[type="range"])::-webkit-slider-thumb {
         -webkit-appearance: none;
         appearance: none;
         width: 20px;
@@ -1484,12 +1483,12 @@ export class UltraHorizontalModule extends BaseUltraModule {
         transition: all 0.2s ease;
       }
 
-      input[type="range"]::-webkit-slider-thumb:hover {
+      :where(input[type="range"])::-webkit-slider-thumb:hover {
         transform: scale(1.1);
         box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
       }
 
-      input[type="range"]::-moz-range-thumb {
+      :where(input[type="range"])::-moz-range-thumb {
         width: 20px;
         height: 20px;
         border-radius: 50%;
@@ -1500,15 +1499,15 @@ export class UltraHorizontalModule extends BaseUltraModule {
         transition: all 0.2s ease;
       }
 
-      input[type="range"]::-moz-range-thumb:hover {
+      :where(input[type="range"])::-moz-range-thumb:hover {
         transform: scale(1.1);
         box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
       }
 
-      input[type="range"]::-moz-range-track {
+      :where(input[type="range"])::-moz-range-track {
         height: 6px;
         border-radius: var(--uc-r-3, 3px);
-        background: var(--disabled-color);
+        background: var(--disabled-color, rgba(127, 127, 127, 0.3));
         border: none;
       }
 

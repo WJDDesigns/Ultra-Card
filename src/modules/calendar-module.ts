@@ -4447,6 +4447,7 @@ export class UltraCalendarModule extends BaseUltraModule {
         background: var(--uc-pane-bg, var(--card-background-color, var(--ha-card-background)));
         border: var(--uc-pane-border, none);
         box-shadow: var(--uc-pane-shadow, none);
+        border-radius: var(--uc-r-12, 12px);
         z-index: 1;
       }
 

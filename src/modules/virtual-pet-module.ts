@@ -1653,6 +1653,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
         justify-content: center;
         width: 100%;
         box-sizing: border-box;
+        border-radius: var(--uc-r-16, 16px);
       }
 
       /* ---- Dot-Matrix LCD Screen ---- */
@@ -1670,6 +1671,7 @@ export class UltraVirtualPetModule extends BaseUltraModule {
         image-rendering: pixelated;
         background: #1a1e24;
         border: 2px solid rgba(255,255,255,0.08);
+        border-radius: var(--uc-r-12, 12px);
         overflow: hidden;
       }
 
