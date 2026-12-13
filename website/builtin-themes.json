@@ -1568,9 +1568,9 @@
     {
       "id": "green_terminal",
       "name": "Green Terminal",
-      "version": 2,
+      "version": 3,
       "author": "Ultra Card",
-      "description": "A terminal: green phosphor on black in dark mode, greenbar printer paper in light mode. Monospace type, square corners, hairline borders. Everything on the card is tinted green.",
+      "description": "A terminal: green phosphor on black in dark mode, dark green type on pale green paper in light mode. Monospace type, square corners, hairline borders. Everything on the card is tinted green.",
       "icon": "mdi:console",
       "source": "builtin",
       "tokens": {
@@ -1649,7 +1649,7 @@
           "style": "simple"
         }
       },
-      "css": ".card-container {\n  letter-spacing: 0.02em;\n}\n/* Greenbar: alternating pale green bands, like continuous printer paper. A\n   card background image or a transparent card replaces them. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: repeating-linear-gradient(180deg, rgba(120, 190, 130, 0.16) 0 24px, rgba(120, 190, 130, 0) 24px 48px) !important;\n}",
+      "css": ".card-container {\n  letter-spacing: 0.02em;\n}",
       "dark": {
         "tokens": {
           "surface": "outline",
