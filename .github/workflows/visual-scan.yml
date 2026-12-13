@@ -23,7 +23,11 @@ concurrency:
 
 jobs:
   scan:
-    runs-on: ubuntu-latest
+    # Runs on Wayne's always-on box (runner label uc-box, scripts/proxmox) for his
+    # own branches and manual runs, once the repo variable UC_BOX_RUNNER is "on".
+    # Pull requests from forks always use GitHub's machines, so code from outside
+    # never runs on the home network.
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && vars.UC_BOX_RUNNER == 'on' && fromJSON('["self-hosted","uc-box"]') || 'ubuntu-latest' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,10 +42,15 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright Chromium
+        if: runner.environment == 'github-hosted'
         run: npx playwright install --with-deps chromium
 
+      - name: Check Playwright Chromium (own box)
+        if: runner.environment != 'github-hosted'
+        run: npx playwright install chromium
+
       - name: Build and scan
-        run: npm run scan:visual -- --jobs 6
+        run: npm run scan:visual -- --jobs ${{ runner.environment == 'github-hosted' && '6' || '10' }}
 
       - name: Upload report
         if: always()
