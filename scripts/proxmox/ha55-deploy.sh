@@ -21,7 +21,10 @@ DIST="${1:?usage: ha55-deploy.sh /path/to/dist}"
 [ -f "$DIST/ultra-card.js" ] || { echo "No ultra-card.js in $DIST" >&2; exit 1; }
 [ -r "$CRED" ] || { echo "No Samba login at $CRED (run: setup.sh smb)" >&2; exit 1; }
 
-smb() { smbclient "$SHARE" -A "$CRED" -m SMB3 -c "$1"; }
+# smbclient reports every transfer on stderr; keep only real errors.
+smb() {
+  smbclient "$SHARE" -A "$CRED" -m SMB3 -c "$1" 2> >(grep -Ev '^(putting|getting) file ' >&2)
+}
 
 # Files we manage, from the build.
 mapfile -t WANTED < <(cd "$DIST" && ls -1 | grep -E '^(ultra-card(-panel)?\.js(\.LICENSE\.txt)?|uc-.*\.js(\.LICENSE\.txt)?)$')
