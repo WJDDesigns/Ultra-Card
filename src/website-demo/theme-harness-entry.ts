@@ -24,7 +24,8 @@ const HARNESS_AVATAR =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a15b"/><stop offset="1" stop-color="#c2455f"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="40" r="18" fill="#fde3cf"/><path d="M18 100c2-22 16-34 32-34s30 12 32 34z" fill="#fde3cf"/></svg>'
   );
-for (const s of Object.values(hass.states)) {
+for (const [id, s] of Object.entries(hass.states)) {
+  if (!id.startsWith('person.')) continue;
   const attrs = (s as { attributes?: Record<string, unknown> })?.attributes;
   if (attrs && typeof attrs.entity_picture === 'string' && /^https?:/.test(attrs.entity_picture)) {
     attrs.entity_picture = HARNESS_AVATAR;

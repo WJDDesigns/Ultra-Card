@@ -379,8 +379,11 @@ const PANE_RECIPES: Partial<Record<UcSurfaceRecipe, [string, string, string]>> =
  */
 export function radiusInner(cardRadius: number, cardPadding: number | undefined): number {
   if (cardRadius <= 0) return 0;
+  // Outer corner minus the gap shares the card's centre. When the gap is about
+  // as big as the corner there is no curve left to follow, so never go below
+  // half the card's corner: inner boxes stay soft and visibly related.
   const concentric = cardRadius - (cardPadding ?? 16);
-  const floor = Math.min(6, cardRadius * 0.5);
+  const floor = cardRadius * 0.5;
   return Math.round(Math.max(floor, Math.min(cardRadius - 2, concentric)) * 10) / 10;
 }
 

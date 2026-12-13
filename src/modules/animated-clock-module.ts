@@ -1924,7 +1924,7 @@ export class UltraAnimatedClockModule extends BaseUltraModule {
       /* Neon glow needs a dark backdrop: on a light theme it washes out. */
       .neon-clock--tile {
         background: #0d1020;
-        border-radius: calc(12px * var(--clock-scale));
+        border-radius: var(--uc-radius-inner, calc(12px * var(--clock-scale)));
       }
 
       .neon-display {

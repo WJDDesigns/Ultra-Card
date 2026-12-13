@@ -177,10 +177,11 @@ describe('resolution order', () => {
 
   it('caps nested radii so they step down concentrically from the card radius', () => {
     expect(radiusInner(0, 16)).toBe(0); // square stays square
-    expect(radiusInner(26, 20)).toBe(6); // radius - padding, the shared-centre value
-    expect(radiusInner(32, 18)).toBe(14); // Liquid Glass: exactly concentric
+    expect(radiusInner(26, 20)).toBe(13); // gap near the radius: half the card's corner
+    expect(radiusInner(32, 18)).toBe(16); // Liquid Glass: half wins over 32 - 18
     expect(radiusInner(12, 16)).toBe(6); // padding past the radius: small floor, not square
-    expect(radiusInner(12, 4)).toBe(8);
+    expect(radiusInner(12, 4)).toBe(8); // radius - padding
+    expect(radiusInner(40, 12)).toBe(28); // big corner: exactly concentric
     expect(radiusInner(8, 16)).toBe(4); // tight cards: half the radius
     for (const t of BUILTIN_THEMES) {
       if (t.id === UC_THEME_HA_NATIVE) continue;
