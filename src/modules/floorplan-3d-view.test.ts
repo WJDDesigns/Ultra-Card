@@ -49,4 +49,21 @@ describe('Floorplan 3D view', () => {
     expect(el.querySelector('uc-floorplan-3d')).toBeNull();
     expect(el.querySelector('.uc-fp-stage img')).not.toBeNull();
   });
+
+  it('offers fit while turning and hidden markers, both off until chosen', () => {
+    const saved: Array<Record<string, unknown>> = [];
+    const mod = new UltraFloorplanModule();
+    const el = document.createElement('div');
+    const m = module3d();
+    render(mod.renderGeneralTab(m, hass(true), {} as any, (u: any) => saved.push(u)), el);
+    expect(el.textContent).toContain('Zoom out to fit while turning');
+    expect(el.textContent).toContain('Hide markers behind walls');
+    const forms = Array.from(el.querySelectorAll('ha-form')) as any[];
+    for (const key of ['auto_zoom', 'hide_markers_behind_walls']) {
+      const form = forms.find(f => f.data && key in f.data);
+      expect(form.data[key], key).toBe(false);
+      form.dispatchEvent(new CustomEvent('value-changed', { detail: { value: { [key]: true } } }));
+      expect(saved).toContainEqual({ [key]: true });
+    }
+  });
 });
