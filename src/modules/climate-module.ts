@@ -1544,7 +1544,7 @@ export class UltraClimateModule extends BaseUltraModule {
       .climate-mode-display ha-icon,
       .climate-humidity ha-icon {
         --mdc-icon-size: 20px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       /* Dial Wrapper */
@@ -1872,7 +1872,7 @@ export class UltraClimateModule extends BaseUltraModule {
 
       .climate-mode-popup-btn ha-icon {
         --mdc-icon-size: 20px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .climate-mode-popup-btn:hover {

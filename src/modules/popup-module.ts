@@ -266,7 +266,7 @@ export class UltraPopupModule extends BaseUltraModule {
         .subsection-title {
           font-size: 16px;
           font-weight: 600;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           margin-bottom: 12px;
           text-transform: uppercase;
           letter-spacing: 0.5px;
@@ -560,7 +560,7 @@ export class UltraPopupModule extends BaseUltraModule {
                 >
                   <ha-icon
                     icon="mdi:navigation-variant"
-                    style="color: var(--primary-color); flex-shrink: 0; --mdc-icon-size: 24px;"
+                    style="color: var(--uc-primary-ink, var(--primary-color)); flex-shrink: 0; --mdc-icon-size: 24px;"
                   ></ha-icon>
                   <div style="flex: 1;">
                     <div style="font-weight: 600; font-size: 14px; color: var(--primary-text-color); margin-bottom: 4px;">
@@ -2212,7 +2212,7 @@ export class UltraPopupModule extends BaseUltraModule {
                       const next = [...conditions, newCond];
                       updateModule({ trigger_conditions: next } as any);
                     }}
-                    style="display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px dashed var(--primary-color); background:none; color:var(--primary-color); border-radius:var(--uc-r-6, 6px); cursor:pointer;"
+                    style="display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px dashed var(--primary-color); background:none; color:var(--uc-primary-ink, var(--primary-color)); border-radius:var(--uc-r-6, 6px); cursor:pointer;"
                   >
                     <ha-icon icon="mdi:plus"></ha-icon>
                     ${localize('editor.popup.trigger_logic.add_condition', lang, 'Add Condition')}

@@ -108,7 +108,7 @@ export class UltraLivingCanvasModule extends BaseUltraModule {
           <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
             <ha-icon
               icon="mdi:palette-swatch"
-              style="color: var(--primary-color); --mdi-icon-size: 32px;"
+              style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 32px;"
             ></ha-icon>
             <div>
               <div style="font-size: 18px; font-weight: 700;">
@@ -381,7 +381,7 @@ export class UltraLivingCanvasModule extends BaseUltraModule {
           style="background: var(--secondary-background-color); border-radius: var(--uc-r-8, 8px); padding: 16px; margin-bottom: 16px;"
         >
           <div
-            style="font-size: 16px; font-weight: 600; margin-bottom: 10px; color: var(--primary-color);"
+            style="font-size: 16px; font-weight: 600; margin-bottom: 10px; color: var(--uc-primary-ink, var(--primary-color));"
           >
             ${localize('editor.living_canvas.drivers_heading', lang, 'Optional drivers')}
           </div>
@@ -449,7 +449,7 @@ export class UltraLivingCanvasModule extends BaseUltraModule {
       >
         <ha-icon
           icon="mdi:lock"
-          style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 16px;"
+          style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 16px;"
         ></ha-icon>
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
           ${localize('editor.pro.feature_locked', lang, 'Pro Feature')}
@@ -524,7 +524,7 @@ export class UltraLivingCanvasModule extends BaseUltraModule {
         >
           <ha-icon
             icon="mdi:palette-swatch"
-            style="--mdi-icon-size: 48px; color: var(--primary-color); margin-bottom: 8px;"
+            style="--mdi-icon-size: 48px; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 8px;"
           ></ha-icon>
           <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">
             ${localize('editor.living_canvas.title', lang, 'Living Canvas')}

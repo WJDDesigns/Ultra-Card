@@ -98,11 +98,15 @@ export class UltraButtonModule extends BaseUltraModule {
     const backgroundColor =
       designProperties.background_color || buttonModule.background_color || 'var(--primary-color)';
 
+    // New buttons store text_color 'white' as a default. That suits filled
+    // styles; Outline and Metallic pick their own readable ink unless the
+    // colour was really changed.
+    const isDefaultWhite = (c: unknown) => typeof c === 'string' && c.trim().toLowerCase() === 'white';
     const hasCustomTextColor =
       !!designProperties.color ||
       !!moduleWithDesign.color ||
-      !!buttonModule.text_color ||
-      !!moduleWithDesign.text_color;
+      (!!buttonModule.text_color && !isDefaultWhite(buttonModule.text_color)) ||
+      (!!moduleWithDesign.text_color && !isDefaultWhite(moduleWithDesign.text_color));
 
     const textColor =
       designProperties.color ||
@@ -323,7 +327,11 @@ export class UltraButtonModule extends BaseUltraModule {
 
     const hoverEffect = (buttonModule as any).design?.hover_effect;
     const hoverEffectClass = this.getHoverEffectClass(module);
-    const designStyles = this.buildStyleString(this.buildDesignStyles(module, hass));
+    // The Design background colours the button itself; the wrapper stays
+    // transparent, so it is not a surface (themes would frost a strip behind it).
+    const designStyleMap = { ...this.buildDesignStyles(module, hass) } as Record<string, string>;
+    delete designStyleMap['--uc-design-surface'];
+    const designStyles = this.buildStyleString(designStyleMap);
 
     // Calculate icon size
     const iconSize = this.addPixelUnit(buttonModule.icon_size) || '24px';

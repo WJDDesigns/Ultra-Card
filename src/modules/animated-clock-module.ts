@@ -232,7 +232,14 @@ export class UltraAnimatedClockModule extends BaseUltraModule {
         clockContent = this._renderTextClock(hours, minutes, ampm, clockModule);
         break;
       case 'neon':
-        clockContent = this._renderNeonClock(hours, minutes, seconds, ampm, clockModule);
+        clockContent = this._renderNeonClock(
+          hours,
+          minutes,
+          seconds,
+          ampm,
+          clockModule,
+          (hass?.themes as { darkMode?: boolean } | undefined)?.darkMode !== false
+        );
         break;
       case 'material':
         clockContent = this._renderMaterialClock(hours, minutes, seconds, ampm, clockModule);
@@ -1149,7 +1156,8 @@ export class UltraAnimatedClockModule extends BaseUltraModule {
     minutes: number,
     seconds: number,
     ampm: string,
-    clockModule: AnimatedClockModule
+    clockModule: AnimatedClockModule,
+    dark = true
   ): TemplateResult {
     const showHours = clockModule.show_hours !== false;
     const showMinutes = clockModule.show_minutes !== false;
@@ -1169,7 +1177,10 @@ export class UltraAnimatedClockModule extends BaseUltraModule {
     const secondsStr = String(seconds).padStart(2, '0');
 
     return html`
-      <div class="neon-clock" style="padding: calc(${padding}px * var(--clock-scale));">
+      <div
+        class="neon-clock ${dark ? '' : 'neon-clock--tile'}"
+        style="padding: calc(${padding}px * var(--clock-scale));"
+      >
         <div class="neon-display">
           ${showHours
             ? html`<span
@@ -1743,6 +1754,9 @@ export class UltraAnimatedClockModule extends BaseUltraModule {
         flex-wrap: nowrap;
         justify-content: center;
         overflow-x: auto;
+        /* Room for the lit dots' glow, which the scroll box would clip square. */
+        padding: 12px;
+        box-sizing: border-box;
       }
 
       .binary-column {
@@ -1905,6 +1919,12 @@ export class UltraAnimatedClockModule extends BaseUltraModule {
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;
+      }
+
+      /* Neon glow needs a dark backdrop: on a light theme it washes out. */
+      .neon-clock--tile {
+        background: #0d1020;
+        border-radius: var(--uc-radius-inner, calc(12px * var(--clock-scale)));
       }
 
       .neon-display {

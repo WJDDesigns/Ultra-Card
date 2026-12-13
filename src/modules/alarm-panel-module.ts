@@ -959,7 +959,7 @@ export class UltraAlarmPanelModule extends BaseUltraModule {
       .uc-alarm-arm-btn--active, .uc-alarm-arm-btn:hover:not(:disabled) {
         border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
         background: color-mix(in srgb, var(--primary-color) 12%, var(--uc-pane-bg, var(--card-background-color, var(--ha-card-background))));
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .uc-alarm-disarm-btn {

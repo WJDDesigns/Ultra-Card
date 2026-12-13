@@ -95,7 +95,7 @@ export class UltraVideoBgModule extends BaseUltraModule {
           <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
             <ha-icon
               icon="mdi:video-box"
-              style="color: var(--primary-color); --mdi-icon-size: 32px;"
+              style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 32px;"
             ></ha-icon>
             <div>
               <div style="font-size: 18px; font-weight: 700;">Video Background (Pro)</div>
@@ -599,7 +599,7 @@ export class UltraVideoBgModule extends BaseUltraModule {
       >
         <ha-icon
           icon="mdi:lock"
-          style="color: var(--primary-color); --mdi-icon-size: 64px; margin-bottom: 16px;"
+          style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 64px; margin-bottom: 16px;"
         ></ha-icon>
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
           Ultra Card Pro Required
@@ -666,9 +666,9 @@ export class UltraVideoBgModule extends BaseUltraModule {
           >
             <ha-icon
               icon="mdi:video-box"
-              style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 8px;"
+              style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 8px;"
             ></ha-icon>
-            <div style="font-weight: 600; color: var(--primary-color);">
+            <div style="font-weight: 600; color: var(--uc-primary-ink, var(--primary-color));">
               Video Background Module
             </div>
             <div style="font-size: 12px; color: var(--secondary-text-color); margin-top: 4px;">
@@ -710,9 +710,9 @@ export class UltraVideoBgModule extends BaseUltraModule {
         >
           <ha-icon
             icon="mdi:video-box"
-            style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 8px;"
+            style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 8px;"
           ></ha-icon>
-          <div style="font-weight: 600; color: var(--primary-color); margin-bottom: 4px;">
+          <div style="font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 4px;">
             Video Background Module
           </div>
           <div style="font-size: 12px; color: var(--secondary-text-color); opacity: 0.8;">
@@ -756,7 +756,7 @@ export class UltraVideoBgModule extends BaseUltraModule {
         padding: 12px 16px;
         font-size: 14px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         border-bottom: 1px solid rgba(var(--rgb-primary-color), 0.2);
         text-transform: uppercase;

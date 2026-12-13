@@ -183,7 +183,7 @@ export class UltraToggleModule extends BaseUltraModule {
           font-size: 18px;
           font-weight: 700;
           text-transform: uppercase;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
           margin-bottom: 16px;
           padding-bottom: 8px;
@@ -253,7 +253,7 @@ export class UltraToggleModule extends BaseUltraModule {
 
         .expand-icon {
           cursor: pointer;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           flex-shrink: 0;
           transition: transform 0.2s ease;
         }
@@ -2554,7 +2554,7 @@ export class UltraToggleModule extends BaseUltraModule {
         }
 
         .timeline-point.active .timeline-label {
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           font-weight: 600;
         }
 
@@ -2565,7 +2565,7 @@ export class UltraToggleModule extends BaseUltraModule {
         }
 
         .timeline-point.active ha-icon {
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
       </style>
 

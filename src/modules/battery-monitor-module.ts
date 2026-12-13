@@ -172,7 +172,7 @@ export class UltraBatteryMonitorModule extends BaseUltraModule {
           font-size: 18px;
           font-weight: 700;
           text-transform: uppercase;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
           margin-bottom: 16px;
           padding-bottom: 8px;
@@ -204,7 +204,7 @@ export class UltraBatteryMonitorModule extends BaseUltraModule {
         .style-btn ha-icon {
           display: block;
           margin: 0 auto 6px;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           --mdc-icon-size: 26px;
         }
         .style-btn .st-title {
@@ -308,7 +308,7 @@ export class UltraBatteryMonitorModule extends BaseUltraModule {
         }
         .expand-icon {
           cursor: pointer;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           flex-shrink: 0;
           transition: transform 0.2s ease;
         }

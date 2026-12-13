@@ -158,7 +158,7 @@ export class UltraTimeMachineModule extends BaseUltraModule {
           flex-shrink: 0;
         }
         .uc-tm-mode-option.selected ha-icon {
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
         .uc-tm-mode-title {
           font-weight: 600;
@@ -167,7 +167,7 @@ export class UltraTimeMachineModule extends BaseUltraModule {
           margin-bottom: 3px;
         }
         .uc-tm-mode-option.selected .uc-tm-mode-title {
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
         .uc-tm-mode-desc {
           font-size: 12px;
@@ -1046,7 +1046,7 @@ export class UltraTimeMachineModule extends BaseUltraModule {
         white-space: nowrap;
       }
       .uc-time-machine.uc-tm-active .uc-tm-clock {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-size: 20px;
       }
       .uc-tm-day {
@@ -1377,7 +1377,7 @@ export class UltraTimeMachineModule extends BaseUltraModule {
         cursor: default;
       }
       .uc-tm-play-btn:not(:disabled) {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .uc-tm-hint {
         margin-top: 8px;

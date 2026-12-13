@@ -203,7 +203,7 @@ export class UltraMapModule extends BaseUltraModule {
                   <a
                     href="https://developers.google.com/maps/documentation/javascript/get-api-key"
                     target="_blank"
-                    style="color: var(--primary-color); text-decoration: none;"
+                    style="color: var(--uc-primary-ink, var(--primary-color)); text-decoration: none;"
                   >
                     ${localize(
                       'editor.map.how_to_get_api_key',
@@ -692,11 +692,11 @@ export class UltraMapModule extends BaseUltraModule {
             ${marker.type === 'entity'
               ? html`<ha-icon
                   icon="mdi:map-marker-account"
-                  style="color: var(--primary-color);"
+                  style="color: var(--uc-primary-ink, var(--primary-color));"
                 ></ha-icon>`
               : html`<ha-icon
                   icon="mdi:map-marker"
-                  style="color: var(--primary-color);"
+                  style="color: var(--uc-primary-ink, var(--primary-color));"
                 ></ha-icon>`}
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">

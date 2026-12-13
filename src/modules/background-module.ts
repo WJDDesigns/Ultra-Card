@@ -304,7 +304,7 @@ export class UltraBackgroundModule extends BaseUltraModule {
         >
           <ha-icon
             icon="mdi:image-outline"
-            style="--mdi-icon-size: 48px; color: var(--primary-color); margin-bottom: 8px;"
+            style="--mdi-icon-size: 48px; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 8px;"
           ></ha-icon>
           <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">
             View Background

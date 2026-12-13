@@ -1002,7 +1002,7 @@ export class UltraCameraGridModule extends BaseUltraModule {
         white-space: nowrap;
       }
       .entity-info.no-entity { color: var(--secondary-text-color); font-style: italic; }
-      .expand-icon { cursor: pointer; color: var(--primary-color); }
+      .expand-icon { cursor: pointer; color: var(--uc-primary-ink, var(--primary-color)); }
       .delete-icon { cursor: pointer; color: var(--error-color); }
       .entity-settings {
         padding: 16px;

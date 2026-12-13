@@ -11,19 +11,25 @@ function define(tag: string, cls: CustomElementConstructor) {
 
 /* ---- shared MDI stylesheet (constructable, fetched once) ---- */
 let mdiSheetPromise: Promise<CSSStyleSheet> | null = null;
+const MDI_CDN = 'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/';
 export function getMdiSheet(): Promise<CSSStyleSheet> {
   if (!mdiSheetPromise) {
-    mdiSheetPromise = fetch(
-      'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css'
-    )
+    // A page can serve the font itself (`window.__UC_MDI_BASE`, a folder with
+    // css/ and fonts/), e.g. where its sandbox blocks fetches to the CDN.
+    const local = (window as unknown as { __UC_MDI_BASE?: string }).__UC_MDI_BASE;
+    const base = local ? new URL(local, location.href).href : MDI_CDN;
+    mdiSheetPromise = fetch(`${base}css/materialdesignicons.min.css`)
       .then(r => r.text())
       .then(cssText => {
-        const abs = cssText.replace(
-          /url\("?\.\.\/fonts\//g,
-          'url("https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/'
-        );
+        const abs = cssText.replace(/url\("?\.\.\/fonts\//g, `url("${base}fonts/`);
         const sheet = new CSSStyleSheet();
-        return sheet.replace(abs).then(() => sheet);
+        return sheet.replace(abs).then(() => {
+          // @font-face only takes effect at document level, not in a shadow root.
+          if (!document.adoptedStyleSheets.includes(sheet)) {
+            document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+          }
+          return sheet;
+        });
       });
   }
   return mdiSheetPromise;

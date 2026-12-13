@@ -417,7 +417,7 @@ export class UltraCoverModule extends BaseUltraModule {
       if (layout === 'compact') {
         return html`
           <div class="uc-cover uc-cover-compact ${alignClass}" style="padding: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            ${showIcon ? html`<ha-icon icon="${icon}" style="font-size: 28px; color: var(--primary-color);"></ha-icon>` : ''}
+            ${showIcon ? html`<ha-icon icon="${icon}" style="font-size: 28px; color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>` : ''}
             <div style="flex: 1; min-width: 0;">
               ${showTitle ? html`<div style="font-weight: 600; font-size: 14px;">${name}</div>` : ''}
               ${showState ? html`<div style="font-size: 12px; color: var(--secondary-text-color);">${stateLabel}</div>` : ''}
@@ -444,7 +444,7 @@ export class UltraCoverModule extends BaseUltraModule {
             ${showTitle || showIcon
               ? html`
                   <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; justify-content: ${alignment === 'left' ? 'flex-start' : alignment === 'right' ? 'flex-end' : 'center'};">
-                    ${showIcon ? html`<ha-icon icon="${icon}" style="font-size: 24px; color: var(--primary-color);"></ha-icon>` : ''}
+                    ${showIcon ? html`<ha-icon icon="${icon}" style="font-size: 24px; color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>` : ''}
                     ${showTitle ? html`<span style="font-weight: 600;">${name}</span>` : ''}
                   </div>
                 `
@@ -504,7 +504,7 @@ export class UltraCoverModule extends BaseUltraModule {
       return html`
         <div class="uc-cover uc-cover-standard ${alignClass}" style="padding: 16px;">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; justify-content: ${alignment === 'left' ? 'flex-start' : alignment === 'right' ? 'flex-end' : 'center'};">
-            ${showIcon ? html`<ha-icon icon="${icon}" style="font-size: 28px; color: var(--primary-color);"></ha-icon>` : ''}
+            ${showIcon ? html`<ha-icon icon="${icon}" style="font-size: 28px; color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>` : ''}
             <div>
               ${showTitle ? html`<div style="font-weight: 600; font-size: 16px;">${name}</div>` : ''}
               ${showState ? html`<div style="font-size: 13px; color: var(--secondary-text-color);">${stateLabel}</div>` : ''}

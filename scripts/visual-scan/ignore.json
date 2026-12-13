@@ -9,5 +9,6 @@
   "text-shortened | activity_feed | span.af-feed-card-name": "Demo sensors without a friendly name, so a long id.",
   "tiny-text | rain_radar | div.leaflet-control-attribution.leaflet-control": "Map credits, drawn small by the map library.",
   "tiny-text | rain_radar | a": "Map credits, drawn small by the map library.",
-  "house-style | animated_forecast | titleSize": "That is the first weekday, not a title."
+  "house-style | animated_forecast | titleSize": "That is the first weekday, not a title.",
+  "lopsided-space | detection_events | ha-card.card-container.uc-solo": "HA Native only; the space reads as even in the picture (a 1px invisible row at the top skews the measure)"
 }

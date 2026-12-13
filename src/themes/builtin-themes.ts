@@ -553,9 +553,10 @@ const lgCss = (c: LgModeColors): string =>
   -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(6px) saturate(130%));
 }
 /* Hairlines are ink at low opacity, never solid. */
+/* Only empty elements are lines: a flip clock's ":" separator is text. */
 .card-container hr,
-.card-container [class*="divider"],
-.card-container [class*="separator"] {
+.card-container [class*="divider"]:empty,
+.card-container [class*="separator"]:empty {
   border-color: ${c.hairline};
   background-color: ${c.hairline};
 }
@@ -1849,8 +1850,8 @@ function neumorphicTheme(
 }
 /* Hairlines vanish: neumorphism draws edges with light, not lines. */
 .card-container hr,
-.card-container [class*="divider"],
-.card-container [class*="separator"] {
+.card-container [class*="divider"]:empty,
+.card-container [class*="separator"]:empty {
   border-color: transparent;
   background: transparent;
   box-shadow: ${raisedSm};

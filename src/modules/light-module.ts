@@ -563,7 +563,7 @@ export class UltraLightModule extends BaseUltraModule {
           <button
             class="add-preset-btn"
             @click=${() => this.addPreset(lightModule, updateModule)}
-            style="width: 100%; padding: 12px; border: 2px dashed var(--primary-color); background: transparent; color: var(--primary-color); border-radius: var(--uc-r-8, 8px); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 16px;"
+            style="width: 100%; padding: 12px; border: 2px dashed var(--primary-color); background: transparent; color: var(--uc-primary-ink, var(--primary-color)); border-radius: var(--uc-r-8, 8px); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 16px;"
           >
             ${localize('editor.light.add_preset', lang, '+ Add New Preset')}
           </button>
@@ -797,7 +797,7 @@ export class UltraLightModule extends BaseUltraModule {
           <button
             class="add-preset-btn"
             @click=${() => this.addPreset(lightModule, updateModule)}
-            style="width: 100%; padding: 12px; border: 2px dashed var(--primary-color); background: transparent; color: var(--primary-color); border-radius: var(--uc-r-8, 8px); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 16px;"
+            style="width: 100%; padding: 12px; border: 2px dashed var(--primary-color); background: transparent; color: var(--uc-primary-ink, var(--primary-color)); border-radius: var(--uc-r-8, 8px); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 16px;"
           >
             + Add New Preset
           </button>
@@ -979,7 +979,7 @@ export class UltraLightModule extends BaseUltraModule {
               ${preset.name || `Preset ${index + 1}`}
             </div>
             ${preset.icon
-              ? html`<ha-icon icon="${preset.icon}" style="color: var(--primary-color);"></ha-icon>`
+              ? html`<ha-icon icon="${preset.icon}" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>`
               : ''}
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
@@ -2840,7 +2840,7 @@ export class UltraLightModule extends BaseUltraModule {
 
       .ultra-config-content ha-icon {
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 24px;
       }
 
@@ -2896,7 +2896,7 @@ export class UltraLightModule extends BaseUltraModule {
 
       .ultra-config-banner-content ha-icon {
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 18px;
       }
 

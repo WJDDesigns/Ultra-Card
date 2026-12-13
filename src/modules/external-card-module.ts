@@ -220,7 +220,7 @@ export class UltraExternalCardModule extends BaseUltraModule {
           <div class="settings-section" style="text-align: center; padding: 40px 20px;">
             <ha-icon 
               icon="${isCustomYamlCard ? 'mdi:code-braces' : 'mdi:information-outline'}" 
-              style="font-size: 48px; color: var(--primary-color); opacity: 0.7; margin-bottom: 16px;"
+              style="font-size: 48px; color: var(--uc-primary-ink, var(--primary-color)); opacity: 0.7; margin-bottom: 16px;"
             ></ha-icon>
             <p style="font-size: 16px; font-weight: 600; color: var(--primary-text-color); margin-bottom: 8px;">
               ${isCustomYamlCard ? 'Paste Your Card Configuration' : 'No Card Type Set'}
@@ -801,7 +801,7 @@ export class UltraExternalCardModule extends BaseUltraModule {
             <div class="ultra-card-logo">
               <ha-icon
                 icon="${isCustomYamlCard ? 'mdi:code-braces' : 'mdi:card-multiple'}"
-                style="--mdc-icon-size: 48px; color: var(--primary-color);"
+                style="--mdc-icon-size: 48px; color: var(--uc-primary-ink, var(--primary-color));"
               ></ha-icon>
             </div>
             <p class="card-title">${isCustomYamlCard ? 'Custom YAML Card' : 'Ultra Card'}</p>
@@ -837,7 +837,7 @@ export class UltraExternalCardModule extends BaseUltraModule {
             <div class="ultra-card-logo">
               <ha-icon
                 icon="mdi:card-multiple"
-                style="--mdc-icon-size: 48px; color: var(--primary-color);"
+                style="--mdc-icon-size: 48px; color: var(--uc-primary-ink, var(--primary-color));"
               ></ha-icon>
             </div>
             <p class="card-title">${cardName}</p>

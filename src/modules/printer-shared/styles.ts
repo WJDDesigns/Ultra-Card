@@ -661,7 +661,7 @@ export const PRINTER_SHARED_STYLES = `
   .uc-bambu-screen .screen-pct {
     font-weight: 700;
     font-size: 0.85rem;
-    color: var(--primary-color);
+    color: var(--uc-primary-ink, var(--primary-color));
   }
   .uc-bambu-progress-badge {
     position: absolute;

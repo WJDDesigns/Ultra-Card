@@ -6,7 +6,7 @@ exports[`surface goldens > bar dashed gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; mask-image: repeating-linear-gradient( 90deg, black 0px, black 12px, transparent 12px, transparent 16px ); -webkit-mask-image: repeating-linear-gradient( 90deg, black 0px, black 12px, transparent 12px, transparent 16px ); border-radius: 0 10px 10px 0;}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -26,7 +26,7 @@ exports[`surface goldens > bar dashed gradient=true sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; mask-image: repeating-linear-gradient( 90deg, black 0px, black 12px, transparent 12px, transparent 16px ); -webkit-mask-image: repeating-linear-gradient( 90deg, black 0px, black 12px, transparent 12px, transparent 16px ); border-radius: 0 10px 10px 0;}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -166,7 +166,7 @@ exports[`surface goldens > bar embossed gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: inset 0 1px 2px rgba(0,0,0,0.2), 0 1px 0 rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.1); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -1px 0 rgba(0,0,0,0.1);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -186,7 +186,7 @@ exports[`surface goldens > bar embossed gradient=true sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: inset 0 1px 2px rgba(0,0,0,0.2), 0 1px 0 rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.1); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -1px 0 rgba(0,0,0,0.1);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -206,7 +206,7 @@ exports[`surface goldens > bar flat gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: none;; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden;}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -226,7 +226,7 @@ exports[`surface goldens > bar flat gradient=true sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: none;; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden;}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -246,7 +246,7 @@ exports[`surface goldens > bar glass gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); backdrop-filter: blur(8px) saturate(180%); background: linear-gradient( 135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.15) 100% ); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 10px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.1); position: relative; ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; background: #2196f3; border-radius: 8px; position: relative;}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -267,7 +267,7 @@ exports[`surface goldens > bar glass gradient=true sensor.full 1`] = `
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); backdrop-filter: blur(8px) saturate(180%); background: linear-gradient( 135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.15) 100% ); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 10px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.1); position: relative; ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden;}",
   ".bar-fill-overlay {position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); border-radius: 8px;}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -288,7 +288,7 @@ exports[`surface goldens > bar glossy gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; background: linear-gradient(to bottom, #2196f3, #2196f3 50%, rgba(0,0,0,0.1) 51%, #2196f3); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -309,7 +309,7 @@ exports[`surface goldens > bar glossy gradient=true sensor.full 1`] = `
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden;}",
   ".bar-fill-overlay {position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: linear-gradient(to bottom, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 50%, rgba(0,0,0,0.1) 51%, rgba(0,0,0,0.05) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -330,7 +330,7 @@ exports[`surface goldens > bar gradient-overlay gradient=false sensor.full 1`] =
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; background: linear-gradient(to bottom, #2196f3 0%, rgba(255,255,255,0) 100% );}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -351,7 +351,7 @@ exports[`surface goldens > bar gradient-overlay gradient=true sensor.full 1`] = 
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden;}",
   ".bar-fill-overlay {position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -372,7 +372,7 @@ exports[`surface goldens > bar inset gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); border: 1px solid rgba(0,0,0,0.2); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden;}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -392,7 +392,7 @@ exports[`surface goldens > bar inset gradient=true sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); border: 1px solid rgba(0,0,0,0.2); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden;}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -412,7 +412,7 @@ exports[`surface goldens > bar metallic gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; background: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, #2196f3 20%, #2196f3 80%, rgba(0,0,0,0.2) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -1px 0 rgba(0,0,0,0.3);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -433,7 +433,7 @@ exports[`surface goldens > bar metallic gradient=true sensor.full 1`] = `
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden;}",
   ".bar-fill-overlay {position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 20%, rgba(255,255,255,0) 80%, rgba(0,0,0,0.2) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -1px 0 rgba(0,0,0,0.3);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -498,7 +498,7 @@ exports[`surface goldens > bar neon-glow gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: inset 0 0 10px rgba(0,0,0,0.5); overflow: hidden; ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; filter: brightness(1.2); box-shadow: 0 0 7px 2px color-mix(in srgb, #2196f3 70%, transparent), 0 0 14px 6px color-mix(in srgb, #2196f3 50%, transparent), 0 0 20px 10px color-mix(in srgb, #2196f3 30%, transparent), inset 0 0 10px rgba(255, 255, 255, 0.8);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -518,7 +518,7 @@ exports[`surface goldens > bar neon-glow gradient=true sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: inset 0 0 10px rgba(0,0,0,0.5); overflow: hidden; ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; filter: brightness(1.2); box-shadow: 0 0 7px 2px color-mix(in srgb, #00ff00 70%, transparent), 0 0 14px 6px color-mix(in srgb, #00ff00 50%, transparent), 0 0 20px 10px color-mix(in srgb, #00ff00 30%, transparent), inset 0 0 10px rgba(255, 255, 255, 0.8);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -538,7 +538,7 @@ exports[`surface goldens > bar neumorphic gradient=false sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: inset 2px 2px 4px rgba(0,0,0,0.1), inset -2px -2px 4px rgba(255,255,255,0.1); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: #2196f3; transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; box-shadow: 2px 2px 4px rgba(0,0,0,0.1), -2px -2px 4px rgba(255,255,255,0.1);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -558,7 +558,7 @@ exports[`surface goldens > bar neumorphic gradient=true sensor.full 1`] = `
   ".bar-flex-wrapper {display: flex; justify-content: center; width: 100%; min-height: 20px; align-items: center; min-width: 0; overflow: visible;}",
   ".bar-container {width: 100%; max-width: 100%; flex: 1 1 0; height: 20px; background: #eeeeee; min-width: 0; border-radius: 10px; overflow: visible; position: relative; transition: all 0.3s ease; border: 1px solid var(--divider-color); box-shadow: inset 2px 2px 4px rgba(0,0,0,0.1), inset -2px -2px 4px rgba(255,255,255,0.1); ; cursor: default; z-index: 1;}",
   ".bar-fill {width: 100%; height: 100%; background: linear-gradient(to right, #ff0000 0%, #00ff00 100%); transition: width 0.3s ease, left 0.3s ease; border-radius: 10px; position: absolute; left: 0; top: 0; bottom: 0; will-change: width; backface-visibility: hidden; box-shadow: 2px 2px 4px rgba(0,0,0,0.1), -2px -2px 4px rgba(255,255,255,0.1);}",
-  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-text-shadow, 0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text, white);}",
+  ".percentage-text {display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-size: 14px; font-weight: 600; font-style: normal; text-decoration: none; z-index: 10; text-shadow: var(--uc-bar-fill-text-shadow, 0 0 3px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--uc-bar-text-on-fill, white);}",
 ]
 `;
 
@@ -614,7 +614,7 @@ exports[`surface goldens > bar outline gradient=true sensor.level 1`] = `
 
 exports[`surface goldens > button embossed 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
   ".ultra-button.embossed {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: #2196f3; border: 1px solid rgba(0,0,0,0.15); box-shadow: inset 0 2px 2px rgba(255,255,255,0.2), inset 0 -2px 2px rgba(0,0,0,0.15)}",
 ]
@@ -622,7 +622,7 @@ exports[`surface goldens > button embossed 1`] = `
 
 exports[`surface goldens > button flat 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
   ".ultra-button.flat {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: #2196f3; border: none; box-shadow: none}",
 ]
@@ -630,7 +630,7 @@ exports[`surface goldens > button flat 1`] = `
 
 exports[`surface goldens > button glass 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
   ".ultra-button.glass {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: #2196f3; backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.25)}",
 ]
@@ -638,7 +638,7 @@ exports[`surface goldens > button glass 1`] = `
 
 exports[`surface goldens > button glossy 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
   ".ultra-button.glossy {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0)), #2196f3; border: none}",
 ]
@@ -646,7 +646,7 @@ exports[`surface goldens > button glossy 1`] = `
 
 exports[`surface goldens > button gradient-overlay 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
   ".ultra-button.gradient-overlay {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(0,0,0,0.15)), #2196f3; border: none}",
 ]
@@ -654,7 +654,7 @@ exports[`surface goldens > button gradient-overlay 1`] = `
 
 exports[`surface goldens > button inset 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
   ".ultra-button.inset {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: #2196f3; border: none; box-shadow: inset 0 2px 6px rgba(0,0,0,0.35)}",
 ]
@@ -662,15 +662,15 @@ exports[`surface goldens > button inset 1`] = `
 
 exports[`surface goldens > button metallic 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
-  ".ultra-button.metallic {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: linear-gradient(90deg, #d7d7d7, #f0f0f0 50%, #d7d7d7); border: 1px solid #bbb}",
+  ".ultra-button.metallic {color: #333; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: linear-gradient(90deg, #d7d7d7, #f0f0f0 50%, #d7d7d7); border: 1px solid #bbb}",
 ]
 `;
 
 exports[`surface goldens > button neon-glow 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
   ".ultra-button.neon-glow {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: #2196f3; border: none; box-shadow: 0 0 10px #2196f3, 0 0 20px #2196f3}",
 ]
@@ -678,7 +678,7 @@ exports[`surface goldens > button neon-glow 1`] = `
 
 exports[`surface goldens > button neumorphic 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
   ".ultra-button.neumorphic {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: #2196f3; border: none; box-shadow: 4px 4px 10px rgba(0,0,0,0.18), -4px -4px 10px rgba(255,255,255,0.12)}",
 ]
@@ -686,9 +686,9 @@ exports[`surface goldens > button neumorphic 1`] = `
 
 exports[`surface goldens > button outline 1`] = `
 [
-  ".button-module-container {background: #2196f3; background-color: #2196f3; --uc-design-surface: 1; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
+  ".button-module-container {background: #2196f3; background-color: #2196f3; width: 100%; max-width: none; max-height: none; min-width: auto; min-height: auto; padding: 0; margin: 0; background: transparent; background-image: none; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 8px; border: none; box-shadow: none; box-sizing: border-box}",
   ".button-module-preview {display: flex; justify-content: center; align-items: center; width: 100%}",
-  ".ultra-button.outline {color: white; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: transparent; border: 2px solid #2196f3}",
+  ".ultra-button.outline {color: #2196f3; padding: 12px 24px; font-size: 14px; font-weight: 500; font-family: inherit; font-style: normal; text-transform: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; text-shadow: none; background: transparent; border: 2px solid #2196f3}",
 ]
 `;
 

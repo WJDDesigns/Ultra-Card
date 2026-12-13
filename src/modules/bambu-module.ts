@@ -269,7 +269,7 @@ export class UltraBambuModule extends BaseUltraModule {
         <div
           style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:8px;background:rgba(var(--rgb-primary-color),0.08);margin:8px 0 24px;"
         >
-          <ha-icon icon="mdi:printer-3d-nozzle" style="color:var(--primary-color);"></ha-icon>
+          <ha-icon icon="mdi:printer-3d-nozzle" style="color:var(--uc-primary-ink, var(--primary-color));"></ha-icon>
           <span style="font-size:0.85rem;">
             ${localize(
               'editor.bambu.found_printers',
@@ -699,7 +699,7 @@ export class UltraBambuModule extends BaseUltraModule {
                 : nothing}
               <button
                 type="button"
-                style="border:none;background:transparent;color:var(--primary-color);cursor:pointer;"
+                style="border:none;background:transparent;color:var(--uc-primary-ink, var(--primary-color));cursor:pointer;"
                 @click=${() => {
                   const nextHidden = new Set(hidden);
                   if (isHidden) nextHidden.delete(id);
@@ -721,7 +721,7 @@ export class UltraBambuModule extends BaseUltraModule {
                 ${i.name}
                 <button
                   type="button"
-                  style="margin-left:8px;border:none;background:transparent;color:var(--primary-color);cursor:pointer;"
+                  style="margin-left:8px;border:none;background:transparent;color:var(--uc-primary-ink, var(--primary-color));cursor:pointer;"
                   @click=${() => {
                     opts.onOrder([...order, i.id]);
                     this.triggerPreviewUpdate();

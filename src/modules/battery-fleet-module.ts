@@ -2238,7 +2238,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
         color: var(--primary-text-color);
       }
       .uc-bf-panel-head ha-icon {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 20px;
       }
       .uc-bf-panel-body {
@@ -2267,7 +2267,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
       }
       .uc-bf-preview-chip ha-icon {
         --mdc-icon-size: 15px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex-shrink: 0;
       }
       .uc-bf-preview-chip-name {
@@ -2316,7 +2316,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
       }
       .uc-bf-btn--ghost {
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         border: 1px solid var(--divider-color);
       }
       .uc-bf-inline-action {
@@ -2333,7 +2333,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
         margin-bottom: 8px;
       }
       .entity-row .uc-bf-row-icon {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 22px;
         flex-shrink: 0;
       }
@@ -2363,7 +2363,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
       }
       .expand-icon {
         cursor: pointer;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex-shrink: 0;
         transition: transform 0.2s ease;
       }

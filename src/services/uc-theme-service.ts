@@ -112,7 +112,8 @@ export const UC_MODULE_SHELL_SELECTORS = [
   '.uc-timer-wrapper',
   '.uc-fan-wrapper',
   '.uc-lock-wrapper',
-  '.uc-ar',
+  // Photo overlay keeps its picture and dark fallback: its text is white.
+  '.uc-ar:not(.uc-ar--photo)',
   '.uc-alarm-wrapper',
   '.uc-solar-wrapper',
   '.uc-time-machine',
@@ -136,6 +137,23 @@ export const UC_THEME_BASE_CSS = `
   -webkit-backdrop-filter: none !important;
   padding: 0 !important;
 }
+/* With their padding gone, these shells' rounded clip would cut whatever
+   touches their edge: Area Summary's first letter and badge circles, the
+   glow on a due bin, Alert Center's title. Maps and album art keep their clip. The card's own edge does the clipping now. */
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > [data-uc-role="pane"]:not([style*="--uc-design-surface"]):not(.style-dark, .style-carbon, .style-glass, .uc-rain-radar, .media-player-container),
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap .uc-ar:not(.uc-ar--photo):not([style*="--uc-design-surface"]),
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap .uc-kit-pane:not([style*="--uc-design-surface"]) {
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+/* A solo Moon card in a theme loses its night-sky background to the theme's
+   surface, so its white-on-sky text switches to the theme's text colours. */
+.card-container.uc-solo > .card-row > .card-column > .uc-module-wrap > .uc-lunar-wrapper:not([style*="--uc-design-surface"]) {
+  --uc-lunar-sky-text: var(--primary-text-color);
+  --uc-lunar-sky-dim: var(--secondary-text-color);
+  --uc-lunar-sky-line: color-mix(in srgb, var(--divider-color) 60%, transparent);
+  --uc-lunar-sky-chip: color-mix(in srgb, var(--divider-color) 12%, transparent);
+}
 /* Media Player's blurred album-art backdrop is clipped to the module's own
    rounded box: in a solo card that is the box in the box, so the card is the backdrop. */
 .card-container.uc-solo > .card-row > .card-column > .uc-module-wrap .media-player-container > .mp-blurred-bg {
@@ -143,6 +161,11 @@ export const UC_THEME_BASE_CSS = `
 }
 [style*="--uc-design-surface"]:not([style*="border-radius"]) {
   border-radius: var(--uc-radius-inner, var(--uc-radius-sm));
+}
+/* Cards placed inside (External Card, HA cards) are inner boxes too: their
+   corners step down from this card's so the two curves stay concentric. */
+.card-container .uc-module-wrap {
+  --ha-card-border-radius: var(--uc-radius-inner);
 }
 [style*="--uc-design-surface"] {
   box-shadow: var(--uc-pane-shadow, none);
@@ -348,16 +371,20 @@ const PANE_RECIPES: Partial<Record<UcSurfaceRecipe, [string, string, string]>> =
 
 /**
  * Largest radius a first-level nested surface may have so its corner reads
- * concentric with the card's. Ideally `radius - padding`; that collapses to
- * zero on most themes (padding is usually larger than the radius), so it is
- * held between half the card radius and four px inside it. Square stays square.
+ * concentric with the card's: the card radius minus the gap between the two
+ * edges (Apple's rule), so both curves share one centre. When the padding is
+ * as large as the radius that leaves almost nothing, so a small floor (6px, or
+ * half the card radius on tight cards) keeps inner boxes from going square.
+ * Square stays square.
  */
 export function radiusInner(cardRadius: number, cardPadding: number | undefined): number {
   if (cardRadius <= 0) return 0;
+  // Outer corner minus the gap shares the card's centre. When the gap is about
+  // as big as the corner there is no curve left to follow, so never go below
+  // half the card's corner: inner boxes stay soft and visibly related.
   const concentric = cardRadius - (cardPadding ?? 16);
-  const lo = cardRadius * 0.5;
-  const hi = Math.max(lo, cardRadius - 4);
-  return Math.round(Math.min(hi, Math.max(lo, concentric)) * 10) / 10;
+  const floor = cardRadius * 0.5;
+  return Math.round(Math.max(floor, Math.min(cardRadius - 2, concentric)) * 10) / 10;
 }
 
 const PALETTE_TO_VARS: Record<string, string[]> = {

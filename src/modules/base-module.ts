@@ -596,7 +596,7 @@ export abstract class BaseUltraModule implements UltraModule {
    *   padding: 12px 16px;
    *   font-size: 14px;
    *   font-weight: 600;
-   *   color: var(--primary-color);
+   *   color: var(--uc-primary-ink, var(--primary-color));
    *   color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
    *   border-bottom: 1px solid rgba(var(--rgb-primary-color), 0.2);
    *   text-transform: uppercase;
@@ -1495,7 +1495,7 @@ export abstract class BaseUltraModule implements UltraModule {
 
       .ultra-config-content ha-icon {
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 24px;
       }
 
@@ -1552,7 +1552,7 @@ export abstract class BaseUltraModule implements UltraModule {
 
       .ultra-config-banner-content ha-icon {
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 18px;
       }
     `;
@@ -1790,7 +1790,12 @@ export abstract class BaseUltraModule implements UltraModule {
     // active Ultra Card theme's stylesheet can hand it the theme radius when the
     // Design tab left border-radius empty. The flag is a no-op custom property
     // under HA Native (no theme stylesheet is injected), so nothing changes there.
-    if (effective.background_color || (bgImage && bgImage !== 'none')) {
+    // "transparent" paints nothing, so it is not a surface (a theme would
+    // otherwise frost an empty box).
+    if (
+      (effective.background_color && !isExplicitTransparent(effective.background_color)) ||
+      (bgImage && bgImage !== 'none')
+    ) {
       styles['--uc-design-surface'] = '1';
     }
 
