@@ -150,7 +150,7 @@ class PassThrough extends HTMLElement {}
 class HaButtonShim extends HTMLElement {
   connectedCallback() {
     this.style.cssText +=
-      'display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:var(--primary-color,#03a9f4);color:#fff;font-weight:600;cursor:pointer;font-size:14px';
+      'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;gap:6px;padding:8px 16px;border-radius:8px;background:var(--primary-color,#03a9f4);color:#fff;font-weight:600;cursor:pointer;font-size:14px';
   }
 }
 define('ha-button', HaButtonShim);
