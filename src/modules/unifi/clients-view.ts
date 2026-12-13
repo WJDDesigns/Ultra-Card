@@ -223,7 +223,7 @@ export function renderWanView(
           return html`
             <div class="uc-unifi-wan-card">
               <div class="target">${label}</div>
-              <div class="latency" style="color:${color};">
+              <div class="latency" style="color:color-mix(in srgb, ${color} 60%, var(--primary-text-color));">
                 ${ms != null ? Math.round(ms) : '—'}<span class="unit"> ms</span>
               </div>
               ${spark && spark.length > 1 ? renderMiniSpark(spark, color) : nothing}

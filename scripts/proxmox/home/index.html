@@ -103,7 +103,7 @@
     </section>
 
     <section class="blk" id="look">
-      <div class="blk-head"><h2>Design and UI</h2><p>Rebuilt from <code>main</code> after every merge.</p></div>
+      <div class="blk-head"><h2>Design and UI</h2><p>Rebuilt from <code>main</code> after every merge. Unmerged work has its own preview galleries below.</p></div>
       <div class="links">
         <a class="ucds-card ucds-card-link" href="gallery/"><span class="ucds-icon-tile"><i class="mdi mdi-palette-swatch-variant"></i></span><div><div class="ucds-card-title">UI gallery</div><p class="ucds-card-text">Every module and style in every theme, light and dark side by side.</p><p class="ucds-card-text" id="galleryMeta"></p></div></a>
         <a class="ucds-card ucds-card-link" href="scan/" id="scanCard"><span class="ucds-icon-tile"><i class="mdi mdi-magnify-scan"></i></span><div><div class="ucds-card-title">Visual scan report</div><p class="ucds-card-text">Cut-off text, odd corners, uneven gaps and wording, with pictures.</p><p class="ucds-card-text" id="scanMeta"></p></div></a>
@@ -112,13 +112,15 @@
         <a class="ucds-card ucds-card-link" href="https://claude.ai/artifact/TNDee5gSwnhyE7gQbqE1s9" target="_blank" rel="noopener"><span class="ucds-icon-tile"><i class="mdi mdi-cellphone-link"></i></span><div><div class="ucds-card-title">Gallery away from home</div><p class="ucds-card-text">The private copy on claude.ai, for when you're not on the home network.</p></div></a>
         <a class="ucds-card ucds-card-link" href="https://github.com/WJDDesigns/Ultra-Card/blob/main/TRANSLATIONS.md" target="_blank" rel="noopener"><span class="ucds-icon-tile is-violet"><i class="mdi mdi-translate"></i></span><div><div class="ucds-card-title">Translations</div><p class="ucds-card-text">What's left to translate in each language.</p></div></a>
       </div>
+      <div class="panel" id="previewPanel" style="margin-top:16px"><h3><i class="mdi mdi-source-branch"></i>Not merged yet: preview galleries<a href="data/preview-log.txt">Build log</a></h3><ul class="rows" id="previews"></ul>
+        <div class="note">The UI gallery above is <code>main</code>. These are built from what is on the test Home Assistant (<code>ha55-preview</code>) and from each open pull request, a few minutes after its branch moves.</div></div>
     </section>
 
     <section class="blk" id="scanblk" hidden>
       <div class="cols">
         <div class="panel" id="newPanel"><h3><i class="mdi mdi-alert-decagram-outline"></i>New in the last visual scan<a href="scan/">Full report</a></h3><ul class="rows" id="scanList"></ul></div>
         <div class="panel" id="faintPanel"><h3><i class="mdi mdi-eye-off-outline"></i>Hard to read, worst first<a href="scan/#hard-to-read">In the report</a></h3><ul class="rows" id="faintList"></ul>
-          <div class="note">Contrast under 3:1 is hard to read; under 2:1 is close to invisible. Includes ones already on the known list. Click one to see it in the gallery.</div></div>
+          <div class="note">Contrast under 3:1 is hard to read and only noted; under 2:1 is close to invisible and fails the scan. Includes ones already on the known list. Click one to see it in the gallery.</div></div>
       </div>
     </section>
 
@@ -210,8 +212,8 @@
   const gb = n => `${(n / 2 ** 30).toFixed(1)} GB`;
 
   async function refresh() {
-    const [build, gallery, scan, ha55, deploys, gh, box] = await Promise.all(
-      ['build.json', 'gallery.json', 'scan.json', 'ha55.json', 'deploys.json', 'github.json', 'box.json'].map(get));
+    const [build, gallery, scan, ha55, deploys, gh, box, previews] = await Promise.all(
+      ['build.json', 'gallery.json', 'scan.json', 'ha55.json', 'deploys.json', 'github.json', 'box.json', 'previews.json'].map(get));
 
     // Tiles
     const pulls = gh ? gh.card.pulls.length + gh.connect.pulls.length : null;
@@ -223,6 +225,12 @@
       tile('Open pull requests', pulls ?? '—', gh ? `${gh.card.pulls.length} card, ${gh.connect.pulls.length} Connect` : 'Loading from GitHub'),
       tile('Latest release', lastRel ? esc(lastRel.tag) : '—', lastRel ? `${lastRel.pre ? 'Pre-release' : 'Stable'} · ${ago(lastRel.at)}` : ''),
     ].join('');
+
+    // Galleries of unmerged work, next to main's
+    $('previews').innerHTML = (previews || []).length ? previews.map(p => row(stateDot(p.state),
+      `${p.state === 'ready' ? `<a href="${esc(p.path)}">${esc(p.label)}</a>` : esc(p.label)}${p.pr ? ` <a class="tag" href="https://github.com/WJDDesigns/Ultra-Card/pull/${esc(p.pr)}" target="_blank" rel="noopener">PR ${esc(p.pr)}</a>` : ''}`,
+      `${esc(p.message)} · ${commit(p.sha)} · ${ago(p.at)}`)).join('')
+      : empty('No previews yet: they appear a few minutes after an open pull request or ha55-preview moves.');
 
     $('galleryMeta').innerHTML = gallery ? `Built from ${esc(gallery.version)} ${short(gallery.sha)}, ${ago(gallery.at)}` : 'First build in progress';
     $('scanMeta').innerHTML = scan ? `${scan.new} new, ${scan.known} known · ${short(scan.sha)}, ${ago(scan.at)}`

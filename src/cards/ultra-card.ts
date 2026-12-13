@@ -4413,6 +4413,10 @@ export class UltraCard extends LitElement {
         overflow-anchor: none; /* Prevent scroll anchoring on mobile when 3rd party cards update */
         /* Ultra Card theme tokens (set on :host by the theme engine; inherit when absent) */
         font-family: var(--uc-font-family, inherit);
+        /* Text follows the card's theme, as HA's own ha-card does. Without this a
+           theme that pins a dark card in HA's light mode (or the reverse) keeps the
+           page's text colour: dark text on a dark card. */
+        color: var(--primary-text-color);
       }
 
       /* Card picker showcase (see _renderPickerShowcase) */

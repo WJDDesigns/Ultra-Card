@@ -1353,10 +1353,11 @@ export const BEACH_THEME: UcThemeDefinition = {
   --b-tide: calc(16px + var(--b-s3) * 12px);
   --b-sun-x: calc(60% + var(--b-s1) * 40%);
   /* Each find is on the sand only when its seed clears the bar; otherwise its size collapses to 0. */
-  --b-crab: calc(clamp(0, (var(--b-s1) - 0.45) * 20, 1) * 44px);
-  --b-star: calc(clamp(0, (var(--b-s3) - 0.5) * 20, 1) * 32px);
-  --b-dollar: calc(clamp(0, (0.5 - (var(--b-s1) + var(--b-s2)) / 2) * 20, 1) * 22px);
-  --b-sand-line: calc(100% - var(--b-tide) - 4px);
+  /* Small, and down at the water's edge under the content, so a find never sits behind text. */
+  --b-crab: calc(clamp(0, (var(--b-s1) - 0.45) * 20, 1) * 28px);
+  --b-star: calc(clamp(0, (var(--b-s3) - 0.5) * 20, 1) * 20px);
+  --b-dollar: calc(clamp(0, (0.5 - (var(--b-s1) + var(--b-s2)) / 2) * 20, 1) * 15px);
+  --b-sand-line: calc(100% - 3px);
   background-color: ${BEACH_SAND} !important;
   /* Layers, top to bottom: the finds on the sand, waves at the foot, rope under the top edge, sun glow, sand grain, sky wash. */
   background-image:
@@ -1376,7 +1377,7 @@ export const BEACH_THEME: UcThemeDefinition = {
     100% var(--b-tide), 12px 6px, auto, 56px 56px, auto !important;
   background-position:
     calc(64% + var(--b-s2) * 34%) var(--b-sand-line),
-    calc(30% + var(--b-s1) * 22%) calc(var(--b-sand-line) - 4px),
+    calc(30% + var(--b-s1) * 22%) var(--b-sand-line),
     calc(50% + var(--b-s3) * 18%) var(--b-sand-line),
     bottom center, left 9px, 0 0, 0 0, 0 0 !important;
   box-shadow:

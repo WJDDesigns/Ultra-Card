@@ -2551,7 +2551,10 @@ export class UltraLightModule extends BaseUltraModule {
     // Determine text color and icon color with smart logic
     let textColor: string;
 
-    if (preset.smart_color) {
+    if (preset.smart_color && (textLike || outlinedLike)) {
+      // Outlined and text styles sit on the card itself, so the card's text colour reads.
+      textColor = 'var(--primary-text-color)';
+    } else if (preset.smart_color) {
       // Smart contrast mode: both text and icon use contrasting color
       const contrastColor = this.getContrastColor(buttonColor);
       textColor = contrastColor;
@@ -2583,7 +2586,7 @@ export class UltraLightModule extends BaseUltraModule {
   private getContrastColor(backgroundColor: string): string {
     // Handle CSS variables and gradients
     if (backgroundColor.startsWith('var(') || backgroundColor.includes('gradient')) {
-      return 'white'; // Default to white for CSS variables and gradients
+      return 'var(--text-primary-color, white)'; // Theme's text-on-accent for CSS variables and gradients
     }
 
     // Parse RGB color

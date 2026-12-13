@@ -341,7 +341,7 @@ export class UltraSolarAnalyticsModule extends BaseUltraModule {
                 <div class="uc-solar-compact__kpi">
                   <ha-icon icon="${isExporting ? 'mdi:transmission-tower-export' : 'mdi:transmission-tower-import'}"
                     style="--mdc-icon-size:22px; color:${gridColor};"></ha-icon>
-                  <span class="uc-solar-compact__val" style="color:${gridColor}">${fmtPower(Math.abs(gridW))}</span>
+                  <span class="uc-solar-compact__val" style="color:color-mix(in srgb, ${gridColor} 60%, var(--primary-text-color))">${fmtPower(Math.abs(gridW))}</span>
                   <span class="uc-solar-compact__label">${isExporting ? localize('editor.solar_analytics.exporting', lang, 'Export') : localize('editor.solar_analytics.importing', lang, 'Import')}</span>
                 </div>
               ` : nothing}
@@ -560,7 +560,8 @@ export class UltraSolarAnalyticsModule extends BaseUltraModule {
       .uc-solar-gauge__center-pct {
         font-size: 1.25rem;
         font-weight: 800;
-        color: #8b5cf6;
+        /* Violet, pulled toward the card's text so it reads on light and dark cards. */
+        color: color-mix(in srgb, #8b5cf6 60%, var(--primary-text-color));
         line-height: 1;
       }
       .uc-solar-gauge__center-sub {

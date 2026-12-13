@@ -7,6 +7,8 @@
 #   every 10 min site/data/github.json (open pull requests, releases, CI runs)
 #   when main moves  home-build.sh: UI gallery, visual scan, module previews,
 #                design system, and this page itself, all from that commit
+#   every 2 min  home-previews.sh: a UI gallery for ha55-preview and for each open
+#                pull request from this repository, when its branch has moved
 #
 # Log: journalctl -u uc-home. Build log: site/data/build-log.txt.
 
@@ -68,7 +70,8 @@ gh_get() {
 
 github_json() {
   local ucp ccp ucr ccr runs
-  pulls='[.[] | {number, title, url:.html_url, draft, author:.user.login, branch:.head.ref, updated:.updated_at}]'
+  pulls='[.[] | {number, title, url:.html_url, draft, author:.user.login, branch:.head.ref, updated:.updated_at,
+    fork:(.head.repo.full_name != .base.repo.full_name)}]'
   rels='[.[] | {tag:.tag_name, name, pre:.prerelease, at:.published_at, url:.html_url}]'
   ucp="$(gh_get 'WJDDesigns/Ultra-Card/pulls?state=open&per_page=50' | jq -c "$pulls")" || return 1
   ccp="$(gh_get 'WJDDesigns/ultra-card-connect/pulls?state=open&per_page=50' | jq -c "$pulls")" || return 1
@@ -85,6 +88,7 @@ github_json() {
 
 log "Home page at http://$(hostname -I 2>/dev/null | awk '{print $1}')/ ; building from main when it moves"
 build_pid=""
+preview_pid=""
 i=0
 while true; do
   box_json
@@ -99,6 +103,11 @@ while true; do
       "$HERE/home-build.sh" "$sha" &
       build_pid=$!
     fi
+  fi
+  # Unmerged work gets its own galleries, when main isn't building.
+  if (( i % 6 == 3 )) && [ -z "$build_pid" ] && { [ -z "$preview_pid" ] || ! kill -0 "$preview_pid" 2>/dev/null; }; then
+    "$HERE/home-previews.sh" &
+    preview_pid=$!
   fi
   i=$((i + 1))
   sleep 20

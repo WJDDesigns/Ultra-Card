@@ -166,6 +166,13 @@ function portActivityMs(port: UnifiPort, hass?: HomeAssistant): number {
   return rateBlinkMs(rx + tx);
 }
 
+/** Label colour that reads on the chassis: dark hardware gets light labels. */
+function chassisInk(variant: string | undefined): string {
+  if (variant === 'light') return '#1b1d22';
+  if (variant === 'blank' || variant === 'blueprint') return 'inherit';
+  return '#e8ecf3';
+}
+
 function chassisFill(variant: string | undefined): string {
   switch (variant) {
     case 'light':
@@ -488,7 +495,7 @@ function renderPduFaceplate(
 
   return html`
     <div class="uc-unifi-faceplate uc-unifi-pdu" data-device="${device.deviceId}">
-      <svg viewBox="0 0 ${w} ${h}" class="uc-unifi-fp-svg" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox="0 0 ${w} ${h}" class="uc-unifi-fp-svg" preserveAspectRatio="xMidYMid meet" style="color:${chassisInk(options.styleVariant)}">
         <rect
           x="1"
           y="1"
@@ -511,7 +518,7 @@ function renderPduFaceplate(
             </g>
           `;
         })}
-        <text x="16" y="${h - 8}" fill="currentColor" font-size="9" opacity="0.65">${device.name}</text>
+        <text x="16" y="${h - 8}" fill="currentColor" font-size="9" opacity="0.8">${device.name}</text>
         ${device.acPowerConsumptionW != null
           ? svg`<text x="${w - 16}" y="${h - 8}" text-anchor="end" fill="#ffd740" font-size="9">${device.acPowerConsumptionW.toFixed(0)} W</text>`
           : nothing}
@@ -564,7 +571,7 @@ function renderSwitchFaceplate(
       data-device="${device.deviceId}"
       data-kind="${device.kind}"
     >
-      <svg viewBox="0 0 ${w} ${h}" class="uc-unifi-fp-svg" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox="0 0 ${w} ${h}" class="uc-unifi-fp-svg" preserveAspectRatio="xMidYMid meet" style="color:${chassisInk(options.styleVariant)}">
         <defs>
           <linearGradient id="fp-shine-${device.deviceId}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="rgba(255,255,255,0.08)" />
@@ -633,7 +640,7 @@ function renderSwitchFaceplate(
             })
           : nothing}
 
-        <text x="18" y="${h - 6}" fill="currentColor" font-size="8" opacity="0.55">${device.model || device.kind}</text>
+        <text x="18" y="${h - 6}" fill="currentColor" font-size="8" opacity="0.8">${device.model || device.kind}</text>
         <text x="${w / 2}" y="${h - 6}" text-anchor="middle" fill="currentColor" font-size="9" font-weight="600" opacity="0.85">${device.name}</text>
         ${device.state
           ? svg`<text class="uc-unifi-fp-state ${device.state === 'connected' ? 'ok' : 'bad'}" x="${w - 18}" y="${h - 6}" text-anchor="end" fill="${device.state === 'connected' ? '#69f0ae' : '#ff8a65'}" font-size="8">${device.state}</text>`

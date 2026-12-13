@@ -1447,7 +1447,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
 
     if (summary.critical > 0) {
       parts.push(
-        html`<span class="uc-bf-sum-part" style="color:${colors.critical};font-weight:700;"
+        html`<span class="uc-bf-sum-part" style="color:color-mix(in srgb, ${colors.critical} 60%, ${colors.text});font-weight:700;"
           >${localize('editor.battery_fleet.sum_critical', lang, '{count} critical').replace(
             '{count}',
             String(summary.critical)
@@ -1480,7 +1480,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
     }
     if (summary.critical === 0 && summary.low === 0) {
       parts.push(
-        html`<span class="uc-bf-sum-part" style="color:${colors.ok};font-weight:600;"
+        html`<span class="uc-bf-sum-part" style="color:color-mix(in srgb, ${colors.ok} 60%, ${colors.text});font-weight:600;"
           >${localize('editor.battery_fleet.sum_all_ok', lang, 'all healthy')}</span
         >`
       );
@@ -1493,7 +1493,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
             <div class="uc-bf-sum-urgent" style="color:${colors.secondary};">
               <ha-icon
                 icon="mdi:alert-decagram-outline"
-                style="color:${this._statusColor(urgent.status, colors)};"
+                style="color:color-mix(in srgb, ${this._statusColor(urgent.status, colors)} 60%, ${colors.text});"
               ></ha-icon>
               <span class="uc-bf-sum-urgent-text">
                 ${localize(
@@ -1503,7 +1503,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
                 ).replace('{name}', urgent.name)}
                 ${urgent.level !== null
                   ? html`<span
-                      style="color:${this._statusColor(urgent.status, colors)};font-weight:700;"
+                      style="color:color-mix(in srgb, ${this._statusColor(urgent.status, colors)} 60%, ${colors.text});font-weight:700;"
                       >${Math.round(urgent.level)}%</span
                     >`
                   : nothing}
@@ -1710,7 +1710,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
                 ? html`
                     <div
                       class="uc-bf-cell uc-bf-col-eta"
-                      style="color:${this._etaColor(eta, item, colors)};"
+                      style="color:color-mix(in srgb, ${this._etaColor(eta, item, colors)} 60%, ${colors.text});"
                       title=${this._confidenceTitle(item, lang)}
                     >
                       ${loading
@@ -1776,7 +1776,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
                 ? html`
                     <div
                       class="uc-bf-card-eta"
-                      style="color:${this._etaColor(eta, item, colors)};"
+                      style="color:color-mix(in srgb, ${this._etaColor(eta, item, colors)} 60%, ${colors.text});"
                       title=${this._confidenceTitle(item, lang)}
                     >
                       ${loading
@@ -1837,7 +1837,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
               @pointerleave=${gestures.onPointerLeave}
               @pointercancel=${gestures.onPointerCancel}
             >
-              <span class="uc-bf-compact-pct" style="color:${color};--uc-bf-accent:${color};">
+              <span class="uc-bf-compact-pct" style="color:color-mix(in srgb, ${color} 60%, ${colors.text});--uc-bf-accent:${color};">
                 ${item.level === null ? '—' : `${Math.round(item.level)}%`}
               </span>
               <span
@@ -1851,7 +1851,7 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
                 ? html`
                     <span
                       class="uc-bf-compact-eta"
-                      style="color:${this._etaColor(eta, item, colors)};"
+                      style="color:color-mix(in srgb, ${this._etaColor(eta, item, colors)} 60%, ${colors.text});"
                       title=${this._confidenceTitle(item, lang)}
                     >
                       ${loading

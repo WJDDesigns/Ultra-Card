@@ -2608,7 +2608,8 @@ export class UltraFloorplanModule extends BaseUltraModule {
         gap: 1px;
         padding: 2px 7px;
         border-radius: 8px;
-        background: color-mix(in srgb, var(--uc-pane-bg, var(--card-background-color, #fff)) 86%, transparent);
+        /* Solid: a theme's pane can be a gradient, which color-mix() can't take (the label then lost its backing). */
+        background: var(--uc-pane-bg, var(--card-background-color, #fff));
         color: var(--primary-text-color);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
         font-size: 11px;

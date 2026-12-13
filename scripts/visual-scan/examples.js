@@ -76,8 +76,21 @@ module.exports = [
   { check: 'missing-icon', bad: true, html: '<ha-icon icon="mdi:not-a-real-icon"></ha-icon>' },
   { check: 'missing-icon', bad: false, html: '<ha-icon icon="mdi:lightbulb"></ha-icon>' },
   // Button: white label on a pale see-through button.
-  { check: 'hard-to-read', from: 'button label', bad: true, html: '<div style="color:#fff">Press me</div>' },
-  { check: 'hard-to-read', bad: false, html: '<div style="color:#222">Press me</div>' },
+  { check: 'unreadable', from: 'button label', bad: true, html: '<div style="color:#fff">Press me</div>' },
+  { check: 'unreadable', bad: false, html: '<div style="color:#222">Press me</div>' },
+  // Flip Card in a dark theme on HA light: page text colour on a dark card (Dec 13 2026).
+  { check: 'unreadable', from: 'svg label painted white', bad: true, html: '<svg width="200" height="40" style="color:#222"><text x="4" y="28" fill="#fff" font-size="20">54.5°</text></svg>' },
+  { check: 'unreadable', bad: false, html: '<svg width="200" height="40" style="color:#fff"><text x="4" y="28" fill="#222" font-size="20">54.5°</text></svg>' },
+  { check: 'unreadable', from: 'slide scrolled out of view', bad: false, html: '<div style="overflow:hidden;width:200px;white-space:nowrap"><span style="display:inline-block;width:200px">Moon age</span><span style="display:inline-block;width:200px;color:#eef2ff">Position</span></div>' },
+  { check: 'unreadable', from: 'grey text turned green by a theme filter, on green', bad: true, html: '<div style="filter:grayscale(1) sepia(1) hue-rotate(80deg) saturate(2.5)"><div style="background:#57c95f;padding:12px;color:#c8c8c8">Garage · Model S</div></div>' },
+  { check: 'unreadable', bad: false, from: 'filter turns dark text white on a dark panel', html: '<div style="background:#111;padding:12px"><span style="filter:invert(1);color:#000">Garage · Model S</span></div>' },
+  { check: 'unreadable', from: 'white value with a dark halo over a pale bar', bad: false, html: '<div style="background:#dfe9f5;padding:12px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.5)">82%</div>' },
+  { check: 'unreadable', from: 'LED text with a glow in its own colour', bad: false, html: '<div style="background:#0e0f12;padding:12px;color:#f59e0b;text-shadow:0 0 4px currentColor">Delayed 6 min</div>' },
+  { check: 'unreadable', from: 'pink value with a light emboss line on a dark pill', bad: false, html: '<div style="background:#14161c;padding:12px;color:#e91e63;text-shadow:0 1px 0 rgba(255,255,255,0.7)">60°</div>' },
+  { check: 'unreadable', from: 'dark text on a dark card', bad: true, html: '<div style="background:#2a2e35;padding:12px"><p style="color:#212121">Living Room · 72.4°</p></div>' },
+  // Faint but readable: listed, never fails.
+  { check: 'hard-to-read', from: 'pale grey label', bad: true, html: '<div style="color:#a3a8b8">Press me</div>' },
+  { check: 'hard-to-read', bad: false, html: '<div style="color:#fff">Press me</div>' },
 ];
 
 // House style: five modules agree, so the sixth stands out.

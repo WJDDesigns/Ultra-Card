@@ -322,16 +322,12 @@ const DEMO_TWEAKS: Record<string, (cfg: any) => void> = {
       ...extra,
     });
     c.presets = [
-      mk3('Bright', 'mdi:brightness-7', { brightness: 255, rgb_color: [255, 244, 224], text_color: '#1a1a1a', icon_color: '#1a1a1a' }),
-      mk3('Movie', 'mdi:movie-open', { brightness: 90, rgb_color: [128, 23, 162], text_color: '#ffffff', icon_color: '#ffffff' }),
-      mk3('All Off', 'mdi:power', { action: 'turn_off', text_color: '#1a1a1a', icon_color: '#1a1a1a' }),
+      mk3('Bright', 'mdi:brightness-7', { brightness: 255, rgb_color: [255, 244, 224], smart_color: true }),
+      mk3('Movie', 'mdi:movie-open', { brightness: 90, rgb_color: [128, 23, 162], smart_color: true }),
+      mk3('All Off', 'mdi:power', { action: 'turn_off', smart_color: true }),
     ];
   },
   slider_control: c => {
-    c.auto_contrast = false;
-    c.name_color = '#1c1c1c';
-    c.value_color = '#1c1c1c';
-    (c as any).icon_color = '#1c1c1c';
     if (Array.isArray(c.bars) && c.bars.length) {
       const pick = c.bars.find((b: any) => b.type === 'color_temp') || c.bars[0];
       pick.entity = pick.entity || 'light.living_room';

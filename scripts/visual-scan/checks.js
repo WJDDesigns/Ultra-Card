@@ -189,6 +189,98 @@
   const fixed1 = n => +n.toFixed(1);
   const quote = t => `"${t.replace(/\s+/g, ' ').trim().slice(0, 28)}"`;
 
+  /** True when the middle of r is cut away by a scrolling or clipping parent (a slide not shown, say). */
+  const clippedAway = (el, r) => {
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    for (let n = el.parentNode; n; n = n instanceof ShadowRoot ? n.host : n.parentNode) {
+      if (n.nodeType !== 1) continue;
+      const s = getComputedStyle(n);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const q = n.getBoundingClientRect();
+      if (x < q.left || x > q.right || y < q.top || y > q.bottom) return true;
+    }
+    return false;
+  };
+
+  /**
+   * The colour a CSS filter chain turns rgb (0-255) into. Text colours come from computed
+   * styles, before any filter on a parent; the backdrop picture is after it.
+   */
+  const filtered = (rgb, chain) => {
+    let v = rgb.map(x => x / 255);
+    const mat = m => (v = [0, 1, 2].map(i => m[i * 3] * v[0] + m[i * 3 + 1] * v[1] + m[i * 3 + 2] * v[2]));
+    for (const [, fn, arg] of chain.matchAll(/([a-z-]+)\(([^)]*)\)/g)) {
+      const n = parseFloat(arg) / (/%/.test(arg) ? 100 : 1);
+      const a = 1 - Math.min(1, n);
+      if (fn === 'grayscale') mat([0.2126 + 0.7874 * a, 0.7152 - 0.7152 * a, 0.0722 - 0.0722 * a, 0.2126 - 0.2126 * a, 0.7152 + 0.2848 * a, 0.0722 - 0.0722 * a, 0.2126 - 0.2126 * a, 0.7152 - 0.7152 * a, 0.0722 + 0.9278 * a]);
+      else if (fn === 'sepia') mat([0.393 + 0.607 * a, 0.769 - 0.769 * a, 0.189 - 0.189 * a, 0.349 - 0.349 * a, 0.686 + 0.314 * a, 0.168 - 0.168 * a, 0.272 - 0.272 * a, 0.534 - 0.534 * a, 0.131 + 0.869 * a]);
+      else if (fn === 'saturate') mat([0.213 + 0.787 * n, 0.715 - 0.715 * n, 0.072 - 0.072 * n, 0.213 - 0.213 * n, 0.715 + 0.285 * n, 0.072 - 0.072 * n, 0.213 - 0.213 * n, 0.715 - 0.715 * n, 0.072 + 0.928 * n]);
+      else if (fn === 'hue-rotate') {
+        const r = parseFloat(arg) * (/turn/.test(arg) ? 2 * Math.PI : /rad/.test(arg) ? 1 : Math.PI / 180);
+        const [c, z] = [Math.cos(r), Math.sin(r)];
+        mat([0.213 + c * 0.787 - z * 0.213, 0.715 - c * 0.715 - z * 0.715, 0.072 - c * 0.072 + z * 0.928, 0.213 - c * 0.213 + z * 0.143, 0.715 + c * 0.285 + z * 0.14, 0.072 - c * 0.072 - z * 0.283, 0.213 - c * 0.213 - z * 0.787, 0.715 - c * 0.715 + z * 0.715, 0.072 + c * 0.928 + z * 0.072]);
+      } else if (fn === 'brightness') v = v.map(x => x * n);
+      else if (fn === 'contrast') v = v.map(x => (x - 0.5) * n + 0.5);
+      else if (fn === 'invert') v = v.map(x => x + (1 - 2 * x) * Math.min(1, n));
+      v = v.map(x => Math.max(0, Math.min(1, x)));
+    }
+    return v.map(x => x * 255);
+  };
+  /** Every colour filter on el and its parents, nearest first. */
+  const filtersOver = el => {
+    const out = [];
+    for (let n = el; n; n = n instanceof ShadowRoot ? n.host : n.parentNode) {
+      if (n.nodeType !== 1) continue;
+      const f = getComputedStyle(n).filter;
+      if (f && f !== 'none') out.push(f);
+    }
+    return out;
+  };
+
+  /** Contrast of each text against the pixels really behind it (the card shot without text). */
+  const contrasts = ctx => {
+    if (!ctx.backdrop) return [];
+    if (ctx._contrasts) return ctx._contrasts;
+    const out = [];
+    const lum = k => {
+      const [x, y, z] = k.map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+    };
+    for (const t of ctx.texts) {
+      // SVG text is painted by fill, not color.
+      const svg = t.el instanceof SVGElement;
+      const c = /^rgba?\(([^)]+)\)/.exec(svg ? t.s.fill : t.s.webkitTextFillColor || t.s.color);
+      // Switched-off controls are faint on purpose; lone punctuation is decoration.
+      if (!/[\p{L}\p{N}]/u.test(t.text) || t.el.closest(':disabled, [aria-disabled="true"]')) continue;
+      if (!c || t.s.backgroundClip === 'text' || t.s.webkitBackgroundClip === 'text') continue;
+      const [r, g, b, a = 1] = c[1].split(/[ ,/]+/).map(Number);
+      const o = a * t.opacity * (svg ? +t.s.fillOpacity : 1);
+      if (o < 0.05) continue;
+      if (clippedAway(t.el, t.rects[0])) continue;
+      let bg = ctx.backdrop(t.rects[0]);
+      if (!bg) continue;
+      // A solid halo (text-shadow) is what the text is read against, at least in part.
+      // Only a blurred glow around the letters counts: a 1px emboss line doesn't.
+      const halo = /rgba?\(([^)]+)\)\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/.exec(t.s.textShadow || '');
+      if (halo && +halo[4] >= 2 && Math.abs(+halo[2]) <= 1 && Math.abs(+halo[3]) <= 2) {
+        const [hr, hg, hb, ha = 1] = halo[1].split(/[ ,/]+/).map(Number);
+        // A glow in the text's own colour is decoration, not a halo.
+        const [l1, l2] = [lum([hr, hg, hb]), lum([r, g, b])].sort((m, n) => n - m);
+        const w = ha >= 0.5 && (l1 + 0.05) / (l2 + 0.05) >= 3 ? Math.min(0.7, ha * 0.7) : 0;
+        bg = bg.map((v, i) => v * (1 - w) + [hr, hg, hb][i] * w);
+      }
+      const ink = filtersOver(t.el).reduce(filtered, [r, g, b]);
+      const mix = ink.map((v, i) => v * o + bg[i] * (1 - o));
+      const [hi, lo] = [lum(mix), lum(bg)].sort((m, n) => n - m);
+      const big = px(t.s.fontSize) >= 24 || (px(t.s.fontSize) >= 18.5 && +t.s.fontWeight >= 700);
+      const hex = k => '#' + k.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+      out.push({ el: t.el, text: t.text, ratio: (hi + 0.05) / (lo + 0.05), big, pair: `${hex(mix)} on ${hex(bg)}` });
+    }
+    ctx._contrasts = out;
+    return out;
+  };
+
   const CHECKS = [
     {
       id: 'cut-off-shape',
@@ -593,33 +685,26 @@
     },
     {
       // Needs a picture of the card without its text: run.cjs supplies it.
+      id: 'unreadable',
+      title: 'Text nearly invisible against what is behind it',
+      level: 'high',
+      // Under 2:1 nobody can read it, whatever the demo values: this one fails a run.
+      run(ctx) {
+        for (const t of contrasts(ctx)) {
+          if (t.ratio < 2) ctx.add(t.el, `${quote(t.text)} has contrast ${t.ratio.toFixed(1)}:1 (${t.pair})`, 3 - t.ratio, t.ratio > 1.85);
+        }
+      },
+    },
+    {
       id: 'hard-to-read',
       title: 'Text too faint against what is behind it',
       level: 'medium',
       // Demo values move between runs, so this one informs but never fails a run.
       advisory: true,
       run(ctx) {
-        if (!ctx.backdrop) return;
-        for (const t of ctx.texts) {
-          const c = /^rgba?\(([^)]+)\)/.exec(t.s.webkitTextFillColor || t.s.color);
-          // Switched-off controls are faint on purpose; lone punctuation is decoration.
-          if (!/[\p{L}\p{N}]/u.test(t.text) || t.el.closest(':disabled, [aria-disabled="true"]')) continue;
-          if (!c || t.s.backgroundClip === 'text' || t.s.webkitBackgroundClip === 'text') continue;
-          const [r, g, b, a = 1] = c[1].split(/[ ,/]+/).map(Number);
-          const o = a * t.opacity;
-          if (o < 0.05) continue;
-          const bg = ctx.backdrop(t.rects[0]);
-          if (!bg) continue;
-          const mix = [r, g, b].map((v, i) => v * o + bg[i] * (1 - o));
-          const lum = k => {
-            const [x, y, z] = k.map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-            return 0.2126 * x + 0.7152 * y + 0.0722 * z;
-          };
-          const [hi, lo] = [lum(mix), lum(bg)].sort((m, n) => n - m);
-          const ratio = (hi + 0.05) / (lo + 0.05);
-          const big = px(t.s.fontSize) >= 24 || (px(t.s.fontSize) >= 18.5 && +t.s.fontWeight >= 700);
-          const floor = big ? 1.8 : 2.4;
-          if (ratio < floor) ctx.add(t.el, `${quote(t.text)} has contrast ${ratio.toFixed(1)}:1`, 3 - ratio, ratio > floor - 0.3);
+        for (const t of contrasts(ctx)) {
+          const floor = t.big ? 1.8 : 2.4;
+          if (t.ratio >= 2 && t.ratio < floor) ctx.add(t.el, `${quote(t.text)} has contrast ${t.ratio.toFixed(1)}:1`, 3 - t.ratio, t.ratio > floor - 0.3);
         }
       },
     },

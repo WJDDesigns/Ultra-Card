@@ -431,7 +431,7 @@ export class UltraDetectionEventsModule extends UcKitModule {
       .uc-det-tile:hover .uc-det-thumb img { transform: scale(1.04); }
       .uc-det-thumb > ha-icon { --mdc-icon-size:34px; color: var(--uc-kit-secondary); }
       .uc-det-play { position:absolute; right:6px; bottom:6px; --mdc-icon-size:22px; color:#fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-      .uc-det-live { position:absolute; left:6px; top:6px; padding:2px 7px; border-radius:10px; background:#F44336; color:#fff; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; animation: uc-kit-pulse 1.6s ease-in-out infinite; }
+      .uc-det-live { position:absolute; left:6px; top:6px; padding:2px 7px; border-radius:10px; background:color-mix(in srgb, var(--error-color, #f44336) 70%, #000); color:#fff; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; animation: uc-kit-pulse 1.6s ease-in-out infinite; }
       .uc-det-meta { display:flex; flex-direction:column; gap:1px; min-width:0; padding: 0 2px; }
       .uc-det-label { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; text-transform:capitalize; }
       .uc-det-label ha-icon { --mdc-icon-size:15px; }
