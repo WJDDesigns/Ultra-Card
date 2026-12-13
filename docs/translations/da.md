@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**40.9% translated** — 3,630 of 8,855 entries. **5,225 still in English.**
+**41.1% translated** — 3,642 of 8,855 entries. **5,213 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,225)
+## Still in English (5,213)
 
 Biggest sections first. Click a section to open it.
 
@@ -4163,54 +4163,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Popup (editor)</strong> — 40 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Icon Background | `editor.popup.trigger.icon_background` |
-| Circle | `editor.popup.trigger.icon_background_circle` |
-| Icon Background Color | `editor.popup.trigger.icon_background_color` |
-| Shape drawn behind the icon, like the Icon module. | `editor.popup.trigger.icon_background_desc` |
-| None | `editor.popup.trigger.icon_background_none` |
-| Icon Background Padding | `editor.popup.trigger.icon_background_padding` |
-| Space between the icon and the edge of its background. | `editor.popup.trigger.icon_background_padding_desc` |
-| Rounded | `editor.popup.trigger.icon_background_rounded` |
-| Trigger Icon Color | `editor.popup.trigger.icon_color` |
-| Trigger Icon Size | `editor.popup.trigger.icon_size` |
-| Size of the trigger icon in pixels. | `editor.popup.trigger.icon_size_desc` |
-| Module | `editor.popup.trigger.module` |
-| Module Trigger | `editor.popup.trigger.module_config` |
-| Module Linked | `editor.popup.trigger.module_linked` |
-| Tapping on "${module}" will now open this popup. | `editor.popup.trigger.module_linked_desc` |
-| Select a module in this card that will open the popup when tapped. The selected module will have its tap action overridden to open this popup instead. | `editor.popup.trigger.module_trigger_desc` |
-| Module Trigger | `editor.popup.trigger.module_trigger_title` |
-| -- Select a Module -- | `editor.popup.trigger.no_module` |
-| No Modules Available | `editor.popup.trigger.no_modules_available` |
-| Add other modules to this card first, then you can select one to trigger this popup. | `editor.popup.trigger.no_modules_available_desc` |
-| Select Module | `editor.popup.trigger.select_module` |
-| Choose which module should trigger this popup when clicked. | `editor.popup.trigger.select_module_desc` |
-| Layout | `editor.popup.layout.type` |
-| Animation | `editor.popup.animation.type` |
-| Fade | `editor.popup.animation.fade` |
-| Animation Speed | `editor.popup.animation.duration` |
-| How long the open animation runs, in milliseconds. | `editor.popup.animation.duration_desc` |
-| Animation Easing | `editor.popup.animation.easing` |
-| How the motion accelerates. Spring adds a little overshoot. | `editor.popup.animation.easing_desc` |
-| Ease | `editor.popup.animation.easing_ease` |
-| Ease In Out | `editor.popup.animation.easing_ease_in_out` |
-| Ease Out | `editor.popup.animation.easing_ease_out` |
-| Linear | `editor.popup.animation.easing_linear` |
-| Spring | `editor.popup.animation.easing_spring` |
-| Slide From Screen Edge | `editor.popup.animation.from_edge` |
-| Start the slide off-screen so the popup glides in like a panel instead of nudging into place. | `editor.popup.animation.from_edge_desc` |
-| Close | `editor.popup.close_button.label` |
-| Background Overlay | `editor.popup.overlay.section_title` |
-| Show Background Overlay | `editor.popup.overlay.show` |
-| Display a dimmed overlay behind the popup when open. | `editor.popup.overlay.show_desc` |
-
-</details>
-
-<details>
 <summary><strong>Alarm panel (editor)</strong> — 39 left</summary>
 
 | English text | Key |
@@ -4989,6 +4941,45 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Popup (editor)</strong> — 31 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Icon Background | `editor.popup.trigger.icon_background` |
+| Circle | `editor.popup.trigger.icon_background_circle` |
+| Icon Background Color | `editor.popup.trigger.icon_background_color` |
+| Shape drawn behind the icon, like the Icon module. | `editor.popup.trigger.icon_background_desc` |
+| None | `editor.popup.trigger.icon_background_none` |
+| Icon Background Padding | `editor.popup.trigger.icon_background_padding` |
+| Space between the icon and the edge of its background. | `editor.popup.trigger.icon_background_padding_desc` |
+| Rounded | `editor.popup.trigger.icon_background_rounded` |
+| Trigger Icon Color | `editor.popup.trigger.icon_color` |
+| Trigger Icon Size | `editor.popup.trigger.icon_size` |
+| Size of the trigger icon in pixels. | `editor.popup.trigger.icon_size_desc` |
+| Module | `editor.popup.trigger.module` |
+| Module Trigger | `editor.popup.trigger.module_config` |
+| Module Linked | `editor.popup.trigger.module_linked` |
+| Tapping on "${module}" will now open this popup. | `editor.popup.trigger.module_linked_desc` |
+| Select a module in this card that will open the popup when tapped. The selected module will have its tap action overridden to open this popup instead. | `editor.popup.trigger.module_trigger_desc` |
+| Module Trigger | `editor.popup.trigger.module_trigger_title` |
+| -- Select a Module -- | `editor.popup.trigger.no_module` |
+| No Modules Available | `editor.popup.trigger.no_modules_available` |
+| Add other modules to this card first, then you can select one to trigger this popup. | `editor.popup.trigger.no_modules_available_desc` |
+| Select Module | `editor.popup.trigger.select_module` |
+| Choose which module should trigger this popup when clicked. | `editor.popup.trigger.select_module_desc` |
+| Layout | `editor.popup.layout.type` |
+| Animation | `editor.popup.animation.type` |
+| Fade | `editor.popup.animation.fade` |
+| Slide From Screen Edge | `editor.popup.animation.from_edge` |
+| Start the slide off-screen so the popup glides in like a panel instead of nudging into place. | `editor.popup.animation.from_edge_desc` |
+| Close | `editor.popup.close_button.label` |
+| Background Overlay | `editor.popup.overlay.section_title` |
+| Show Background Overlay | `editor.popup.overlay.show` |
+| Display a dimmed overlay behind the popup when open. | `editor.popup.overlay.show_desc` |
+
+</details>
+
+<details>
 <summary><strong>Humidifier (editor)</strong> — 30 left</summary>
 
 | English text | Key |
@@ -5459,31 +5450,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Calendar (editor)</strong> — 17 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Person | `editor.calendar.calendar_person` |
-| Person | `editor.calendar.filter_by_person` |
-| Start | `editor.calendar.form_start` |
-| Popup | `editor.calendar.month_day_details_popup` |
-| Add Calendar | `editor.calendar.add_calendar` |
-| Advanced Options | `editor.calendar.advanced` |
-| Configure refresh interval and event filtering. | `editor.calendar.advanced_desc` |
-| Add calendar entities to display. Each calendar can have a custom color. | `editor.calendar.calendars_desc` |
-| Calendar Entities | `editor.calendar.calendars_section` |
-| Configure what information is shown for each event. | `editor.calendar.event_display_desc` |
-| Styling | `editor.calendar.styling` |
-| Customize colors, fonts, and spacing for the calendar display. | `editor.calendar.styling_desc` |
-| View Configuration | `editor.calendar.view_config` |
-| Configure the calendar view layout and date range. | `editor.calendar.view_config_desc` |
-| Popup animation | `editor.calendar.day_popup_animation` |
-| How the day popup opens, like the Popup module. | `editor.calendar.day_popup_animation_desc` |
-| None | `editor.calendar.day_popup_animation_none` |
-
-</details>
-
-<details>
 <summary><strong>Graphs (editor)</strong> — 17 left</summary>
 
 | English text | Key |
@@ -5576,6 +5542,28 @@ Biggest sections first. Click a section to open it.
 | Show or hide the button users use to continue with the action. | `editor.actions.confirm_action_show_confirm_button_desc` |
 | Open In Same Tab | `editor.actions.url_same_tab` |
 | Replace the current page instead of opening a new browser tab. | `editor.actions.url_same_tab_desc` |
+
+</details>
+
+<details>
+<summary><strong>Calendar (editor)</strong> — 14 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Person | `editor.calendar.calendar_person` |
+| Person | `editor.calendar.filter_by_person` |
+| Start | `editor.calendar.form_start` |
+| Popup | `editor.calendar.month_day_details_popup` |
+| Add Calendar | `editor.calendar.add_calendar` |
+| Advanced Options | `editor.calendar.advanced` |
+| Configure refresh interval and event filtering. | `editor.calendar.advanced_desc` |
+| Add calendar entities to display. Each calendar can have a custom color. | `editor.calendar.calendars_desc` |
+| Calendar Entities | `editor.calendar.calendars_section` |
+| Configure what information is shown for each event. | `editor.calendar.event_display_desc` |
+| Styling | `editor.calendar.styling` |
+| Customize colors, fonts, and spacing for the calendar display. | `editor.calendar.styling_desc` |
+| View Configuration | `editor.calendar.view_config` |
+| Configure the calendar view layout and date range. | `editor.calendar.view_config_desc` |
 
 </details>
 
