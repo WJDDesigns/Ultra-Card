@@ -8753,6 +8753,38 @@ export interface TvRemoteAppShortcut {
   icon?: string | undefined;
   /** media_player source / remote activity / app id, depending on platform. */
   target: string;
+  /** What the shortcut does: open an input/app (default), press an entity, or run an action. */
+  kind?: 'launch' | 'entity' | 'action' | undefined;
+  /** For kind 'entity': button, script, scene, switch… pressed or toggled on tap. */
+  entity?: string | undefined;
+  /** For kind 'action': any Home Assistant action. */
+  action?: ModuleActionConfig | undefined;
+}
+/** Remote buttons that can be mapped by hand. */
+export type TvRemoteButtonId =
+  | 'power'
+  | 'up'
+  | 'down'
+  | 'left'
+  | 'right'
+  | 'ok'
+  | 'back'
+  | 'home'
+  | 'menu'
+  | 'play_pause'
+  | 'rewind'
+  | 'forward'
+  | 'volume_up'
+  | 'volume_down'
+  | 'mute'
+  | 'channel_up'
+  | 'channel_down';
+/** How one remote button behaves. Missing = automatic (the TV's own key). */
+export interface TvRemoteButtonMap {
+  /** auto: the TV's key; entity: press/toggle an entity; action: any HA action; hidden: don't show. */
+  mode?: 'auto' | 'entity' | 'action' | 'hidden' | undefined;
+  entity?: string | undefined;
+  action?: ModuleActionConfig | undefined;
 }
 export interface TvRemoteModule extends BaseModule, UcModuleLookKeys {
   type: 'tv_remote';
@@ -8779,8 +8811,14 @@ export interface TvRemoteModule extends BaseModule, UcModuleLookKeys {
   show_volume?: boolean | undefined;
   show_channels?: boolean | undefined;
   show_sources?: boolean | undefined;
+  /** Rewind, play / pause and fast forward row. */
+  show_media?: boolean | undefined;
   apps?: TvRemoteAppShortcut[] | undefined;
   dpad_style?: 'circle' | 'buttons' | undefined;
+  /** classic: stacked; compact: smaller keys; side: d-pad left, other keys right. */
+  layout?: 'classic' | 'compact' | 'side' | undefined;
+  /** Per-button mapping to any entity or action, or hidden. */
+  buttons?: Partial<Record<TvRemoteButtonId, TvRemoteButtonMap>> | undefined;
   haptics?: boolean | undefined;
   button_color?: string | undefined;
   tap_action?: ModuleActionConfig | undefined;

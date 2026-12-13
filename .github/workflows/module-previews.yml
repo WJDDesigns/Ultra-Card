@@ -74,7 +74,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/previews docs/MODULES.md dist-demo/ultra-card-demo.js
+          git add -A docs/previews docs/MODULES.md dist-demo
           if git diff --cached --quiet; then
             echo "No preview changes."
           else

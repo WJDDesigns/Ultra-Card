@@ -579,8 +579,8 @@ const AI_FIELD_OVERRIDES: Record<string, { purpose: string; fields: string[]; ex
     example: { type: 'vehicle', battery_entity: 'sensor.model_y_battery', name: 'Model Y' },
   },
   tv_remote: {
-    purpose: 'TV remote with d-pad, back/home, volume, channels, inputs and app shortcuts for a remote.* entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media_player.',
-    fields: ['entity', 'media_player_entity', 'dpad_style'],
+    purpose: 'TV remote with d-pad, back/home, volume, channels, inputs and app shortcuts for a remote.* entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media_player. Any button can instead press a button/script entity or run an action (buttons map), or be hidden.',
+    fields: ['entity', 'media_player_entity', 'dpad_style', 'layout', 'buttons'],
     example: { type: 'tv_remote', entity: 'remote.living_room_tv', media_player_entity: 'media_player.living_room_tv' },
   },
   lawn_mower: {

@@ -43,4 +43,5 @@ export const UI_GALLERY_VARIANTS: Record<string, { key: string; values: string[]
   auto_entity_list: [{ key: 'row_style', values: ['compact', 'detailed', 'slim', 'card'] }],
   unifi: [{ key: 'rack_style', values: ['dark', 'light', 'glass', 'blueprint', 'blank'] }],
   activity_feed: [{ key: 'feed_card_style', values: ['flat', 'elevated', 'outlined'] }],
+  tv_remote: [{ key: 'layout', values: ['classic', 'compact', 'side'] }],
 };
