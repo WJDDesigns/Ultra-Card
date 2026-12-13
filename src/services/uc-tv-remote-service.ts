@@ -23,13 +23,7 @@ export type TvKey =
   | 'forward';
 
 export type TvCommandSet =
-  | 'android_tv'
-  | 'apple_tv'
-  | 'roku'
-  | 'samsung'
-  | 'lg_webos'
-  | 'harmony'
-  | 'generic';
+  'android_tv' | 'apple_tv' | 'roku' | 'samsung' | 'lg_webos' | 'harmony' | 'generic';
 
 const TABLES: Record<TvCommandSet, Partial<Record<TvKey, string>>> = {
   android_tv: {
@@ -246,7 +240,37 @@ export function buildLaunchCall(
     };
   }
   if (entityId.startsWith('media_player.')) {
-    return { domain: 'media_player', service: 'select_source', data: { entity_id: entityId, source: target } };
+    return {
+      domain: 'media_player',
+      service: 'select_source',
+      data: { entity_id: entityId, source: target },
+    };
   }
   return { domain: 'remote', service: 'turn_on', data: { entity_id: entityId, activity: target } };
+}
+
+/**
+ * Pressing a hand-mapped entity: buttons are pressed, scripts and scenes run,
+ * automations trigger, anything else toggles.
+ */
+export function buildEntityPressCall(entityId: string): TvServiceCall | null {
+  const id = (entityId || '').trim();
+  const domain = id.split('.')[0];
+  if (!domain || !id.includes('.')) return null;
+  const data = { entity_id: id };
+  switch (domain) {
+    case 'button':
+    case 'input_button':
+      return { domain, service: 'press', data };
+    case 'script':
+    case 'scene':
+      return { domain, service: 'turn_on', data };
+    case 'automation':
+      return { domain, service: 'trigger', data };
+    case 'remote':
+    case 'media_player':
+      return { domain, service: 'toggle', data };
+    default:
+      return { domain: 'homeassistant', service: 'toggle', data };
+  }
 }
