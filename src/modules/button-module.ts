@@ -125,7 +125,10 @@ export class UltraButtonModule extends BaseUltraModule {
         ? 'var(--text-primary-color, white)'
         : 'white';
 
-    const fontWeight = designProperties.font_weight || moduleWithDesign.font_weight || '500';
+    // A theme may emphasise button labels (Material Expressive: bold) without
+    // touching a weight the user set.
+    const fontWeight =
+      designProperties.font_weight || moduleWithDesign.font_weight || 'var(--uc-button-weight, 500)';
     const fontFamily = designProperties.font_family || moduleWithDesign.font_family || 'inherit';
     const fontStyle = designProperties.font_style || moduleWithDesign.font_style || 'normal';
     const textTransform =
