@@ -45,6 +45,8 @@ module.exports = {
     filename: '[name].js',
     path: path.resolve(__dirname, 'dist-demo'),
     chunkFilename: 'ucd-[name].js',
+    // Themed-preview chunks ship beside the bundle; drop ones a build no longer makes.
+    clean: true,
   },
   performance: { hints: false },
   plugins: [
