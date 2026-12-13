@@ -215,7 +215,7 @@
     $('tiles').innerHTML = [
       tile('On .55', ha55 ? `${esc(ha55.branch)} ${short(ha55.sha)}` : '—', ha55 ? `${esc(ha55.result)} ${ago(ha55.at)} · ${esc(ha55.message)}` : 'No deploy yet', ha55 ? stateDot(ha55.result) : ''),
       tile('Home page build', build ? esc(build.state) : '—', build ? `${esc(build.message)} · ${esc(build.version)} ${short(build.sha)}` : 'Waiting for the first build', build ? stateDot(build.state) : ''),
-      tile('Visual scan', scan ? `${scan.new} new` : '—', scan ? `${scan.known} known, ${scan.ignored} ignored, ${scan.fixed} fixed · ${ago(scan.at)}` : 'Runs after each merge to main', scan ? (scan.new ? 'bad' : 'ok') : ''),
+      tile('Visual scan', scan ? `${scan.new} new` : '—', scan ? `${scan.known} known, ${scan.ignored} ignored, ${scan.fixed} fixed${scan.faint_new ? `, ${scan.faint_new} faint text to look at` : ''} · ${ago(scan.at)}` : 'Runs after each merge to main', scan ? (scan.new ? 'bad' : 'ok') : ''),
       tile('Open pull requests', pulls ?? '—', gh ? `${gh.card.pulls.length} card, ${gh.connect.pulls.length} Connect` : 'Loading from GitHub'),
       tile('Latest release', lastRel ? esc(lastRel.tag) : '—', lastRel ? `${lastRel.pre ? 'Pre-release' : 'Stable'} · ${ago(lastRel.at)}` : ''),
     ].join('');

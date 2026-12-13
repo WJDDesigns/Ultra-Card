@@ -5,6 +5,9 @@
 #
 #   home-build.sh <sha>
 #
+# Faint-text findings (hard-to-read) are advisory in the scan, so they are counted
+# apart and left out of "new", matching the scan's own summary.
+#
 # Publishes to $UC_HOME/site:
 #   gallery/         npm run build:ui-gallery (every module, every theme, light + dark)
 #   scan/            visual scan report with pictures (scripts/visual-scan)
@@ -89,10 +92,11 @@ jq --arg sha "$SHA" --arg subject "$SUBJECT" --arg version "$VERSION" --arg at "
   --argjson secs "$(( $(date +%s) - t0 ))" --argjson rc "$rc" \
   '{sha:$sha, subject:$subject, version:$version, at:$at, seconds:$secs, passed:($rc == 0), stats,
     errors:(.errors|length), fixed:(.fixed|length),
-    new:([.results[]|select(.state=="new")]|length),
+    new:([.results[]|select(.state=="new" and .check!="hard-to-read")]|length),
+    faint_new:([.results[]|select(.state=="new" and .check=="hard-to-read")]|length),
     known:([.results[]|select(.state=="known")]|length),
     ignored:([.results[]|select(.state=="ignored")]|length),
-    top:([.results[]|select(.state=="new")|{type, check, detail, where:(.where[0] // "")}][:30])}' \
+    top:([.results[]|select(.state=="new")|select(.check!="hard-to-read")|{type, check, detail, where:(.where[0] // "")}][:30])}' \
   "$report" >"$DATA/scan.json.tmp" && mv "$DATA/scan.json.tmp" "$DATA/scan.json"
 
 echo "$SHA" >"$STATE/built"
