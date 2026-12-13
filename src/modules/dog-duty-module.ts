@@ -2859,6 +2859,13 @@ export class UltraDogDutyModule extends BaseUltraModule {
         --mdc-icon-size: 36px;
         opacity: 0.7;
       }
+      /* The heat spots drift over this hint, so it sits on a chip of the card colour. */
+      .dog-duty-bg-placeholder span {
+        padding: 4px 10px;
+        border-radius: var(--uc-r-10, 10px);
+        background: color-mix(in srgb, var(--card-background-color, #fff) 85%, transparent);
+        color: var(--primary-text-color);
+      }
 
       .dog-duty-heatmap {
         position: absolute;
