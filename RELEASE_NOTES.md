@@ -1,5 +1,39 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta7
+
+The seventh 3.14.7 beta brings global Light & glass settings for the Liquid Glass theme (with a dark mode that follows Home Assistant), a 3D view for the Floorplan module, room editing right on the Floorplan preview, tabs that glide, and a big round of visual fixes found by checking every module in every theme. It also fixes card export/import, presets and share links, which broke in beta2, and image uploads for SVG and WebP. This is a pre-release for testing, so please report anything odd on GitHub or Discord.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+**Ultra Card Connect 1.13.0** comes out alongside this beta. Update it so your Light & glass settings are saved for every device. With an older Connect they are kept per browser.
+
+### 🚀 New Features
+
+- **Light & glass for Liquid Glass** - One set of glass settings for every card, in the Hub under Themes: opacity, blur, edge refraction, quality and a rim light. The light can sit at a fixed angle (free) or follow the real sun and weather, the pointer or your phone's tilt (Pro), and the glass can take its tint from an entity's colour. Defaults match Apple's Liquid Glass, and a live preview shows each change as you drag
+- **Liquid Glass dark mode** - Liquid Glass follows Home Assistant's light and dark mode, with smoked glass, white text and a night wallpaper in dark mode
+- **Floorplan 3D view** (Pro) - Raise your room zones into a 3D house you can turn and zoom. The plan picture becomes the floor, lights glow in their own colour, and markers keep their icons and actions. Save camera angles as views that show as buttons on the plan. Two optional settings zoom out to keep the whole house in view while turning, and hide markers behind walls
+- **Edit Floorplan rooms on the preview** - Press Room zones at the top left of the editor preview to draw rooms, move them and drag their corners. Polygon rooms get corner handles too
+- **Tabs glide** - The active tab highlight glides to the new tab in every style and theme. It follows the Transition Duration setting and your device's Reduce Motion setting
+- **Lawn Mower graphic** - A detailed animated robot mower that mows, heads home, charges in its dock and shows pause and error badges
+
+### 🔧 Improvements
+
+- **Rounded corners inside cards** - Boxes inside a rounded card now follow its corners in every theme, so you no longer see square boxes in Tabs, Auto Entity List, Status Summary, Calendar, People, Virtual Pet, Accordion and more
+- **Easier to read in light mode** - Blue and status colours used as text are darkened in light mode, including in Train, Plant Care, Vehicle Maintenance, Vacuum, Sports, Update Monitor, Tabs and Toggle
+- **UniFi Blank style** - The Blank rack style really is blank now, with no dark bars behind devices, and its text follows the light or dark theme
+- **Tidier modules** - Energy Price shows fewer hour labels, Calendar month cells drop times that don't fit, Entity Grid names wrap at spaces, and Alert Center and Auto Entity List show translated states
+- **Translations** - The new Light & glass, Floorplan 3D and room editing settings are translated into every language, plus more German fixes from larrysansan. Thank you, larrysansan
+
+### 🐛 Bug Fixes
+
+- **Export, import, presets and share links** - These stopped working in beta2 and work again
+- **Image uploads** - Uploading an SVG or WebP (for example a floor plan) failed with "Bad Request". Uploads now go to your Home Assistant media folder, and the picture shows straight after uploading
+- **Liquid Glass cards weren't blurred** - The glass blur and edge refraction now actually show
+- **Box inside a box** - Cards with a single module under a theme no longer show the module's own panel inside the card
+- **Slider tracks** - Sliders that only showed the knob (Helper Slider, Vehicle charge limit, Cover on Neumorphic) show their track again
+- **Moon, Flip clock, Graphs and Button on themed cards** - No more square blurred boxes, ghost boxes or divider strips, and their text is readable
+
 ## Version 3.14.7-beta6
 
 The sixth 3.14.7 beta adds 11 new modules: Vehicle, TV Remote, Lawn Mower, Bin Collection, Scheduler, Detection Events and Assist Chat, plus four new kinds of module: Daily Briefing, Anomaly Watch, Right Now and Family Board. The Vehicle module also brings over the best of Ultra Vehicle Card, with an importer for your existing UVC cards. This is a pre-release for testing, so please report anything odd on GitHub or Discord.
