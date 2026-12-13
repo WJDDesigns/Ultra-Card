@@ -1,3 +1,4 @@
+import { tabGlide, TAB_GLIDE_CSS } from '../utils/uc-tab-glide';
 import { TemplateResult, html } from 'lit';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -1567,6 +1568,7 @@ export class UltraTabsModule extends BaseUltraModule {
           color: ${tabsModule.hover_tab_color || 'var(--primary-text-color)'};
           background: ${tabsModule.hover_tab_background || 'rgba(var(--rgb-primary-color), 0.1)'};
         }
+        ${TAB_GLIDE_CSS}
         ${mobileIconsOnlyCSS}
       </style>
 
@@ -1587,6 +1589,12 @@ export class UltraTabsModule extends BaseUltraModule {
           role="tablist"
           aria-label="Tabs"
           aria-orientation="${orientation}"
+          ${tabGlide({
+            activeKey: activeTabId || '',
+            ownerKey: tabsModule.id,
+            duration: tabsModule.transition_duration,
+            lens: controlRecipe === 'glass',
+          })}
           @keydown=${(e: KeyboardEvent) => this._handleTablistKeydown(e, tabsModule, sections)}
         >
           ${sections.map(section => this._renderTabButton(section, activeTabId!, tabsModule, hass, controlRecipe))}
