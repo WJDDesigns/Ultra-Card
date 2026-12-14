@@ -1225,6 +1225,28 @@ export class UltraCardEditor extends LitElement {
   private _renderUcLightSettings(lang: string) {
     if (!this.config) return '';
     const theme = ucThemeService.resolveTheme(this.config);
+    if (!theme?.tokens.light && theme?.tokens.light_only) {
+      return html`
+        <div class="setting-item" style="grid-column: 1 / -1;">
+          <label>${localize('editor.light.metal_title', lang, 'Light')}</label>
+          <div class="setting-description">
+            ${localize(
+              'editor.light.metal_note',
+              lang,
+              'The light on the metal (a fixed angle or the real sun) is shared by every Metallic card. Change it in the Hub under Themes.'
+            )}
+            <a
+              href="#"
+              @click=${(e: Event) => {
+                e.preventDefault();
+                this._openHubThemes();
+              }}
+              >${localize('editor.light.open_hub_metal', lang, 'Open light settings in the Hub')}</a
+            >
+          </div>
+        </div>
+      `;
+    }
     if (!theme?.tokens.light) return '';
     return html`
       <div class="setting-item" style="grid-column: 1 / -1;">

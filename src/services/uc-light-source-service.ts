@@ -24,11 +24,9 @@
  *           dimmer when the weather entity says it is cloudy or raining. Pro.
  *   pointer follows the mouse / finger across the page. Pro.
  *   tilt    follows the phone's tilt (deviceorientation). Pro.
- *   auto    the Metallic theme's own moving light, free: follows the mouse on
- *           a desktop, the phone's tilt where the browser shares it without
- *           asking (never prompts, so not on iPhone), nudges gently with
- *           scrolling, and drifts very slowly when nothing moves. Eased, so
- *           it never jumps. Reduce Motion keeps it still.
+ *
+ * Metallic uses the same light (Fixed or Sun) without the glass variables
+ * (`glass: false`).
  *
  * Several cards can register; the first card that asks for a moving source
  * wins, so one dashboard has one light. Nothing is written while no
@@ -38,7 +36,7 @@
 import { LG_DEFAULTS, lgRefractionUrls, type LgRefraction } from '../themes/uc-liquid-glass-filter';
 import type { HomeAssistant } from '../ha/types';
 
-export type UcLightSource = 'fixed' | 'sun' | 'pointer' | 'tilt' | 'auto';
+export type UcLightSource = 'fixed' | 'sun' | 'pointer' | 'tilt';
 export type UcGlassQuality = 'auto' | 'full' | 'matte';
 
 export interface UcLightSettings {
@@ -206,39 +204,6 @@ export function resolveQuality(q: UcGlassQuality): { matte: boolean; refract: bo
   return { matte: false, refract: !isLowPowerDevice() };
 }
 
-/** Light for the auto source: the specular sits on the side the light comes from. */
-export function autoLight(angle: number, x?: number, y?: number): UcLightState {
-  const f = fixedLight(angle);
-  return {
-    angle: Math.round(angle * 10) / 10,
-    x: Math.round(typeof x === 'number' ? x : f.x),
-    y: Math.round(typeof y === 'number' ? y : f.y),
-    rgb: WHITE,
-    intensity: 1,
-  };
-}
-
-/** Degrees the auto light turns per pixel scrolled, and the most one scroll event can turn it. */
-export const AUTO_SCROLL_DEG_PER_PX = 0.03;
-export const AUTO_SCROLL_MAX_STEP = 3;
-
-/** Mouse position on the page (in %) as an offset from the theme's angle. */
-export function autoPointerOffset(x: number, y: number): number {
-  return (x - 50) * 1.0 + (y - 50) * 0.5;
-}
-
-/** Phone tilt as an offset from the theme's angle (gamma left/right, beta front/back). */
-export function autoTiltOffset(gamma: number, beta: number): number {
-  return clamp(gamma, -45, 45) * 1.5 + (clamp(beta, 0, 90) - 50) * 0.8;
-}
-
-/** Tilt is used only where the browser shares it without asking (not iOS). */
-function tiltWithoutPrompt(): boolean {
-  if (typeof window === 'undefined') return false;
-  const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: unknown } }).DeviceOrientationEvent;
-  return !!DOE && typeof DOE.requestPermission !== 'function';
-}
-
 interface Registration {
   settings: UcLightSettings;
   pro: boolean;
@@ -267,37 +232,6 @@ class UcLightSourceService {
     this._schedule();
   };
   private _listening: UcLightSource | null = null;
-  /** Auto source: base angle (theme angle + scroll + drift), input offset, eased current. */
-  private _auto = { base: 135, offset: 0, cur: 135, x: -1, y: -1, curX: -1, curY: -1, lastInput: 0, timer: 0, seen: false };
-  private _scrollTops = new WeakMap<EventTarget, number>();
-  private _onAutoPointer = (e: PointerEvent) => {
-    if (e.pointerType && e.pointerType !== 'mouse') return;
-    const w = window.innerWidth || 1;
-    const h = window.innerHeight || 1;
-    const x = clamp((e.clientX / w) * 100, 0, 100);
-    const y = clamp((e.clientY / h) * 100, 0, 100);
-    this._autoInput(autoPointerOffset(x, y), x, y);
-  };
-  private _onAutoTilt = (e: DeviceOrientationEvent) => {
-    if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
-    const off = autoTiltOffset(e.gamma, e.beta);
-    // A phone in the hand never sits still; only a real turn counts as input.
-    if (Math.abs(off - this._auto.offset) < 0.6) return;
-    this._autoInput(off);
-  };
-  private _onAutoScroll = (e: Event) => {
-    const t = e.target === document ? document.scrollingElement || document.documentElement : (e.target as Element | null);
-    if (!t || typeof (t as Element).scrollTop !== 'number') return;
-    const top = (t as Element).scrollTop;
-    const prev = this._scrollTops.get(t);
-    this._scrollTops.set(t, top);
-    if (prev === undefined) return;
-    const step = clamp((top - prev) * AUTO_SCROLL_DEG_PER_PX, -AUTO_SCROLL_MAX_STEP, AUTO_SCROLL_MAX_STEP);
-    if (!step) return;
-    this._auto.base += step;
-    this._auto.lastInput = Date.now();
-    this._autoKick();
-  };
 
   /** A card using a light-aware theme. `pro` gates the moving sources. */
   register(owner: object, settings: UcLightSettings, pro: boolean): void {
@@ -353,11 +287,6 @@ class UcLightSourceService {
         const weather = s.weatherEntity ? this._hass?.states?.[s.weatherEntity]?.state : undefined;
         return sunLight(Number(attrs.azimuth), Number(attrs.elevation), weather);
       }
-      case 'auto': {
-        const a = this._auto;
-        if (!a.seen) return autoLight(s.angle ?? 135);
-        return autoLight(a.cur, a.curX >= 0 ? a.curX : undefined, a.curY >= 0 ? a.curY : undefined);
-      }
       case 'pointer':
       case 'tilt': {
         const p = s.source === 'pointer' ? this._pointer : this._tilt;
@@ -373,12 +302,11 @@ class UcLightSourceService {
     let chosen: UcLightSettings | null = null;
     let glass: UcLightSettings | null = null;
     for (const { settings, pro } of this._regs.values()) {
-      const free = settings.source === 'fixed' || settings.source === 'auto';
-      const s: UcLightSettings = pro || free ? settings : { ...settings, source: 'fixed' };
+      const s: UcLightSettings = pro || settings.source === 'fixed' ? settings : { ...settings, source: 'fixed' };
       if (!chosen || (chosen.source === 'fixed' && s.source !== 'fixed')) chosen = s;
       if (!glass && s.glass !== false) glass = s;
     }
-    if (chosen && prefersReducedMotion() && chosen.source !== 'fixed' && chosen.source !== 'sun') {
+    if (chosen && prefersReducedMotion() && (chosen.source === 'pointer' || chosen.source === 'tilt')) {
       chosen = { ...chosen, source: 'fixed' };
     }
     // One light per page, but the glass look always comes from a glass card.
@@ -391,84 +319,19 @@ class UcLightSourceService {
         weatherEntity: chosen.weatherEntity,
       };
     }
-    if (chosen?.source === 'auto' && this._active?.source !== 'auto') {
-      const start = chosen.angle ?? 135;
-      this._auto = { ...this._auto, base: start, offset: 0, cur: start, x: -1, y: -1, curX: -1, curY: -1, lastInput: Date.now(), seen: true };
-    }
     this._active = chosen;
     this._listen(chosen?.source ?? null);
     this._schedule();
-  }
-
-  /** Mouse or tilt moved the auto light. */
-  private _autoInput(offset: number, x?: number, y?: number): void {
-    const a = this._auto;
-    a.offset = offset;
-    if (typeof x === 'number' && typeof y === 'number') {
-      a.x = x;
-      a.y = y;
-    }
-    a.lastInput = Date.now();
-    this._autoKick();
-  }
-
-  /** Run the auto light's loop: eases toward the target, then drifts slowly. */
-  private _autoKick(): void {
-    if (typeof window === 'undefined' || this._listening !== 'auto' || this._auto.timer) return;
-    const tick = () => {
-      const a = this._auto;
-      a.timer = 0;
-      if (this._listening !== 'auto') return;
-      const idle = Date.now() - a.lastInput > 2500;
-      // Drift: about 2 degrees a second while nothing moves.
-      if (idle) a.base += 0.5;
-      const target = a.base + a.offset;
-      const diff = target - a.cur;
-      a.cur += Math.abs(diff) < 0.05 ? diff : diff * 0.12;
-      if (a.x >= 0) {
-        a.curX = a.curX < 0 ? a.x : a.curX + (a.x - a.curX) * 0.12;
-        a.curY = a.curY < 0 ? a.y : a.curY + (a.y - a.curY) * 0.12;
-      }
-      this._write();
-      const easing = Math.abs(target - a.cur) > 0.2;
-      if (typeof document !== 'undefined' && document.hidden) return;
-      // Smooth while easing; four slow steps a second while drifting, so a
-      // still page isn't restyled every frame.
-      if (easing && typeof requestAnimationFrame === 'function') {
-        a.timer = requestAnimationFrame(tick) as unknown as number;
-      } else {
-        a.timer = setTimeout(tick, easing ? 16 : 250) as unknown as number;
-      }
-    };
-    tick();
   }
 
   private _listen(source: UcLightSource | null): void {
     if (typeof window === 'undefined' || source === this._listening) return;
     if (this._listening === 'pointer') window.removeEventListener('pointermove', this._onPointer);
     if (this._listening === 'tilt') window.removeEventListener('deviceorientation', this._onTilt);
-    if (this._listening === 'auto') {
-      window.removeEventListener('pointermove', this._onAutoPointer);
-      window.removeEventListener('deviceorientation', this._onAutoTilt);
-      document.removeEventListener('scroll', this._onAutoScroll, true);
-      document.removeEventListener('visibilitychange', this._onVisible);
-    }
     this._listening = source;
     if (source === 'pointer') window.addEventListener('pointermove', this._onPointer, { passive: true });
     if (source === 'tilt') window.addEventListener('deviceorientation', this._onTilt, { passive: true });
-    if (source === 'auto') {
-      window.addEventListener('pointermove', this._onAutoPointer, { passive: true });
-      if (tiltWithoutPrompt()) window.addEventListener('deviceorientation', this._onAutoTilt, { passive: true });
-      // Scroll does not bubble; capture catches HA's inner scrollers too.
-      document.addEventListener('scroll', this._onAutoScroll, { capture: true, passive: true });
-      document.addEventListener('visibilitychange', this._onVisible);
-      this._autoKick();
-    }
   }
-
-  private _onVisible = () => {
-    if (!document.hidden) this._autoKick();
-  };
 
   private _schedule(): void {
     if (typeof window === 'undefined') return;
@@ -500,7 +363,10 @@ class UcLightSourceService {
       '--uc-light-intensity': String(Math.round(l.intensity * ((this._active.rim ?? LG_DEFAULTS.rim) / 100) * 100) / 100),
     };
     const a = this._active;
-    if (a.glass === false) return this._commit(vars);
+    if (a.glass === false) {
+      this._commit(vars);
+      return;
+    }
     if (typeof a.opacity === 'number') vars['--uc-lg-opacity'] = String(Math.min(1, Math.max(0.1, a.opacity / 100)));
     if (typeof a.blur === 'number') {
       const b = Math.min(40, Math.max(0, a.blur));
@@ -543,11 +409,6 @@ class UcLightSourceService {
     this._hass = null;
     this._pointer = null;
     this._tilt = null;
-    if (this._auto.timer) {
-      clearTimeout(this._auto.timer);
-      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this._auto.timer);
-    }
-    this._auto = { base: 135, offset: 0, cur: 135, x: -1, y: -1, curX: -1, curY: -1, lastInput: 0, timer: 0, seen: false };
     if (this._raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this._raf);
     this._raf = 0;
     this._write();
