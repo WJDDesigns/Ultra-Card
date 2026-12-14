@@ -1668,9 +1668,7 @@ export const MOOSE_THEME: UcThemeDefinition = {
 // (pale glass, dark segments); in dark mode it is black glass with a glow.
 const METAL_BEZEL_W = 7;
 /** The bezel: polished metal, lit from above, a soft wide reflection. */
-const METAL_BEZEL_LIGHT =
-  'linear-gradient(90deg, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0.35) 28%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.2) 78%, rgba(255, 255, 255, 0) 94%), linear-gradient(180deg, #fbfcfd 0%, #e2e5e8 12%, #bcc1c6 46%, #a2a7ac 54%, #c8ccd0 84%, #868b90 100%)';
-const METAL_BEZEL_DARK =
+const METAL_BEZEL =
   'linear-gradient(90deg, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0.22) 28%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.12) 78%, rgba(255, 255, 255, 0) 94%), linear-gradient(180deg, #d9dce0 0%, #b3b8bd 12%, #8c9298 46%, #757b81 54%, #989ea4 84%, #5c6166 100%)';
 /** Spun-metal knob: a conic sweep of light and dark with a soft glare. */
 const METAL_SPUN =
@@ -1715,7 +1713,7 @@ const METAL_LIGHT: MetalColors = {
   primary: '#0b5f8f', // white on it 6.8:1
   onPrimary: '#ffffff',
   glow: 'none',
-  bezel: METAL_BEZEL_DARK,
+  bezel: METAL_BEZEL,
   housingShadow: `inset 0 0 0 ${METAL_BEZEL_W + 1}px rgba(40, 45, 50, 0.6), inset 0 2px 0 ${METAL_BEZEL_W + 1}px rgba(255, 255, 255, 0.7), 0 0 0 1px #3d4246, 0 12px 26px rgba(0, 0, 0, 0.42), 0 3px 6px rgba(0, 0, 0, 0.32)`,
   pane: 'linear-gradient(180deg, rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.14)), #c9cdd1',
   paneBorder: 'rgba(15, 23, 28, 0.18)',
@@ -1737,7 +1735,7 @@ const METAL_DARK: MetalColors = {
   primary: '#3fb6ff', // the glowing readout; dark type on it 8.6:1
   onPrimary: '#04121c',
   glow: 'none',
-  bezel: METAL_BEZEL_DARK,
+  bezel: METAL_BEZEL,
   housingShadow: `inset 0 0 0 ${METAL_BEZEL_W + 1}px #0c0e10, inset 0 2px 0 ${METAL_BEZEL_W + 1}px rgba(255, 255, 255, 0.12), 0 0 0 1px #1c1f22, 0 14px 30px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.5)`,
   /* Panes are black display glass set into the gunmetal, with a faint backlight. */
   pane: 'radial-gradient(120% 100% at 50% 120%, rgba(40, 140, 220, 0.14), rgba(40, 140, 220, 0) 70%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%), #0b1015',
