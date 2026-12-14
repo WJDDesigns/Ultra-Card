@@ -278,6 +278,27 @@ describe('resolution order', () => {
     expect(doom.css).not.toMatch(/background-color:[^;]*!important/);
   });
 
+  it('doom uses its portrait hall on portrait screens', () => {
+    const doom = BUILTIN_THEMES.find(t => t.id === 'doom')!;
+    const night = ucThemeService.forMode(doom, true)!;
+    expect(night.tokens.page_background_portrait).toContain('data:image/webp;base64,');
+    expect(night.tokens.page_background_portrait).not.toBe(night.tokens.page_background);
+    expect(doom.tokens.page_background_portrait).not.toBe(night.tokens.page_background_portrait);
+    const orig = window.matchMedia;
+    const svc = ucThemeService as unknown as { _portraitQuery: unknown };
+    try {
+      svc._portraitQuery = undefined;
+      window.matchMedia = ((q: string) => ({ matches: q.includes('portrait'), addEventListener() {} })) as never;
+      expect(ucThemeService.pageBackgroundFor(night)).toBe(night.tokens.page_background_portrait);
+      svc._portraitQuery = undefined;
+      window.matchMedia = (() => ({ matches: false, addEventListener() {} })) as never;
+      expect(ucThemeService.pageBackgroundFor(night)).toBe(night.tokens.page_background);
+    } finally {
+      window.matchMedia = orig;
+      svc._portraitQuery = undefined;
+    }
+  });
+
   it('module style: explicit wins, inherit uses theme, then fallback', () => {
     const glass = cfg('glass');
     expect(ucThemeService.resolveModuleStyle(glass, 'button', 'style', 'outline', 'flat')).toBe(
