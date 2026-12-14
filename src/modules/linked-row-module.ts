@@ -239,7 +239,7 @@ export class UltraLinkedRowModule extends UltraVerticalModule {
       >
         <ha-icon
           icon="mdi:link-box-variant-outline"
-          style="--mdc-icon-size: 28px; color: var(--primary-color); flex-shrink: 0;"
+          style="--mdc-icon-size: 28px; color: var(--uc-primary-ink, var(--primary-color)); flex-shrink: 0;"
         ></ha-icon>
         <div style="min-width: 0;">
           <div style="font-weight: 600; color: var(--primary-text-color);">${title}</div>
@@ -768,7 +768,7 @@ export class UltraLinkedRowModule extends UltraVerticalModule {
         background: var(--uc-pane-bg, var(--card-background-color));
         border: 1px solid var(--divider-color);
       }
-      .uc-lr-linked ha-icon { color: var(--primary-color); }
+      .uc-lr-linked ha-icon { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-lr-linked-text { min-width: 0; }
       .uc-lr-linked-name { font-weight: 600; color: var(--primary-text-color); overflow-wrap: anywhere; }
       .uc-lr-linked-meta { font-size: 12px; color: var(--secondary-text-color); }

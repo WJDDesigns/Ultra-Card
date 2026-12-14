@@ -372,7 +372,7 @@ export function renderAnimatedWeatherModuleEditor(
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 16px;
         letter-spacing: 0.5px;
@@ -405,7 +405,7 @@ export function renderAnimatedWeatherModuleEditor(
         font-size: 13px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         letter-spacing: 0.5px;
         margin-bottom: 8px;
@@ -448,7 +448,7 @@ export function renderAnimatedWeatherModuleEditor(
 
       .wm-item-icon {
         --mdc-icon-size: 18px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex-shrink: 0;
       }
 
@@ -469,7 +469,7 @@ export function renderAnimatedWeatherModuleEditor(
         flex-shrink: 0;
         transition: color 0.15s;
       }
-      .wm-visibility.on  { color: var(--primary-color); }
+      .wm-visibility.on  { color: var(--uc-primary-ink, var(--primary-color)); }
       .wm-visibility.off { color: var(--disabled-text-color, #888); }
 
       .wm-chevron {
@@ -590,7 +590,7 @@ export function renderAnimatedWeatherModuleEditor(
       }
 
       .wm-drop-zone-empty.wm-drop-active .wm-drop-hint {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-weight: 600;
       }
 

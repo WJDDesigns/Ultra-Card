@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T18:23:27.260Z",
+  "generatedAt": "2026-12-14T00:57:35.405Z",
   "repo": "WJDDesigns/Ultra-Card",
   "demoBundle": "dist-demo/ultra-card-demo.js",
   "pages": [
@@ -9,8 +9,8 @@
       "title": "Modules",
       "path": "/modules/",
       "needsDemoBundle": true,
-      "bytes": 165800,
-      "sha256": "af439bb69497ddf55e26f4fdbcfab9eba9c69a93b00f9d17a1d7a4652da3fc0e"
+      "bytes": 174451,
+      "sha256": "5cd4f0769214ed0304df39a5598714392ad7b3812f589a3c95a01332f6110154"
     },
     {
       "id": "template-mode",

@@ -79,4 +79,42 @@ describe('ucThemePageService', () => {
     ucThemePageService.claim(card, '#333');
     expect(document.documentElement.style.getPropertyValue('--lovelace-background')).toBe('');
   });
+
+  describe('fixed wallpapers on iOS', () => {
+    const withBackground = () => {
+      const view = mountView();
+      const el = document.createElement('hui-view-background') as HTMLElement & {
+        background?: unknown;
+      };
+      view.root.shadowRoot!.appendChild(el);
+      return { ...view, el };
+    };
+
+    it('pins the background element for a fixed wallpaper and lets go on release', () => {
+      const { addCard, el } = withBackground();
+      const card = addCard();
+      ucThemePageService.claim(card, 'linear-gradient(red, blue) fixed');
+      expect(el.hasAttribute('fixed-background')).toBe(true);
+      ucThemePageService.release(card);
+      expect(el.hasAttribute('fixed-background')).toBe(false);
+    });
+
+    it('makes "fixed, <colour>" readable to Home Assistant', () => {
+      const { root, addCard, el } = withBackground();
+      ucThemePageService.claim(addCard(), 'linear-gradient(red, blue) no-repeat fixed, #fff');
+      expect(root.style.getPropertyValue('--lovelace-background')).toBe(
+        'linear-gradient(red, blue) no-repeat fixed, #fff fixed'
+      );
+      expect(el.hasAttribute('fixed-background')).toBe(true);
+    });
+
+    it('leaves plain backgrounds and a background set on the view alone', () => {
+      const { addCard, el } = withBackground();
+      ucThemePageService.claim(addCard(), '#e4e8ef');
+      expect(el.hasAttribute('fixed-background')).toBe(false);
+      el.background = '/local/photo.jpg';
+      ucThemePageService.claim(addCard(), 'linear-gradient(red, blue) fixed');
+      expect(el.hasAttribute('fixed-background')).toBe(false);
+    });
+  });
 });

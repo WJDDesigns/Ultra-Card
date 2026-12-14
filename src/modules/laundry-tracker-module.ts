@@ -2551,7 +2551,7 @@ export class UltraLaundryTrackerModule extends BaseUltraModule {
       }
       .uc-lt-editor-empty ha-icon {
         --mdc-icon-size: 22px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .uc-lt-row {
@@ -2573,7 +2573,7 @@ export class UltraLaundryTrackerModule extends BaseUltraModule {
       }
       .uc-lt-row-icon {
         --mdc-icon-size: 24px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex-shrink: 0;
       }
       .uc-lt-row-text {
@@ -2627,7 +2627,7 @@ export class UltraLaundryTrackerModule extends BaseUltraModule {
       }
       .uc-lt-icon-btn:hover:not(:disabled) {
         background: rgba(127, 127, 127, 0.16);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .uc-lt-icon-btn.danger:hover:not(:disabled) {
         color: var(--error-color);
@@ -2662,7 +2662,7 @@ export class UltraLaundryTrackerModule extends BaseUltraModule {
       }
       .uc-lt-helper-title ha-icon {
         --mdc-icon-size: 18px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .uc-lt-helper-note {
         font-size: 11px;
@@ -2771,7 +2771,7 @@ export class UltraLaundryTrackerModule extends BaseUltraModule {
       .uc-lt-note ha-icon {
         --mdc-icon-size: 18px;
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       @keyframes uc-lt-pulse {

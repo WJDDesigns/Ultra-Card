@@ -67,6 +67,8 @@ interface VampirePreviewState {
 interface PreviewPalette {
   bar: string;
   offender: string;
+  /** The offender colour as text: the default red leans toward the text colour so it reads on coloured cards. */
+  offenderText: string;
   text: string;
   secondary: string;
   cardBg: string;
@@ -300,7 +302,7 @@ export class UltraVampirePowerModule extends BaseUltraModule {
         >
           <ha-icon
             icon=${discovered.length > 0 ? 'mdi:magnify-scan' : 'mdi:alert-circle-outline'}
-            style="color: var(--primary-color); --mdc-icon-size: 22px; flex-shrink: 0;"
+            style="color: var(--uc-primary-ink, var(--primary-color)); --mdc-icon-size: 22px; flex-shrink: 0;"
           ></ha-icon>
           <div style="min-width: 0;">
             <div style="font-size: 14px; font-weight: 600; color: var(--primary-text-color);">
@@ -1046,6 +1048,7 @@ export class UltraVampirePowerModule extends BaseUltraModule {
     return {
       bar: m.bar_color || 'var(--primary-color)',
       offender: m.offender_color || 'var(--error-color)',
+      offenderText: m.offender_color || `color-mix(in srgb, var(--error-color) 60%, ${m.text_color || 'var(--primary-text-color)'})`,
       text: m.text_color || 'var(--primary-text-color)',
       secondary: m.secondary_text_color || 'var(--secondary-text-color)',
       cardBg: m.card_background_color || 'var(--uc-pane-bg, var(--card-background-color))',
@@ -1196,7 +1199,7 @@ export class UltraVampirePowerModule extends BaseUltraModule {
           ${m.show_cost !== false
             ? html`
                 <div
-                  style="font-size: 22px; font-weight: 700; color: ${palette.offender}; line-height: 1.1;"
+                  style="font-size: 22px; font-weight: 700; color: ${palette.offenderText}; line-height: 1.1;"
                 >
                   ${formatCost(cost, m.currency_symbol, locale)}${this._periodSuffix(
                     m.cost_period,
@@ -1300,7 +1303,7 @@ export class UltraVampirePowerModule extends BaseUltraModule {
               @pointercancel=${gestures.onPointerCancel}
             >
               <div
-                style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--uc-r-6, 6px); background: ${color}22; color: ${color}; font-size: 12px; font-weight: 700; flex-shrink: 0;"
+                style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--uc-r-6, 6px); background: color-mix(in srgb, ${color} 13%, transparent); color: ${a.isOffender ? palette.offenderText : color}; font-size: 12px; font-weight: 700; flex-shrink: 0;"
               >
                 ${index + 1}
               </div>

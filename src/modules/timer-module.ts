@@ -300,9 +300,9 @@ export class UltraTimerModule extends BaseUltraModule {
       if (status === 'expired') {
         return html`
           <div class="uc-timer uc-timer-expired" style="padding: 16px; text-align: center;">
-            <ha-icon icon="${icon}" style="font-size: 48px; color: var(--primary-color); margin-bottom: 8px;"></ha-icon>
+            <ha-icon icon="${icon}" style="font-size: 48px; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 8px;"></ha-icon>
             <div class="uc-timer-title" style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">${title}</div>
-            <div style="font-size: 16px; color: var(--primary-color); margin-bottom: 16px;">
+            <div style="font-size: 16px; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 16px;">
               ${localize('editor.timer.times_up', hass?.locale?.language || 'en', "Time's up!")}
             </div>
             ${showSnoozeDismiss
@@ -336,7 +336,7 @@ export class UltraTimerModule extends BaseUltraModule {
         return html`
           <div class="uc-timer uc-timer-idle" style="padding: 16px; text-align: center;">
             <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px;">
-              <ha-icon icon="${icon}" style="font-size: 28px; color: var(--primary-color);"></ha-icon>
+              <ha-icon icon="${icon}" style="font-size: 28px; color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
               <span class="uc-timer-title" style="font-size: 16px; font-weight: 600;">${title}</span>
             </div>
             <div style="font-size: 24px; font-weight: 600; margin-bottom: 16px; color: var(--primary-text-color);">
@@ -355,7 +355,7 @@ export class UltraTimerModule extends BaseUltraModule {
                   `
               )}
             </div>
-            <ha-button raised style="width: 100%;" @click=${() => start(duration)}>
+            <ha-button raised style="display: flex; width: 100%; box-sizing: border-box; justify-content: center; text-align: center;" @click=${() => start(duration)}>
               ${localize('editor.timer.start', hass?.locale?.language || 'en', 'Start')}
             </ha-button>
           </div>
@@ -372,7 +372,7 @@ export class UltraTimerModule extends BaseUltraModule {
       return html`
         <div class="uc-timer uc-timer-running" style="padding: 16px; text-align: center;">
           <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px;">
-            <ha-icon icon="${icon}" style="font-size: 24px; color: var(--primary-color);"></ha-icon>
+            <ha-icon icon="${icon}" style="font-size: 24px; color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
             <span class="uc-timer-title" style="font-size: 14px; font-weight: 600;">${title}</span>
           </div>
           ${status === 'paused'
@@ -405,7 +405,7 @@ export class UltraTimerModule extends BaseUltraModule {
             : style === 'progress_bar'
               ? html`
                   <div style="margin-bottom: 16px;">
-                    <div style="font-size: 28px; font-weight: 700; color: var(--primary-color); margin-bottom: 8px;">
+                    <div style="font-size: 28px; font-weight: 700; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 8px;">
                       ${formatRemaining(remaining)}
                     </div>
                     <div style="height: 12px; background: var(--divider-color); border-radius: var(--uc-r-6, 6px); overflow: hidden;">
@@ -445,7 +445,7 @@ export class UltraTimerModule extends BaseUltraModule {
                     </div>
                   `
                 : html`
-                    <div style="font-size: 36px; font-weight: 700; color: var(--primary-color); margin-bottom: 16px; text-align: center;">
+                    <div style="font-size: 36px; font-weight: 700; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 16px; text-align: center;">
                       ${formatRemaining(remaining)}
                     </div>
                   `}

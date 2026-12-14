@@ -620,7 +620,7 @@ export class UltraDogDutyModule extends BaseUltraModule {
             ${name}
             ${active
               ? html`<span
-                  style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary-color); border: 1px solid var(--primary-color); border-radius: 999px; padding: 1px 8px;"
+                  style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--uc-primary-ink, var(--primary-color)); border: 1px solid var(--primary-color); border-radius: 999px; padding: 1px 8px;"
                   >${localize('editor.dog_duty.mode_active', lang, 'Active')}</span
                 >`
               : nothing}
@@ -2493,7 +2493,7 @@ export class UltraDogDutyModule extends BaseUltraModule {
       >
         <ha-icon
           icon="mdi:lock"
-          style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 16px;"
+          style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 16px;"
         ></ha-icon>
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
           ${localize('editor.pro.feature_locked', lang, 'Pro Feature')}
@@ -2683,7 +2683,7 @@ export class UltraDogDutyModule extends BaseUltraModule {
         color: var(--primary-text-color);
       }
       .dog-duty-header ha-icon {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 22px;
       }
 
@@ -2714,7 +2714,7 @@ export class UltraDogDutyModule extends BaseUltraModule {
       .dog-duty-chip.toggle.on {
         background: color-mix(in srgb, var(--primary-color) 22%, transparent);
         border-color: var(--primary-color);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .dog-duty-chip.action {
         background: var(--primary-color);
@@ -2858,6 +2858,14 @@ export class UltraDogDutyModule extends BaseUltraModule {
       .dog-duty-bg-placeholder ha-icon {
         --mdc-icon-size: 36px;
         opacity: 0.7;
+      }
+      /* The heat spots drift over this hint and themes paint the yard in any
+         colour, so it reads as a photo caption: white on a dark scrim. */
+      .dog-duty-bg-placeholder span {
+        padding: 4px 10px;
+        border-radius: var(--uc-r-10, 10px);
+        background: rgba(0, 0, 0, 0.62);
+        color: #ffffff;
       }
 
       .dog-duty-heatmap {
@@ -3096,7 +3104,7 @@ export class UltraDogDutyModule extends BaseUltraModule {
         white-space: nowrap;
       }
       .dog-duty-scrubber.scrubbing .dog-duty-scrub-clock {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-size: 20px;
       }
       .dog-duty-scrub-day {

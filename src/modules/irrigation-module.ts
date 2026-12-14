@@ -1680,7 +1680,7 @@ export class UltraIrrigationModule extends BaseUltraModule {
       }
       .uc-irr-ed-row.expanded { border-color: var(--primary-color); }
       .uc-irr-ed-row-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
-      .uc-irr-ed-row-icon { --mdc-icon-size: 22px; color: var(--primary-color); flex-shrink: 0; }
+      .uc-irr-ed-row-icon { --mdc-icon-size: 22px; color: var(--uc-primary-ink, var(--primary-color)); flex-shrink: 0; }
       .uc-irr-ed-row-text { flex: 1; min-width: 0; }
       .uc-irr-ed-row-name {
         font-weight: 600;
@@ -1705,7 +1705,7 @@ export class UltraIrrigationModule extends BaseUltraModule {
       }
       .uc-irr-ed-icon-btn:hover { background: var(--secondary-background-color); }
       .uc-irr-ed-icon-btn:disabled { opacity: 0.3; cursor: default; }
-      .uc-irr-ed-icon-btn.on { color: var(--primary-color); }
+      .uc-irr-ed-icon-btn.on { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-irr-ed-icon-btn.danger { color: var(--error-color, #db4437); }
       .uc-irr-ed-icon-btn ha-icon { --mdc-icon-size: 20px; }
       .uc-irr-ed-row-body { padding: 8px 12px 4px; border-top: 1px solid var(--divider-color); }
@@ -1896,8 +1896,8 @@ export class UltraIrrigationModule extends BaseUltraModule {
         z-index: 1;
       }
       .uc-irr-moist-text { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; }
-      .uc-irr-moist-text.dry { color: var(--warning-color, #ffa600); }
-      .uc-irr-moist-text.wet { color: var(--info-color, #039be5); }
+      .uc-irr-moist-text.dry { color: color-mix(in srgb, var(--warning-color, #ffa600) 60%, var(--primary-text-color)); }
+      .uc-irr-moist-text.wet { color: color-mix(in srgb, var(--info-color, #039be5) 60%, var(--primary-text-color)); }
       .uc-irr-stepper { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
       .uc-irr-step {
         width: 44px;

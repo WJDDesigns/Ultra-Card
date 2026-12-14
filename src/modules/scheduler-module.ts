@@ -481,7 +481,8 @@ export class UltraSchedulerModule extends UcKitModule {
         background-image: linear-gradient(to right, transparent calc(25% - 1px), rgba(127,127,127,.25) 25%, transparent calc(25% + 1px), transparent calc(50% - 1px), rgba(127,127,127,.25) 50%, transparent calc(50% + 1px), transparent calc(75% - 1px), rgba(127,127,127,.25) 75%, transparent calc(75% + 1px)); }
       .uc-sch-block { position:absolute; top:2px; bottom:2px; border-radius:4px; opacity:.9; }
       .uc-sch-now { position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background: var(--error-color, #F44336); box-shadow: 0 0 4px var(--error-color, #F44336); }
-      .uc-sch-hours { display:grid; grid-template-columns: 38px 1fr 1fr 1fr 1fr 0; gap:0 8px; font-size:10px; color: var(--uc-kit-secondary); margin-top:2px; }
+      /* Hour ticks sit straight on the card (wood grain, photos): a step toward the main text colour keeps them readable. */
+      .uc-sch-hours { display:grid; grid-template-columns: 38px 1fr 1fr 1fr 1fr 0; gap:0 8px; font-size:10px; color: color-mix(in srgb, var(--uc-kit-secondary) 45%, var(--uc-kit-text)); margin-top:2px; }
       .uc-sch-hours span:nth-child(n+3) { margin-left:-8px; }
       .uc-sch-editor { margin-top:12px; padding:12px; border-radius:10px; background: rgba(127,127,127,.08); cursor:default; }
       .uc-sch-block-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }

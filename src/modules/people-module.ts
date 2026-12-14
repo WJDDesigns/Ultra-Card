@@ -2841,7 +2841,7 @@ export class UltraPeopleModule extends BaseUltraModule {
         display: inline-block;
         padding: 2px 8px;
         background: rgba(var(--rgb-primary-color), 0.15);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         border-radius: var(--uc-r-12, 12px);
         font-size: 10px;
         font-weight: 600;
@@ -2853,7 +2853,7 @@ export class UltraPeopleModule extends BaseUltraModule {
       .section-subtitle {
         font-size: 12px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         text-transform: uppercase;
         letter-spacing: 0.5px;
         margin-bottom: 12px;
@@ -2935,7 +2935,7 @@ export class UltraPeopleModule extends BaseUltraModule {
         justify-content: center;
         background: rgba(var(--rgb-primary-color), 0.1);
         border-radius: var(--uc-r-6, 6px);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex-shrink: 0;
       }
 
@@ -3026,7 +3026,7 @@ export class UltraPeopleModule extends BaseUltraModule {
       .link-corners-btn.linked {
         background: rgba(var(--rgb-primary-color), 0.1);
         border-color: var(--primary-color);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .link-corners-btn ha-icon {
@@ -3307,6 +3307,8 @@ export class UltraPeopleModule extends BaseUltraModule {
         left: 0;
         right: 0;
         z-index: 0;
+        border-radius: var(--uc-r-16, 16px) var(--uc-r-16, 16px) 0 0;
+        overflow: hidden;
       }
 
       .people-banner-overlay {

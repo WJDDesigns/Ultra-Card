@@ -720,19 +720,19 @@ export class UltraFamilyBoardModule extends UcKitModule {
 
   override getStyles(): string {
     return `${super.getStyles()}
-      .uc-fb-avatar { display:inline-flex; align-items:center; justify-content:center; border-radius:50%; object-fit:cover; color:#fff; font-weight:600; flex-shrink:0; }
+      .uc-fb-avatar { display:inline-flex; align-items:center; justify-content:center; border-radius:50%; object-fit:cover; color:var(--text-primary-color, #fff); font-weight:600; flex-shrink:0; }
       .uc-fb-compose { display:flex; gap:8px; align-items:center; }
       .uc-fb-compose .uc-kit-input { flex:1; min-width:0; }
-      .uc-fb-pickers { margin:8px 0 10px; gap:6px; }
+      .uc-fb-pickers { margin:8px 0 10px; gap:6px; padding:2px; }
       .uc-fb-swatch { width:24px; height:24px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; }
       .uc-fb-swatch.active { border-color:var(--uc-kit-text); transform:scale(1.1); }
       .uc-fb-person { background:none; border:2px solid transparent; border-radius:50%; padding:1px; cursor:pointer; display:inline-flex; }
       .uc-fb-person.active { border-color:var(--uc-kit-accent); }
-      .uc-fb-notes { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+      .uc-fb-notes { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; padding:2px; }
       .uc-fb-note { color:#3a3a3a; border-radius:4px 4px 14px 4px; padding:10px 10px 6px; box-shadow:0 2px 6px rgba(0,0,0,0.15); display:flex; flex-direction:column; min-height:90px; transform:rotate(-0.6deg); }
       .uc-fb-note:nth-child(2n) { transform:rotate(0.7deg); }
       .uc-fb-note-text { flex:1; font-size:14px; line-height:1.35; white-space:pre-wrap; word-break:break-word; }
-      .uc-fb-note-foot { display:flex; align-items:center; gap:4px; font-size:11px; opacity:0.75; margin-top:6px; }
+      .uc-fb-note-foot { display:flex; align-items:center; gap:4px; font-size:11px; color:color-mix(in srgb, currentColor 75%, transparent); margin-top:6px; }
       .uc-fb-icon-btn { background:none; border:none; color:inherit; cursor:pointer; padding:2px; display:inline-flex; border-radius:50%; min-width:28px; min-height:28px; align-items:center; justify-content:center; }
       .uc-fb-icon-btn ha-icon { --mdc-icon-size:16px; }
       .uc-fb-icon-btn.on { color:var(--uc-kit-accent); }

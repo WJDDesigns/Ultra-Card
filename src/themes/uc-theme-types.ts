@@ -99,6 +99,14 @@ export interface UcThemeTokens {
    * "Light & glass" settings in the card editor.
    */
   light?: { angle?: number | undefined } | undefined;
+  /**
+   * The theme paints a moving light of its own (Metallic): it reads
+   * `--uc-light-*` like a glass theme but has no glass settings, and its
+   * light moves by itself (`auto`: mouse, tilt where the browser shares it
+   * freely, gentle scroll, slow drift). Free. A card whose global light
+   * source is set in the Hub follows that instead.
+   */
+  light_motion?: { angle?: number | undefined } | undefined;
 }
 
 /** Card chrome keys a theme may set. Same shape as `UltraCardConfig.card_*`. */
@@ -159,6 +167,20 @@ export interface UcThemeDefinition {
    * Extra CSS injected into the card shadow root. Scoped by authors to
    * `.card-container` and module classes. Trust-scanned before use.
    */
+  css?: string | undefined;
+  /**
+   * What changes while Home Assistant is in dark mode. Tokens (and the
+   * palette inside them) and card chrome merge over the base; `css`, when
+   * given, replaces the base CSS. Themes without it look the same in both modes.
+   */
+  dark?: UcThemeModeVariant | undefined;
+  /** Set on the resolved copy used in dark mode; never authored. */
+  mode?: 'dark' | undefined;
+}
+
+export interface UcThemeModeVariant {
+  tokens?: Partial<UcThemeTokens> | undefined;
+  card?: UcThemeCardChrome | undefined;
   css?: string | undefined;
 }
 

@@ -161,7 +161,7 @@ export class UltraBadgeOfHonorModule extends BaseUltraModule {
       >
         <ha-icon
           icon="mdi:lock"
-          style="color: var(--primary-color); --mdi-icon-size: 48px; margin-bottom: 16px;"
+          style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 48px; margin-bottom: 16px;"
         ></ha-icon>
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
           ${localize('editor.pro.feature_locked', lang, 'Pro Feature')}
@@ -969,7 +969,7 @@ export class UltraBadgeOfHonorModule extends BaseUltraModule {
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 16px;
         letter-spacing: 0.5px;

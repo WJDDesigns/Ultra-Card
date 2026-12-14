@@ -2330,7 +2330,7 @@ export class UltraMediaPlayerModule extends BaseUltraModule {
 
       .mp-control-btn:hover {
         background: var(--secondary-background-color);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .mp-control-btn:active {
@@ -2338,7 +2338,7 @@ export class UltraMediaPlayerModule extends BaseUltraModule {
       }
 
       .mp-control-btn.mp-btn-active {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .mp-control-btn.mp-btn-muted {

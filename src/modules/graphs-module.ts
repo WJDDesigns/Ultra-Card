@@ -395,7 +395,7 @@ export class UltraGraphsModule extends BaseUltraModule {
             class="section-title"
             style="font-size: 16px; font-weight: 600; color: var(--primary-text-color); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;"
           >
-            <ha-icon icon="mdi:database" style="color: var(--primary-color);"></ha-icon>
+            <ha-icon icon="mdi:database" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
             ${localize('editor.graphs.data_source.title', lang, 'Data Source')}
           </div>
 
@@ -550,7 +550,7 @@ export class UltraGraphsModule extends BaseUltraModule {
             class="section-title"
             style="font-size: 16px; font-weight: 600; color: var(--primary-text-color); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;"
           >
-            <ha-icon icon="mdi:database" style="color: var(--primary-color);"></ha-icon>
+            <ha-icon icon="mdi:database" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
             ${graphsModule.data_source === 'forecast'
               ? localize('editor.graphs.forecast_attributes.title', lang, 'Forecast Attributes')
               : localize('editor.graphs.data_sources.title', lang, 'Data Sources')}
@@ -1147,7 +1147,7 @@ export class UltraGraphsModule extends BaseUltraModule {
             class="section-title"
             style="font-size: 16px; font-weight: 600; color: var(--primary-text-color); margin-bottom: 20px; display: flex; align-items: center; gap: 8px;"
           >
-            <ha-icon icon="mdi:cog" style="color: var(--primary-color);"></ha-icon>
+            <ha-icon icon="mdi:cog" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
             ${localize('editor.graphs.display.title', lang, 'Display Options')}
           </div>
 
@@ -2450,7 +2450,9 @@ export class UltraGraphsModule extends BaseUltraModule {
               overflow: hidden;
               padding: 4px 8px;
               border-radius: var(--uc-r-6, 6px);
-              background: rgba(0, 0, 0, 0.3);
+              /* Frosted card colour (an overlay, not a pane): light themes get a light pill, so dark text stays readable. */
+              --uc-graph-pill: var(--card-background-color, #1c1c1c);
+              background: color-mix(in srgb, var(--uc-graph-pill) 72%, transparent);
               backdrop-filter: blur(4px);
               -webkit-backdrop-filter: blur(4px);
             "
@@ -3498,7 +3500,9 @@ export class UltraGraphsModule extends BaseUltraModule {
         white-space: nowrap;
         padding: 4px 8px;
         border-radius: var(--uc-r-6, 6px);
-        background: rgba(0, 0, 0, 0.3);
+        /* Frosted card colour (an overlay, not a pane): light themes get a light pill, so dark text stays readable. */
+        --uc-graph-pill: var(--card-background-color, #1c1c1c);
+        background: color-mix(in srgb, var(--uc-graph-pill) 72%, transparent);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
       "
@@ -3979,7 +3983,7 @@ export class UltraGraphsModule extends BaseUltraModule {
     tooltip.innerHTML = `
       <div style="font-weight: 600; color: var(--primary-text-color); margin-bottom: 4px;">${escapeHtml(seriesName)}</div>
       <div style="color: var(--secondary-text-color); font-size: 12px;">${escapeHtml(timePoint)}</div>
-      <div style="font-size: 16px; margin-top: 4px; color: var(--primary-color);">${escapeHtml(formattedValue)}</div>
+      <div style="font-size: 16px; margin-top: 4px; color: var(--uc-primary-ink, var(--primary-color));">${escapeHtml(formattedValue)}</div>
     `;
 
     // Get circle position in viewport
@@ -5424,7 +5428,7 @@ export class UltraGraphsModule extends BaseUltraModule {
       }
 
       .entity-header:hover .entity-toggle-button {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .uc-graphs-general-tab,
@@ -5528,7 +5532,7 @@ export class UltraGraphsModule extends BaseUltraModule {
       .section-title {
         font-size: 18px !important;
         font-weight: 700 !important;
-        color: var(--primary-color) !important;
+        color: var(--uc-primary-ink, var(--primary-color)) !important;
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)) !important;
         text-transform: uppercase !important;
         letter-spacing: 0.5px !important;

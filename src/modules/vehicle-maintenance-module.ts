@@ -8,6 +8,7 @@ import {
   VehicleServiceItem,
 } from '../types';
 import { localize } from '../localize/localize';
+import { ink } from '../utils/uc-module-kit';
 import { hasProAccess, renderProLockUI } from '../utils/uc-pro-access';
 import { todoSupportsDescription } from '../services/uc-record-store';
 import { ucConfirmService } from '../services/uc-confirm-service';
@@ -961,7 +962,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
 
     return html`
       <div class="vm-notice vm-notice-action" style="border-left-color: var(--primary-color);">
-        <ha-icon icon="mdi:swap-horizontal" style="color: var(--primary-color);"></ha-icon>
+        <ha-icon icon="mdi:swap-horizontal" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
         <div class="vm-notice-text">
           <div>
             ${localize(
@@ -1252,7 +1253,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
           ${status && status.state !== 'unknown'
             ? html`<span
                 class="vm-row-badge"
-                style="color: ${badgeColor}; border-color: ${badgeColor};"
+                style="color: ${ink(badgeColor)}; border-color: ${badgeColor};"
                 >${status.dueLabel}</span
               >`
             : nothing}
@@ -1913,7 +1914,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
         : m.show_title !== false && heading
           ? html`
               <div class="uc-vm-icon-header">
-                <ha-icon icon="mdi:car-wrench" style="color: var(--primary-color);"></ha-icon>
+                <ha-icon icon="mdi:car-wrench" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
                 <span style="color: ${p.text};">${heading}</span>
               </div>
             `
@@ -1981,7 +1982,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
               </div>
             `
           : nothing}
-        <div class="uc-vm-tally" style="color: ${tallyColor}; border-color: ${tallyColor};">
+        <div class="uc-vm-tally" style="color: ${ink(tallyColor)}; border-color: ${tallyColor};">
           <ha-icon
             icon=${overdue > 0
               ? 'mdi:alert-octagon'
@@ -2084,7 +2085,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
             </div>
             <div class="uc-vm-next-name" style="color: ${p.text};">${status.item.name}</div>
           </div>
-          <div class="uc-vm-next-due" style="color: ${color};">${status.dueLabel}</div>
+          <div class="uc-vm-next-due" style="color: ${ink(color)};">${status.dueLabel}</div>
         </div>
         ${m.show_progress_bars !== false ? this._renderProgressBar(status, p) : nothing}
         ${projection
@@ -2231,7 +2232,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
         ${m.show_title !== false && heading
           ? html`
               <div class="uc-vm-list-head">
-                <ha-icon icon="mdi:car-wrench" style="color: var(--primary-color);"></ha-icon>
+                <ha-icon icon="mdi:car-wrench" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
                 <span style="color: ${p.text}; font-weight: 700;">${heading}</span>
                 ${m.show_odometer !== false && odometer
                   ? html`<span style="margin-left: auto; color: ${p.secondary}; font-size: 13px;"
@@ -2476,7 +2477,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
                 ? html`<button
                     type="button"
                     class="uc-vm-log-more"
-                    style="color: var(--primary-color);"
+                    style="color: var(--uc-primary-ink, var(--primary-color));"
                     @click=${() => {
                       st.logExpanded = !st.logExpanded;
                       this.triggerPreviewUpdate(true);
@@ -2651,7 +2652,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
       .vm-icon-btn ha-icon { --mdc-icon-size: 18px; }
       .vm-icon-btn:hover:not(:disabled) {
         background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.12);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .vm-icon-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
       .vm-icon-btn:disabled { opacity: 0.3; cursor: default; }
@@ -2701,7 +2702,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
         justify-content: center;
         border-radius: var(--uc-r-6, 6px);
         background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.1);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .vm-row-icon ha-icon { --mdc-icon-size: 18px; }
       .vm-row-info { flex: 1; min-width: 0; }
@@ -2761,7 +2762,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
       }
       .vm-preset-card:hover { border-color: var(--primary-color); transform: translateY(-1px); }
       .vm-preset-card:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-      .vm-preset-card ha-icon { --mdc-icon-size: 20px; color: var(--primary-color); }
+      .vm-preset-card ha-icon { --mdc-icon-size: 20px; color: var(--uc-primary-ink, var(--primary-color)); }
       .vm-preset-name {
         font-size: 12px;
         font-weight: 600;
@@ -2971,7 +2972,7 @@ export class UltraVehicleMaintenanceModule extends BaseUltraModule {
       }
       .uc-vm-mark-wide { width: 100%; }
       .uc-vm-mark ha-icon { --mdc-icon-size: 18px; }
-      .uc-vm-mark:hover:not(:disabled) { border-color: var(--primary-color); color: var(--primary-color); }
+      .uc-vm-mark:hover:not(:disabled) { border-color: var(--primary-color); color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-vm-mark:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
       .uc-vm-mark:disabled { opacity: 0.4; cursor: default; }
 

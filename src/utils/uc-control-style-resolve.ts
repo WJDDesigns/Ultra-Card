@@ -60,7 +60,8 @@ export function resolveControlButtonStyles(
     };
   }
 
-  if (opts.textColor && (recipe === 'flat' || style === 'filled')) {
+  // A chosen text colour holds on every surface; without it Outline and Metallic pick their own ink.
+  if (opts.textColor && (recipe === 'flat' || style === 'filled' || opts.hasCustomTextColor)) {
     return { ...surface, color: opts.textColor };
   }
 

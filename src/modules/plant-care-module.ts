@@ -3,6 +3,7 @@ import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, PlantCareEntry, PlantCareModule, UltraCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { ink } from '../utils/uc-module-kit';
 import { hasProAccess, renderProLockUI } from '../utils/uc-pro-access';
 import { todoSupportsDescription } from '../services/uc-record-store';
 import { getImageUrl } from '../utils/image-upload';
@@ -1580,7 +1581,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
     const parts: TemplateResult[] = [];
 
     const chip = (count: number, label: string, color: string) => html`
-      <span class="uc-pc-sum-chip" style="color:${color};">
+      <span class="uc-pc-sum-chip" style="color:${ink(color)};">
         <span class="uc-pc-dot" style="background:${color};"></span>${count} ${label}
       </span>
     `;
@@ -1754,7 +1755,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
           ${m.show_next_due !== false
             ? html`<div
                 class="uc-pc-tile-due"
-                style="color:${status.state === 'happy' ? palette.secondary : color};"
+                style="color:${status.state === 'happy' ? palette.secondary : ink(color)};"
               >
                 ${this._dueLabel(status, lang)}
               </div>`
@@ -2427,7 +2428,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
       .uc-pc-undo-btn {
         border: none;
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-weight: 700;
         font-size: 12px;
         cursor: pointer;
@@ -2561,7 +2562,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
         border: 1px solid var(--divider-color);
         color: var(--secondary-text-color);
       }
-      .uc-pc-fert-btn:hover { color: var(--primary-color); }
+      .uc-pc-fert-btn:hover { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-pc-water-btn:disabled,
       .uc-pc-fert-btn:disabled { opacity: 0.5; cursor: default; }
 
@@ -2698,7 +2699,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
         align-items: center;
         justify-content: center;
         background: rgba(var(--rgb-primary-color), 0.1);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .uc-pc-thumb ha-icon { --mdc-icon-size: 20px; }
       .uc-pc-thumb img {
@@ -2738,7 +2739,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
       }
       .uc-pc-icon-btn ha-icon { --mdc-icon-size: 19px; }
       .uc-pc-icon-btn:hover { background: rgba(var(--rgb-primary-color), 0.12); }
-      .uc-pc-icon-btn.expand.on { color: var(--primary-color); }
+      .uc-pc-icon-btn.expand.on { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-pc-icon-btn.danger:hover {
         background: rgba(244, 67, 54, 0.14);
         color: var(--error-color);
@@ -2791,7 +2792,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
         min-width: 0;
       }
       .uc-pc-import-row:last-of-type { border-bottom: none; }
-      .uc-pc-import-row ha-icon { --mdc-icon-size: 20px; color: var(--primary-color); }
+      .uc-pc-import-row ha-icon { --mdc-icon-size: 20px; color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-pc-import-text { flex: 1; min-width: 0; }
       .uc-pc-import-name {
         font-size: 13px;
@@ -2811,7 +2812,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
       .uc-pc-linkbtn {
         border: none;
         background: transparent;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
@@ -2840,7 +2841,7 @@ export class UltraPlantCareModule extends BaseUltraModule {
         padding: 6px 0;
         margin-bottom: 4px;
       }
-      .uc-pc-subtoggle.on { color: var(--primary-color); }
+      .uc-pc-subtoggle.on { color: var(--uc-primary-ink, var(--primary-color)); }
       .uc-pc-subtoggle ha-icon { --mdc-icon-size: 18px; }
 
       .uc-pc-map-pick {

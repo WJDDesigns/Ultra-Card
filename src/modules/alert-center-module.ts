@@ -1,4 +1,5 @@
 import { TemplateResult, html, nothing } from 'lit';
+import { formatEntityState } from '../utils/number-format';
 import { keyed } from 'lit/directives/keyed.js';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -234,7 +235,7 @@ export class UltraAlertCenterModule extends BaseUltraModule {
       rows.push({
         entity_id: entityId,
         name: this.entityShortName(hass, entityId),
-        state: String(st.state),
+        state: formatEntityState(hass, entityId) || String(st.state),
         icon: this.iconFor(entityId, hass, severity),
         severity,
         changedAt: Number.isFinite(changed) ? changed : 0,
@@ -604,7 +605,7 @@ export class UltraAlertCenterModule extends BaseUltraModule {
 
     return html`
       ${this.injectModuleStyles()}
-      <div class="uc-ac" data-uc-role="pane" style="--uc-ac-accent: ${accent}; --uc-ac-radius: ${radius}px;">
+      <div class="uc-ac" data-uc-role="pane" style="--uc-ac-accent: ${accent}; --uc-ac-radius: ${radius}px;${m.accent_color?.trim() ? '' : ' --uc-ac-title-color: color-mix(in srgb, var(--error-color) 60%, var(--primary-text-color));'}">
         ${showTitle ? html`<div class="uc-ac-title">${title}</div>` : nothing}
         ${alerts.length
           ? html`
@@ -670,7 +671,7 @@ export class UltraAlertCenterModule extends BaseUltraModule {
         font-size: 0.98rem;
         font-weight: 800;
         letter-spacing: 0.02em;
-        color: var(--uc-ac-accent);
+        color: var(--uc-ac-title-color, var(--uc-ac-accent));
         margin-bottom: 10px;
       }
       .uc-ac-list {

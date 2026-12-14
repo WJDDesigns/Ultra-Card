@@ -97,7 +97,7 @@ export class UltraDynamicWeatherModule extends BaseUltraModule {
           <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
             <ha-icon
               icon="mdi:weather-partly-rainy"
-              style="color: var(--primary-color); --mdi-icon-size: 32px;"
+              style="color: var(--uc-primary-ink, var(--primary-color)); --mdi-icon-size: 32px;"
             ></ha-icon>
             <div>
               <div style="font-size: 18px; font-weight: 700;">Dynamic Weather Effects (Pro)</div>
@@ -405,7 +405,7 @@ export class UltraDynamicWeatherModule extends BaseUltraModule {
         >
           <ha-icon
             icon="mdi:weather-partly-rainy"
-            style="--mdi-icon-size: 48px; color: var(--primary-color); margin-bottom: 8px;"
+            style="--mdi-icon-size: 48px; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 8px;"
           ></ha-icon>
           <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">
             Dynamic Weather Effects

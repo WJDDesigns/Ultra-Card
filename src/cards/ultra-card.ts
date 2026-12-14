@@ -126,6 +126,11 @@ export class UltraCard extends LitElement {
       }
       externalCardContainerService.setHass(value);
       logicService.setHass(value);
+      // Themes with a dark variant (Liquid Glass) follow HA's light / dark mode.
+      // Here, not in willUpdate: shouldUpdate can skip hass ticks for this card.
+      ucThemeService.setDarkMode((value.themes as { darkMode?: boolean } | undefined)?.darkMode === true);
+      // Status text colours (see ink() in uc-module-kit) darken in light mode.
+      this.toggleAttribute('uc-light', (value.themes as { darkMode?: boolean } | undefined)?.darkMode === false);
       try {
         // Reuse layout TemplateService: only update hass ref so render_template subs stay alive.
         if (this._layoutTemplateService) {
@@ -1041,6 +1046,9 @@ export class UltraCard extends LitElement {
 
   protected override shouldUpdate(changedProps: PropertyValues): boolean {
     if (changedProps.has('config')) return true;
+    // A theme change (e.g. HA switched light / dark) must paint even when the
+    // same tick's hass carries no entity this card reads.
+    if (this._ucThemeDirty) return true;
     if (!changedProps.has('hass')) return true;
     const oldHass = changedProps.get('hass') as HomeAssistant | undefined;
     const newHass = this.hass;
@@ -1108,6 +1116,7 @@ export class UltraCard extends LitElement {
     if (changedProps.has('config') || this._ucThemeDirty) {
       this._ucThemeDirty = false;
       this._applyUcTheme();
+      this._applyUcLight();
     }
 
     if (changedProps.has('config') || changedProps.has('hass')) {
@@ -4217,7 +4226,7 @@ export class UltraCard extends LitElement {
     ucThemePageService.claim(this, ucThemeService.pageBackgroundFor(theme));
     ucSectionsLayoutService.touch(this);
 
-    const cssKey = theme ? `${theme.id}@${theme.version}` : '';
+    const cssKey = theme ? `${theme.id}@${theme.version}${theme.mode ? `:${theme.mode}` : ''}` : '';
     if (
       cssKey === this._ucThemeCssKey &&
       (!cssKey || this._themeSheet || this._ucThemeStyleElement?.isConnected)
@@ -4272,11 +4281,37 @@ export class UltraCard extends LitElement {
   /**
    * Shared light + glass tint for themes that react to light (Liquid Glass).
    * The light is one per page (uc-light-source-service writes it on <html>);
-   * the tint is this card's own, from `uc_light.tint_entity`.
+   * the settings are global (Hub > Themes > Light & glass).
    */
   private _applyUcLight(): void {
     const theme = this.config ? ucThemeService.resolveTheme(this.config) : null;
     const themeLight = theme?.tokens.light;
+    const themeMotion = theme?.tokens.light_motion;
+    if (!themeLight && themeMotion && this.isConnected) {
+      // A metal theme: its own moving light, no glass settings or tint.
+      const l = ucThemeService.getGlobalLight();
+      const pro = this._hasProAccess();
+      const picked = l.source && l.source !== 'fixed' ? l.source : undefined;
+      const settings = {
+        source: picked ?? 'auto',
+        angle: themeMotion.angle ?? 135,
+        sunEntity: l.sun_entity || undefined,
+        weatherEntity: l.weather_entity || undefined,
+        quality: 'auto',
+        glass: false,
+      } as const;
+      ucLightSourceService.setHass(this.hass);
+      const key = `${JSON.stringify(settings)}|${pro}`;
+      if (key !== this._ucLightKey) {
+        this._ucLightKey = key;
+        ucLightSourceService.register(this, settings, pro);
+      }
+      if (this._ucTintKey) {
+        this.style.removeProperty('--uc-lg-tint');
+        this._ucTintKey = '';
+      }
+      return;
+    }
     if (!themeLight || !this.isConnected) {
       if (this._ucLightKey) {
         ucLightSourceService.unregister(this);
@@ -4288,7 +4323,7 @@ export class UltraCard extends LitElement {
       }
       return;
     }
-    const l = this.config?.uc_light ?? {};
+    const l = ucThemeService.getGlobalLight();
     const pro = this._hasProAccess();
     const settings = {
       source: l.source ?? 'fixed',
@@ -4296,6 +4331,10 @@ export class UltraCard extends LitElement {
       sunEntity: l.sun_entity || undefined,
       weatherEntity: l.weather_entity || undefined,
       quality: l.quality ?? 'auto',
+      opacity: l.opacity,
+      blur: l.blur,
+      refraction: l.refraction,
+      rim: l.rim,
     } as const;
     ucLightSourceService.setHass(this.hass);
     const key = `${JSON.stringify(settings)}|${pro}`;
@@ -4365,6 +4404,12 @@ export class UltraCard extends LitElement {
         min-width: 0;
         overflow-anchor: none; /* Prevent scroll anchoring on mobile when 3rd party cards update */
       }
+      :host([uc-light]) {
+        --uc-ink-shade: 35%;
+        /* HA's light-blue primary is about 2.6:1 as text on white; text and icons
+           drawn in the primary colour use this deeper shade in light mode. */
+        --uc-primary-ink: color-mix(in srgb, var(--primary-color) 68%, #000);
+      }
 
       /* Hide the entire card when it only contains invisible modules (navigation, video_bg, etc.) */
       :host([data-invisible]) {
@@ -4394,6 +4439,10 @@ export class UltraCard extends LitElement {
         overflow-anchor: none; /* Prevent scroll anchoring on mobile when 3rd party cards update */
         /* Ultra Card theme tokens (set on :host by the theme engine; inherit when absent) */
         font-family: var(--uc-font-family, inherit);
+        /* Text follows the card's theme, as HA's own ha-card does. Without this a
+           theme that pins a dark card in HA's light mode (or the reverse) keeps the
+           page's text colour: dark text on a dark card. */
+        color: var(--primary-text-color);
       }
 
       /* Card picker showcase (see _renderPickerShowcase) */

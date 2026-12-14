@@ -1,4 +1,5 @@
 import { TemplateResult, html, nothing } from 'lit';
+import { formatEntityState } from '../utils/number-format';
 import { keyed } from 'lit/directives/keyed.js';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -173,7 +174,7 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
           font-size: 18px;
           font-weight: 700;
           text-transform: uppercase;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
           margin-bottom: 16px;
           padding-bottom: 8px;
@@ -205,7 +206,7 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
         .style-btn ha-icon {
           display: block;
           margin: 0 auto 6px;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           --mdc-icon-size: 26px;
         }
         .style-btn .st-title {
@@ -309,7 +310,7 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
         }
         .expand-icon {
           cursor: pointer;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           flex-shrink: 0;
           transition: transform 0.2s ease;
         }
@@ -1480,7 +1481,9 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
     const secondary = m.secondary_text_color || 'var(--secondary-text-color)';
     const cardBg = m.card_background_color || 'var(--uc-pane-bg, var(--card-background-color))';
     const accent = m.accent_color || 'var(--primary-color)';
-    const active = m.active_color || 'var(--success-color)';
+    // Default "on" text is the theme's green leaned toward its text colour, so it reads on
+    // pastel and dark cards alike; a colour picked in the editor is used as is.
+    const active = m.active_color || 'color-mix(in srgb, var(--success-color) 60%, var(--primary-text-color))';
     const inactive = m.inactive_color || 'var(--secondary-text-color)';
 
     const opts: RenderOpts = {
@@ -1710,7 +1713,7 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
                   ${m.show_last_changed
                     ? html`<span>· ${this._relativeTime(r.lastChanged)}</span>`
                     : nothing}
-                  <span style="opacity:0.6;">· ${r.entityId}</span>
+                  <span style="opacity:0.85;">· ${r.entityId}</span>
                 </div>
               </div>
               ${this._renderRemove(m, r, o.showDel, o.lang)}
@@ -1741,9 +1744,11 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
             <div
               class="uc-ael-row"
               data-uc-role="pane"
-              style="display:flex;align-items:center;gap:8px;padding:6px 8px;${useDivider && !isLast
-                ? 'border-bottom:1px solid var(--divider-color);'
-                : ''}"
+              style="display:flex;align-items:center;gap:8px;padding:6px 8px;${useDivider
+                ? isLast
+                  ? ''
+                  : 'border-bottom:1px solid var(--divider-color);'
+                : 'border-radius:var(--uc-r-12, 12px);'}"
               @pointerdown=${g.onPointerDown}
               @pointermove=${g.onPointerMove}
               @pointerup=${g.onPointerUp}
@@ -1794,13 +1799,17 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
             <div
               class="uc-ael-row"
               data-uc-role="pane"
-              style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--uc-r-24, 24px);background:${o.cardBg};border-left:4px solid ${accent};box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;${sizeStyle}"
+              style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--uc-r-24, 24px);background:${o.cardBg};box-shadow:0 1px 2px rgba(0,0,0,0.05);box-sizing:border-box;${sizeStyle}"
               @pointerdown=${g.onPointerDown}
               @pointermove=${g.onPointerMove}
               @pointerup=${g.onPointerUp}
               @pointerleave=${g.onPointerLeave}
               @pointercancel=${g.onPointerCancel}
             >
+              <span
+                class="uc-ael-accent"
+                style="width:4px;align-self:stretch;margin:-2px 0 -2px -6px;border-radius:2px;background:${accent};flex-shrink:0;"
+              ></span>
               ${m.show_icon !== false
                 ? html`<ha-icon
                     icon=${r.icon}
@@ -1938,7 +1947,8 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
   private _makeRow(
     entityId: string,
     st: HomeAssistant['states'][string],
-    pin: AutoEntityListPinnedEntity | undefined
+    pin: AutoEntityListPinnedEntity | undefined,
+    hass?: HomeAssistant
   ): EntityRow {
     const attrs = (st.attributes || {}) as Record<string, unknown>;
     const friendly = (attrs.friendly_name as string) || entityId;
@@ -1952,7 +1962,8 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
       entityId,
       name: pin?.label || friendly,
       icon,
-      state: this._formatState(stateStr, attrs),
+      // HA's own formatter translates states ("on" -> "On", "An" in German) and adds units.
+      state: hass ? formatEntityState(hass, entityId) || this._formatState(stateStr, attrs) : this._formatState(stateStr, attrs),
       domain: entityId.split('.')[0] || '',
       deviceClass: String(attrs.device_class || ''),
       lastChanged,
@@ -2209,13 +2220,13 @@ export class UltraAutoEntityListModule extends BaseUltraModule {
     for (const [id, st] of Object.entries(hass.states)) {
       if (pinnedIds.has(id)) continue;
       if (!passes(id, st)) continue;
-      autoRows.push(this._makeRow(id, st, undefined));
+      autoRows.push(this._makeRow(id, st, undefined, hass));
     }
 
     // Pinned entities (always shown if they exist in hass.states)
     const pinnedRows: EntityRow[] = (m.pinned_entities || [])
       .filter(p => p.entity && hass.states[p.entity])
-      .map(p => this._makeRow(p.entity, hass.states[p.entity]!, p));
+      .map(p => this._makeRow(p.entity, hass.states[p.entity]!, p, hass));
 
     // Sort the auto rows; pinned rows always come first in their declared order
     const sorted = this._sort(autoRows, m.sort_by || 'name', m.sort_direction || 'asc');

@@ -1044,7 +1044,7 @@ All standard markdown features are automatically enabled!`,
       .template-header .switch-label {
         font-size: 16px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .template-header .switch {
         position: relative;

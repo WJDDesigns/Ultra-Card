@@ -42,7 +42,7 @@ export function unifiModuleStyles(): string {
   margin: 0 0 6px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
   color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
   display: flex;
   align-items: center;
@@ -77,12 +77,12 @@ export function unifiModuleStyles(): string {
 .uc-unifi-btn[disabled] { opacity: 0.5; cursor: default; }
 .uc-unifi-btn.secondary {
   background: transparent;
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
   border: 1px solid var(--primary-color);
 }
 .uc-unifi-btn.linkish {
   background: transparent;
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
   padding: 8px 10px;
 }
 .uc-unifi-btn.linkish:hover {
@@ -126,8 +126,8 @@ export function unifiModuleStyles(): string {
   padding: 28px 16px;
   color: var(--secondary-text-color);
 }
-.uc-unifi-empty ha-icon { --mdc-icon-size: 40px; color: var(--primary-color); margin-bottom: 8px; }
-.uc-unifi-empty a { color: var(--primary-color); }
+.uc-unifi-empty ha-icon { --mdc-icon-size: 40px; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 8px; }
+.uc-unifi-empty a { color: var(--uc-primary-ink, var(--primary-color)); }
 
 /* ── Rack ───────────────────────────────────────────────── */
 .uc-unifi-rack {
@@ -176,8 +176,22 @@ export function unifiModuleStyles(): string {
   background: none;
   border: none;
   padding: 4px 2px;
-  box-shadow: none;
+  /* The theme gives every inner box its glass blur and shadow; there is no box here. */
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible;
 }
+.uc-unifi-rack.style-blank .uc-unifi-fp-svg {
+  filter: none;
+}
+.uc-unifi-rack.style-blank .uc-unifi-fp-state.ok {
+  fill: color-mix(in srgb, #2bd97c 45%, var(--uc-unifi-ink));
+}
+.uc-unifi-rack.style-blank .uc-unifi-fp-state.bad {
+  fill: color-mix(in srgb, #ff5252 60%, var(--uc-unifi-ink));
+}
+.uc-unifi.is-blank .uc-unifi-photo-unit,
 .uc-unifi-rack.style-blank .uc-unifi-photo-unit {
   background: transparent;
 }
@@ -188,7 +202,9 @@ export function unifiModuleStyles(): string {
 .uc-unifi.is-blank .uc-unifi-rack {
   background: none;
   border: none;
-  box-shadow: none;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   padding-left: 4px;
   padding-right: 4px;
 }
@@ -201,6 +217,8 @@ export function unifiModuleStyles(): string {
 .uc-unifi.is-blank .uc-unifi-topo-node text {
   fill: var(--uc-unifi-ink);
 }
+.uc-unifi.is-blank .uc-unifi-ap-label,
+.uc-unifi.is-blank .uc-unifi-ap-meta,
 .uc-unifi.is-blank .uc-unifi-photo-footer,
 .uc-unifi-rack.style-blank .uc-unifi-photo-footer {
   color: var(--uc-unifi-ink);
@@ -755,7 +773,7 @@ export function unifiModuleStyles(): string {
 .uc-unifi-wan-card .latency {
   font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums;
   margin: 6px 0;
-  color: var(--primary-color);
+  color: var(--uc-primary-ink, var(--primary-color));
 }
 .uc-unifi-wan-card .unit { font-size: 12px; opacity: 0.6; }
 

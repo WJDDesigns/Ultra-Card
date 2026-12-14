@@ -4,7 +4,7 @@
  *
  * This is the single source of truth for version information
 
-* Build timestamp: 2026-12-08
+* Build timestamp: 2026-12-13
  */
 
-export const VERSION = '3.14.7-beta6';
+export const VERSION = '3.14.7-beta7';

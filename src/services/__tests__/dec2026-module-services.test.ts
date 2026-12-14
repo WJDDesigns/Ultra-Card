@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { HomeAssistant } from '../../ha/types';
-import { buildKeyCall, buildLaunchCall, resolveCommandSet } from '../uc-tv-remote-service';
+import { buildEntityPressCall, buildKeyCall, buildLaunchCall, resolveCommandSet } from '../uc-tv-remote-service';
 import { daysFromState, sortBins } from '../uc-bin-collection-service';
 import { normalizeBlocks, todayKey, timeToMinutes } from '../uc-scheduler-service';
 import { filterEvents, mapFrigateEvents } from '../uc-detection-events-service';
@@ -51,6 +51,22 @@ describe('TV remote service', () => {
 
   it('launches a known source on the media player', () => {
     expect(buildLaunchCall('HDMI 1', 'remote.tv', 'media_player.tv', ['HDMI 1']).service).toBe('select_source');
+  });
+
+  it('presses hand-mapped entities by domain', () => {
+    expect(buildEntityPressCall('button.lg_remote_up')).toEqual({
+      domain: 'button',
+      service: 'press',
+      data: { entity_id: 'button.lg_remote_up' },
+    });
+    expect(buildEntityPressCall('script.panasonic_send_power_on')?.service).toBe('turn_on');
+    expect(buildEntityPressCall('automation.tv_on')?.service).toBe('trigger');
+    expect(buildEntityPressCall('switch.ir_blaster')).toEqual({
+      domain: 'homeassistant',
+      service: 'toggle',
+      data: { entity_id: 'switch.ir_blaster' },
+    });
+    expect(buildEntityPressCall('')).toBeNull();
   });
 });
 

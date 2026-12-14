@@ -772,7 +772,7 @@ export class UltraIconModuleSettings extends UltraIconModule {
                                   }}
                                 >
                                   <summary
-                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--primary-color); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
+                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
                                   >
                                     <ha-icon
                                       icon="mdi:chevron-right"
@@ -1045,7 +1045,7 @@ export class UltraIconModuleSettings extends UltraIconModule {
                                   }}
                                 >
                                   <summary
-                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--primary-color); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
+                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
                                   >
                                     <ha-icon
                                       icon="mdi:chevron-right"
@@ -1303,7 +1303,7 @@ export class UltraIconModuleSettings extends UltraIconModule {
                                   }}
                                 >
                                   <summary
-                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--primary-color); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
+                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
                                   >
                                     <ha-icon
                                       icon="mdi:chevron-right"
@@ -1430,7 +1430,7 @@ export class UltraIconModuleSettings extends UltraIconModule {
                                   }}
                                 >
                                   <summary
-                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--primary-color); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
+                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
                                   >
                                     <ha-icon
                                       icon="mdi:chevron-right"
@@ -1576,7 +1576,7 @@ export class UltraIconModuleSettings extends UltraIconModule {
                                   }}
                                 >
                                   <summary
-                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--primary-color); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
+                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
                                   >
                                     <ha-icon
                                       icon="mdi:chevron-right"
@@ -1707,7 +1707,7 @@ export class UltraIconModuleSettings extends UltraIconModule {
                                   }}
                                 >
                                   <summary
-                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--primary-color); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
+                                    style="padding: 16px; font-size: 16px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); cursor: pointer; background: var(--secondary-background-color); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px;"
                                   >
                                     <ha-icon
                                       icon="mdi:chevron-right"

@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**41.2% translated** — 3,610 of 8,745 entries. **5,135 still in English.**
+**41.9% translated** — 3,711 of 8,855 entries. **5,144 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,135)
+## Still in English (5,144)
 
 Biggest sections first. Click a section to open it.
 
@@ -1861,7 +1861,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Floorplan (editor)</strong> — 115 left</summary>
+<summary><strong>Floorplan (editor)</strong> — 116 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -1912,8 +1912,6 @@ Biggest sections first. Click a section to open it.
 | Hold action | `editor.floorplan.hold_action` |
 | Double-tap action | `editor.floorplan.double_tap_action` |
 | Add a floor plan image above to place markers by clicking on it. You can still add markers and set their position with the sliders. | `editor.floorplan.placement_needs_image` |
-| Click on the plan to add corners to the selected polygon zone. | `editor.floorplan.hint_polygon` |
-| Drag on the plan to draw a room zone. Drag a zone to move it, or its corner to resize. | `editor.floorplan.hint_zones` |
 | Click on the plan to move the selected marker there, or drag any marker. | `editor.floorplan.hint_place` |
 | Select a marker (or add one) and then click on the plan to place it. | `editor.floorplan.hint_select` |
 | Editing | `editor.floorplan.edit_mode` |
@@ -1980,6 +1978,9 @@ Biggest sections first. Click a section to open it.
 | Pick a picture of your floor plan in the General tab, then add lights, sensors and doors as markers. | `editor.floorplan.empty_subtitle` |
 | Add markers in the General tab | `editor.floorplan.preview_hint` |
 | Not found | `editor.floorplan.entity_missing` |
+| Zoom | `editor.floorplan.camera_zoom` |
+| Auto | `editor.floorplan.quality_auto` |
+| 3D (Pro) | `editor.floorplan.view_3d` |
 
 </details>
 
@@ -3378,6 +3379,84 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Tv remote (editor)</strong> — 70 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Add shortcut | `editor.tv_remote.add_app` |
+| Advanced | `editor.tv_remote.advanced_section` |
+| App | `editor.tv_remote.app` |
+| Icon | `editor.tv_remote.app_icon` |
+| Label | `editor.tv_remote.app_name` |
+| Input, app or activity | `editor.tv_remote.app_target` |
+| App shortcuts | `editor.tv_remote.apps_section` |
+| One-tap buttons. The target is an input or app name from the media player, a Harmony activity, or an Android TV app link such as https://www.netflix.com/title. | `editor.tv_remote.apps_section_desc` |
+| Back | `editor.tv_remote.back` |
+| Button color | `editor.tv_remote.button_color` |
+| Fill of the round remote buttons. | `editor.tv_remote.button_color_desc` |
+| Channel down | `editor.tv_remote.channel_down` |
+| Channel up | `editor.tv_remote.channel_up` |
+| Key names | `editor.tv_remote.command_set` |
+| Automatic picks the right names for your TV brand. Change only if buttons do nothing. | `editor.tv_remote.command_set_desc` |
+| Pick your TV | `editor.tv_remote.config_needed` |
+| Choose its remote in the General tab | `editor.tv_remote.config_needed_desc` |
+| Automatic | `editor.tv_remote.cs_auto` |
+| Generic | `editor.tv_remote.cs_generic` |
+| Display | `editor.tv_remote.display_section` |
+| Down | `editor.tv_remote.down` |
+| Buttons | `editor.tv_remote.dpad_buttons` |
+| Circle | `editor.tv_remote.dpad_circle` |
+| D-pad style | `editor.tv_remote.dpad_style` |
+| Remote | `editor.tv_remote.entity` |
+| A remote entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media player. | `editor.tv_remote.entity_desc` |
+| Home | `editor.tv_remote.home` |
+| Left | `editor.tv_remote.left` |
+| Media player | `editor.tv_remote.media_player` |
+| Optional. Used for volume, inputs and what is playing. | `editor.tv_remote.media_player_desc` |
+| Menu | `editor.tv_remote.menu` |
+| Mute | `editor.tv_remote.mute` |
+| Name | `editor.tv_remote.name` |
+| Leave blank to use the TV name. | `editor.tv_remote.name_desc` |
+| Off | `editor.tv_remote.off` |
+| On | `editor.tv_remote.on` |
+| Play / pause | `editor.tv_remote.play_pause` |
+| Power | `editor.tv_remote.power` |
+| Right | `editor.tv_remote.right` |
+| Show channel up / down | `editor.tv_remote.show_channels` |
+| Show d-pad | `editor.tv_remote.show_dpad` |
+| Show name | `editor.tv_remote.show_name` |
+| Show back, home and menu | `editor.tv_remote.show_navigation` |
+| Show what is playing | `editor.tv_remote.show_now_playing` |
+| Show inputs and activities | `editor.tv_remote.show_sources` |
+| Show volume | `editor.tv_remote.show_volume` |
+| TV | `editor.tv_remote.tv_section` |
+| Pick the TV remote. The matching media player is found for you so volume, inputs and now playing work. | `editor.tv_remote.tv_section_desc` |
+| Up | `editor.tv_remote.up` |
+| Volume down | `editor.tv_remote.volume_down` |
+| Volume up | `editor.tv_remote.volume_up` |
+| Does | `editor.tv_remote.app_kind` |
+| Open input or app | `editor.tv_remote.app_kind_launch` |
+| Buttons | `editor.tv_remote.buttons_section` |
+| Automatic sends the key to your TV. Point any button at your own button entity, script or action instead, for IR blasters, rooted TVs, projectors or receivers, or hide the ones you never use. | `editor.tv_remote.buttons_section_desc` |
+| Fast forward | `editor.tv_remote.forward` |
+| Layout | `editor.tv_remote.layout` |
+| Classic | `editor.tv_remote.layout_classic` |
+| Compact | `editor.tv_remote.layout_compact` |
+| Side by side | `editor.tv_remote.layout_side` |
+| Run action | `editor.tv_remote.map_action` |
+| Action | `editor.tv_remote.map_action_field` |
+| Automatic | `editor.tv_remote.map_auto` |
+| Press entity | `editor.tv_remote.map_entity` |
+| Buttons are pressed, scripts and scenes run, automations trigger, anything else toggles. | `editor.tv_remote.map_entity_desc` |
+| Entity | `editor.tv_remote.map_entity_field` |
+| Hide | `editor.tv_remote.map_hidden` |
+| Rewind | `editor.tv_remote.rewind` |
+| Show rewind and fast forward | `editor.tv_remote.show_media` |
+| TV Remote | `editor.tv_remote.title` |
+
+</details>
+
+<details>
 <summary><strong>Bambu (editor)</strong> — 68 left</summary>
 
 | English text | Key |
@@ -3596,65 +3675,6 @@ Biggest sections first. Click a section to open it.
 | Cancel | `editor.right_now.action_cancel` |
 | Turn off | `editor.right_now.action_turn_off` |
 | Pause | `editor.right_now.action_pause` |
-
-</details>
-
-<details>
-<summary><strong>Tv remote (editor)</strong> — 51 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Add shortcut | `editor.tv_remote.add_app` |
-| Advanced | `editor.tv_remote.advanced_section` |
-| App | `editor.tv_remote.app` |
-| Icon | `editor.tv_remote.app_icon` |
-| Label | `editor.tv_remote.app_name` |
-| Input, app or activity | `editor.tv_remote.app_target` |
-| App shortcuts | `editor.tv_remote.apps_section` |
-| One-tap buttons. The target is an input or app name from the media player, a Harmony activity, or an Android TV app link such as https://www.netflix.com/title. | `editor.tv_remote.apps_section_desc` |
-| Back | `editor.tv_remote.back` |
-| Button color | `editor.tv_remote.button_color` |
-| Fill of the round remote buttons. | `editor.tv_remote.button_color_desc` |
-| Channel down | `editor.tv_remote.channel_down` |
-| Channel up | `editor.tv_remote.channel_up` |
-| Key names | `editor.tv_remote.command_set` |
-| Automatic picks the right names for your TV brand. Change only if buttons do nothing. | `editor.tv_remote.command_set_desc` |
-| Pick your TV | `editor.tv_remote.config_needed` |
-| Choose its remote in the General tab | `editor.tv_remote.config_needed_desc` |
-| Automatic | `editor.tv_remote.cs_auto` |
-| Generic | `editor.tv_remote.cs_generic` |
-| Display | `editor.tv_remote.display_section` |
-| Down | `editor.tv_remote.down` |
-| Buttons | `editor.tv_remote.dpad_buttons` |
-| Circle | `editor.tv_remote.dpad_circle` |
-| D-pad style | `editor.tv_remote.dpad_style` |
-| Remote | `editor.tv_remote.entity` |
-| A remote entity (Android TV, Apple TV, Roku, Samsung, Harmony) or an LG webOS media player. | `editor.tv_remote.entity_desc` |
-| Home | `editor.tv_remote.home` |
-| Left | `editor.tv_remote.left` |
-| Media player | `editor.tv_remote.media_player` |
-| Optional. Used for volume, inputs and what is playing. | `editor.tv_remote.media_player_desc` |
-| Menu | `editor.tv_remote.menu` |
-| Mute | `editor.tv_remote.mute` |
-| Name | `editor.tv_remote.name` |
-| Leave blank to use the TV name. | `editor.tv_remote.name_desc` |
-| Off | `editor.tv_remote.off` |
-| On | `editor.tv_remote.on` |
-| Play / pause | `editor.tv_remote.play_pause` |
-| Power | `editor.tv_remote.power` |
-| Right | `editor.tv_remote.right` |
-| Show channel up / down | `editor.tv_remote.show_channels` |
-| Show d-pad | `editor.tv_remote.show_dpad` |
-| Show name | `editor.tv_remote.show_name` |
-| Show back, home and menu | `editor.tv_remote.show_navigation` |
-| Show what is playing | `editor.tv_remote.show_now_playing` |
-| Show inputs and activities | `editor.tv_remote.show_sources` |
-| Show volume | `editor.tv_remote.show_volume` |
-| TV | `editor.tv_remote.tv_section` |
-| Pick the TV remote. The matching media player is found for you so volume, inputs and now playing work. | `editor.tv_remote.tv_section_desc` |
-| Up | `editor.tv_remote.up` |
-| Volume down | `editor.tv_remote.volume_down` |
-| Volume up | `editor.tv_remote.volume_up` |
 
 </details>
 
@@ -4173,53 +4193,6 @@ Biggest sections first. Click a section to open it.
 | Display the alarm state badge | `editor.alarm_panel.show_state_desc` |
 | Show title | `editor.alarm_panel.show_title` |
 | Display the alarm name | `editor.alarm_panel.show_title_desc` |
-
-</details>
-
-<details>
-<summary><strong>Popup (editor)</strong> — 39 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Icon Background | `editor.popup.trigger.icon_background` |
-| Circle | `editor.popup.trigger.icon_background_circle` |
-| Icon Background Color | `editor.popup.trigger.icon_background_color` |
-| Shape drawn behind the icon, like the Icon module. | `editor.popup.trigger.icon_background_desc` |
-| None | `editor.popup.trigger.icon_background_none` |
-| Icon Background Padding | `editor.popup.trigger.icon_background_padding` |
-| Space between the icon and the edge of its background. | `editor.popup.trigger.icon_background_padding_desc` |
-| Rounded | `editor.popup.trigger.icon_background_rounded` |
-| Trigger Icon Color | `editor.popup.trigger.icon_color` |
-| Trigger Icon Size | `editor.popup.trigger.icon_size` |
-| Size of the trigger icon in pixels. | `editor.popup.trigger.icon_size_desc` |
-| Module | `editor.popup.trigger.module` |
-| Module Trigger | `editor.popup.trigger.module_config` |
-| Module Linked | `editor.popup.trigger.module_linked` |
-| Tapping on "${module}" will now open this popup. | `editor.popup.trigger.module_linked_desc` |
-| Select a module in this card that will open the popup when tapped. The selected module will have its tap action overridden to open this popup instead. | `editor.popup.trigger.module_trigger_desc` |
-| Module Trigger | `editor.popup.trigger.module_trigger_title` |
-| -- Select a Module -- | `editor.popup.trigger.no_module` |
-| No Modules Available | `editor.popup.trigger.no_modules_available` |
-| Add other modules to this card first, then you can select one to trigger this popup. | `editor.popup.trigger.no_modules_available_desc` |
-| Select Module | `editor.popup.trigger.select_module` |
-| Choose which module should trigger this popup when clicked. | `editor.popup.trigger.select_module_desc` |
-| Fade | `editor.popup.animation.fade` |
-| Animation Speed | `editor.popup.animation.duration` |
-| How long the open animation runs, in milliseconds. | `editor.popup.animation.duration_desc` |
-| Animation Easing | `editor.popup.animation.easing` |
-| How the motion accelerates. Spring adds a little overshoot. | `editor.popup.animation.easing_desc` |
-| Ease | `editor.popup.animation.easing_ease` |
-| Ease In Out | `editor.popup.animation.easing_ease_in_out` |
-| Ease Out | `editor.popup.animation.easing_ease_out` |
-| Linear | `editor.popup.animation.easing_linear` |
-| Spring | `editor.popup.animation.easing_spring` |
-| Slide From Screen Edge | `editor.popup.animation.from_edge` |
-| Start the slide off-screen so the popup glides in like a panel instead of nudging into place. | `editor.popup.animation.from_edge_desc` |
-| Close | `editor.popup.close_button.label` |
-| Template | `editor.popup.trigger_logic.template` |
-| Background Overlay | `editor.popup.overlay.section_title` |
-| Show Background Overlay | `editor.popup.overlay.show` |
-| Display a dimmed overlay behind the popup when open. | `editor.popup.overlay.show_desc` |
 
 </details>
 
@@ -5027,6 +5000,44 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Popup (editor)</strong> — 30 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Icon Background | `editor.popup.trigger.icon_background` |
+| Circle | `editor.popup.trigger.icon_background_circle` |
+| Icon Background Color | `editor.popup.trigger.icon_background_color` |
+| Shape drawn behind the icon, like the Icon module. | `editor.popup.trigger.icon_background_desc` |
+| None | `editor.popup.trigger.icon_background_none` |
+| Icon Background Padding | `editor.popup.trigger.icon_background_padding` |
+| Space between the icon and the edge of its background. | `editor.popup.trigger.icon_background_padding_desc` |
+| Rounded | `editor.popup.trigger.icon_background_rounded` |
+| Trigger Icon Color | `editor.popup.trigger.icon_color` |
+| Trigger Icon Size | `editor.popup.trigger.icon_size` |
+| Size of the trigger icon in pixels. | `editor.popup.trigger.icon_size_desc` |
+| Module | `editor.popup.trigger.module` |
+| Module Trigger | `editor.popup.trigger.module_config` |
+| Module Linked | `editor.popup.trigger.module_linked` |
+| Tapping on "${module}" will now open this popup. | `editor.popup.trigger.module_linked_desc` |
+| Select a module in this card that will open the popup when tapped. The selected module will have its tap action overridden to open this popup instead. | `editor.popup.trigger.module_trigger_desc` |
+| Module Trigger | `editor.popup.trigger.module_trigger_title` |
+| -- Select a Module -- | `editor.popup.trigger.no_module` |
+| No Modules Available | `editor.popup.trigger.no_modules_available` |
+| Add other modules to this card first, then you can select one to trigger this popup. | `editor.popup.trigger.no_modules_available_desc` |
+| Select Module | `editor.popup.trigger.select_module` |
+| Choose which module should trigger this popup when clicked. | `editor.popup.trigger.select_module_desc` |
+| Fade | `editor.popup.animation.fade` |
+| Slide From Screen Edge | `editor.popup.animation.from_edge` |
+| Start the slide off-screen so the popup glides in like a panel instead of nudging into place. | `editor.popup.animation.from_edge_desc` |
+| Close | `editor.popup.close_button.label` |
+| Template | `editor.popup.trigger_logic.template` |
+| Background Overlay | `editor.popup.overlay.section_title` |
+| Show Background Overlay | `editor.popup.overlay.show` |
+| Display a dimmed overlay behind the popup when open. | `editor.popup.overlay.show_desc` |
+
+</details>
+
+<details>
 <summary><strong>Template (editor)</strong> — 30 left</summary>
 
 | English text | Key |
@@ -5367,31 +5378,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Calendar (editor)</strong> — 17 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Person | `editor.calendar.calendar_person` |
-| Person | `editor.calendar.filter_by_person` |
-| Start | `editor.calendar.form_start` |
-| Popup | `editor.calendar.month_day_details_popup` |
-| Add Calendar | `editor.calendar.add_calendar` |
-| Advanced Options | `editor.calendar.advanced` |
-| Configure refresh interval and event filtering. | `editor.calendar.advanced_desc` |
-| Add calendar entities to display. Each calendar can have a custom color. | `editor.calendar.calendars_desc` |
-| Calendar Entities | `editor.calendar.calendars_section` |
-| Configure what information is shown for each event. | `editor.calendar.event_display_desc` |
-| Styling | `editor.calendar.styling` |
-| Customize colors, fonts, and spacing for the calendar display. | `editor.calendar.styling_desc` |
-| View Configuration | `editor.calendar.view_config` |
-| Configure the calendar view layout and date range. | `editor.calendar.view_config_desc` |
-| Popup animation | `editor.calendar.day_popup_animation` |
-| How the day popup opens, like the Popup module. | `editor.calendar.day_popup_animation_desc` |
-| None | `editor.calendar.day_popup_animation_none` |
-
-</details>
-
-<details>
 <summary><strong>Image (editor)</strong> — 17 left</summary>
 
 | English text | Key |
@@ -5532,6 +5518,28 @@ Biggest sections first. Click a section to open it.
 | Show or hide the button users use to continue with the action. | `editor.actions.confirm_action_show_confirm_button_desc` |
 | Open In Same Tab | `editor.actions.url_same_tab` |
 | Replace the current page instead of opening a new browser tab. | `editor.actions.url_same_tab_desc` |
+
+</details>
+
+<details>
+<summary><strong>Calendar (editor)</strong> — 14 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Person | `editor.calendar.calendar_person` |
+| Person | `editor.calendar.filter_by_person` |
+| Start | `editor.calendar.form_start` |
+| Popup | `editor.calendar.month_day_details_popup` |
+| Add Calendar | `editor.calendar.add_calendar` |
+| Advanced Options | `editor.calendar.advanced` |
+| Configure refresh interval and event filtering. | `editor.calendar.advanced_desc` |
+| Add calendar entities to display. Each calendar can have a custom color. | `editor.calendar.calendars_desc` |
+| Calendar Entities | `editor.calendar.calendars_section` |
+| Configure what information is shown for each event. | `editor.calendar.event_display_desc` |
+| Styling | `editor.calendar.styling` |
+| Customize colors, fonts, and spacing for the calendar display. | `editor.calendar.styling_desc` |
+| View Configuration | `editor.calendar.view_config` |
+| Configure the calendar view layout and date range. | `editor.calendar.view_config_desc` |
 
 </details>
 
@@ -6129,6 +6137,15 @@ Biggest sections first. Click a section to open it.
 | English text | Key |
 | --- | --- |
 | Open module documentation in Hub | `editor.layout_extra.module_docs` |
+
+</details>
+
+<details>
+<summary><strong>Light (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Normal | `editor.light.refraction_normal` |
 
 </details>
 

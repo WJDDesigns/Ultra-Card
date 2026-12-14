@@ -2176,7 +2176,7 @@ export class UltraCalendarModule extends BaseUltraModule {
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 8px;
         letter-spacing: 0.5px;
@@ -2286,7 +2286,7 @@ export class UltraCalendarModule extends BaseUltraModule {
       .view-options-title {
         font-size: 14px;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         margin-bottom: 16px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
@@ -2319,7 +2319,7 @@ export class UltraCalendarModule extends BaseUltraModule {
       .per-view-locked-note ha-icon {
         --mdc-icon-size: 18px;
         flex: 0 0 auto;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
 
       .styling-subsection {
@@ -2593,13 +2593,18 @@ export class UltraCalendarModule extends BaseUltraModule {
           updateModule({
             day_popup_animation: next as NonNullable<CalendarModule['day_popup_animation']>,
           }),
-        4
+        undefined,
+        true
       )}
       ${animation !== 'none'
         ? html`
             ${this.renderSegmentedField(
               localize('editor.popup.animation.easing', lang, 'Animation Easing'),
-              '',
+              localize(
+                'editor.popup.animation.easing_desc',
+                lang,
+                'How the motion accelerates. Spring adds a little overshoot.'
+              ),
               module.day_popup_animation_easing || 'ease-out',
               [
                 { value: 'ease', label: localize('editor.popup.animation.easing_ease', lang, 'Ease') },
@@ -2617,7 +2622,8 @@ export class UltraCalendarModule extends BaseUltraModule {
                     CalendarModule['day_popup_animation_easing']
                   >,
                 }),
-              5
+              undefined,
+              true
             )}
             ${this.renderSliderField(
               localize('editor.popup.animation.duration', lang, 'Animation Speed'),
@@ -4169,7 +4175,7 @@ export class UltraCalendarModule extends BaseUltraModule {
         border-radius: var(--uc-r-8, 8px);
         cursor: pointer;
         transition: all 0.2s ease;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         margin: 4px 0;
       }
 
@@ -4447,6 +4453,7 @@ export class UltraCalendarModule extends BaseUltraModule {
         background: var(--uc-pane-bg, var(--card-background-color, var(--ha-card-background)));
         border: var(--uc-pane-border, none);
         box-shadow: var(--uc-pane-shadow, none);
+        border-radius: var(--uc-r-12, 12px);
         z-index: 1;
       }
 
@@ -4993,6 +5000,17 @@ export class UltraCalendarModule extends BaseUltraModule {
         flex: 0 0 auto;
         opacity: 0.75;
         font-variant-numeric: tabular-nums;
+      }
+
+      /* Phone-width month cells have no room for "9:00 AM" next to a name: a
+         cut-off time reads as a wrong one, so drop it and keep the name. */
+      .uc-calendar-day-cell-titles {
+        container-type: inline-size;
+      }
+      @container (max-width: 72px) {
+        .uc-calendar-day-cell-time {
+          display: none;
+        }
       }
 
       .uc-calendar-day-cell-name {

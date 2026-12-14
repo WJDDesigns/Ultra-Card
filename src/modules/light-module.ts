@@ -1,4 +1,5 @@
 import { TemplateResult, html } from 'lit';
+import { hasLightTargets, resolveLightTargets } from '../utils/uc-light-targets';
 import { localize } from '../localize/localize';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
@@ -22,15 +23,7 @@ import { UC_DEBUG } from '../utils/uc-debug';
 import '../components/uc-textfield';
 // Light color mode types based on Home Assistant's supported modes
 export type LightColorMode =
-  | 'onoff'
-  | 'brightness'
-  | 'color_temp'
-  | 'hs'
-  | 'xy'
-  | 'rgb'
-  | 'rgbw'
-  | 'rgbww'
-  | 'white';
+  'onoff' | 'brightness' | 'color_temp' | 'hs' | 'xy' | 'rgb' | 'rgbw' | 'rgbww' | 'white';
 
 // Light preset interface for saving/loading color configurations
 export interface LightPreset {
@@ -39,6 +32,8 @@ export interface LightPreset {
   action?: 'turn_on' | 'turn_off' | 'toggle' | undefined; // Action type for this preset
   icon?: string | undefined; // Optional icon for button/icon display
   entities: string[]; // Entities this preset applies to
+  areas?: string[] | undefined; // HA areas: every light in them is controlled (looked up live)
+  labels?: string[] | undefined; // HA labels: every light carrying them is controlled (looked up live)
   brightness?: number | undefined; // 0-255
   color_temp?: number | undefined; // Mired value
   rgb_color?: number[] | undefined; // [r, g, b]
@@ -489,7 +484,7 @@ export class UltraLightModule extends BaseUltraModule {
     preset: LightPreset,
     hass: HomeAssistant
   ): { min: number; max: number } {
-    const entities = preset.entities || [];
+    const entities = resolveLightTargets(preset, hass);
     if (entities.length === 0) return { min: 153, max: 500 };
 
     let min = 153;
@@ -563,7 +558,7 @@ export class UltraLightModule extends BaseUltraModule {
           <button
             class="add-preset-btn"
             @click=${() => this.addPreset(lightModule, updateModule)}
-            style="width: 100%; padding: 12px; border: 2px dashed var(--primary-color); background: transparent; color: var(--primary-color); border-radius: var(--uc-r-8, 8px); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 16px;"
+            style="width: 100%; padding: 12px; border: 2px dashed var(--primary-color); background: transparent; color: var(--uc-primary-ink, var(--primary-color)); border-radius: var(--uc-r-8, 8px); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 16px;"
           >
             ${localize('editor.light.add_preset', lang, '+ Add New Preset')}
           </button>
@@ -633,11 +628,16 @@ export class UltraLightModule extends BaseUltraModule {
         <!-- Allow Wrapping Toggle -->
         ${this.renderSettingsSection(
           localize('editor.light.section_wrapping', lang, 'Button Wrapping'),
-          localize('editor.light.section_wrapping_desc', lang, 'Control whether buttons wrap to the next line'),
+          localize(
+            'editor.light.section_wrapping_desc',
+            lang,
+            'Control whether buttons wrap to the next line'
+          ),
           [
             {
               title: 'Allow Button Wrapping',
-              description: 'Allow buttons to wrap to the next line when they exceed the container width',
+              description:
+                'Allow buttons to wrap to the next line when they exceed the container width',
               hass,
               data: { allow_wrapping: lightModule.allow_wrapping ?? true },
               schema: [this.booleanField('allow_wrapping')],
@@ -797,7 +797,7 @@ export class UltraLightModule extends BaseUltraModule {
           <button
             class="add-preset-btn"
             @click=${() => this.addPreset(lightModule, updateModule)}
-            style="width: 100%; padding: 12px; border: 2px dashed var(--primary-color); background: transparent; color: var(--primary-color); border-radius: var(--uc-r-8, 8px); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 16px;"
+            style="width: 100%; padding: 12px; border: 2px dashed var(--primary-color); background: transparent; color: var(--uc-primary-ink, var(--primary-color)); border-radius: var(--uc-r-8, 8px); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 16px;"
           >
             + Add New Preset
           </button>
@@ -819,72 +819,84 @@ export class UltraLightModule extends BaseUltraModule {
     return html`
       <div class="light-extra-settings">
         <!-- Import/Export Presets -->
-        ${this.renderSettingsSection(localize('editor.light.section_import_export', lang, 'Import/Export'), localize('editor.light.section_import_export_desc', lang, 'Save and share your preset configurations'), [
-          {
-            title: 'Export Presets',
-            description: 'Export all presets as JSON for backup or sharing',
-            hass,
-            data: { export_ready: (lightModule.presets || []).length > 0 },
-            schema: [
-              {
-                name: 'export_ready',
-                label: 'Export Configuration',
-                selector: {
-                  action: {
-                    text: 'Export JSON',
+        ${this.renderSettingsSection(
+          localize('editor.light.section_import_export', lang, 'Import/Export'),
+          localize(
+            'editor.light.section_import_export_desc',
+            lang,
+            'Save and share your preset configurations'
+          ),
+          [
+            {
+              title: 'Export Presets',
+              description: 'Export all presets as JSON for backup or sharing',
+              hass,
+              data: { export_ready: (lightModule.presets || []).length > 0 },
+              schema: [
+                {
+                  name: 'export_ready',
+                  label: 'Export Configuration',
+                  selector: {
+                    action: {
+                      text: 'Export JSON',
+                    },
                   },
                 },
-              },
-            ],
-            onChange: () => this.exportPresets(lightModule),
-          },
-          {
-            title: 'Import Presets',
-            description: 'Import presets from JSON configuration',
-            hass,
-            data: { import_data: '' },
-            schema: [
-              {
-                name: 'import_data',
-                label: 'Paste JSON Configuration',
-                selector: {
-                  text: {
-                    multiline: true,
-                    placeholder: 'Paste exported JSON here...',
+              ],
+              onChange: () => this.exportPresets(lightModule),
+            },
+            {
+              title: 'Import Presets',
+              description: 'Import presets from JSON configuration',
+              hass,
+              data: { import_data: '' },
+              schema: [
+                {
+                  name: 'import_data',
+                  label: 'Paste JSON Configuration',
+                  selector: {
+                    text: {
+                      multiline: true,
+                      placeholder: 'Paste exported JSON here...',
+                    },
                   },
                 },
-              },
-            ],
-            onChange: (e: CustomEvent) =>
-              this.importPresets(e.detail.value.import_data, lightModule, updateModule, hass),
-          },
-        ])}
+              ],
+              onChange: (e: CustomEvent) =>
+                this.importPresets(e.detail.value.import_data, lightModule, updateModule, hass),
+            },
+          ]
+        )}
 
         <!-- Advanced Options -->
-        ${this.renderSettingsSection(localize('editor.light.section_advanced', lang, 'Advanced Options'), localize('editor.light.section_advanced_desc', lang, 'Fine-tune module behavior'), [
-          {
-            title: 'Confirm Actions',
-            description: 'Show confirmation dialog before applying presets',
-            hass,
-            data: { confirm_actions: lightModule.confirm_actions ?? false },
-            schema: [this.booleanField('confirm_actions')],
-            onChange: (e: CustomEvent) => {
-              updateModule({ confirm_actions: e.detail.value.confirm_actions });
-              this.triggerPreviewUpdate();
+        ${this.renderSettingsSection(
+          localize('editor.light.section_advanced', lang, 'Advanced Options'),
+          localize('editor.light.section_advanced_desc', lang, 'Fine-tune module behavior'),
+          [
+            {
+              title: 'Confirm Actions',
+              description: 'Show confirmation dialog before applying presets',
+              hass,
+              data: { confirm_actions: lightModule.confirm_actions ?? false },
+              schema: [this.booleanField('confirm_actions')],
+              onChange: (e: CustomEvent) => {
+                updateModule({ confirm_actions: e.detail.value.confirm_actions });
+                this.triggerPreviewUpdate();
+              },
             },
-          },
-          {
-            title: 'Show Status Feedback',
-            description: 'Show visual feedback when presets are applied',
-            hass,
-            data: { show_feedback: lightModule.show_feedback ?? true },
-            schema: [this.booleanField('show_feedback')],
-            onChange: (e: CustomEvent) => {
-              updateModule({ show_feedback: e.detail.value.show_feedback });
-              this.triggerPreviewUpdate();
+            {
+              title: 'Show Status Feedback',
+              description: 'Show visual feedback when presets are applied',
+              hass,
+              data: { show_feedback: lightModule.show_feedback ?? true },
+              schema: [this.booleanField('show_feedback')],
+              onChange: (e: CustomEvent) => {
+                updateModule({ show_feedback: e.detail.value.show_feedback });
+                this.triggerPreviewUpdate();
+              },
             },
-          },
-        ])}
+          ]
+        )}
       </div>
     `;
   }
@@ -978,9 +990,14 @@ export class UltraLightModule extends BaseUltraModule {
             <div style="font-weight: 600; color: var(--primary-text-color);">
               ${preset.name || `Preset ${index + 1}`}
             </div>
-            ${preset.icon
-              ? html`<ha-icon icon="${preset.icon}" style="color: var(--primary-color);"></ha-icon>`
-              : ''}
+            ${
+              preset.icon
+                ? html`<ha-icon
+                    icon="${preset.icon}"
+                    style="color: var(--uc-primary-ink, var(--primary-color));"
+                  ></ha-icon>`
+                : ''
+            }
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <ha-icon-button
@@ -1005,11 +1022,9 @@ export class UltraLightModule extends BaseUltraModule {
             <ha-icon
               class="expand-caret"
               icon="mdi:chevron-down"
-              style="color: var(--secondary-text-color); transition: transform 0.2s ease; transform: ${this.expandedPresets.has(
-                preset.id
-              )
-                ? 'rotate(180deg)'
-                : 'rotate(0deg)'}; cursor: pointer; padding: 8px; margin: -8px;"
+              style="color: var(--secondary-text-color); transition: transform 0.2s ease; transform: ${
+                this.expandedPresets.has(preset.id) ? 'rotate(180deg)' : 'rotate(0deg)'
+              }; cursor: pointer; padding: 8px; margin: -8px;"
               @click=${(e: Event) => {
                 e.stopPropagation();
 
@@ -1055,6 +1070,7 @@ export class UltraLightModule extends BaseUltraModule {
     lightModule: LightModule,
     config?: UltraCardConfig
   ): TemplateResult {
+    const lang = hass?.locale?.language || 'en';
     return html`
       <!-- Action Selection -->
       <div class="field-group" style="margin-bottom: 16px;">
@@ -1142,8 +1158,12 @@ export class UltraLightModule extends BaseUltraModule {
       <!-- Entity Selection -->
       <div class="field-group" style="margin-bottom: 16px;">
         ${this.renderFieldSection(
-          'Target Entities',
-          'Select which lights this preset will control',
+          localize('editor.light.target_entities', lang, 'Target Entities'),
+          localize(
+            'editor.light.target_entities_desc',
+            lang,
+            'Select which lights this preset will control'
+          ),
           hass,
           { entities: preset.entities || [] },
           [
@@ -1160,6 +1180,72 @@ export class UltraLightModule extends BaseUltraModule {
           (e: CustomEvent) => updatePreset({ entities: e.detail.value.entities })
         )}
 
+        <div style="margin-top: 16px;">
+          ${this.renderFieldSection(
+            localize('editor.light.target_areas', lang, 'Target Areas'),
+            localize(
+              'editor.light.target_areas_desc',
+              lang,
+              'Control every light in these areas. Lights added to an area later are included automatically.'
+            ),
+            hass,
+            { areas: preset.areas || [] },
+            [{ name: 'areas', selector: { area: { multiple: true } } }],
+            (e: CustomEvent) => {
+              const v = e.detail.value.areas;
+              const areas = Array.isArray(v) ? v : v ? [v] : [];
+              updatePreset({ areas: areas.length ? areas : undefined });
+            }
+          )}
+        </div>
+
+        <div style="margin-top: 16px;">
+          ${this.renderFieldSection(
+            localize('editor.light.target_labels', lang, 'Target Labels'),
+            localize(
+              'editor.light.target_labels_desc',
+              lang,
+              'Control every light with these labels (on the light, its device, or its area). Newly labelled lights are included automatically.'
+            ),
+            hass,
+            { labels: preset.labels || [] },
+            [{ name: 'labels', selector: { label: { multiple: true } } }],
+            (e: CustomEvent) => {
+              const v = e.detail.value.labels;
+              const labels = Array.isArray(v) ? v : v ? [v] : [];
+              updatePreset({ labels: labels.length ? labels : undefined });
+            }
+          )}
+        </div>
+
+        ${
+          preset.areas?.length || preset.labels?.length
+            ? (() => {
+                const count = resolveLightTargets(preset, hass).length;
+                return html`
+                  <div
+                    class="light-target-count"
+                    style="margin-top: 8px; font-size: 13px; color: var(--secondary-text-color);"
+                  >
+                    ${
+                      count === 1
+                        ? localize(
+                            'editor.light.target_count_one',
+                            lang,
+                            'This preset controls 1 light right now.'
+                          )
+                        : localize(
+                            'editor.light.target_count',
+                            lang,
+                            'This preset controls {count} lights right now.'
+                          ).replace('{count}', String(count))
+                    }
+                  </div>
+                `;
+              })()
+            : ''
+        }
+
         ${
           (preset.action || 'turn_on') !== 'turn_off'
             ? html`
@@ -1168,7 +1254,7 @@ export class UltraLightModule extends BaseUltraModule {
                   <div
                     style="font-weight: 600; margin-bottom: 16px; color: var(--primary-text-color); font-size: 16px;"
                   >
-                    Light Controls
+                    ${localize('editor.light.light_controls', lang, 'Light Controls')}
                   </div>
 
                   <uc-light-color-picker
@@ -1181,13 +1267,15 @@ export class UltraLightModule extends BaseUltraModule {
                     .effect_speed=${preset.effect_speed}
                     .effect_intensity=${preset.effect_intensity}
                     .effect_reverse=${preset.effect_reverse}
-                    .effect_list=${this.getCommonSupportedEffects(preset.entities || [], hass)}
-                    .mode=${this.getPresetLightMode(preset) === 'effect'
-                      ? 'effect'
-                      : this.getPresetColorMode(preset)}
+                    .effect_list=${this.getCommonSupportedEffects(resolveLightTargets(preset, hass), hass)}
+                    .mode=${
+                      this.getPresetLightMode(preset) === 'effect'
+                        ? 'effect'
+                        : this.getPresetColorMode(preset)
+                    }
                     .min_mireds=${this.getPresetColorTempRange(preset, hass).min}
                     .max_mireds=${this.getPresetColorTempRange(preset, hass).max}
-                    .rgbww_mode=${this.hasRgbwwSupport(preset.entities || [], hass)}
+                    .rgbww_mode=${this.hasRgbwwSupport(resolveLightTargets(preset, hass), hass)}
                     .enable_color=${preset.enable_color ?? true}
                     .enable_color_temp=${preset.enable_color_temp ?? true}
                     @color-changed=${(e: CustomEvent) => {
@@ -1330,7 +1418,8 @@ export class UltraLightModule extends BaseUltraModule {
                     1,
                     100,
                     1,
-                    (value: number) => updatePreset({ brightness: Math.round((value / 100) * 255) }),
+                    (value: number) =>
+                      updatePreset({ brightness: Math.round((value / 100) * 255) }),
                     '%'
                   )}
                 </div>
@@ -1383,13 +1472,15 @@ export class UltraLightModule extends BaseUltraModule {
             <div style="${preset.smart_color ? 'opacity: 0.5; pointer-events: none;' : ''}">
               ${this.renderFieldSection(
                 'Use Light Color for Icon',
-                'Icon color matches the preset\'s light color',
+                "Icon color matches the preset's light color",
                 hass,
                 { use_light_color_for_icon: preset.use_light_color_for_icon || false },
                 [this.booleanField('use_light_color_for_icon')],
                 (e: CustomEvent) => {
                   if (preset.smart_color) return;
-                  updatePreset({ use_light_color_for_icon: e.detail.value.use_light_color_for_icon });
+                  updatePreset({
+                    use_light_color_for_icon: e.detail.value.use_light_color_for_icon,
+                  });
                 }
               )}
             </div>
@@ -1398,13 +1489,15 @@ export class UltraLightModule extends BaseUltraModule {
             <div style="${preset.smart_color ? 'opacity: 0.5; pointer-events: none;' : ''}">
               ${this.renderFieldSection(
                 'Use Light Color for Button',
-                'Button background matches the preset\'s light color',
+                "Button background matches the preset's light color",
                 hass,
                 { use_light_color_for_button: preset.use_light_color_for_button || false },
                 [this.booleanField('use_light_color_for_button')],
                 (e: CustomEvent) => {
                   if (preset.smart_color) return;
-                  updatePreset({ use_light_color_for_button: e.detail.value.use_light_color_for_button });
+                  updatePreset({
+                    use_light_color_for_button: e.detail.value.use_light_color_for_button,
+                  });
                 }
               )}
             </div>
@@ -1434,100 +1527,106 @@ export class UltraLightModule extends BaseUltraModule {
                     style="display: flex; flex-direction: column; gap: 16px;"
                   >
                     <!-- Text Color -->
-                    ${!preset.use_icon_color_for_text
-                      ? html`
-                          <div class="color-field">
-                            <div
-                              style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--primary-text-color);"
-                            >
-                              Text Color
+                    ${
+                      !preset.use_icon_color_for_text
+                        ? html`
+                            <div class="color-field">
+                              <div
+                                style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--primary-text-color);"
+                              >
+                                Text Color
+                              </div>
+                              <ultra-color-picker
+                                .hass=${hass}
+                                .value=${preset.text_color || 'var(--primary-text-color)'}
+                                @value-changed=${(e: CustomEvent) =>
+                                  updatePreset({ text_color: e.detail.value })}
+                              ></ultra-color-picker>
                             </div>
-                            <ultra-color-picker
-                              .hass=${hass}
-                              .value=${preset.text_color || 'var(--primary-text-color)'}
-                              @value-changed=${(e: CustomEvent) =>
-                                updatePreset({ text_color: e.detail.value })}
-                            ></ultra-color-picker>
-                          </div>
-                        `
-                      : html`
-                          <div class="color-field disabled">
-                            <div
-                              style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--secondary-text-color);"
-                            >
-                              Text Color
+                          `
+                        : html`
+                            <div class="color-field disabled">
+                              <div
+                                style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--secondary-text-color);"
+                              >
+                                Text Color
+                              </div>
+                              <div
+                                style="padding: 20px; text-align: center; color: var(--secondary-text-color); font-style: italic; background: var(--secondary-background-color); border-radius: var(--uc-r-4, 4px);"
+                              >
+                                Using icon color
+                              </div>
                             </div>
-                            <div
-                              style="padding: 20px; text-align: center; color: var(--secondary-text-color); font-style: italic; background: var(--secondary-background-color); border-radius: var(--uc-r-4, 4px);"
-                            >
-                              Using icon color
-                            </div>
-                          </div>
-                        `}
+                          `
+                    }
 
                     <!-- Icon Color -->
-                    ${!preset.use_light_color_for_icon
-                      ? html`
-                          <div class="color-field">
-                            <div
-                              style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--primary-text-color);"
-                            >
-                              Icon Color
+                    ${
+                      !preset.use_light_color_for_icon
+                        ? html`
+                            <div class="color-field">
+                              <div
+                                style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--primary-text-color);"
+                              >
+                                Icon Color
+                              </div>
+                              <ultra-color-picker
+                                .hass=${hass}
+                                .value=${preset.icon_color || 'var(--primary-color)'}
+                                @value-changed=${(e: CustomEvent) =>
+                                  updatePreset({ icon_color: e.detail.value })}
+                              ></ultra-color-picker>
                             </div>
-                            <ultra-color-picker
-                              .hass=${hass}
-                              .value=${preset.icon_color || 'var(--primary-color)'}
-                              @value-changed=${(e: CustomEvent) =>
-                                updatePreset({ icon_color: e.detail.value })}
-                            ></ultra-color-picker>
-                          </div>
-                        `
-                      : html`
-                          <div class="color-field disabled">
-                            <div
-                              style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--secondary-text-color);"
-                            >
-                              Icon Color
+                          `
+                        : html`
+                            <div class="color-field disabled">
+                              <div
+                                style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--secondary-text-color);"
+                              >
+                                Icon Color
+                              </div>
+                              <div
+                                style="padding: 20px; text-align: center; color: var(--secondary-text-color); font-style: italic; background: var(--secondary-background-color); border-radius: var(--uc-r-4, 4px);"
+                              >
+                                Using light color
+                              </div>
                             </div>
-                            <div
-                              style="padding: 20px; text-align: center; color: var(--secondary-text-color); font-style: italic; background: var(--secondary-background-color); border-radius: var(--uc-r-4, 4px);"
-                            >
-                              Using light color
-                            </div>
-                          </div>
-                        `}
+                          `
+                    }
 
                     <!-- Button Color -->
-                    ${!preset.use_light_color_for_button
-                      ? html`
-                          <div class="color-field">
-                            <div
-                              style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--primary-text-color);"
-                            >
-                              Button Color
+                    ${
+                      !preset.use_light_color_for_button
+                        ? html`
+                            <div class="color-field">
+                              <div
+                                style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--primary-text-color);"
+                              >
+                                Button Color
+                              </div>
+                              <ultra-color-picker
+                                .hass=${hass}
+                                .value=${preset.button_color || 'var(--primary-color)'}
+                                @value-changed=${(e: CustomEvent) =>
+                                  updatePreset({ button_color: e.detail.value })}
+                              ></ultra-color-picker>
                             </div>
-                            <ultra-color-picker
-                              .hass=${hass}
-                              .value=${preset.button_color || 'var(--primary-color)'}
-                              @value-changed=${(e: CustomEvent) =>
-                                updatePreset({ button_color: e.detail.value })}
-                            ></ultra-color-picker>
-                          </div>
-                        `
-                      : html`
-                          <div class="color-field disabled">
-                            <div
-                              style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--secondary-text-color);"
-                            >
-                              Button Color
+                          `
+                        : html`
+                            <div class="color-field disabled">
+                              <div
+                                style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--secondary-text-color);"
+                              >
+                                Button Color
+                              </div>
+                              <div
+                                style="padding: 20px; text-align: center; color: var(--secondary-text-color); font-style: italic; background: var(--secondary-background-color); border-radius: var(--uc-r-4, 4px);"
+                              >
+                                Using light color
+                              </div>
                             </div>
-                            <div
-                              style="padding: 20px; text-align: center; color: var(--secondary-text-color); font-style: italic; background: var(--secondary-background-color); border-radius: var(--uc-r-4, 4px);"
-                            >
-                              Using light color
-                            </div>
-                          </div>
-                        `}
+                          `
+                    }
                   </div>
                 `
               : html`
@@ -1571,10 +1670,10 @@ export class UltraLightModule extends BaseUltraModule {
           <button
             @click=${() => this.applyPreset(preset, lightModule, hass)}
             style="width: 100%; padding: 12px; background: var(--primary-color); color: var(--text-primary-color); border: none; border-radius: var(--uc-r-6, 6px); cursor: pointer; font-weight: 500; font-size: 14px;"
-            .disabled=${!preset.entities || preset.entities.length === 0}
+            .disabled=${!hasLightTargets(preset)}
           >
             <ha-icon icon="mdi:play" style="margin-right: 8px;"></ha-icon>
-            Test Preset
+            ${localize('editor.light.test_preset', lang, 'Test Preset')}
           </button>
         </div>
       </div>
@@ -1946,11 +2045,21 @@ export class UltraLightModule extends BaseUltraModule {
       forwardHaptic('medium'); // Use medium haptic for preset actions
     }
 
-    const entities = preset.entities || [];
+    // Picked entities ($variables resolved) plus every light currently in the
+    // preset's areas / labels, so newly added lights are included automatically.
+    const entities = resolveLightTargets(
+      preset,
+      hass,
+      raw => this.resolveEntity(raw, config) || raw
+    );
 
     if (entities.length === 0) {
       const event = new CustomEvent('hass-notification', {
-        detail: { message: 'No entities configured for this preset' },
+        detail: {
+          message: hasLightTargets(preset)
+            ? 'No lights found in the areas or labels of this preset'
+            : 'No entities configured for this preset',
+        },
       });
       document.dispatchEvent(event);
       return;
@@ -2001,7 +2110,7 @@ export class UltraLightModule extends BaseUltraModule {
       // Prevent conflicts: Home Assistant requires mutually exclusive color descriptors
       // IMPORTANT: Home Assistant does NOT allow multiple color descriptors in one service call,
       // even if the device supports both (like RGBWW lights). Send them sequentially instead.
-      
+
       // Detect which descriptor types are present (respect toggle states)
       const enableColor = preset.enable_color ?? true;
       const enableColorTemp = preset.enable_color_temp ?? true;
@@ -2023,7 +2132,7 @@ export class UltraLightModule extends BaseUltraModule {
       if (isRgbwwMode) {
         // RGBWW mode: Send color first, then color_temp in a second call
         // This matches Home Assistant's behavior where values persist across mode changes
-        
+
         // First call: Set color (RGB/HS/XY) - priority: RGB > HS > XY
         const colorServiceData: any = { ...serviceData };
         if (enableColor) {
@@ -2046,7 +2155,7 @@ export class UltraLightModule extends BaseUltraModule {
         delete colorServiceData.white;
         delete colorServiceData.rgbw_color;
         delete colorServiceData.rgbww_color;
-        
+
         if (isWLED) {
           colorServiceData.effect = 'Solid'; // Clear effects for WLED devices
         }
@@ -2064,7 +2173,7 @@ export class UltraLightModule extends BaseUltraModule {
         delete tempServiceData.rgbw_color;
         delete tempServiceData.rgbww_color;
         delete tempServiceData.white;
-        
+
         if (isWLED) {
           tempServiceData.effect = 'Solid'; // Clear effects for WLED devices
         }
@@ -2256,7 +2365,11 @@ export class UltraLightModule extends BaseUltraModule {
 
     if (presets.length === 0) {
       return html`
-        <div class="light-module-container ${hoverClass}" data-uc-role="pane" style="${designStyles}">
+        <div
+          class="light-module-container ${hoverClass}"
+          data-uc-role="pane"
+          style="${designStyles}"
+        >
           <div class="no-presets-preview">
             <ha-icon icon="mdi:lightbulb-group"></ha-icon>
             <div>No presets configured</div>
@@ -2267,15 +2380,19 @@ export class UltraLightModule extends BaseUltraModule {
     }
 
     // Check if any presets are missing entities
-    const validPresets = presets.filter(p => p.entities && p.entities.length > 0);
-    const incompletePresets = presets.filter(p => !p.entities || p.entities.length === 0);
+    const validPresets = presets.filter(p => hasLightTargets(p));
+    const incompletePresets = presets.filter(p => !hasLightTargets(p));
 
     // If ALL presets are incomplete, show a sleek, compact error state
     if (validPresets.length === 0 && presets.length > 0) {
       const presetList = incompletePresets.map((p, i) => p.name || `Preset ${i + 1}`).join(', ');
 
       return html`
-        <div class="light-module-container ${hoverClass}" data-uc-role="pane" style="${designStyles}">
+        <div
+          class="light-module-container ${hoverClass}"
+          data-uc-role="pane"
+          style="${designStyles}"
+        >
           <div class="ultra-config-needed">
             <div class="ultra-config-gradient"></div>
             <div class="ultra-config-content">
@@ -2335,16 +2452,24 @@ export class UltraLightModule extends BaseUltraModule {
           `
         : '';
 
-    return this.wrapWithAnimation(html`
-      <div class="light-module-container ${hoverClass}" data-uc-role="pane" style="${designStyles}">
-        ${warningBanner}
-        <div class="presets-container ${layout}" style="${containerLayoutStyles}">
-          ${validPresets.map(preset =>
-            this.renderPresetButton(preset, lightModule, hass, showLabels, buttonStyle, config)
-          )}
+    return this.wrapWithAnimation(
+      html`
+        <div
+          class="light-module-container ${hoverClass}"
+          data-uc-role="pane"
+          style="${designStyles}"
+        >
+          ${warningBanner}
+          <div class="presets-container ${layout}" style="${containerLayoutStyles}">
+            ${validPresets.map(preset =>
+              this.renderPresetButton(preset, lightModule, hass, showLabels, buttonStyle, config)
+            )}
+          </div>
         </div>
-      </div>
-    `, module, hass);
+      `,
+      module,
+      hass
+    );
   }
 
   // Helper methods for design properties (consistent with other modules)
@@ -2438,7 +2563,7 @@ export class UltraLightModule extends BaseUltraModule {
     globalButtonStyle: string,
     config?: UltraCardConfig
   ): TemplateResult {
-    const hasEntities = preset.entities && preset.entities.length > 0;
+    const hasEntities = hasLightTargets(preset);
 
     // Use per-preset styling if available, otherwise fall back to global; theme resolves last.
     const buttonStyle = resolveThemedModuleStyle(
@@ -2486,9 +2611,9 @@ export class UltraLightModule extends BaseUltraModule {
           class="preset-button ${buttonStyle} ${!hasEntities ? 'disabled' : ''}"
           data-uc-surface="${roleAttrs['data-uc-surface']}"
           data-uc-role="${roleAttrs['data-uc-role']}"
-          @click=${hasEntities
-            ? () => this.applyPreset(preset, lightModule, hass, config)
-            : undefined}
+          @click=${
+            hasEntities ? () => this.applyPreset(preset, lightModule, hass, config) : undefined
+          }
           style="
             ${buttonStyles}
             ${!hasEntities ? 'opacity: 0.5; cursor: not-allowed;' : ''}
@@ -2551,7 +2676,10 @@ export class UltraLightModule extends BaseUltraModule {
     // Determine text color and icon color with smart logic
     let textColor: string;
 
-    if (preset.smart_color) {
+    if (preset.smart_color && (textLike || outlinedLike)) {
+      // Outlined and text styles sit on the card itself, so the card's text colour reads.
+      textColor = 'var(--primary-text-color)';
+    } else if (preset.smart_color) {
       // Smart contrast mode: both text and icon use contrasting color
       const contrastColor = this.getContrastColor(buttonColor);
       textColor = contrastColor;
@@ -2583,7 +2711,7 @@ export class UltraLightModule extends BaseUltraModule {
   private getContrastColor(backgroundColor: string): string {
     // Handle CSS variables and gradients
     if (backgroundColor.startsWith('var(') || backgroundColor.includes('gradient')) {
-      return 'white'; // Default to white for CSS variables and gradients
+      return 'var(--text-primary-color, white)'; // Theme's text-on-accent for CSS variables and gradients
     }
 
     // Parse RGB color
@@ -2637,8 +2765,9 @@ export class UltraLightModule extends BaseUltraModule {
 
     // Check for color temperature (HA 2024+ may only expose color_temp_kelvin)
     if (entity.attributes.color_temp || entity.attributes.color_temp_kelvin) {
-      const kelvin = entity.attributes.color_temp_kelvin
-        || ColorUtils.miredToKelvin(entity.attributes.color_temp);
+      const kelvin =
+        entity.attributes.color_temp_kelvin ||
+        ColorUtils.miredToKelvin(entity.attributes.color_temp);
       if (kelvin < 3000) {
         return '#ffb366'; // Warm white
       } else if (kelvin > 5000) {
@@ -2689,7 +2818,7 @@ export class UltraLightModule extends BaseUltraModule {
       errors.push('Preset name is required');
     }
 
-    if (!preset.entities || preset.entities.length === 0) {
+    if (!hasLightTargets(preset)) {
       errors.push('At least one entity must be selected for each preset');
     }
 
@@ -2731,9 +2860,7 @@ export class UltraLightModule extends BaseUltraModule {
     // Validate each preset - but only for truly breaking configuration errors
     (lightModule.presets || []).forEach((preset, index) => {
       // Only validate presets that have some content (started configuration)
-      const hasContent =
-        (preset.name && preset.name.trim() !== '') ||
-        (preset.entities && preset.entities.length > 0);
+      const hasContent = (preset.name && preset.name.trim() !== '') || hasLightTargets(preset);
 
       if (hasContent) {
         // Only check for truly critical errors that would break functionality
@@ -2840,7 +2967,7 @@ export class UltraLightModule extends BaseUltraModule {
 
       .ultra-config-content ha-icon {
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 24px;
       }
 
@@ -2896,7 +3023,7 @@ export class UltraLightModule extends BaseUltraModule {
 
       .ultra-config-banner-content ha-icon {
         flex-shrink: 0;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         --mdc-icon-size: 18px;
       }
 

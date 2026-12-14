@@ -1541,9 +1541,9 @@ export class UltraNavigationModule extends BaseUltraModule {
         >
           <ha-icon
             icon="mdi:compass-outline"
-            style="color: var(--primary-color); --mdc-icon-size: 48px; margin-bottom: 8px; display: block;"
+            style="color: var(--uc-primary-ink, var(--primary-color)); --mdc-icon-size: 48px; margin-bottom: 8px; display: block;"
           ></ha-icon>
-          <div style="font-weight: 600; color: var(--primary-color); margin-bottom: 4px;">
+          <div style="font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 4px;">
             Navigation Module
           </div>
           <div style="font-size: 12px; color: var(--secondary-text-color); opacity: 0.8;">
@@ -1587,7 +1587,7 @@ export class UltraNavigationModule extends BaseUltraModule {
                     padding: 6px 16px;
                     font-size: 12px;
                     font-weight: 600;
-                    color: var(--primary-color);
+                    color: var(--uc-primary-ink, var(--primary-color));
                     background: rgba(var(--rgb-primary-color), 0.15);
                     border: 1px solid var(--primary-color);
                     border-radius: var(--uc-r-18, 18px);
@@ -2003,7 +2003,7 @@ export class UltraNavigationModule extends BaseUltraModule {
             <ha-icon
               icon="${icon}"
               class="entity-icon"
-              style="color: var(--primary-color);"
+              style="color: var(--uc-primary-ink, var(--primary-color));"
             ></ha-icon>
             <div class="entity-name">${label}</div>
             <div class="entity-detail">${description}</div>
@@ -3703,7 +3703,7 @@ export class UltraNavigationModule extends BaseUltraModule {
       .section-title {
         font-size: 16px;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
         margin-bottom: 8px;
         text-transform: uppercase;
@@ -3740,7 +3740,7 @@ export class UltraNavigationModule extends BaseUltraModule {
         border: 1px dashed var(--primary-color);
         border-radius: var(--uc-r-10, 10px);
         background: none;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         cursor: pointer;
         font-size: 14px;
         font-weight: 600;
@@ -3796,7 +3796,7 @@ export class UltraNavigationModule extends BaseUltraModule {
         font-size: 10px;
         padding: 2px 8px;
         background: rgba(var(--rgb-primary-color), 0.15);
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         border-radius: var(--uc-r-10, 10px);
         font-weight: 600;
         text-transform: uppercase;
@@ -3834,7 +3834,7 @@ export class UltraNavigationModule extends BaseUltraModule {
       }
       .entity-icon {
         --mdc-icon-size: 22px;
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
         flex-shrink: 0;
       }
       .entity-name {
@@ -3881,7 +3881,7 @@ export class UltraNavigationModule extends BaseUltraModule {
         border-radius: 50%;
       }
       .expand-icon:hover {
-        color: var(--primary-color);
+        color: var(--uc-primary-ink, var(--primary-color));
       }
       .entity-row.expanded .expand-icon {
         transform: rotate(180deg);

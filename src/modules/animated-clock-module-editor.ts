@@ -42,7 +42,7 @@ export function renderAnimatedClockModuleEditor(
           class="section-title"
           style="font-size: 16px; font-weight: 600; color: var(--primary-text-color); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;"
         >
-          <ha-icon icon="mdi:clock-outline" style="color: var(--primary-color);"></ha-icon>
+          <ha-icon icon="mdi:clock-outline" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
           ${localize('editor.animated_clock.config.title', lang, 'Clock Configuration')}
         </div>
 
@@ -137,7 +137,7 @@ export function renderAnimatedClockModuleEditor(
           class="section-title"
           style="font-size: 16px; font-weight: 600; color: var(--primary-text-color); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;"
         >
-          <ha-icon icon="mdi:palette" style="color: var(--primary-color);"></ha-icon>
+          <ha-icon icon="mdi:palette" style="color: var(--uc-primary-ink, var(--primary-color));"></ha-icon>
           ${localize('editor.animated_clock.customization.title', lang, 'Clock Customization')}
         </div>
 

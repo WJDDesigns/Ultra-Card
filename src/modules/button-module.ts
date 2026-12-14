@@ -98,20 +98,37 @@ export class UltraButtonModule extends BaseUltraModule {
     const backgroundColor =
       designProperties.background_color || buttonModule.background_color || 'var(--primary-color)';
 
+    // New buttons store text_color 'white' as a default. That suits filled
+    // styles; Outline and Metallic pick their own readable ink unless the
+    // colour was really changed.
+    const isDefaultWhite = (c: unknown) => typeof c === 'string' && c.trim().toLowerCase() === 'white';
     const hasCustomTextColor =
       !!designProperties.color ||
       !!moduleWithDesign.color ||
-      !!buttonModule.text_color ||
-      !!moduleWithDesign.text_color;
+      (!!buttonModule.text_color && !isDefaultWhite(buttonModule.text_color)) ||
+      (!!moduleWithDesign.text_color && !isDefaultWhite(moduleWithDesign.text_color));
 
-    const textColor =
-      designProperties.color ||
-      moduleWithDesign.color ||
-      buttonModule.text_color ||
-      moduleWithDesign.text_color ||
-      'white';
+    // On the theme's own primary fill, the default ink is the theme's
+    // on-primary (HA --text-primary-color), so a light primary in a dark
+    // scheme (Material dark) gets dark text. A colour set in General or the
+    // Design tab still wins.
+    const isPrimaryFill = (c: unknown) =>
+      !c || (typeof c === 'string' && c.replace(/\s+/g, '') === 'var(--primary-color)');
+    const usesThemeFill =
+      isPrimaryFill(designProperties.background_color) && isPrimaryFill(buttonModule.background_color);
+    const textColor = hasCustomTextColor
+      ? designProperties.color ||
+        moduleWithDesign.color ||
+        buttonModule.text_color ||
+        moduleWithDesign.text_color
+      : usesThemeFill
+        ? 'var(--text-primary-color, white)'
+        : 'white';
 
-    const fontWeight = designProperties.font_weight || moduleWithDesign.font_weight || '500';
+    // A theme may emphasise button labels (Material Expressive: bold) without
+    // touching a weight the user set.
+    const fontWeight =
+      designProperties.font_weight || moduleWithDesign.font_weight || 'var(--uc-button-weight, 500)';
     const fontFamily = designProperties.font_family || moduleWithDesign.font_family || 'inherit';
     const fontStyle = designProperties.font_style || moduleWithDesign.font_style || 'normal';
     const textTransform =
@@ -157,7 +174,8 @@ export class UltraButtonModule extends BaseUltraModule {
       textTransform,
       borderRadius:
         this.addPixelUnit(designProperties.border_radius || moduleWithDesign.border_radius) ||
-        '8px',
+        // A theme may round buttons (Material: pill) without touching a radius the user set.
+        'var(--uc-button-radius, 8px)',
       cursor: 'pointer',
       transition: 'all 0.2s ease',
       display: 'flex',
@@ -323,7 +341,11 @@ export class UltraButtonModule extends BaseUltraModule {
 
     const hoverEffect = (buttonModule as any).design?.hover_effect;
     const hoverEffectClass = this.getHoverEffectClass(module);
-    const designStyles = this.buildStyleString(this.buildDesignStyles(module, hass));
+    // The Design background colours the button itself; the wrapper stays
+    // transparent, so it is not a surface (themes would frost a strip behind it).
+    const designStyleMap = { ...this.buildDesignStyles(module, hass) } as Record<string, string>;
+    delete designStyleMap['--uc-design-surface'];
+    const designStyles = this.buildStyleString(designStyleMap);
 
     // Calculate icon size
     const iconSize = this.addPixelUnit(buttonModule.icon_size) || '24px';

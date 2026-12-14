@@ -183,7 +183,7 @@ export class UltraToggleModule extends BaseUltraModule {
           font-size: 18px;
           font-weight: 700;
           text-transform: uppercase;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
           margin-bottom: 16px;
           padding-bottom: 8px;
@@ -253,7 +253,7 @@ export class UltraToggleModule extends BaseUltraModule {
 
         .expand-icon {
           cursor: pointer;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           flex-shrink: 0;
           transition: transform 0.2s ease;
         }
@@ -2554,7 +2554,7 @@ export class UltraToggleModule extends BaseUltraModule {
         }
 
         .timeline-point.active .timeline-label {
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           font-weight: 600;
         }
 
@@ -2565,7 +2565,7 @@ export class UltraToggleModule extends BaseUltraModule {
         }
 
         .timeline-point.active ha-icon {
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
         }
       </style>
 
@@ -2692,9 +2692,7 @@ export class UltraToggleModule extends BaseUltraModule {
                 aria-pressed="${activePointId === point.id ? 'true' : 'false'}"
                 style="
                   color: ${activePointId === point.id
-                  ? point.active_text_color ||
-                    module.default_active_text_color ||
-                    'var(--primary-color)'
+                  ? this._minimalActiveColor(point, module)
                   : point.text_color || module.default_text_color || 'var(--primary-text-color)'};
                 "
                 @click=${(e: Event) => this.handleTogglePointClick(point, module, hass, e)}
@@ -2709,6 +2707,18 @@ export class UltraToggleModule extends BaseUltraModule {
         </div>
       </div>
     `;
+  }
+
+  /**
+   * Minimal has no fill behind the active option, so the "text on fill" colour
+   * (white by default) would vanish on a light card. Use the fill colour as the
+   * text colour instead, pulled toward the text colour so it reads in both modes.
+   */
+  private _minimalActiveColor(point: TogglePoint, module: ToggleModule): string {
+    const own = point.active_text_color || module.default_active_text_color;
+    if (own && !/^(white|#fff(fff)?|rgb\(255,\s*255,\s*255\))$/i.test(own.trim())) return own;
+    const fill = point.active_background_color || module.default_active_background_color || 'var(--primary-color)';
+    return `color-mix(in srgb, ${fill} 70%, var(--primary-text-color))`;
   }
 
   getStyles(): string {

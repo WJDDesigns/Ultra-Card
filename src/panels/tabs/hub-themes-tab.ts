@@ -1,3 +1,4 @@
+import '../../components/uc-light-settings';
 import { LitElement, html, css, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { panelStyles } from '../panel-styles';
@@ -51,6 +52,7 @@ export class HubThemesTab extends LitElement {
   @property() initialView: ThemesView = 'browse';
 
   @state() private _tick = 0;
+  @state() private _glassOpen = false;
   @state() private _view: ThemesView = 'browse';
   @state() private _search = '';
   @state() private _toastMsg = '';
@@ -140,6 +142,38 @@ export class HubThemesTab extends LitElement {
 
   private get _lang(): string {
     return this.hass?.locale?.language || 'en';
+  }
+
+  /**
+   * Liquid Glass settings. Open when the global default is a glass theme
+   * (tokens.light); otherwise a one-line row that opens them, since single
+   * cards can still use Liquid Glass and they share these settings.
+   */
+  private _renderGlassSettings() {
+    const global = ucThemeService.getTheme(ucThemeService.getGlobalDefaultId());
+    const isGlass = !!global?.tokens?.light;
+    const open = isGlass || this._glassOpen;
+    return html`<div class="hub-section">
+      <div class="section-header">
+        <div class="header-icon"><ha-icon icon="mdi:water-opacity"></ha-icon></div>
+        <div class="header-content">
+          <h3>${this._t('light_title', 'Liquid Glass settings')}</h3>
+          <p>
+            ${isGlass
+              ? this._t('light_desc', 'Shared by every Liquid Glass card. Drag a control to see the glass change in the preview.')
+              : this._t('light_desc_other', 'Only used by cards set to the Liquid Glass theme. Your global default is another theme.')}
+          </p>
+        </div>
+        ${isGlass
+          ? nothing
+          : html`<div class="header-actions">
+              <button class="btn ghost" @click=${() => (this._glassOpen = !this._glassOpen)}>
+                ${open ? this._t('light_hide', 'Hide') : this._t('light_show', 'Show settings')}
+              </button>
+            </div>`}
+      </div>
+      ${open ? html`<uc-light-settings .hass=${this.hass}></uc-light-settings>` : nothing}
+    </div>`;
   }
 
   private _t(key: string, fallback: string): string {
@@ -636,6 +670,8 @@ export class HubThemesTab extends LitElement {
           </span>
         </label>
       </div>
+
+      ${this._renderGlassSettings()}
 
       <div class="themes-toolbar">
         <div class="search-box">

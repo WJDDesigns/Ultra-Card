@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ultra Card UI gallery frame</title>
+<style>
+  /* Home Assistant's default theme variables, per mode. */
+  :root.light {
+    --primary-text-color: #212121; --secondary-text-color: #727272; --disabled-text-color: #bdbdbd;
+    --primary-color: #03a9f4; --accent-color: #ff9800; --rgb-primary-color: 3, 169, 244;
+    --card-background-color: #ffffff; --ha-card-background: #ffffff; --rgb-card-background-color: 255, 255, 255;
+    --primary-background-color: #fafafa; --secondary-background-color: #e5e5e5;
+    --divider-color: rgba(0, 0, 0, 0.12); --rgb-primary-text-color: 33, 33, 33; --text-primary-color: #fff;
+    --state-icon-color: #44739e; --paper-item-icon-color: #44739e; color-scheme: light;
+    --error-color: #db4437; --warning-color: #ffa600; --success-color: #43a047; --info-color: #039be5; --disabled-color: #bdbdbd; --rgb-error-color: 219, 68, 55; --rgb-warning-color: 255, 166, 0; --rgb-success-color: 67, 160, 71;
+  }
+  :root.dark {
+    --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --disabled-text-color: #6f6f6f;
+    --primary-color: #03a9f4; --accent-color: #ff9800; --rgb-primary-color: 3, 169, 244;
+    --card-background-color: #1c1c1c; --ha-card-background: #1c1c1c; --rgb-card-background-color: 28, 28, 28;
+    --primary-background-color: #111111; --secondary-background-color: #202020;
+    --divider-color: rgba(225, 225, 225, 0.12); --rgb-primary-text-color: 225, 225, 225; --text-primary-color: #fff;
+    --state-icon-color: #44739e; --paper-item-icon-color: #44739e; color-scheme: dark;
+    --error-color: #db4437; --warning-color: #ffa600; --success-color: #43a047; --info-color: #039be5; --disabled-color: #464646; --rgb-error-color: 219, 68, 55; --rgb-warning-color: 255, 166, 0; --rgb-success-color: 67, 160, 71;
+  }
+  html, body { margin: 0; font-family: Roboto, system-ui, sans-serif; color: var(--primary-text-color); }
+  body { background: var(--primary-background-color); min-height: 100vh; }
+  /* The wallpaper is a fixed layer (iOS ignores background-attachment: fixed),
+     so cards scroll over it like on a dashboard. */
+  #wall { position: fixed; inset: 0; z-index: -1; background: var(--primary-background-color); background-size: cover; background-position: center; background-attachment: scroll !important; }
+  /* Living Canvas, Dynamic Weather, Video and Background paint the whole page
+     on purpose. With many modules on one page they would cover the theme's
+     wallpaper behind every card, so they only show when picked on their own. */
+  body.multi [id^="uc-living-canvas-layer"], body.multi [id^="uc-dynamic-weather-layer"],
+  body.multi [id^="uc-video-bg-layer"], body.multi [id^="uc-background-layer"] { display: none !important; }
+  body.wall-photo #wall {
+    background:
+      radial-gradient(30% 25% at 20% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
+      radial-gradient(25% 30% at 75% 65%, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0) 70%),
+      repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.35) 0 40px, rgba(255, 255, 255, 0.25) 40px 80px),
+      conic-gradient(from 30deg at 40% 55%, #c62828, #111, #ffcdd2, #0d47a1, #fff59d, #1b1b1b, #c62828);
+  }
+  h2 { font: 600 15px/1.2 system-ui, sans-serif; margin: 22px 16px 8px; padding: 6px 10px; border-radius: 8px;
+       background: rgba(0, 0, 0, 0.55); color: #fff; display: inline-block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 0 16px 16px; align-items: start; }
+  .cell { min-height: 60px; }
+  .tag { font: 11px/1.4 ui-monospace, monospace; margin: 0 0 4px 4px; padding: 1px 6px; border-radius: 6px;
+         background: rgba(0, 0, 0, 0.55); color: #fff; display: inline-block; }
+  ultra-card { display: block; }
+  .msg { padding: 24px; font: 14px system-ui; }
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<div id="root"><div class="msg">Loading…</div></div>
+<!--MDI-->
+<script src="./theme-harness.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const dark = q.get('mode') === 'dark';
+  document.documentElement.className = dark ? 'dark' : 'light';
+  const H = window.UCHarness;
+  H.setDark(dark);
+  await H.ready;
+  const themeParam = q.get('theme') || 'liquid_glass';
+  const moduleParam = q.get('module') || 'all';
+  const variantsOn = q.get('variants') !== '0';
+  const wall = q.get('wall') || 'theme';
+  const eager = q.get('eager') === '1';
+  const jobs = [];
+  const themes = themeParam === 'all' ? H.themeList().map(t => t.id) : [themeParam];
+  const types = moduleParam === 'all' ? H.moduleTypes().sort() : moduleParam.split(',');
+  if (types.length > 1) document.body.classList.add('multi');
+  if (wall === 'photo') document.body.classList.add('wall-photo');
+  else if (wall === 'theme' && themes.length === 1) {
+    const bg = H.pageBackground(themes[0]);
+    if (bg) document.getElementById('wall').style.background = bg;
+  }
+  const root = document.getElementById('root');
+  root.innerHTML = '';
+  // Mount lazily: hundreds of cards would stall the page if built at once.
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting || e.target.dataset.mounted) continue;
+      e.target.dataset.mounted = '1';
+      io.unobserve(e.target);
+      const { theme, config } = e.target._job;
+      H.mount(e.target, { uc_theme: theme, layout: { rows: [{ id: 'r', columns: [{ id: 'c', modules: [config] }] }] } }).catch(err => {
+        e.target.insertAdjacentHTML('beforeend', `<div class="tag">error: ${String(err).slice(0, 80)}</div>`);
+      });
+    }
+  }, { rootMargin: '600px' });
+  const cell = (grid, label, theme, config) => {
+    const c = document.createElement('div');
+    c.className = 'cell';
+    c.dataset.module = config.type;
+    c.dataset.theme = theme;
+    c.dataset.variant = label;
+    c.innerHTML = `<div class="tag">${label}</div>`;
+    c._job = { theme, config };
+    grid.appendChild(c);
+    if (eager) jobs.push(c);
+    else io.observe(c);
+  };
+  const sectionsBy = themes.length > 1 ? themes : types;
+  for (const key of sectionsBy) {
+    const h = document.createElement('h2');
+    h.textContent = themes.length > 1 ? (H.themeList().find(t => t.id === key) || {}).name || key : key;
+    root.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    root.appendChild(grid);
+    const theme = themes.length > 1 ? key : themes[0];
+    for (const type of themes.length > 1 ? types : [key]) {
+      const base = H.defaultModule(type);
+      if (!base) continue;
+      cell(grid, themes.length > 1 || types.length > 1 ? `${type} · default` : 'default', theme, base);
+      if (!variantsOn) continue;
+      for (const v of H.variants[type] || []) {
+        for (const value of v.values) {
+          const cfg = JSON.parse(JSON.stringify(base));
+          cfg.id = `${base.id}-${v.key}-${value}`;
+          cfg[v.key] = value;
+          // Settings a module copies onto each item (Slider bars) follow too.
+          for (const arr of Object.values(cfg)) {
+            if (Array.isArray(arr)) for (const it of arr) if (it && typeof it === 'object' && v.key in it) it[v.key] = value;
+          }
+          cell(grid, `${type} · ${v.key}: ${value}`, theme, cfg);
+        }
+      }
+    }
+  }
+  if (eager) {
+    // Scanner: mount everything, a few at a time, then flag ready.
+    for (let i = 0; i < jobs.length; i += 6) {
+      await Promise.all(jobs.slice(i, i + 6).map(c =>
+        H.mount(c, { uc_theme: c._job.theme, layout: { rows: [{ id: 'r', columns: [{ id: 'c', modules: [c._job.config] }] }] } }).catch(() => {})
+      ));
+    }
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  window.__galleryReady = true;
+})();
+</script>
+</body>
+</html>

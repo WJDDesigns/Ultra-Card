@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultra Card HQ</title>
+<!-- Project home page served by the helper box (scripts/proxmox/home-watch.sh).
+     Reads data/*.json, which the box refreshes; everything else is a link. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="gallery/mdi/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="design-system/ultracard.css">
+<style>
+  html, body { margin: 0; background: #0e1015; color: #eef1f6; font-family: 'Open Sans', system-ui, sans-serif; }
+  .ucds { min-height: 100vh; }
+  .bar { position: sticky; top: 0; z-index: 40; background: rgba(14,16,21,.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--ucds-line, #222); }
+  .bar .ucds-wrap { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: #fff; }
+  .brand .mdi { font-size: 26px; color: var(--ucds-blue, #29b6f6); }
+  .bar nav { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .bar nav a { padding: 6px 12px; font-size: 13.5px; }
+  .fresh { font-size: 12.5px; color: var(--ucds-faint, #7f8a9b); white-space: nowrap; }
+  section.blk { padding: 34px 0 6px; scroll-margin-top: 70px; }
+  .blk-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .blk-head h2 { font-size: 22px; font-weight: 800; }
+  .blk-head p { color: var(--ucds-dim, #9aa3b2); font-size: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+  .tile { padding: 16px 18px; border: 1px solid var(--ucds-line, #222); border-radius: 14px; background: var(--ucds-glass, rgba(255,255,255,.03)); min-width: 0; }
+  .tile .k { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ucds-faint, #7f8a9b); display: flex; align-items: center; gap: 6px; }
+  .tile .v { font-size: 22px; font-weight: 800; color: #fff; margin: 4px 0 2px; overflow-wrap: anywhere; }
+  .tile .s { font-size: 13px; color: var(--ucds-dim, #9aa3b2); overflow-wrap: anywhere; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #5f6877; flex: none; }
+  .ok { background: var(--ucds-green, #4ade80); } .bad { background: var(--ucds-red, #ff5d73); } .busy { background: var(--ucds-gold, #ffc233); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+  .links a.ucds-card { padding: 16px 18px; flex-direction: row; gap: 14px; align-items: flex-start; }
+  .links .ucds-card-title { font-size: 16px; }
+  .links .ucds-card-text { margin-top: 3px; }
+  .cols { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+  .panel { border: 1px solid var(--ucds-line, #222); border-radius: 14px; background: var(--ucds-surface, #1a1e26); overflow: hidden; min-width: 0; }
+  .panel > h3 { font-size: 15px; font-weight: 700; padding: 13px 16px; border-bottom: 1px solid var(--ucds-line, #222); display: flex; align-items: center; gap: 8px; }
+  .panel > h3 .mdi { color: var(--ucds-blue, #29b6f6); font-size: 19px; }
+  .panel > h3 a { margin-left: auto; font-size: 12.5px; color: var(--ucds-blue, #29b6f6); font-weight: 700; }
+  .rows { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
+  .rows li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; border-bottom: 1px solid var(--ucds-line, #222); font-size: 14px; }
+  .rows li:last-child { border-bottom: 0; }
+  .rows .dot { margin-top: 6px; }
+  .rows .main { flex: 1; min-width: 0; }
+  .rows .main a { color: #fff; font-weight: 600; }
+  .rows .main a:hover { color: var(--ucds-blue, #29b6f6); }
+  .rows .meta { color: var(--ucds-faint, #7f8a9b); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  .rows .empty { color: var(--ucds-dim, #9aa3b2); }
+  .tag { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-radius: 99px; padding: 2px 8px; border: 1px solid var(--ucds-line-strong, #333); color: var(--ucds-dim, #9aa3b2); margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+  .tag.pre { color: var(--ucds-gold, #ffc233); border-color: rgba(255,194,51,.4); }
+  .tag.new { color: #fff; background: #c62828; border-color: #c62828; }
+  .note { font-size: 13.5px; color: var(--ucds-dim, #9aa3b2); padding: 12px 16px; border-top: 1px solid var(--ucds-line, #222); }
+  .note code { font-size: 12.5px; }
+  .modbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .modbar .ucds-input { max-width: 300px; padding: 9px 14px; font-size: 14px; }
+  .mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 14px; }
+  .mods .ucds-card-media { height: 150px; }
+  .mods .ucds-card-media img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+  .mods .ucds-card-body { padding: 12px 14px 14px; gap: 4px; }
+  .mods .ucds-card-title { font-size: 14.5px; }
+  .mods .ucds-card-text { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bars { display: grid; gap: 10px; padding: 14px 16px; }
+  .meter { height: 8px; border-radius: 99px; background: var(--ucds-inset, #101318); overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--ucds-grad-action, #29b6f6); }
+  .meter.warn i { background: var(--ucds-orange, #ff9d2d); }
+  .mrow { display: flex; justify-content: space-between; font-size: 13px; color: var(--ucds-dim, #9aa3b2); margin-bottom: 4px; }
+  .road { counter-reset: step; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+  .road div { border: 1px dashed var(--ucds-line-strong, #333); border-radius: 14px; padding: 16px 18px; }
+  .road b { display: block; margin-bottom: 4px; }
+  .road p { font-size: 13.5px; color: var(--ucds-dim, #9aa3b2); }
+  .road .done { border-style: solid; border-color: rgba(74,222,128,.35); }
+  footer { padding: 40px 0 50px; color: var(--ucds-faint, #7f8a9b); font-size: 13px; }
+  @media (max-width: 640px) {
+    .bar nav { order: 3; flex-basis: 100%; } .fresh { margin-left: auto; }
+    .tiles { grid-template-columns: 1fr 1fr; } .tile .v { font-size: 18px; }
+    .mods { grid-template-columns: 1fr 1fr; gap: 10px; } .mods .ucds-card-media { height: 110px; } .mods .ucds-card-text { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="ucds">
+  <div class="bar"><div class="ucds-wrap">
+    <div class="brand"><i class="mdi mdi-view-dashboard-variant"></i>Ultra Card HQ</div>
+    <nav>
+      <a class="ucds-chip" href="#now">Now</a>
+      <a class="ucds-chip" href="#look">Design</a>
+      <a class="ucds-chip" href="#test">Test HA</a>
+      <a class="ucds-chip" href="#code">Code</a>
+      <a class="ucds-chip" href="#modules">Modules</a>
+      <a class="ucds-chip" href="#box">Box</a>
+    </nav>
+    <span class="fresh" id="fresh">Loading…</span>
+  </div></div>
+
+  <div class="ucds-wrap">
+    <section class="blk" id="now">
+      <div class="blk-head"><h2>Right now</h2><p>Refreshes by itself every 30 seconds.</p></div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="blk" id="look">
+      <div class="blk-head"><h2>Design and UI</h2><p>Rebuilt from <code>main</code> after every merge. Unmerged work has its own preview galleries below.</p></div>
+      <div class="links">
+        <a class="ucds-card ucds-card-link" href="gallery/"><span class="ucds-icon-tile"><i class="mdi mdi-palette-swatch-variant"></i></span><div><div class="ucds-card-title">UI gallery</div><p class="ucds-card-text">Every module and style in every theme, light and dark side by side.</p><p class="ucds-card-text" id="galleryMeta"></p></div></a>
+        <a class="ucds-card ucds-card-link" href="scan/" id="scanCard"><span class="ucds-icon-tile"><i class="mdi mdi-magnify-scan"></i></span><div><div class="ucds-card-title">Visual scan report</div><p class="ucds-card-text">Cut-off text, odd corners, uneven gaps and wording, with pictures.</p><p class="ucds-card-text" id="scanMeta"></p></div></a>
+        <a class="ucds-card ucds-card-link" href="#modules"><span class="ucds-icon-tile is-pro"><i class="mdi mdi-view-grid-plus"></i></span><div><div class="ucds-card-title">Modules, Free and Pro</div><p class="ucds-card-text">Every module with its preview picture, filtered by who gets it.</p></div></a>
+        <a class="ucds-card ucds-card-link" href="design-system/"><span class="ucds-icon-tile is-violet"><i class="mdi mdi-format-paint"></i></span><div><div class="ucds-card-title">ultracard.io design system</div><p class="ucds-card-text">Colours, type and components for website pages.</p></div></a>
+        <a class="ucds-card ucds-card-link" href="https://claude.ai/artifact/TNDee5gSwnhyE7gQbqE1s9" target="_blank" rel="noopener"><span class="ucds-icon-tile"><i class="mdi mdi-cellphone-link"></i></span><div><div class="ucds-card-title">Gallery away from home</div><p class="ucds-card-text">The private copy on claude.ai, for when you're not on the home network.</p></div></a>
+        <a class="ucds-card ucds-card-link" href="https://github.com/WJDDesigns/Ultra-Card/blob/main/TRANSLATIONS.md" target="_blank" rel="noopener"><span class="ucds-icon-tile is-violet"><i class="mdi mdi-translate"></i></span><div><div class="ucds-card-title">Translations</div><p class="ucds-card-text">What's left to translate in each language.</p></div></a>
+      </div>
+      <div class="panel" id="previewPanel" style="margin-top:16px"><h3><i class="mdi mdi-source-branch"></i>Not merged yet: preview galleries<a href="data/preview-log.txt">Build log</a></h3><ul class="rows" id="previews"></ul>
+        <div class="note">The UI gallery above is <code>main</code>. These are built from what is on the test Home Assistant (<code>ha55-preview</code>) and from each open pull request, a few minutes after its branch moves.</div></div>
+    </section>
+
+    <section class="blk" id="scanblk" hidden>
+      <div class="cols">
+        <div class="panel" id="newPanel"><h3><i class="mdi mdi-alert-decagram-outline"></i>New in the last visual scan<a href="scan/">Full report</a></h3><ul class="rows" id="scanList"></ul></div>
+        <div class="panel" id="faintPanel"><h3><i class="mdi mdi-eye-off-outline"></i>Hard to read, worst first<a href="scan/#hard-to-read">In the report</a></h3><ul class="rows" id="faintList"></ul>
+          <div class="note">Contrast under 3:1 is hard to read and only noted; under 2:1 is close to invisible and fails the scan. Includes ones already on the known list. Click one to see it in the gallery.</div></div>
+      </div>
+    </section>
+
+    <section class="blk" id="test">
+      <div class="blk-head"><h2>Test Home Assistant (.55)</h2><p>The box deploys <code>main</code> and <code>ha55-preview</code> there about 30 seconds after they move.</p></div>
+      <div class="cols">
+        <div class="panel">
+          <h3><i class="mdi mdi-home-assistant"></i>On .55 now<a href="http://192.168.4.55:8123/lovelace/tests" target="_blank" rel="noopener">Open tests dashboard</a></h3>
+          <ul class="rows" id="ha55"></ul>
+          <div class="note">To try a branch on .55, push it to <code>ha55-preview</code>, wait for the green dot, then refresh the dashboard.</div>
+        </div>
+        <div class="panel"><h3><i class="mdi mdi-history"></i>Recent deploys</h3><ul class="rows" id="deploys"></ul></div>
+      </div>
+    </section>
+
+    <section class="blk" id="code">
+      <div class="blk-head"><h2>Code</h2><p>From GitHub, every 10 minutes.</p></div>
+      <div class="cols">
+        <div class="panel"><h3><i class="mdi mdi-source-pull"></i>Open pull requests<a href="https://github.com/WJDDesigns/Ultra-Card/pulls" target="_blank" rel="noopener">GitHub</a></h3><ul class="rows" id="pulls"></ul></div>
+        <div class="panel"><h3><i class="mdi mdi-cog-play-outline"></i>Recent checks<a href="https://github.com/WJDDesigns/Ultra-Card/actions" target="_blank" rel="noopener">Actions</a></h3><ul class="rows" id="runs"></ul></div>
+        <div class="panel"><h3><i class="mdi mdi-tag-multiple-outline"></i>Releases<a href="https://github.com/WJDDesigns/Ultra-Card/releases" target="_blank" rel="noopener">All</a></h3><ul class="rows" id="releases"></ul></div>
+      </div>
+    </section>
+
+    <section class="blk" id="modules">
+      <div class="blk-head"><h2>Modules</h2><p id="modCount"></p></div>
+      <div class="modbar">
+        <div class="ucds-seg" role="tablist" id="tier">
+          <button class="ucds-seg-btn is-active" data-tier="all">All</button>
+          <button class="ucds-seg-btn" data-tier="free">Free</button>
+          <button class="ucds-seg-btn is-pro" data-tier="pro"><i class="mdi mdi-star"></i>PRO</button>
+        </div>
+        <input class="ucds-input" id="modSearch" type="search" placeholder="Find a module">
+      </div>
+      <div class="mods" id="mods"></div>
+    </section>
+
+    <section class="blk" id="next">
+      <div class="blk-head"><h2>Coming to this page</h2><p>So every screen can be checked here, for Free and Pro users.</p></div>
+      <div class="road">
+        <div class="done"><b>Cards</b><p>Every module in every theme (UI gallery) and the Free / Pro module list.</p></div>
+        <div><b>Editor panels</b><p>Each module's settings tabs, as a Free and as a Pro user.</p></div>
+        <div><b>Hub and popups</b><p>The Ultra Card Hub panel, Popups and Drawers, the upgrade prompts free users see.</p></div>
+        <div><b>UI harness on the box</b><p>The real-HA sweep of every card and editor on .55, run here instead of on the Mac.</p></div>
+      </div>
+    </section>
+
+    <section class="blk" id="box">
+      <div class="blk-head"><h2>Helper box</h2><p>uc-dev, container 120 on the Proxmox mini PC.</p></div>
+      <div class="cols">
+        <div class="panel"><h3><i class="mdi mdi-server"></i>Services</h3><ul class="rows" id="services"></ul></div>
+        <div class="panel"><h3><i class="mdi mdi-gauge"></i>Resources</h3><div class="bars" id="res"></div></div>
+        <div class="panel"><h3><i class="mdi mdi-link-variant"></i>Shortcuts</h3><ul class="rows">
+          <li><span class="dot ok"></span><div class="main"><a href="https://192.168.1.50:8006" target="_blank" rel="noopener">Proxmox</a><div class="meta">The mini PC itself (container 120 is this box)</div></div></li>
+          <li><span class="dot ok"></span><div class="main"><a href="http://192.168.4.55:8123" target="_blank" rel="noopener">Test Home Assistant .55</a><div class="meta">VM 100</div></div></li>
+          <li><span class="dot ok"></span><div class="main"><a href="https://github.com/WJDDesigns/Ultra-Card" target="_blank" rel="noopener">Ultra Card on GitHub</a><div class="meta">Card, Hub and website files</div></div></li>
+          <li><span class="dot ok"></span><div class="main"><a href="https://github.com/WJDDesigns/ultra-card-connect" target="_blank" rel="noopener">Ultra Card Connect on GitHub</a><div class="meta">The integration (Pro sign-in, Hub)</div></div></li>
+          <li><span class="dot ok"></span><div class="main"><a href="https://ultracard.io" target="_blank" rel="noopener">ultracard.io</a><div class="meta">The public website</div></div></li>
+          <li><span class="dot ok"></span><div class="main"><a href="data/build-log.txt">Last home page build log</a><div class="meta">For when a build fails</div></div></li>
+        </ul></div>
+      </div>
+    </section>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const get = async f => { try { const r = await fetch(`data/${f}`, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } };
+  const ago = t => {
+    if (!t) return '';
+    const s = Math.max(0, (Date.now() - new Date(t)) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return `${Math.round(s / 60)} min ago`;
+    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+    return `${Math.round(s / 86400)} d ago`;
+  };
+  const short = sha => esc(String(sha || '').slice(0, 7));
+  const commit = sha => sha ? `<a href="https://github.com/WJDDesigns/Ultra-Card/commit/${esc(sha)}" target="_blank" rel="noopener"><code>${short(sha)}</code></a>` : '';
+  const dot = s => `<span class="dot ${s}"></span>`;
+  const stateDot = r => r === 'deployed' || r === 'ready' || r === 'active' || r === 'success' ? 'ok'
+    : r === 'failed' || r === 'failure' || r === 'inactive' || r === 'cancelled' || r === 'timed_out' ? 'bad'
+    : r === 'building' || r === 'in_progress' || r === 'queued' || r === 'installing' || r === 'scanning' || r === 'preparing' || r === 'activating' ? 'busy' : '';
+  const row = (d, main, meta) => `<li>${dot(d)}<div class="main">${main}${meta ? `<div class="meta">${meta}</div>` : ''}</div></li>`;
+  const empty = t => `<li><div class="main empty">${esc(t)}</div></li>`;
+  const tile = (k, v, s, d) => `<div class="tile"><div class="k">${d !== undefined ? dot(d) : ''}${esc(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const gb = n => `${(n / 2 ** 30).toFixed(1)} GB`;
+
+  async function refresh() {
+    const [build, gallery, scan, ha55, deploys, gh, box, previews] = await Promise.all(
+      ['build.json', 'gallery.json', 'scan.json', 'ha55.json', 'deploys.json', 'github.json', 'box.json', 'previews.json'].map(get));
+
+    // Tiles
+    const pulls = gh ? gh.card.pulls.length + gh.connect.pulls.length : null;
+    const lastRel = gh && gh.card.releases[0];
+    $('tiles').innerHTML = [
+      tile('On .55', ha55 ? `${esc(ha55.branch)} ${short(ha55.sha)}` : '—', ha55 ? `${esc(ha55.result)} ${ago(ha55.at)} · ${esc(ha55.message)}` : 'No deploy yet', ha55 ? stateDot(ha55.result) : ''),
+      tile('Home page build', build ? esc(build.state) : '—', build ? `${esc(build.message)} · ${esc(build.version)} ${short(build.sha)}` : 'Waiting for the first build', build ? stateDot(build.state) : ''),
+      tile('Visual scan', scan ? `${scan.new} new` : '—', scan ? `${scan.known} known, ${scan.ignored} ignored, ${scan.fixed} fixed${scan.faint_new ? `, ${scan.faint_new} faint text to look at` : ''} · ${ago(scan.at)}` : 'Runs after each merge to main', scan ? (scan.new ? 'bad' : 'ok') : ''),
+      tile('Open pull requests', pulls ?? '—', gh ? `${gh.card.pulls.length} card, ${gh.connect.pulls.length} Connect` : 'Loading from GitHub'),
+      tile('Latest release', lastRel ? esc(lastRel.tag) : '—', lastRel ? `${lastRel.pre ? 'Pre-release' : 'Stable'} · ${ago(lastRel.at)}` : ''),
+    ].join('');
+
+    // Galleries of unmerged work, next to main's
+    $('previews').innerHTML = (previews || []).length ? previews.map(p => row(stateDot(p.state),
+      `${p.state === 'ready' ? `<a href="${esc(p.path)}">${esc(p.label)}</a>` : esc(p.label)}${p.pr ? ` <a class="tag" href="https://github.com/WJDDesigns/Ultra-Card/pull/${esc(p.pr)}" target="_blank" rel="noopener">PR ${esc(p.pr)}</a>` : ''}`,
+      `${esc(p.message)} · ${commit(p.sha)} · ${ago(p.at)}`)).join('')
+      : empty('No previews yet: they appear a few minutes after an open pull request or ha55-preview moves.');
+
+    $('galleryMeta').innerHTML = gallery ? `Built from ${esc(gallery.version)} ${short(gallery.sha)}, ${ago(gallery.at)}` : 'First build in progress';
+    $('scanMeta').innerHTML = scan ? `${scan.new} new, ${scan.known} known · ${short(scan.sha)}, ${ago(scan.at)}`
+      : build && build.state === 'scanning' ? 'First scan is running. Opens its progress log until the report is ready.'
+      : 'Appears after the first scan';
+    // Before the first scan there is no report yet: show the build log instead of a 404.
+    $('scanCard').setAttribute('href', scan ? 'scan/' : 'data/build-log.txt');
+
+    // Scan findings
+    const top = (scan && scan.top) || [], faint = (scan && scan.faint) || [];
+    $('scanblk').hidden = !top.length && !faint.length;
+    $('newPanel').hidden = !top.length;
+    $('faintPanel').hidden = !faint.length;
+    $('scanList').innerHTML = top.map(f => row('bad',
+      `<a href="gallery/?module=${encodeURIComponent(f.type)}">${esc(f.type)}</a> <span class="tag">${esc(f.check)}</span>`,
+      `${esc(f.detail)}${f.where ? ` · ${esc(f.where)}` : ''}`)).join('');
+    const theme = w => String(w || '').split(',')[0].trim();
+    $('faintList').innerHTML = faint.map(f => row(f.ratio < 2 ? 'bad' : 'busy',
+      `<a href="gallery/?module=${encodeURIComponent(f.type)}&theme=${encodeURIComponent(theme(f.where))}">${esc(f.type)}</a> <span class="tag${f.state === 'new' ? ' new' : ''}">${esc(f.state)}</span>`,
+      `${esc(f.detail)} · ${esc(f.where)}${f.themes > 1 ? ` and ${f.themes - 1} more` : ''}`)).join('');
+    $('faintList').querySelectorAll('.busy').forEach(d => { d.classList.remove('busy'); d.style.background = 'var(--ucds-orange, #ff9d2d)'; });
+
+    // .55
+    $('ha55').innerHTML = ha55
+      ? row(stateDot(ha55.result), `${esc(ha55.branch)} ${commit(ha55.sha)} <span class="tag">${esc(ha55.result)}</span>`, `${esc(ha55.message)} · ${ago(ha55.at)}`)
+      : empty('Nothing deployed yet.');
+    $('deploys').innerHTML = deploys && deploys.length
+      ? deploys.map(d => row(stateDot(d.result), `${esc(d.branch)} ${commit(d.sha)}`, `${esc(d.result)} ${ago(d.at)} · ${esc(d.message)}`)).join('')
+      : empty('The list starts with the next deploy.');
+
+    // GitHub
+    if (gh) {
+      const pr = (repo, p) => row(p.draft ? '' : 'ok',
+        `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>${p.draft ? '<span class="tag">draft</span>' : ''}`,
+        `${repo} #${esc(p.number)} · ${esc(p.author)} · ${esc(p.branch)} · ${ago(p.updated)}`);
+      const all = [...gh.card.pulls.map(p => pr('Card', p)), ...gh.connect.pulls.map(p => pr('Connect', p))];
+      $('pulls').innerHTML = all.length ? all.join('') : empty('No open pull requests.');
+      $('runs').innerHTML = gh.card.runs.map(r => row(stateDot(r.conclusion || r.status),
+        `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`,
+        `${esc(r.conclusion || r.status)} · ${esc(r.title)} · ${esc(r.branch)} · ${ago(r.at)}`)).join('') || empty('No runs.');
+      const rel = (repo, r) => row(r.pre ? '' : 'ok',
+        `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(repo)} ${esc(r.tag)}</a>${r.pre ? '<span class="tag pre">pre-release</span>' : ''}`, ago(r.at));
+      $('releases').innerHTML = [...gh.card.releases.slice(0, 4).map(r => rel('Card', r)), ...gh.connect.releases.slice(0, 3).map(r => rel('Connect', r))].join('') || empty('No releases.');
+    } else for (const id of ['pulls', 'runs', 'releases']) $(id).innerHTML = empty('Waiting for the first GitHub refresh.');
+
+    // Box
+    if (box) {
+      $('services').innerHTML = Object.entries(box.services).map(([k, v]) => row(stateDot(v), esc(k), esc(v))).join('');
+      const meter = (label, used, total) => {
+        const pct = total ? Math.round((used / total) * 100) : 0;
+        return `<div><div class="mrow"><span>${label}</span><span>${gb(used)} of ${gb(total)}</span></div><div class="meter${pct > 85 ? ' warn' : ''}"><i style="width:${pct}%"></i></div></div>`;
+      };
+      $('res').innerHTML = meter('Memory', box.mem.used, box.mem.total) + meter('Disk', box.disk.used, box.disk.total) +
+        `<div class="mrow"><span>Load (${esc(box.cpus)} cores)</span><span>${esc(box.load)}</span></div><div class="mrow"><span>Running</span><span>${esc(box.uptime)}</span></div>`;
+    } else $('services').innerHTML = empty('Waiting for the box.');
+
+    $('fresh').textContent = box ? `Updated ${ago(box.at)}` : 'Box data missing';
+    $('foot').innerHTML = `Served by uc-dev on the Proxmox mini PC. Page built from ${build ? `${esc(build.version)} ${commit(build.sha)}` : 'the repo'} (scripts/proxmox/home).`;
+  }
+
+  // Modules (preview manifest from docs/previews)
+  let mods = [], tier = 'all';
+  const drawMods = () => {
+    const q = $('modSearch').value.trim().toLowerCase();
+    const list = mods.filter(m => (tier === 'all' || (tier === 'pro') === !!m.pro) &&
+      (!q || `${m.title} ${m.type} ${m.description} ${(m.tags || []).join(' ')}`.toLowerCase().includes(q)));
+    $('mods').innerHTML = list.map(m => `
+      <a class="ucds-card ucds-card-link${m.pro ? ' ucds-card-pro' : ''}" href="gallery/?module=${encodeURIComponent(m.type)}" title="Open ${esc(m.title)} in the UI gallery">
+        <div class="ucds-card-media"><img loading="lazy" src="previews/${esc(m.type)}.webp" onerror="this.onerror=null;this.src='previews/${esc(m.type)}.png'" alt="">
+          <span class="ucds-badge ${m.pro ? 'ucds-badge-pro">PRO' : 'ucds-badge-free">Free'}</span></div>
+        <div class="ucds-card-body"><div class="ucds-card-title"><i class="mdi ${esc(String(m.icon || 'mdi:puzzle').replace(':', '-'))}"></i>${esc(m.title)}</div>
+          <p class="ucds-card-text">${esc(m.description)}</p>
+          <div class="ucds-card-foot"><span class="ucds-label">${esc(m.category)}</span></div></div>
+      </a>`).join('') || '<p class="ucds-muted">No module matches.</p>';
+  };
+  fetch('previews/manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(man => {
+    if (!man) { $('modCount').textContent = 'The module list appears after the first build.'; return; }
+    mods = man.modules || [];
+    const c = man.counts || {};
+    $('modCount').textContent = `${c.total ?? mods.length} modules: ${c.free ?? '?'} free, ${c.pro ?? '?'} Pro (version ${man.ultraCardVersion || '?'}). Click one to open it in the UI gallery.`;
+    drawMods();
+  }).catch(() => {});
+  $('tier').addEventListener('click', e => {
+    const b = e.target.closest('[data-tier]');
+    if (!b) return;
+    tier = b.dataset.tier;
+    for (const x of $('tier').children) x.classList.toggle('is-active', x === b);
+    drawMods();
+  });
+  $('modSearch').addEventListener('input', drawMods);
+
+  refresh();
+  setInterval(refresh, 30000);
+})();
+</script>
+</body>
+</html>

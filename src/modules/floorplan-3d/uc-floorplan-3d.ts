@@ -18,6 +18,7 @@
  */
 import { LitElement, css, html, PropertyValues } from 'lit';
 import * as THREE from 'three';
+import { fitHouse, Fp3dFit } from './fp3d-fit';
 
 export interface Fp3dGestures {
   onPointerDown: (e: PointerEvent) => void;
@@ -71,12 +72,18 @@ export interface Fp3dScene {
   view: Fp3dView;
   interactive: boolean;
   quality: 'auto' | 'low' | 'high';
+  /** Hide markers that a wall covers from the current angle. */
+  hideBehindWalls?: boolean | undefined;
+  /** Zoom out while turning, whenever an edge of the house would be cut off. */
+  autoZoom?: boolean | undefined;
   /** Darken the floor (0..0.9), e.g. when everything is off. */
   dim: number;
   dark: boolean;
 }
 
 const FLOOR_W = 10;
+/** A wall this close to a marker is the one it hangs on, and does not hide it. */
+const WALL_REACH = FLOOR_W * 0.025;
 
 function cssColor(c: string, fallback = '#3d8bff'): THREE.Color {
   const out = new THREE.Color(fallback);
@@ -138,6 +145,11 @@ export class UcFloorplan3d extends LitElement {
   private _root: THREE.Group | null = null;
   private _floor: THREE.Mesh | null = null;
   private _zoneMeshes: Array<{ mesh: THREE.Mesh; zone: Fp3dZone }> = [];
+  private _walls: THREE.Mesh[] = [];
+  /** Corners of the house, for auto zoom. */
+  private _corners: Array<[number, number, number]> = [];
+  /** Someone pinched in past the fit: leave their zoom alone until the next view. */
+  private _zoomedIn = false;
   private _texture: THREE.Texture | null = null;
   private _textureSrc = '';
   private _depth = FLOOR_W * 0.75;
@@ -241,6 +253,8 @@ export class UcFloorplan3d extends LitElement {
   /** Glide the camera to a view (camera preset chips). */
   flyTo(target: Fp3dView): void {
     const from = { ...this._view };
+    // From a pinched-in view, glide to the zoom that will be shown, then hand back to auto zoom.
+    const endZoom = this._zoomedIn ? Math.min(target.zoom, this._fitZoom(target)) : target.zoom;
     const reduce =
       typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Take the short way round.
@@ -254,8 +268,12 @@ export class UcFloorplan3d extends LitElement {
       this._view = {
         azimuth: from.azimuth + dAz * e,
         elevation: from.elevation + (target.elevation - from.elevation) * e,
-        zoom: from.zoom + (target.zoom - from.zoom) * e,
+        zoom: from.zoom + (endZoom - from.zoom) * e,
       };
+      if (t === 1) {
+        this._view.zoom = target.zoom;
+        this._zoomedIn = false;
+      }
       this._frame();
       if (t < 1) requestAnimationFrame(step);
       else
@@ -286,6 +304,7 @@ export class UcFloorplan3d extends LitElement {
     if (viewKey !== this._viewKey) {
       this._viewKey = viewKey;
       this._view = { ...s.view };
+      this._zoomedIn = false;
     }
     this._renderer?.setPixelRatio(pixelRatio(s.quality));
 
@@ -333,12 +352,16 @@ export class UcFloorplan3d extends LitElement {
     const three = this._three;
     three.children.filter(c => (c as THREE.Light).isLight).forEach(l => three.remove(l));
     this._zoneMeshes = [];
+    this._walls = [];
 
     const W = FLOOR_W;
     const D = this._depth;
     const wallH = (Math.max(2, Math.min(40, s.wallHeight)) / 100) * W;
     const toX = (px: number) => (px / 100 - 0.5) * W;
     const toZ = (py: number) => (py / 100 - 0.5) * D;
+    this._corners = [];
+    for (const x of [-W / 2, W / 2])
+      for (const z of [-D / 2, D / 2]) this._corners.push([x, 0, z], [x, -W * 0.02, z]);
 
     // Lighting: soft sky + a key light; darker when "dimmed".
     const ambient = (s.dark ? 0.55 : 0.85) * (1 - s.dim);
@@ -392,6 +415,7 @@ export class UcFloorplan3d extends LitElement {
       for (let i = 0; i < zone.points.length; i++) {
         const a = zone.points[i];
         const b = zone.points[(i + 1) % zone.points.length];
+        this._corners.push([toX(a.x), wallH, toZ(a.y)]);
         const ax = toX(a.x), az = toZ(a.y), bx = toX(b.x), bz = toZ(b.y);
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.01) continue;
@@ -399,6 +423,7 @@ export class UcFloorplan3d extends LitElement {
         wall.position.set((ax + bx) / 2, wallH / 2, (az + bz) / 2);
         wall.rotation.y = -Math.atan2(bz - az, bx - ax);
         this._root.add(wall);
+        this._walls.push(wall);
       }
       // A room light that is on also washes its floor.
       if (zone.lightRgb && (zone.lightLevel ?? 0) > 0) {
@@ -446,23 +471,68 @@ export class UcFloorplan3d extends LitElement {
 
   // ── camera + frame ─────────────────────────────────────────────────────
 
+  /** Distance at zoom 1: fits the plan's diagonal in the narrower field of view. */
+  private _baseDistance(aspect: number): number {
+    const vFov = ((this._camera?.fov ?? 35) * Math.PI) / 180;
+    const span = Math.max(FLOOR_W, this._depth);
+    return (span * 0.46) / Math.tan(Math.min(vFov, 2 * Math.atan(Math.tan(vFov / 2) * aspect)) / 2);
+  }
+
+  private _fit(view: Fp3dView, aspect: number): Fp3dFit | null {
+    if (!this.scene?.autoZoom || !this._camera || !this._corners.length) return null;
+    const { az, el } = this._angles(view);
+    return fitHouse(this._corners, az, el, (this._camera.fov * Math.PI) / 180, aspect);
+  }
+
+  private _angles(v: Fp3dView): { az: number; el: number } {
+    return {
+      az: (v.azimuth * Math.PI) / 180,
+      el: (Math.max(12, Math.min(90, v.elevation)) * Math.PI) / 180,
+    };
+  }
+
+  private get _aspect(): number {
+    return (this.clientWidth || 1) / (this.clientHeight || 1);
+  }
+
+  /** The closest zoom that still shows the whole house (no limit without auto zoom). */
+  private _fitZoom(view: Fp3dView): number {
+    const fit = this._fit(view, this._aspect);
+    return fit ? this._baseDistance(this._aspect) / fit.dist : Infinity;
+  }
+
+  /** The zoom on screen, after auto zoom. */
+  private _shownZoom(): number {
+    return this._zoomedIn ? this._view.zoom : Math.min(this._view.zoom, this._fitZoom(this._view));
+  }
+
+  private _setZoom(zoom: number): void {
+    // Auto zoom may already be further out than 0.5 on a narrow card.
+    const fit = this._fitZoom(this._view);
+    this._view.zoom = Math.max(Math.min(0.5, fit), Math.min(2.5, zoom));
+    this._zoomedIn = this._view.zoom > fit;
+    this._schedule();
+  }
+
   private _placeCamera(aspect: number): void {
     const cam = this._camera;
     if (!cam) return;
-    const v = this._view;
-    const el = (Math.max(12, Math.min(90, v.elevation)) * Math.PI) / 180;
-    const az = (v.azimuth * Math.PI) / 180;
-    const span = Math.max(FLOOR_W, this._depth);
-    // Distance that fits the plan's diagonal in the narrower field of view.
-    const vFov = (cam.fov * Math.PI) / 180;
-    const fit = (span * 0.46) / Math.tan(Math.min(vFov, 2 * Math.atan(Math.tan(vFov / 2) * aspect)) / 2);
-    const dist = fit / Math.max(0.4, Math.min(3, v.zoom || 1));
+    const { az, el } = this._angles(this._view);
+    const fit = this._fit(this._view, aspect);
+    const asked = this._baseDistance(aspect) / Math.max(fit ? 0.05 : 0.4, Math.min(3, this._view.zoom || 1));
+    const dist = fit && !this._zoomedIn ? Math.max(asked, fit.dist) : asked;
     cam.aspect = aspect;
     cam.position.set(dist * Math.cos(el) * Math.sin(az), dist * Math.sin(el), dist * Math.cos(el) * Math.cos(az));
     cam.up.set(0, 1, 0);
     if (el > 1.55) cam.up.set(-Math.sin(az), 0, -Math.cos(az));
     cam.lookAt(0, 0, 0);
     cam.updateProjectionMatrix();
+    if (fit) {
+      // Slide the picture so the house sits in the middle; the near side looks bigger than the far side.
+      cam.projectionMatrix.elements[8] = fit.cx;
+      cam.projectionMatrix.elements[9] = fit.cy;
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    }
   }
 
   private _schedule(): void {
@@ -498,7 +568,9 @@ export class UcFloorplan3d extends LitElement {
       const x = Number(el.dataset.fpX);
       const y = Number(el.dataset.fpY);
       const hh = Number(el.dataset.fpH ?? 0);
-      v.set((x / 100 - 0.5) * W, (hh / 100) * wallH, (y / 100 - 0.5) * D).project(this._camera);
+      v.set((x / 100 - 0.5) * W, (hh / 100) * wallH, (y / 100 - 0.5) * D);
+      el.toggleAttribute('data-fp-behind', this._isBehindWall(v));
+      v.project(this._camera);
       const sx = ((v.x + 1) / 2) * w;
       const sy = ((1 - v.y) / 2) * h;
       el.style.left = `${sx}px`;
@@ -506,6 +578,15 @@ export class UcFloorplan3d extends LitElement {
       el.style.visibility = v.z > 1 ? 'hidden' : '';
     }
     if (this._mo) this._mo.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'data-fp-x', 'data-fp-y'] });
+  }
+
+  /** Whether a wall stands between the camera and a point of the house. */
+  private _isBehindWall(point: THREE.Vector3): boolean {
+    if (!this.scene?.hideBehindWalls || this.scene.wallOpacity <= 0 || !this._camera) return false;
+    const dir = point.clone().sub(this._camera.position);
+    const far = dir.length() - WALL_REACH;
+    const ray = new THREE.Raycaster(this._camera.position, dir.normalize(), 0, far);
+    return ray.intersectObjects(this._walls, false).length > 0;
   }
 
   // ── input ──────────────────────────────────────────────────────────────
@@ -524,7 +605,7 @@ export class UcFloorplan3d extends LitElement {
     this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this._pointers.size === 2 && this.scene?.interactive !== false) {
       const [a, b] = [...this._pointers.values()];
-      this._pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: this._view.zoom };
+      this._pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: this._shownZoom() };
       if (this._drag?.zone?.gestures) this._drag.zone.gestures.onPointerCancel(e);
       this._drag = null;
       return;
@@ -539,8 +620,7 @@ export class UcFloorplan3d extends LitElement {
     if (this._pinch && this._pointers.size === 2) {
       const [a, b] = [...this._pointers.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      this._view.zoom = Math.max(0.5, Math.min(2.5, this._pinch.zoom * (d / Math.max(1, this._pinch.d))));
-      this._schedule();
+      this._setZoom(this._pinch.zoom * (d / Math.max(1, this._pinch.d)));
       return;
     }
     const d = this._drag;
@@ -592,8 +672,7 @@ export class UcFloorplan3d extends LitElement {
     // Plain wheel scrolls the dashboard; ctrl/⌘ + wheel (and trackpad pinch) zooms.
     if (!(e.ctrlKey || e.metaKey) || this.scene?.interactive === false) return;
     e.preventDefault();
-    this._view.zoom = Math.max(0.5, Math.min(2.5, this._view.zoom * Math.exp(-e.deltaY * 0.002)));
-    this._schedule();
+    this._setZoom(this._shownZoom() * Math.exp(-e.deltaY * 0.002));
   };
 }
 

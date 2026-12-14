@@ -1,6 +1,6 @@
 {
   "name": "ultra-card",
-  "version": "3.14.7-beta6",
+  "version": "3.14.7-beta7",
   "description": "Ultra Card - A modular card builder for Home Assistant",
   "main": "dist/ultra-card.js",
   "scripts": {
@@ -14,12 +14,13 @@
     "release": "node scripts/release.js --skip-build",
     "deploy": "node deploy.js",
     "watch": "webpack --watch --mode development",
-    "watch:ha": "echo '\\n🚀 Starting HA development mode...\\n   Auto-deploys to /Volumes/config on each save\\n   Just refresh browser (F5) to see changes!\\n' && webpack --watch --mode development",
+    "watch:ha": "echo '\\n\ud83d\ude80 Starting HA development mode...\\n   Auto-deploys to /Volumes/config on each save\\n   Just refresh browser (F5) to see changes!\\n' && webpack --watch --mode development",
     "dev:ha": "npm run watch:ha",
     "start": "webpack serve --mode development --open",
     "dev": "webpack serve --mode development --open",
     "build:theme-harness": "webpack -c webpack.theme-harness.config.js",
     "test:themes": "npm run build:theme-harness && node scripts/theme-harness/run.cjs",
+    "scan:visual": "npm run build:theme-harness && node scripts/visual-scan/run.cjs",
     "typecheck": "tsc --noEmit",
     "release:check": "npm run typecheck && npm run lint && npm run test:run && npm run audit:module-tabs && npm run validate:translations && npm run translations:coverage:check && npm run prebuild && npm run build && npm run check:bundle",
     "check:bundle": "node scripts/check-bundle.js",
@@ -48,7 +49,8 @@
     "previews:check": "node scripts/capture-previews.mjs --strict",
     "build:demo": "webpack -c webpack.demo.config.js",
     "website:manifest": "node scripts/build-website-manifest.mjs",
-    "themes:export": "node scripts/export-builtin-themes.mjs"
+    "themes:export": "node scripts/export-builtin-themes.mjs",
+    "build:ui-gallery": "npm run build:theme-harness && node scripts/ui-gallery/build.mjs"
   },
   "keywords": [
     "home-assistant",

@@ -3090,6 +3090,14 @@ export interface UcCardLightConfig {
   tint_entity?: string | undefined;
   /** How strong the tint is, 0–100. Default 35. */
   tint_strength?: number | undefined;
+  /** Glass opacity 10–100 (100 = the theme's frosted look, lower shows more of the wallpaper). */
+  opacity?: number | undefined;
+  /** Backdrop blur in px, 0–40. Default 10. */
+  blur?: number | undefined;
+  /** How much the glass edge bends what is behind it. Default 'normal'. */
+  refraction?: 'off' | 'soft' | 'normal' | 'strong' | undefined;
+  /** Rim light brightness 0–200 %. Default 100. */
+  rim?: number | undefined;
 }
 
 export interface GlobalCardTransparency {
@@ -6143,7 +6151,6 @@ export interface UltraCardConfig {
    * Shared light and glass quality for themes that react to light (Liquid
    * Glass). Moving sources (sun, pointer, tilt) are Pro; fixed is free.
    */
-  uc_light?: UcCardLightConfig | undefined;
   /** When true, `card_unified_template` controls card appearance via unified template JSON or color string. */
   card_unified_template_mode?: boolean | undefined;
   /** Unified template for card-level appearance (background, border, shadow, padding). */
@@ -8261,6 +8268,10 @@ export interface FloorplanModule extends BaseModule {
   camera_presets?: FloorplanCameraPreset[] | undefined;
   /** 3D: let people drag to turn and pinch to zoom (default true). */
   allow_orbit?: boolean | undefined;
+  /** 3D: hide markers that a wall covers from the current angle (default false). */
+  hide_markers_behind_walls?: boolean | undefined;
+  /** 3D: zoom out while turning so the edges are never cut off (default false). */
+  auto_zoom?: boolean | undefined;
   /** 3D: render quality. Auto lowers it on phones. */
   quality_3d?: 'auto' | 'low' | 'high' | undefined;
 }
@@ -8742,6 +8753,38 @@ export interface TvRemoteAppShortcut {
   icon?: string | undefined;
   /** media_player source / remote activity / app id, depending on platform. */
   target: string;
+  /** What the shortcut does: open an input/app (default), press an entity, or run an action. */
+  kind?: 'launch' | 'entity' | 'action' | undefined;
+  /** For kind 'entity': button, script, scene, switch… pressed or toggled on tap. */
+  entity?: string | undefined;
+  /** For kind 'action': any Home Assistant action. */
+  action?: ModuleActionConfig | undefined;
+}
+/** Remote buttons that can be mapped by hand. */
+export type TvRemoteButtonId =
+  | 'power'
+  | 'up'
+  | 'down'
+  | 'left'
+  | 'right'
+  | 'ok'
+  | 'back'
+  | 'home'
+  | 'menu'
+  | 'play_pause'
+  | 'rewind'
+  | 'forward'
+  | 'volume_up'
+  | 'volume_down'
+  | 'mute'
+  | 'channel_up'
+  | 'channel_down';
+/** How one remote button behaves. Missing = automatic (the TV's own key). */
+export interface TvRemoteButtonMap {
+  /** auto: the TV's key; entity: press/toggle an entity; action: any HA action; hidden: don't show. */
+  mode?: 'auto' | 'entity' | 'action' | 'hidden' | undefined;
+  entity?: string | undefined;
+  action?: ModuleActionConfig | undefined;
 }
 export interface TvRemoteModule extends BaseModule, UcModuleLookKeys {
   type: 'tv_remote';
@@ -8768,8 +8811,14 @@ export interface TvRemoteModule extends BaseModule, UcModuleLookKeys {
   show_volume?: boolean | undefined;
   show_channels?: boolean | undefined;
   show_sources?: boolean | undefined;
+  /** Rewind, play / pause and fast forward row. */
+  show_media?: boolean | undefined;
   apps?: TvRemoteAppShortcut[] | undefined;
   dpad_style?: 'circle' | 'buttons' | undefined;
+  /** classic: stacked; compact: smaller keys; side: d-pad left, other keys right. */
+  layout?: 'classic' | 'compact' | 'side' | undefined;
+  /** Per-button mapping to any entity or action, or hidden. */
+  buttons?: Partial<Record<TvRemoteButtonId, TvRemoteButtonMap>> | undefined;
   haptics?: boolean | undefined;
   button_color?: string | undefined;
   tap_action?: ModuleActionConfig | undefined;

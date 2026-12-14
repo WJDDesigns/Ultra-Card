@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ultra Card UI gallery</title>
+<meta name="claude:search" content="A gallery that shows every Ultra Card module in every built-in theme, side by side in light and dark mode, running on sample data. Pick a theme, a module, a wallpaper and style variants to compare how cards look. A visual QA board for a Home Assistant card." />
+<style>
+  html, body { margin: 0; height: 100%; font: 14px system-ui, sans-serif; background: #15171c; color: #eee; }
+  header { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 14px; background: #20232b; position: sticky; top: 0; z-index: 2; }
+  header b { font-size: 15px; margin-right: 6px; }
+  label { display: inline-flex; gap: 6px; align-items: center; }
+  select, input { font: inherit; background: #2b2f39; color: #eee; border: 1px solid #3b4050; border-radius: 6px; padding: 4px 6px; }
+  /* Capped at the screen: some viewers size this page to its content, which made
+     each pane (and a theme's cover photo) thousands of pixels tall. */
+  .frames { display: grid; grid-template-columns: 1fr 1fr; height: min(calc(100% - 52px), var(--frames-max, 100vh)); }
+  .frames.one { grid-template-columns: 1fr; }
+  .pane { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid #000; }
+  .pane > div { padding: 4px 10px; font-size: 12px; background: #2b2f39; }
+  iframe { flex: 1; width: 100%; border: 0; }
+  .tabs { display: none; }
+  /* Phones: one mode at a time, filling the screen; tabs switch Light / Dark. */
+  @media (max-width: 800px) {
+    html, body { height: auto; }
+    header { position: static; }
+    .frames, .frames.one { display: block; height: auto; }
+    .pane { border-left: 0; height: var(--pane-h, 85vh); }
+    .pane > div { display: none; }
+    .frames.both .pane:not(.on) { display: none; }
+    .frames.both .tabs { display: flex; gap: 6px; padding: 6px 10px; background: #20232b; position: sticky; top: 0; z-index: 1; }
+    .tabs button { flex: 1; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid #3b4050; background: #2b2f39; color: #eee; }
+    .tabs button.on { background: #3d6df2; border-color: #3d6df2; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <b>Ultra Card UI gallery</b>
+  <label>Theme <select id="theme"></select></label>
+  <label>Module <select id="module"></select></label>
+  <label>Mode <select id="mode"><option value="both">Light + Dark</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Wallpaper <select id="wall"><option value="theme">Theme's own</option><option value="photo">Busy photo</option><option value="plain">Plain HA</option></select></label>
+  <label><input type="checkbox" id="variants" checked /> Style variants</label>
+</header>
+<div class="frames" id="frames"></div>
+<script src="./theme-harness.js"></script>
+<script>
+(async () => {
+  const H = window.UCHarness;
+  await H.ready;
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  $('theme').innerHTML = '<option value="all">All themes (pick a module)</option>' +
+    H.themeList().map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  $('module').innerHTML = '<option value="all">All modules</option>' +
+    H.moduleTypes().sort().map(t => `<option>${t}</option>`).join('');
+  $('theme').value = q.get('theme') || 'liquid_glass';
+  $('module').value = q.get('module') || 'all';
+  $('mode').value = q.get('mode') || 'both';
+  $('wall').value = q.get('wall') || 'theme';
+  $('variants').checked = q.get('variants') !== '0';
+  const go = () => {
+    let theme = $('theme').value, module = $('module').value;
+    if (theme === 'all' && module === 'all') { module = 'animated_clock'; $('module').value = module; }
+    const p = { theme, module, wall: $('wall').value, variants: $('variants').checked ? '1' : '0' };
+    try { history.replaceState(null, '', '?' + new URLSearchParams({ ...p, mode: $('mode').value })); } catch (e) { /* sandboxed viewer */ }
+    const modes = $('mode').value === 'both' ? ['light', 'dark'] : [$('mode').value];
+    $('frames').className = 'frames' + (modes.length === 1 ? ' one' : ' both');
+    $('frames').innerHTML = (modes.length > 1
+      ? `<div class="tabs">${modes.map((m, i) => `<button type="button" data-m="${m}" class="${i ? '' : 'on'}">${m === 'light' ? 'Light' : 'Dark'}</button>`).join('')}</div>`
+      : '') + modes.map((m, i) =>
+      `<div class="pane ${i ? '' : 'on'}" data-m="${m}"><div>HA ${m} mode</div><iframe src="frame.html?${new URLSearchParams({ ...p, mode: m })}"></iframe></div>`
+    ).join('');
+  };
+  $('frames').addEventListener('click', e => {
+    const b = e.target.closest('.tabs button');
+    if (!b) return;
+    for (const el of $('frames').querySelectorAll('[data-m]')) el.classList.toggle('on', el.dataset.m === b.dataset.m);
+  });
+  // The viewer's frame may not report a real viewport height, so size panes from the window.
+  const fit = () => {
+    const tabs = document.querySelector('.tabs');
+    const h = Math.max(560, window.innerHeight - (tabs ? tabs.offsetHeight : 0));
+    document.documentElement.style.setProperty('--pane-h', h + 'px');
+    const head = document.querySelector('header');
+    const screenH = Math.min(window.innerHeight, screen.availHeight || window.innerHeight);
+    document.documentElement.style.setProperty('--frames-max', Math.max(480, screenH - (head ? head.offsetHeight : 52)) + 'px');
+  };
+  addEventListener('resize', fit);
+  for (const id of ['theme', 'module', 'mode', 'wall', 'variants']) $(id).addEventListener('change', () => { go(); fit(); });
+  go();
+  fit();
+})();
+</script>
+</body>
+</html>

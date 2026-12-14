@@ -9,6 +9,15 @@ import { formatEntityState } from '../utils/number-format';
 import { resolveThemedModuleStyle, withThemedStyles } from '../services/uc-theme-service';
 import { getSliderSurfaceCss } from '../utils/uc-surface-recipes';
 
+/**
+ * A colour the user really picked. On colour bars (bright end to end) the stored
+ * theme-text default doesn't count, so auto-contrast gives them dark text.
+ */
+function chosenColor(c: string | undefined, bar: { type?: string }): string | undefined {
+  const colourBar = bar.type === 'rgb' || bar.type === 'color_temp';
+  return c && !(colourBar && /^var\(--(primary|secondary)-text-color\)$/.test(c.replace(/\s/g, ''))) ? c : undefined;
+}
+
 export class UltraSliderControlModule extends BaseUltraModule {
   metadata: ModuleMetadata = {
     type: 'slider_control',
@@ -649,7 +658,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
     if (sliderControl.entity && (!sliderControl.bars || sliderControl.bars.length === 0)) {
       const migratedConfig = this.migrateFromLegacy(sliderControl, homeAssistant);
       updateModule(migratedConfig);
-      return html`<div style="padding: 20px; text-align: center; color: var(--primary-color);">
+      return html`<div style="padding: 20px; text-align: center; color: var(--uc-primary-ink, var(--primary-color));">
         <ha-icon icon="mdi:refresh" style="font-size: 48px; margin-bottom: 12px;"></ha-icon>
         <div>Migrating to new multi-bar format...</div>
       </div>`;
@@ -683,7 +692,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
             font-size: 18px;
             font-weight: 700;
             text-transform: uppercase;
-            color: var(--primary-color);
+            color: var(--uc-primary-ink, var(--primary-color));
             color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
             margin-bottom: 16px;
             letter-spacing: 0.5px;
@@ -1364,7 +1373,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
                         style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color);"
                       >
                         <div
-                          style="font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px;"
+                          style="font-size: 14px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 12px;"
                         >
                           ELEMENT POSITIONING
                         </div>
@@ -1511,7 +1520,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
                     style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color);"
                   >
                     <div
-                      style="font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px;"
+                      style="font-size: 14px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 12px;"
                     >
                       SLIDER STYLE
                     </div>
@@ -1643,7 +1652,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
                           style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color);"
                         >
                           <div
-                            style="font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px;"
+                            style="font-size: 14px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 12px;"
                           >
                             SLIDER COLORS
                           </div>
@@ -1726,7 +1735,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
                     style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color);"
                   >
                     <div
-                      style="font-size: 14px; font-weight: 600; color: var(--primary-color); margin-bottom: 12px;"
+                      style="font-size: 14px; font-weight: 600; color: var(--uc-primary-ink, var(--primary-color)); margin-bottom: 12px;"
                     >
                       DISPLAY ELEMENTS
                     </div>
@@ -2533,6 +2542,7 @@ export class UltraSliderControlModule extends BaseUltraModule {
           borderRadius,
           overlayFillSnippet,
           glassBlur: barGlassBlurAmount,
+          fillIsTrack: applyGradientAsTrack,
         });
         containerStyles = surface.container;
         overlayContent = surface.overlay;
@@ -2780,7 +2790,12 @@ export class UltraSliderControlModule extends BaseUltraModule {
               `
             : ''}
 
-          <div style="position: relative; ${isNeonGlow ? 'overflow: visible;' : ''}">
+          <div
+            style="position: relative; ${isNeonGlow ? 'overflow: visible;' : ''} ${barSliderStyle ===
+              'minimal' && !isVertical
+              ? `min-height: ${barSliderHeight}px; display: flex; align-items: center;`
+              : ''}"
+          >
             ${isNeonGlow
               ? html`
                   <div
@@ -2802,8 +2817,10 @@ export class UltraSliderControlModule extends BaseUltraModule {
               class="slider-track-container uc-slider-track"
               data-uc-surface="${barSliderStyle}"
               data-uc-role="track"
+              ?data-uc-palette=${applyGradientAsTrack}
               style="
                 position: relative;
+                box-sizing: border-box;
                 height: ${containerHeight};
                 width: ${containerWidth};
                 ${containerStyles}
@@ -2921,21 +2938,23 @@ export class UltraSliderControlModule extends BaseUltraModule {
 
                         const useAutoContrast =
                           bar.auto_contrast ?? sliderControl.auto_contrast ?? true;
-                        const contrastColor = visualPercentage > 50 ? '#000' : '#fff';
+                        // Colour bars are bright end to end (warm to cool white, the hue rainbow), so their text is dark.
+                        const contrastColor =
+                          bar.type === 'rgb' || bar.type === 'color_temp' ? '#1b1d22' : visualPercentage > 50 ? '#000' : '#fff';
                         // Explicit color overrides always take priority over auto-contrast
-                        const explicitNameColor = bar.name_color || sliderControl.name_color;
+                        const explicitNameColor = chosenColor(bar.name_color || sliderControl.name_color, bar);
                         const nameColor = explicitNameColor
                           ? explicitNameColor
                           : useAutoContrast
                             ? contrastColor
                             : 'var(--primary-text-color)';
-                        const explicitValueColor = bar.value_color || sliderControl.value_color;
+                        const explicitValueColor = chosenColor(bar.value_color || sliderControl.value_color, bar);
                         const valueColor = explicitValueColor
                           ? explicitValueColor
                           : useAutoContrast
                             ? contrastColor
                             : 'var(--primary-text-color)';
-                        const explicitIconColor = bar.icon_color || sliderControl.icon_color;
+                        const explicitIconColor = chosenColor(bar.icon_color || sliderControl.icon_color, bar);
                         const iconColor = explicitIconColor
                           ? explicitIconColor
                           : useAutoContrast
@@ -3123,9 +3142,11 @@ export class UltraSliderControlModule extends BaseUltraModule {
                           const autoContrast =
                             bar.auto_contrast ?? sliderControl.auto_contrast ?? true;
                           const contrastColor = autoContrast
-                            ? visualPercentage > 50
-                              ? '#000'
-                              : '#fff'
+                            ? bar.type === 'rgb' || bar.type === 'color_temp'
+                              ? '#1b1d22'
+                              : visualPercentage > 50
+                                ? '#000'
+                                : '#fff'
                             : '';
 
                           const toggleHandler = iconToggle
@@ -3175,19 +3196,19 @@ export class UltraSliderControlModule extends BaseUltraModule {
                           const rightElements: TemplateResult[] = [];
 
                           // Explicit color overrides always take priority over auto-contrast
-                          const explicitIconColor = bar.icon_color || sliderControl.icon_color;
+                          const explicitIconColor = chosenColor(bar.icon_color || sliderControl.icon_color, bar);
                           const resolvedIconColor = explicitIconColor
                             ? explicitIconColor
                             : autoContrast
                               ? contrastColor
                               : 'var(--primary-text-color)';
-                          const explicitNameColor = bar.name_color || sliderControl.name_color;
+                          const explicitNameColor = chosenColor(bar.name_color || sliderControl.name_color, bar);
                           const resolvedNameColor = explicitNameColor
                             ? explicitNameColor
                             : autoContrast
                               ? contrastColor
                               : 'var(--primary-text-color)';
-                          const explicitValueColor = bar.value_color || sliderControl.value_color;
+                          const explicitValueColor = chosenColor(bar.value_color || sliderControl.value_color, bar);
                           const resolvedValueColor = explicitValueColor
                             ? explicitValueColor
                             : autoContrast

@@ -130,7 +130,7 @@ export class UltraAccordionModule extends BaseUltraModule {
         .subsection-title {
           font-size: 16px;
           font-weight: 600;
-          color: var(--primary-color);
+          color: var(--uc-primary-ink, var(--primary-color));
           margin-bottom: 12px;
           text-transform: uppercase;
           letter-spacing: 0.5px;
@@ -1201,7 +1201,7 @@ export class UltraAccordionModule extends BaseUltraModule {
                       const next = [...conditions, newCond];
                       updateModule({ open_conditions: next } as any);
                     }}
-                    style="display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px dashed var(--primary-color); background:none; color:var(--primary-color); border-radius:var(--uc-r-6, 6px); cursor:pointer;"
+                    style="display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px dashed var(--primary-color); background:none; color:var(--uc-primary-ink, var(--primary-color)); border-radius:var(--uc-r-6, 6px); cursor:pointer;"
                   >
                     <ha-icon icon="mdi:plus"></ha-icon>
                     ${localize('editor.accordion.open_logic.add_condition', lang, 'Add Condition')}
@@ -1847,6 +1847,16 @@ export class UltraAccordionModule extends BaseUltraModule {
       userSelect: 'none',
       gap: headerAlignment === 'center' ? '8px' : '0',
     };
+    // The header is a box of its own: on a single-module card the container's
+    // shell (and its clipping corners) is stripped, so it carries the corners itself.
+    {
+      const r = `min(calc(${containerBorderRadius}px * var(--uc-radius-scale, 1)), var(--uc-radius-inner, 999px))`;
+      headerStyles.borderRadius = isOpen && !isOverlay
+        ? isSide
+          ? opensRight ? `${r} 0 0 ${r}` : `0 ${r} ${r} 0`
+          : expandUp ? `0 0 ${r} ${r}` : `${r} ${r} 0 0`
+        : r;
+    }
     if (isSide) {
       headerStyles.flexShrink = '0';
       if (verticalTab) {
