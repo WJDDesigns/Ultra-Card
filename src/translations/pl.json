@@ -4357,7 +4357,13 @@
       "target_count_one": "To ustawienie steruje teraz 1 światłem.",
       "target_count": "Liczba świateł sterowanych teraz przez to ustawienie: {count}.",
       "light_controls": "Sterowanie światłem",
-      "test_preset": "Testuj ustawienie"
+      "test_preset": "Testuj ustawienie",
+      "metal_title": "Światło",
+      "metal_note": "Światło na metalu (stały kąt lub prawdziwe słońce) jest wspólne dla wszystkich kart Metallic. Zmień je w Hubie, w sekcji Motywy.",
+      "open_hub_metal": "Otwórz ustawienia światła w Hubie",
+      "group_metal_light": "Światło",
+      "pro_note_metal": "Prawdziwe słońce wymaga Ultra Card Pro. Stały kąt jest bezpłatny.",
+      "metal_preview_note": "Jasne sektory toczonego metalu są zwrócone w stronę światła."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Używane tylko przez karty z motywem Liquid Glass. Twój globalny motyw domyślny jest inny.",
       "light_hide": "Ukryj",
       "light_show": "Pokaż ustawienia",
-      "light_title": "Ustawienia Liquid Glass"
+      "light_title": "Ustawienia Liquid Glass",
+      "metal_light_title": "Światło Metallic",
+      "metal_light_desc": "Skąd pada światło na toczony metal: stały kąt, który ustawiasz, lub prawdziwe słońce. Wspólne dla wszystkich kart Metallic."
     },
     "submit_theme": {
       "create_title": "Share your theme",

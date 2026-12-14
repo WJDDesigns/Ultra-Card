@@ -4357,7 +4357,13 @@
       "target_count_one": "Denne forudindstilling styrer 1 lys lige nu.",
       "target_count": "Denne forudindstilling styrer {count} lys lige nu.",
       "light_controls": "Lysstyring",
-      "test_preset": "Test forudindstilling"
+      "test_preset": "Test forudindstilling",
+      "metal_title": "Lys",
+      "metal_note": "Lyset på metallet (en fast vinkel eller den rigtige sol) deles af alle Metallic-kort. Skift det i Hubben under Temaer.",
+      "open_hub_metal": "Åbn lysindstillingerne i Hubben",
+      "group_metal_light": "Lys",
+      "pro_note_metal": "Den rigtige sol kræver Ultra Card Pro. En fast vinkel er gratis.",
+      "metal_preview_note": "De lyse sektorer i det drejede metal vender mod lyset."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Bruges kun af kort med temaet Liquid Glass. Dit globale standardtema er et andet.",
       "light_hide": "Skjul",
       "light_show": "Vis indstillinger",
-      "light_title": "Liquid Glass-indstillinger"
+      "light_title": "Liquid Glass-indstillinger",
+      "metal_light_title": "Metallic-lys",
+      "metal_light_desc": "Hvor lyset på det drejede metal kommer fra: en fast vinkel, du indstiller, eller den rigtige sol. Deles af alle Metallic-kort."
     },
     "submit_theme": {
       "create_title": "Share your theme",

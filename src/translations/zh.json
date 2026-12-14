@@ -4719,7 +4719,13 @@
       "target_count_one": "此预设当前控制 1 盏灯。",
       "target_count": "此预设当前控制 {count} 盏灯。",
       "light_controls": "灯光控制",
-      "test_preset": "测试预设"
+      "test_preset": "测试预设",
+      "metal_title": "光线",
+      "metal_note": "金属上的光线（固定角度或真实太阳）由所有 Metallic 卡片共享。请在 Hub 的主题中更改。",
+      "open_hub_metal": "在 Hub 中打开光线设置",
+      "group_metal_light": "光线",
+      "pro_note_metal": "真实太阳需要 Ultra Card Pro。固定角度免费。",
+      "metal_preview_note": "旋压金属的亮区朝向光源。"
     },
     "accordion": {
       "preview": {
@@ -9520,7 +9526,9 @@
       "light_desc_other": "仅由设置为 Liquid Glass 主题的卡片使用。您的全局默认主题是其他主题。",
       "light_hide": "隐藏",
       "light_show": "显示设置",
-      "light_title": "Liquid Glass 设置"
+      "light_title": "Liquid Glass 设置",
+      "metal_light_title": "Metallic 光线",
+      "metal_light_desc": "旋压金属上的光线来源：你设定的固定角度，或真实太阳。由所有 Metallic 卡片共享。"
     },
     "submit_theme": {
       "create_title": "分享你的主题",

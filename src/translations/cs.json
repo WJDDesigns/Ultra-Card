@@ -4357,7 +4357,13 @@
       "target_count_one": "Tato předvolba nyní ovládá 1 světlo.",
       "target_count": "Tato předvolba nyní ovládá světla: {count}.",
       "light_controls": "Ovládání světla",
-      "test_preset": "Otestovat předvolbu"
+      "test_preset": "Otestovat předvolbu",
+      "metal_title": "Světlo",
+      "metal_note": "Světlo na kovu (pevný úhel nebo skutečné slunce) sdílejí všechny karty Metallic. Změňte ho v Hubu v části Motivy.",
+      "open_hub_metal": "Otevřít nastavení světla v Hubu",
+      "group_metal_light": "Světlo",
+      "pro_note_metal": "Skutečné slunce vyžaduje Ultra Card Pro. Pevný úhel je zdarma.",
+      "metal_preview_note": "Světlé výseče soustruženého kovu směřují ke světlu."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Používají jej jen karty s motivem Liquid Glass. Váš globální výchozí motiv je jiný.",
       "light_hide": "Skrýt",
       "light_show": "Zobrazit nastavení",
-      "light_title": "Nastavení Liquid Glass"
+      "light_title": "Nastavení Liquid Glass",
+      "metal_light_title": "Světlo Metallic",
+      "metal_light_desc": "Odkud přichází světlo na soustružený kov: pevný úhel, který nastavíte, nebo skutečné slunce. Sdílejí ho všechny karty Metallic."
     },
     "submit_theme": {
       "create_title": "Share your theme",

@@ -2,7 +2,6 @@ import type { UcThemeDefinition } from './uc-theme-types';
 import { UC_THEME_HA_NATIVE } from './uc-theme-types';
 import { svgDataUrl, svgFilterUrl } from './uc-theme-artwork';
 import { lgRefractionFilter, LG_DEFAULTS } from './uc-liquid-glass-filter';
-import { METAL_BRUSH_TEXTURE, METAL_BRUSH_SIZE } from './uc-metal-brush';
 import { DOOM_HALL_PHOTO, DOOM_HALL_DAY_PHOTO } from './uc-doom-hall-photo';
 import { M3E_SPRING_FAST, M3E_SPRING_FAST_MS } from './uc-m3-motion';
 
@@ -1703,6 +1702,8 @@ interface MetalColors {
   onPrimary: string;
   sheenWhite: number;
   sheenBlack: number;
+  /** Strength of the concentric spin rings. */
+  rings: number;
   /** Soft glare that follows the light. */
   glare: number;
   /** Rim brightness. */
@@ -1730,6 +1731,7 @@ const METAL_LIGHT: MetalColors = {
   onPrimary: '#ffffff',
   sheenWhite: 1.5,
   sheenBlack: 0.9,
+  rings: 0.04,
   glare: 0.32,
   rim: 1,
   shadow:
@@ -1755,6 +1757,7 @@ const METAL_DARK: MetalColors = {
   onPrimary: '#04121c',
   sheenWhite: 0.4, // keeps the bright sectors dark enough for coloured text
   sheenBlack: 1.0,
+  rings: 0.035,
   glare: 0.12,
   rim: 0.7,
   shadow:
@@ -1778,23 +1781,39 @@ const METAL_KEY_SHADOW =
   'inset 0 1px 0 #ffffff, inset 0 -1px 1px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.28)';
 const METAL_KEY_INK = '#15191d';
 
+/**
+ * Spun rings: fine concentric lines drawn as CSS gradients (not an image), so
+ * they stay crisp at any screen density. Four interleaved periods (prime-ish,
+ * so they never line up) alternate light and dark lines for a natural lathe
+ * spread without swirls.
+ */
+function metalRings(a: number): string[] {
+  const periods: Array<[number, number]> = [
+    [1.3, 1],
+    [1.9, 0.9],
+    [2.9, 0.7],
+    [4.3, 0.5],
+  ];
+  return periods.map(([p, k], i) => {
+    const rgb = i % 2 ? '0, 0, 0' : '255, 255, 255';
+    const al = +(a * k).toFixed(4);
+    return `repeating-radial-gradient(circle at ${METAL_CENTRE}, rgba(${rgb}, ${al}) 0px, rgba(${rgb}, 0) ${p / 2}px, rgba(${rgb}, ${al}) ${p}px)`;
+  });
+}
+
 /** The spun finish as background layers over the card colour. */
 function metalFinish(c: MetalColors) {
   const layers = [
     // Glare where the light falls on the card.
     `radial-gradient(60% 50% at var(--uc-light-x, 25%) var(--uc-light-y, 15%), rgba(255, 255, 255, ${c.glare}), rgba(255, 255, 255, 0) 70%)`,
-    // Circular brushing, centred, overlay-blended.
-    `url('${METAL_BRUSH_TEXTURE}')`,
+    // Concentric spin rings round the centre.
+    ...metalRings(c.rings),
     metalSheen(c.sheenWhite, c.sheenBlack),
     // A soft lift in the middle of the disc.
     'radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0))',
   ];
-  const each = (brush: string, other: string) => layers.map((_, i) => (i === 1 ? brush : other)).join(', ');
-  const sizes = each(`${METAL_BRUSH_SIZE}px ${METAL_BRUSH_SIZE}px`, '100% 100%');
-  const repeats = each('no-repeat', 'no-repeat');
-  const positions = each('center', '0 0');
-  const blends = each('overlay', 'normal');
-  return { layers, sizes, repeats, positions, blends };
+  const all = (v: string) => layers.map(() => v).join(', ');
+  return { layers, sizes: all('100% 100%'), repeats: all('no-repeat'), positions: all('0 0'), blends: all('normal') };
 }
 
 /**
@@ -1824,10 +1843,10 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
   return {
     id: 'metallic',
     name: 'Metallic',
-    version: 11,
+    version: 12,
     author: 'Ultra Card',
     description:
-      'Spun aluminium: fine circular brushing round a centred spin, with bright sectors that face the light. Set the light to a fixed angle or the real sun in the Hub. Bright silver by day, gunmetal by night.',
+      'Spun aluminium: fine, even rings round a centred spin, with bright sectors that face the light. Set the light to a fixed angle or the real sun in the Hub. Bright silver by day, gunmetal by night.',
     icon: 'mdi:anvil',
     source: 'builtin',
     tokens: {

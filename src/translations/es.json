@@ -4357,7 +4357,13 @@
       "target_count_one": "Este preajuste controla 1 luz ahora mismo.",
       "target_count": "Este preajuste controla {count} luces ahora mismo.",
       "light_controls": "Controles de luz",
-      "test_preset": "Probar preajuste"
+      "test_preset": "Probar preajuste",
+      "metal_title": "Luz",
+      "metal_note": "La luz sobre el metal (un ángulo fijo o el sol real) es común a todas las tarjetas Metallic. Cámbiala en el Hub, en Temas.",
+      "open_hub_metal": "Abrir los ajustes de luz en el Hub",
+      "group_metal_light": "Luz",
+      "pro_note_metal": "El sol real requiere Ultra Card Pro. Un ángulo fijo es gratis.",
+      "metal_preview_note": "Los sectores brillantes del metal torneado miran hacia la luz."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Solo lo usan las tarjetas con el tema Liquid Glass. Su tema global por defecto es otro.",
       "light_hide": "Ocultar",
       "light_show": "Mostrar ajustes",
-      "light_title": "Ajustes de Liquid Glass"
+      "light_title": "Ajustes de Liquid Glass",
+      "metal_light_title": "Luz de Metallic",
+      "metal_light_desc": "De dónde viene la luz sobre el metal torneado: un ángulo fijo que tú eliges o el sol real. Común a todas las tarjetas Metallic."
     },
     "submit_theme": {
       "create_title": "Share your theme",
