@@ -915,52 +915,52 @@
     {
       "id": "metallic",
       "name": "Metallic",
-      "version": 8,
+      "version": 9,
       "author": "Ultra Card",
-      "description": "Machined aluminium, finished the way Apple does it: a satin bead-blasted plate with a soft light falloff and a crisp bright chamfer, quiet satin keys and shallow grooves. Silver in light mode, space grey in dark mode.",
+      "description": "Hi-fi hardware: every card is a display set in a bevelled metal bezel, with spun-metal knobs in dark sockets and grooves cut for the bars. A daylight LCD in light mode, black glass with glowing blue readouts in dark mode.",
       "icon": "mdi:anvil",
       "source": "builtin",
       "tokens": {
         "surface": "glossy",
-        "radius": 18,
-        "radius_sm": 12,
+        "radius": 16,
+        "radius_sm": 10,
         "border_width": 1,
-        "border_color": "#b4b7bc",
-        "shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.12)",
-        "page_background": "linear-gradient(180deg, #f2f3f5 0%, #e6e8eb 100%)",
-        "pane_background": "linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 60%), url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%271 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27 opacity=%270.07%27/%3E%3C/svg%3E\") 0 0 / 180px 180px, #e6e8ea",
-        "pane_border": "1px solid rgba(0, 0, 0, 0.08)",
-        "pane_shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.08)",
+        "border_color": "#2c2f32",
+        "shadow": "inset 0 0 0 12px rgba(30, 40, 45, 0.55), inset 0 4px 10px 11px rgba(20, 30, 35, 0.22), 0 0 0 1px #4a4f54, 0 12px 26px rgba(0, 0, 0, 0.38), 0 3px 6px rgba(0, 0, 0, 0.3)",
+        "page_background": "radial-gradient(120% 80% at 50% 0%, #eef0f2 0%, #d6dadd 60%, #c3c8cc 100%)",
+        "pane_background": "linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1)), #cfdbde",
+        "pane_border": "1px solid rgba(14, 26, 32, 0.16)",
+        "pane_shadow": "inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 1px 0 rgba(255, 255, 255, 0.5)",
         "density": "regular",
-        "accent": "#0a66c2",
+        "accent": "#0b5f8f",
         "recipes": {
           "control": "metallic",
           "track": "metallic",
           "fill": "metallic",
           "pane": "metallic"
         },
-        "font_family": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', system-ui, sans-serif",
+        "font_family": "'Barlow Semi Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif",
         "palette": {
-          "primary": "#0a66c2",
+          "primary": "#0b5f8f",
           "on_primary": "#ffffff",
-          "accent": "#0a66c2",
-          "card_bg": "#d9dbde",
-          "text": "#1d1d1f",
-          "text_secondary": "#4a4d52",
-          "divider": "rgba(0, 0, 0, 0.1)"
+          "accent": "#0b5f8f",
+          "card_bg": "#c6d3d7",
+          "text": "#0e1a20",
+          "text_secondary": "#31444e",
+          "divider": "rgba(14, 26, 32, 0.14)"
         }
       },
       "card": {
-        "card_background": "#d9dbde",
-        "card_border_radius": 18,
-        "card_border_color": "#b4b7bc",
+        "card_background": "#c6d3d7",
+        "card_border_radius": 16,
+        "card_border_color": "#2c2f32",
         "card_border_width": 1,
-        "card_padding": 18,
+        "card_padding": 24,
         "card_shadow_enabled": true,
-        "card_shadow_color": "rgba(0, 0, 0, 0.12)",
+        "card_shadow_color": "rgba(0, 0, 0, 0.45)",
         "card_shadow_horizontal": 0,
-        "card_shadow_vertical": 8,
-        "card_shadow_blur": 24,
+        "card_shadow_vertical": 12,
+        "card_shadow_blur": 26,
         "card_shadow_spread": 0
       },
       "modules": {
@@ -988,8 +988,8 @@
         },
         "area_summary": {
           "style_preset": "compact_controls",
-          "accent_color": "#0a66c2",
-          "tile_border_radius": 12
+          "accent_color": "#0b5f8f",
+          "tile_border_radius": 10
         },
         "auto_entity_list": {
           "row_style": "detailed"
@@ -1004,52 +1004,52 @@
           "style": "switch_1"
         }
       },
-      "css": ".card-container {\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.12);\n  /* Bar value text sits on the groove and the fill, so it stays white here. */\n  --uc-bar-text: #ffffff;\n  --uc-bar-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);\n  /* Module backdrops (the flat wells many modules draw with HA's secondary\n     background) become a faint tint so the aluminium shows through. */\n  --secondary-background-color: rgba(255, 255, 255, 0.35);\n  --primary-background-color: rgba(255, 255, 255, 0.25);\n}\n/* The bead-blast and one soft falloff, laid over the card colour, so a colour\n   from the Design tab gets the same finish. A card background image or a\n   transparent card replaces them. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.04) 100%), url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%271 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27 opacity=%270.07%27/%3E%3C/svg%3E\") !important;\n  background-size: 100% 100%, 180px 180px !important;\n  background-repeat: no-repeat, repeat !important;\n  background-blend-mode: normal, overlay !important;\n}\n/* Controls are satin keys with a polished chamfer. Only the metallic recipe is\n   touched, so a control a user has switched to another style keeps it. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"] {\n  background: linear-gradient(180deg, #fbfbfc 0%, #eceef0 100%) !important;\n  border: 1px solid rgba(0, 0, 0, 0.16) !important;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06) !important;\n  color: #1d1d1f !important;\n  text-shadow: none;\n}\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"]:active {\n  background: linear-gradient(180deg, #e2e4e7 0%, #eceef0 100%) !important;\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;\n}\n/* Tracks are a shallow groove milled into the plate. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"track\"]:not([data-uc-palette]) {\n  background: #5d6166 !important;\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.8) !important;\n}\n/* Fills keep their own colour (theme, Design tab or colour-by-state) with a\n   faint top light, like anodised aluminium. Animated fills keep their effect. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"fill\"]:not([class*=\"bar-anim-\"])::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}",
+      "css": ".card-container {\n  position: relative;\n  box-shadow: inset 0 0 0 12px rgba(30, 40, 45, 0.55), inset 0 4px 10px 11px rgba(20, 30, 35, 0.22), 0 0 0 1px #4a4f54, 0 12px 26px rgba(0, 0, 0, 0.38), 0 3px 6px rgba(0, 0, 0, 0.3);\n  text-shadow: none;\n  /* Bar value text sits on the groove and the fill, so it stays white here. */\n  --uc-bar-text: #ffffff;\n  --uc-bar-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);\n  /* Module backdrops (the flat wells many modules draw with HA's secondary\n     background) become a faint tint of the glass. */\n  --secondary-background-color: rgba(255, 255, 255, 0.28);\n  --primary-background-color: rgba(255, 255, 255, 0.28);\n}\n/* Gloss and backlight over the glass, so a colour from the Design tab gets\n   them too. A card background image or a transparent card replaces them. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 34%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.05) 100%), radial-gradient(120% 90% at 50% 120%, rgba(160, 205, 220, 0.35), rgba(160, 205, 220, 0) 70%) !important;\n  background-size: 100% 100%, 100% 100% !important;\n  background-repeat: no-repeat, no-repeat !important;\n}\n/* The bezel: a ring of polished metal round the display, masked to the edge\n   so it frames the card and never covers its content. */\n.card-container::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  border-radius: inherit;\n  padding: 11px;\n  pointer-events: none;\n  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0.35) 28%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.2) 78%, rgba(255, 255, 255, 0) 94%), linear-gradient(180deg, #fbfcfd 0%, #e2e5e8 12%, #bcc1c6 46%, #a2a7ac 54%, #c8ccd0 84%, #868b90 100%);\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  mask-composite: exclude;\n}\n/* Every metallic control is a spun-metal knob or key in a dark socket. Only\n   the metallic recipe is touched, so a control a user has switched to\n   another style keeps it. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"] {\n  background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 58%), conic-gradient(from 20deg, #e6e9ec, #a9afb5 12%, #f4f6f7 24%, #b3b9be 38%, #eef0f2 50%, #a7adb3 63%, #f2f4f5 76%, #b6bcc1 88%, #e6e9ec) !important;\n  border: 1px solid #6c7277 !important;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 0 0 2px #15181b, 0 0 0 3px rgba(255, 255, 255, 0.22), 0 4px 8px rgba(0, 0, 0, 0.55) !important;\n  color: #15181b !important;\n  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);\n}\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"]:active {\n  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 0 0 2px #15181b, 0 0 0 3px rgba(255, 255, 255, 0.22) !important;\n}\n/* Tracks are grooves cut into the glass. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"track\"]:not([data-uc-palette]) {\n  background: linear-gradient(180deg, #121c22, #22303a) !important;\n  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.55) !important;\n}\n/* Fills keep their own colour (theme, Design tab or colour-by-state) and get\n   a glassy gloss, like a lit readout. Animated fills keep their effect. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"fill\"]:not([class*=\"bar-anim-\"])::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.12) 55%, rgba(255, 255, 255, 0.06) 100%);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);\n}",
       "dark": {
         "tokens": {
           "surface": "glossy",
-          "radius": 18,
-          "radius_sm": 12,
+          "radius": 16,
+          "radius_sm": 10,
           "border_width": 1,
-          "border_color": "#1a1b1d",
-          "shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.4)",
-          "page_background": "linear-gradient(180deg, #17181a 0%, #0f1011 100%)",
-          "pane_background": "linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%), url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%271 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27 opacity=%270.09%27/%3E%3C/svg%3E\") 0 0 / 180px 180px, #3a3c40",
-          "pane_border": "1px solid rgba(255, 255, 255, 0.06)",
-          "pane_shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.35)",
+          "border_color": "#2c2f32",
+          "shadow": "inset 0 0 0 12px #020304, inset 0 5px 14px 11px rgba(0, 0, 0, 0.75), 0 0 0 1px #1c1f22, 0 14px 30px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.5)",
+          "page_background": "radial-gradient(120% 80% at 50% 0%, #34373a 0%, #1d1f21 55%, #111213 100%)",
+          "pane_background": "linear-gradient(180deg, rgba(120, 180, 230, 0.07), rgba(120, 180, 230, 0.02)), #0f161d",
+          "pane_border": "1px solid rgba(120, 180, 230, 0.16)",
+          "pane_shadow": "inset 0 1px 0 rgba(160, 210, 255, 0.08), inset 0 -1px 2px rgba(0, 0, 0, 0.6)",
           "density": "regular",
-          "accent": "#4ea1f5",
+          "accent": "#3fb6ff",
           "recipes": {
             "control": "metallic",
             "track": "metallic",
             "fill": "metallic",
             "pane": "metallic"
           },
-          "font_family": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', system-ui, sans-serif",
+          "font_family": "'Barlow Semi Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif",
           "palette": {
-            "primary": "#4ea1f5",
-            "on_primary": "#0a1826",
-            "accent": "#4ea1f5",
-            "card_bg": "#2f3134",
-            "text": "#f5f5f7",
-            "text_secondary": "#b9bcc1",
-            "divider": "rgba(255, 255, 255, 0.1)"
+            "primary": "#3fb6ff",
+            "on_primary": "#04121c",
+            "accent": "#3fb6ff",
+            "card_bg": "#0b1015",
+            "text": "#dff2ff",
+            "text_secondary": "#8fb8d2",
+            "divider": "rgba(160, 210, 255, 0.14)"
           }
         },
         "card": {
-          "card_background": "#2f3134",
-          "card_border_radius": 18,
-          "card_border_color": "#1a1b1d",
+          "card_background": "#0b1015",
+          "card_border_radius": 16,
+          "card_border_color": "#2c2f32",
           "card_border_width": 1,
-          "card_padding": 18,
+          "card_padding": 24,
           "card_shadow_enabled": true,
-          "card_shadow_color": "rgba(0, 0, 0, 0.12)",
+          "card_shadow_color": "rgba(0, 0, 0, 0.45)",
           "card_shadow_horizontal": 0,
-          "card_shadow_vertical": 8,
-          "card_shadow_blur": 24,
+          "card_shadow_vertical": 12,
+          "card_shadow_blur": 26,
           "card_shadow_spread": 0
         },
-        "css": ".card-container {\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.4);\n  /* Bar value text sits on the groove and the fill, so it stays white here. */\n  --uc-bar-text: #ffffff;\n  --uc-bar-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);\n  /* Module backdrops (the flat wells many modules draw with HA's secondary\n     background) become a faint tint so the aluminium shows through. */\n  --secondary-background-color: rgba(255, 255, 255, 0.05);\n  --primary-background-color: rgba(255, 255, 255, 0.04);\n}\n/* The bead-blast and one soft falloff, laid over the card colour, so a colour\n   from the Design tab gets the same finish. A card background image or a\n   transparent card replaces them. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.12) 100%), url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%271 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27 opacity=%270.09%27/%3E%3C/svg%3E\") !important;\n  background-size: 100% 100%, 180px 180px !important;\n  background-repeat: no-repeat, repeat !important;\n  background-blend-mode: normal, overlay !important;\n}\n/* Controls are satin keys with a polished chamfer. Only the metallic recipe is\n   touched, so a control a user has switched to another style keeps it. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"] {\n  background: linear-gradient(180deg, #55585d 0%, #4a4d51 100%) !important;\n  border: 1px solid rgba(0, 0, 0, 0.5) !important;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2) !important;\n  color: #f5f5f7 !important;\n  text-shadow: none;\n}\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"]:active {\n  background: linear-gradient(180deg, #424549 0%, #4a4d51 100%) !important;\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;\n}\n/* Tracks are a shallow groove milled into the plate. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"track\"]:not([data-uc-palette]) {\n  background: #1c1d20 !important;\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.07) !important;\n}\n/* Fills keep their own colour (theme, Design tab or colour-by-state) with a\n   faint top light, like anodised aluminium. Animated fills keep their effect. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"fill\"]:not([class*=\"bar-anim-\"])::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}"
+        "css": ".card-container {\n  position: relative;\n  box-shadow: inset 0 0 0 12px #020304, inset 0 5px 14px 11px rgba(0, 0, 0, 0.75), 0 0 0 1px #1c1f22, 0 14px 30px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.5);\n  text-shadow: 0 0 6px rgba(63, 182, 255, 0.35);\n  /* Bar value text sits on the groove and the fill, so it stays white here. */\n  --uc-bar-text: #ffffff;\n  --uc-bar-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);\n  /* Module backdrops (the flat wells many modules draw with HA's secondary\n     background) become a faint tint of the glass. */\n  --secondary-background-color: rgba(160, 210, 255, 0.05);\n  --primary-background-color: rgba(160, 210, 255, 0.05);\n}\n/* Gloss and backlight over the glass, so a colour from the Design tab gets\n   them too. A card background image or a transparent card replaces them. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 30%, rgba(255, 255, 255, 0) 48%), radial-gradient(120% 90% at 50% 120%, rgba(40, 140, 220, 0.16), rgba(40, 140, 220, 0) 70%) !important;\n  background-size: 100% 100%, 100% 100% !important;\n  background-repeat: no-repeat, no-repeat !important;\n}\n/* The bezel: a ring of polished metal round the display, masked to the edge\n   so it frames the card and never covers its content. */\n.card-container::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  border-radius: inherit;\n  padding: 11px;\n  pointer-events: none;\n  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0.22) 28%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.12) 78%, rgba(255, 255, 255, 0) 94%), linear-gradient(180deg, #d9dce0 0%, #b3b8bd 12%, #8c9298 46%, #757b81 54%, #989ea4 84%, #5c6166 100%);\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  mask-composite: exclude;\n}\n/* Every metallic control is a spun-metal knob or key in a dark socket. Only\n   the metallic recipe is touched, so a control a user has switched to\n   another style keeps it. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"] {\n  background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 58%), conic-gradient(from 20deg, #e6e9ec, #a9afb5 12%, #f4f6f7 24%, #b3b9be 38%, #eef0f2 50%, #a7adb3 63%, #f2f4f5 76%, #b6bcc1 88%, #e6e9ec) !important;\n  border: 1px solid #6c7277 !important;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 0 0 2px #15181b, 0 0 0 3px rgba(255, 255, 255, 0.22), 0 4px 8px rgba(0, 0, 0, 0.55) !important;\n  color: #15181b !important;\n  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);\n}\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"]:active {\n  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 0 0 2px #15181b, 0 0 0 3px rgba(255, 255, 255, 0.22) !important;\n}\n/* Tracks are grooves cut into the glass. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"track\"]:not([data-uc-palette]) {\n  background: linear-gradient(180deg, #020406, #0c141b) !important;\n  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(120, 180, 230, 0.14) !important;\n}\n/* Fills keep their own colour (theme, Design tab or colour-by-state) and get\n   a glassy gloss, like a lit readout. Animated fills keep their effect. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"fill\"]:not([class*=\"bar-anim-\"])::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.12) 55%, rgba(255, 255, 255, 0.06) 100%);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);\n}"
       }
     },
     {
