@@ -611,7 +611,21 @@ class UcThemeService {
   /** The page background a resolved theme asks for, honouring the global switch. */
   pageBackgroundFor(theme: UcThemeDefinition | null): string | undefined {
     if (!this._paintPage) return undefined;
-    return theme?.tokens.page_background || undefined;
+    const t = theme?.tokens;
+    if (!t) return undefined;
+    if (t.page_background_portrait && this._isPortrait()) return t.page_background_portrait;
+    return t.page_background || undefined;
+  }
+
+  private _portraitQuery: MediaQueryList | null | undefined;
+
+  /** Portrait screens (phones) get a theme's portrait page background; re-notify on rotation. */
+  private _isPortrait(): boolean {
+    if (this._portraitQuery === undefined) {
+      this._portraitQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(orientation: portrait)') : null;
+      this._portraitQuery?.addEventListener?.('change', () => this._notify());
+    }
+    return !!this._portraitQuery?.matches;
   }
 
   // ---------------------------------------------------------------- registry

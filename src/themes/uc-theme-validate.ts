@@ -201,6 +201,8 @@ function sanitizeTokens(raw: unknown): UcThemeTokens | null {
   if (paneShadow) tokens.pane_shadow = paneShadow;
   const pageBackground = cssBackground(r.page_background, UC_THEME_MAX_PAGE_BACKGROUND_LENGTH);
   if (pageBackground) tokens.page_background = pageBackground;
+  const pageBackgroundPortrait = cssBackground(r.page_background_portrait, UC_THEME_MAX_PAGE_BACKGROUND_LENGTH);
+  if (pageBackgroundPortrait) tokens.page_background_portrait = pageBackgroundPortrait;
   if (DENSITIES.includes(r.density as UcThemeDensity)) tokens.density = r.density as UcThemeDensity;
   const accent = cssValue(r.accent);
   if (accent) tokens.accent = accent;

@@ -2,7 +2,12 @@ import type { UcThemeDefinition } from './uc-theme-types';
 import { UC_THEME_HA_NATIVE } from './uc-theme-types';
 import { svgDataUrl, svgFilterUrl } from './uc-theme-artwork';
 import { lgRefractionFilter, LG_DEFAULTS } from './uc-liquid-glass-filter';
-import { DOOM_HALL_PHOTO, DOOM_HALL_DAY_PHOTO } from './uc-doom-hall-photo';
+import {
+  DOOM_HALL_PHOTO,
+  DOOM_HALL_DAY_PHOTO,
+  DOOM_HALL_PORTRAIT_PHOTO,
+  DOOM_HALL_DAY_PORTRAIT_PHOTO,
+} from './uc-doom-hall-photo';
 import { M3E_SPRING_FAST, M3E_SPRING_FAST_MS } from './uc-m3-motion';
 
 /**
@@ -624,11 +629,15 @@ interface DoomColors {
   glow: string;
   glowColor: string;
   page: string;
+  /** The same hall framed for tall phone screens. */
+  pageTall: string;
 }
 
 /** A stone hall lit by stained glass: the page behind the cards (night and day). */
 const DOOM_HALL = `url("${DOOM_HALL_PHOTO}")`;
 const DOOM_HALL_DAY = `url("${DOOM_HALL_DAY_PHOTO}")`;
+const DOOM_HALL_TALL = `url("${DOOM_HALL_PORTRAIT_PHOTO}")`;
+const DOOM_HALL_DAY_TALL = `url("${DOOM_HALL_DAY_PORTRAIT_PHOTO}")`;
 /**
  * Film grain over the photo: a fine speckle of light and dark that breaks up
  * the soft gradients, so wide screens don't show banding (Wayne, Dec 13 2026).
@@ -658,6 +667,7 @@ const DOOM_DARK: DoomColors = {
   glow: '0 0 0 1px rgba(217, 169, 58, 0.12), 0 0 28px rgba(31, 211, 138, 0.14), 0 14px 34px rgba(0, 0, 0, 0.6)',
   glowColor: 'rgba(31, 211, 138, 0.16)',
   page: `${DOOM_GRAIN}, linear-gradient(rgba(2, 4, 3, 0.25), rgba(2, 4, 3, 0.25)) fixed, ${DOOM_HALL} center / cover no-repeat fixed, #030504`,
+  pageTall: `${DOOM_GRAIN}, linear-gradient(rgba(2, 4, 3, 0.25), rgba(2, 4, 3, 0.25)) fixed, ${DOOM_HALL_TALL} center / cover no-repeat fixed, #030504`,
 };
 
 /** Daylight: pale limestone cards, deep emerald controls, dark iron type. */
@@ -677,6 +687,7 @@ const DOOM_LIGHT: DoomColors = {
   glow: '0 0 0 1px rgba(184, 137, 42, 0.18), 0 10px 28px rgba(40, 32, 12, 0.22)',
   glowColor: 'rgba(40, 32, 12, 0.18)',
   page: `${DOOM_GRAIN}, linear-gradient(rgba(250, 246, 236, 0.18), rgba(250, 246, 236, 0.18)) fixed, ${DOOM_HALL_DAY} center / cover no-repeat fixed, #e9e3d4`,
+  pageTall: `${DOOM_GRAIN}, linear-gradient(rgba(250, 246, 236, 0.18), rgba(250, 246, 236, 0.18)) fixed, ${DOOM_HALL_DAY_TALL} center / cover no-repeat fixed, #e9e3d4`,
 };
 
 /** Gold deco corner brackets plus a faint lit edge along the top of the card. */
@@ -717,6 +728,7 @@ const doomTheme = (c: DoomColors): UcThemeDefinition => {
       border_color: c.line,
       shadow: c.glow,
       page_background: c.page,
+      page_background_portrait: c.pageTall,
       pane_background: c.pane,
       pane_border: `1px solid ${c.paneLine}`,
       pane_shadow: `inset 0 1px 0 ${c.paneLip}`,
