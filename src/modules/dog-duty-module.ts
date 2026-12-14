@@ -2863,7 +2863,7 @@ export class UltraDogDutyModule extends BaseUltraModule {
       .dog-duty-bg-placeholder span {
         padding: 4px 10px;
         border-radius: var(--uc-r-10, 10px);
-        background: color-mix(in srgb, var(--card-background-color, #fff) 85%, transparent);
+        background: color-mix(in srgb, var(--uc-pane-bg, var(--card-background-color, #fff)) 85%, transparent);
         color: var(--primary-text-color);
       }
 
