@@ -1666,7 +1666,7 @@ export const MOOSE_THEME: UcThemeDefinition = {
 // from bevels, insets and shading. So each card is a display: glass framed
 // by a bevelled metal bezel. In light mode the display is a daylight LCD
 // (pale glass, dark segments); in dark mode it is black glass with a glow.
-const METAL_BEZEL_W = 11;
+const METAL_BEZEL_W = 7;
 /** The bezel: polished metal, lit from above, a soft wide reflection. */
 const METAL_BEZEL_LIGHT =
   'linear-gradient(90deg, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0.35) 28%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.2) 78%, rgba(255, 255, 255, 0) 94%), linear-gradient(180deg, #fbfcfd 0%, #e2e5e8 12%, #bcc1c6 46%, #a2a7ac 54%, #c8ccd0 84%, #868b90 100%)';
@@ -1707,46 +1707,46 @@ interface MetalColors {
 
 /** Daylight: a silver housing around a pale backlit LCD with dark segments. */
 const METAL_LIGHT: MetalColors = {
-  glass: '#c6d3d7',
+  glass: '#c3c7cb', // the face's base metal; shading layers sit over it
   glassSheen:
-    'linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 34%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.05) 100%), radial-gradient(120% 90% at 50% 120%, rgba(160, 205, 220, 0.35), rgba(160, 205, 220, 0) 70%)',
-  ink: '#0e1a20', // 11.5:1 on the glass
-  inkSoft: '#31444e', // 6.9:1 on the glass
+    'linear-gradient(90deg, rgba(255, 255, 255, 0) 6%, rgba(255, 255, 255, 0.22) 26%, rgba(255, 255, 255, 0) 48%, rgba(255, 255, 255, 0.14) 76%, rgba(255, 255, 255, 0) 94%), linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.28) 16%, rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.06) 62%, rgba(255, 255, 255, 0.1) 86%, rgba(0, 0, 0, 0.1) 100%)',
+  ink: '#0f171c', // 9.4:1 on the base metal
+  inkSoft: '#2a363d', // 6.9:1 on the base metal
   primary: '#0b5f8f', // white on it 6.8:1
   onPrimary: '#ffffff',
   glow: 'none',
-  bezel: METAL_BEZEL_LIGHT,
-  housingShadow: `inset 0 0 0 ${METAL_BEZEL_W + 1}px rgba(30, 40, 45, 0.55), inset 0 4px 10px ${METAL_BEZEL_W}px rgba(20, 30, 35, 0.22), 0 0 0 1px #4a4f54, 0 12px 26px rgba(0, 0, 0, 0.38), 0 3px 6px rgba(0, 0, 0, 0.3)`,
-  pane: 'linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1)), #cfdbde',
-  paneBorder: 'rgba(14, 26, 32, 0.16)',
-  paneShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 1px 0 rgba(255, 255, 255, 0.5)',
-  divider: 'rgba(14, 26, 32, 0.14)',
+  bezel: METAL_BEZEL_DARK,
+  housingShadow: `inset 0 0 0 ${METAL_BEZEL_W + 1}px rgba(40, 45, 50, 0.6), inset 0 2px 0 ${METAL_BEZEL_W + 1}px rgba(255, 255, 255, 0.7), 0 0 0 1px #3d4246, 0 12px 26px rgba(0, 0, 0, 0.42), 0 3px 6px rgba(0, 0, 0, 0.32)`,
+  pane: 'linear-gradient(180deg, rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.14)), #c9cdd1',
+  paneBorder: 'rgba(15, 23, 28, 0.18)',
+  paneShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255, 255, 255, 0.7)',
+  divider: 'rgba(15, 23, 28, 0.16)',
   track: 'linear-gradient(180deg, #121c22, #22303a)', // white on it 13:1
-  trackShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.55)',
-  glaze: 'rgba(255, 255, 255, 0.28)',
+  trackShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.6)',
+  glaze: 'rgba(255, 255, 255, 0.22)',
   page: 'radial-gradient(120% 80% at 50% 0%, #eef0f2 0%, #d6dadd 60%, #c3c8cc 100%)',
   rack: 'light',
 };
 
-/** Night: a gunmetal housing around black glass with glowing blue readouts. */
 const METAL_DARK: MetalColors = {
-  glass: '#0b1015',
+  glass: '#34383c', // the face's base gunmetal; shading layers sit over it
   glassSheen:
-    'linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 30%, rgba(255, 255, 255, 0) 48%), radial-gradient(120% 90% at 50% 120%, rgba(40, 140, 220, 0.16), rgba(40, 140, 220, 0) 70%)',
-  ink: '#dff2ff', // 16:1 on the glass
-  inkSoft: '#8fb8d2', // 8.7:1 on the glass
+    'linear-gradient(90deg, rgba(255, 255, 255, 0) 6%, rgba(255, 255, 255, 0.13) 26%, rgba(255, 255, 255, 0) 48%, rgba(255, 255, 255, 0.09) 76%, rgba(255, 255, 255, 0) 94%), linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 16%, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.14) 62%, rgba(255, 255, 255, 0.03) 86%, rgba(0, 0, 0, 0.2) 100%)',
+  ink: '#eef3f7', // 10.6:1 on the base
+  inkSoft: '#c2d0da', // 7.6:1 on the base
   primary: '#3fb6ff', // the glowing readout; dark type on it 8.6:1
   onPrimary: '#04121c',
-  glow: '0 0 6px rgba(63, 182, 255, 0.35)',
+  glow: 'none',
   bezel: METAL_BEZEL_DARK,
-  housingShadow: `inset 0 0 0 ${METAL_BEZEL_W + 1}px #020304, inset 0 5px 14px ${METAL_BEZEL_W}px rgba(0, 0, 0, 0.75), 0 0 0 1px #1c1f22, 0 14px 30px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.5)`,
-  pane: 'linear-gradient(180deg, rgba(120, 180, 230, 0.07), rgba(120, 180, 230, 0.02)), #0f161d',
-  paneBorder: 'rgba(120, 180, 230, 0.16)',
-  paneShadow: 'inset 0 1px 0 rgba(160, 210, 255, 0.08), inset 0 -1px 2px rgba(0, 0, 0, 0.6)',
-  divider: 'rgba(160, 210, 255, 0.14)',
+  housingShadow: `inset 0 0 0 ${METAL_BEZEL_W + 1}px #0c0e10, inset 0 2px 0 ${METAL_BEZEL_W + 1}px rgba(255, 255, 255, 0.12), 0 0 0 1px #1c1f22, 0 14px 30px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.5)`,
+  /* Panes are black display glass set into the gunmetal, with a faint backlight. */
+  pane: 'radial-gradient(120% 100% at 50% 120%, rgba(40, 140, 220, 0.14), rgba(40, 140, 220, 0) 70%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%), #0b1015',
+  paneBorder: 'rgba(0, 0, 0, 0.7)',
+  paneShadow: 'inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.1)',
+  divider: 'rgba(200, 220, 235, 0.14)',
   track: 'linear-gradient(180deg, #020406, #0c141b)',
   trackShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(120, 180, 230, 0.14)',
-  glaze: 'rgba(160, 210, 255, 0.05)',
+  glaze: 'rgba(0, 0, 0, 0.22)',
   page: 'radial-gradient(120% 80% at 50% 0%, #34373a 0%, #1d1f21 55%, #111213 100%)',
   rack: 'dark',
 };
