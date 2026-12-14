@@ -4286,6 +4286,32 @@ export class UltraCard extends LitElement {
   private _applyUcLight(): void {
     const theme = this.config ? ucThemeService.resolveTheme(this.config) : null;
     const themeLight = theme?.tokens.light;
+    const themeMotion = theme?.tokens.light_motion;
+    if (!themeLight && themeMotion && this.isConnected) {
+      // A metal theme: its own moving light, no glass settings or tint.
+      const l = ucThemeService.getGlobalLight();
+      const pro = this._hasProAccess();
+      const picked = l.source && l.source !== 'fixed' ? l.source : undefined;
+      const settings = {
+        source: picked ?? 'auto',
+        angle: themeMotion.angle ?? 135,
+        sunEntity: l.sun_entity || undefined,
+        weatherEntity: l.weather_entity || undefined,
+        quality: 'auto',
+        glass: false,
+      } as const;
+      ucLightSourceService.setHass(this.hass);
+      const key = `${JSON.stringify(settings)}|${pro}`;
+      if (key !== this._ucLightKey) {
+        this._ucLightKey = key;
+        ucLightSourceService.register(this, settings, pro);
+      }
+      if (this._ucTintKey) {
+        this.style.removeProperty('--uc-lg-tint');
+        this._ucTintKey = '';
+      }
+      return;
+    }
     if (!themeLight || !this.isConnected) {
       if (this._ucLightKey) {
         ucLightSourceService.unregister(this);

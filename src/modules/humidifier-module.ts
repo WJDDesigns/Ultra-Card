@@ -412,7 +412,7 @@ export class UltraHumidifierModule extends BaseUltraModule {
                       const isActive = mode === activeMode && isOn;
                       return html`
                         <button
-                          style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--uc-r-16, 16px);border:1px solid ${isActive ? accent : 'var(--divider-color)'};background:${isActive ? `${this._cssColorWithAlpha(accent)}` : 'transparent'};color:${isActive ? accent : secondary};font-size:12px;font-weight:600;cursor:pointer;text-transform:capitalize;"
+                          style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--uc-r-16, 16px);border:1px solid ${isActive ? accent : 'var(--divider-color)'};background:${isActive ? `${this._cssColorWithAlpha(accent)}` : 'transparent'};color:${isActive ? `color-mix(in srgb, ${accent} 60%, var(--primary-text-color))` : secondary};font-size:12px;font-weight:600;cursor:pointer;text-transform:capitalize;"
                           ?disabled=${unavailable}
                           @click=${(ev: Event) => {
                             ev.stopPropagation();
