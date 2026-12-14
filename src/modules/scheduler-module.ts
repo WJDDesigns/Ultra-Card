@@ -476,7 +476,7 @@ export class UltraSchedulerModule extends UcKitModule {
       .uc-sch-day:not([disabled]):hover .uc-sch-track { outline:1px solid var(--uc-kit-accent); }
       .uc-sch-day.editing .uc-sch-track { outline:2px solid var(--uc-kit-accent); }
       .uc-sch-label { font-size:12px; font-weight:600; color: var(--uc-kit-secondary); text-align:left; text-transform:capitalize; }
-      .uc-sch-day.today .uc-sch-label { color: var(--uc-kit-accent); font-weight:800; }
+      .uc-sch-day.today .uc-sch-label { color: color-mix(in srgb, var(--uc-kit-accent) 60%, var(--primary-text-color)); font-weight:800; }
       .uc-sch-track { position:relative; height:18px; border-radius:5px; background: rgba(127,127,127,.14); overflow:hidden;
         background-image: linear-gradient(to right, transparent calc(25% - 1px), rgba(127,127,127,.25) 25%, transparent calc(25% + 1px), transparent calc(50% - 1px), rgba(127,127,127,.25) 50%, transparent calc(50% + 1px), transparent calc(75% - 1px), rgba(127,127,127,.25) 75%, transparent calc(75% + 1px)); }
       .uc-sch-block { position:absolute; top:2px; bottom:2px; border-radius:4px; opacity:.9; }

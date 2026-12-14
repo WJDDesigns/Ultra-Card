@@ -352,7 +352,7 @@ export class UltraDetectionEventsModule extends UcKitModule {
         </div>
         <div class="uc-det-meta">
           ${m.show_label !== false
-            ? html`<span class="uc-det-label" style="color:${look.accent};"><ha-icon icon=${labelIcon(e.label.split(':')[0] || '')}></ha-icon>${labelText}</span>`
+            ? html`<span class="uc-det-label" style="color:color-mix(in srgb, ${look.accent} 60%, var(--primary-text-color));"><ha-icon icon=${labelIcon(e.label.split(':')[0] || '')}></ha-icon>${labelText}</span>`
             : nothing}
           ${m.show_camera !== false && e.camera ? html`<span class="uc-kit-sub">${e.camera.replace(/_/g, ' ')}</span>` : nothing}
           ${m.show_time !== false
