@@ -2,31 +2,31 @@
 
 ## Version 3.14.7-beta8
 
-The eighth 3.14.7 beta is all about looks: every theme now has a light and a dark version that follow Home Assistant, Material moves to Material 3 Expressive, two new themes (Fluent and Doom) join, and Metallic is now real spun aluminium lit by a light you choose. It also brings TV Remote button mapping, Light presets for whole areas and labels, and a fix for every module where text was nearly invisible. This is a pre-release for testing, so please report anything odd on GitHub or Discord.
+This beta is mostly about how things look. Every theme now has a light and a dark version that follows Home Assistant, Material got a refresh, there are two new themes, and Metallic finally looks like real metal. I also snuck in a few things you asked for, like more control over the TV Remote and Light presets that work with whole rooms. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
 
 **If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
 
-**Ultra Card Connect 1.13.1** comes out alongside this beta. Update it to see the new Metallic light settings in the Hub.
+**Ultra Card Connect 1.13.1** is out alongside this beta. Update it to get the new Metallic light settings in the Hub.
 
 ### 🚀 New Features
 
-- **Light and dark for every theme** - Every built-in theme now has a light and a dark version that follow Home Assistant's mode, with readable text in both. Neumorphic Light and Neumorphic Dark are now one Neumorphic theme (cards using either keep working)
-- **Material 3 Expressive** - The Material theme follows Google's newest Material 3 Expressive look: rounder shapes, pill buttons that squeeze when pressed, bold labels and springy motion
-- **Fluent theme** - Microsoft's Fluent 2 look, with its colours, corners and type
-- **Doom theme** - Iron cards with gold corner brackets over a photo-real hall, with a daylight hall in light mode
-- **Metallic is spun aluminium** - Fine, even rings round a centred spin, with bright sectors that turn to face the light. A new Metallic light section in the Hub under Themes sets a fixed angle or follows the real sun
-- **TV Remote button mapping** - Every key can press an entity, run any action or be hidden, so the remote works with rooted TVs, IR blasters, projectors and scripts. Also new: Compact and Side by side layouts, and an optional rewind and fast forward row
-- **Light presets for areas and labels** - A preset can target whole Home Assistant areas and labels, and lights added to them later are picked up without editing the card
+- **Light and dark for every theme** - All the built-in themes now switch between light and dark with Home Assistant, and text stays easy to read in both. Neumorphic Light and Dark are now just one Neumorphic theme (your existing cards keep working)
+- **Material refresh** - Material now uses Google's newest Material 3 Expressive look, with rounder shapes, bolder buttons and bouncier motion
+- **New Fluent theme** - The clean look from Microsoft's apps
+- **New Doom theme** - Iron cards with gold corners over a stone hall, with a bright daytime hall in light mode
+- **Metallic looks like real metal** - Spun aluminium with fine rings and a shine that faces the light. You can set where the light comes from in the Hub under Themes, or have it follow the sun
+- **TV Remote, your way** - Every button can now press any entity, run an action or be hidden, so it works with pretty much any TV, projector or IR blaster. There are also two new layouts and an optional rewind and fast forward row
+- **Light presets for whole rooms** - A Light preset can now target an area or a label, and new lights you add there are picked up automatically
 
 ### 🔧 Improvements
 
-- **Doom on phones** - Phones get a tall version of the Doom hall, so the wallpaper no longer looks zoomed in and stretched
-- **Light settings only where they apply** - The Hub shows Light & glass only when Liquid Glass is your theme, and Metallic light only when Metallic is
-- **Themed Navigation dock** - The default Navigation style now follows your card theme's colours, font and borders
-- **Nearly invisible text fixed everywhere** - Text that was very hard to read on some themes is fixed in every module, and colours you pick in the Design tab are still used as they are
-- **Nicer themes** - Green Terminal light drops its stripes, Wood knots look real, the Doom halls get a soft lens blur, and Battery Fleet no longer runs to the card's edge
-- **Choice buttons cope with long labels** - Option buttons in the editor switch to a dropdown when translated labels don't fit, so German labels no longer overlap. Calendar popup animation and easing are now dropdowns
-- **Translations** - The new Metallic light, TV Remote, Light preset and animation settings are translated into every language, with clearer German easing names
+- **Navigation matches your theme** - The default Navigation bar now uses your card theme's colours and font
+- **Easier to read everywhere** - I went through every module and fixed text that was too faint on some themes. Colours you pick yourself are left alone
+- **Theme polish** - Green Terminal's light mode loses its stripes, Wood knots look more real, the Doom background has a softer blur, and Battery Fleet no longer runs to the edge of the card
+- **Doom on phones** - Phones get a tall version of the Doom background, so it no longer looks stretched
+- **Light settings only where they matter** - The Hub only shows the glass or metal light settings when you're actually using Liquid Glass or Metallic
+- **Long labels fit** - Option buttons in the editor turn into a dropdown when the words don't fit, so translated labels don't overlap anymore
+- **Translations** - All the new settings are translated into every language, with clearer German wording in a few spots
 
 ## Version 3.14.7-beta7
 
