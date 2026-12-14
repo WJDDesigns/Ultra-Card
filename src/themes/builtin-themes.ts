@@ -2811,7 +2811,7 @@ export const WOOD_THEME: UcThemeDefinition = {
         base: '#d8b78c',
         figure: '0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.12',
         streak: '0 0 0 0 1  0 0 0 0 0.93  0 0 0 0 0.8',
-        knot: '#5a3518',
+        knot: '#7d5634',
         seam: '#6b4423',
         seamLit: '#fff3dc',
       }),
