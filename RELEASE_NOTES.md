@@ -20,6 +20,7 @@ The eighth 3.14.7 beta is all about looks: every theme now has a light and a dar
 
 ### 🔧 Improvements
 
+- **Doom on phones** - Phones get a tall version of the Doom hall, so the wallpaper no longer looks zoomed in and stretched
 - **Light settings only where they apply** - The Hub shows Light & glass only when Liquid Glass is your theme, and Metallic light only when Metallic is
 - **Themed Navigation dock** - The default Navigation style now follows your card theme's colours, font and borders
 - **Nearly invisible text fixed everywhere** - Text that was very hard to read on some themes is fixed in every module, and colours you pick in the Design tab are still used as they are
