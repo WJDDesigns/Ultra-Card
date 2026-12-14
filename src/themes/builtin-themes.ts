@@ -703,7 +703,7 @@ const doomTheme = (c: DoomColors): UcThemeDefinition => {
   return {
     id: 'doom',
     name: 'Doom',
-    version: 2,
+    version: 3,
     author: 'Ultra Card',
     description:
       'A citadel: gold deco corners and an emerald edge on every card, a stained-glass stone hall behind them, emerald controls and gold accents. Sunlit limestone in light mode, iron by night in dark mode.',
@@ -1683,11 +1683,19 @@ const metalGrain = (strength: number) =>
   </filter>
   <rect width='100%' height='100%' filter='url(#g)' opacity='${strength}'/>
 </svg>`);
-/** Spun metal: a conic sweep of light and dark rays with a soft highlight up top. Controls, both modes. */
+/**
+ * Controls are polished chrome keys, both modes: a curved-tube reflection top
+ * to bottom (bright lip, a dark horizon band just under the middle, a lit
+ * floor), crisp side reflections like the swatch Wayne sent, and a faint spun
+ * sweep over the face so knobs still turn the light. Mounted in a dark
+ * bevelled rim with a lit inner edge.
+ */
 const METAL_SPUN =
-  'radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 60%), conic-gradient(from 20deg, #e6e9ec, #b9bfc4 12%, #f2f4f6 24%, #c0c6cb 38%, #eef0f2 50%, #b7bdc2 63%, #f0f2f4 76%, #c2c8cd 88%, #e6e9ec)';
+  'linear-gradient(90deg, rgba(255, 255, 255, 0) 4%, rgba(255, 255, 255, 0.45) 18%, rgba(255, 255, 255, 0) 32%, rgba(0, 0, 0, 0.07) 58%, rgba(255, 255, 255, 0.32) 80%, rgba(255, 255, 255, 0) 94%), conic-gradient(from 20deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.06) 12%, rgba(255, 255, 255, 0.26) 25%, rgba(0, 0, 0, 0.06) 38%, rgba(255, 255, 255, 0.22) 50%, rgba(0, 0, 0, 0.06) 63%, rgba(255, 255, 255, 0.26) 76%, rgba(0, 0, 0, 0.06) 88%, rgba(255, 255, 255, 0.22)), linear-gradient(180deg, #fbfcfd 0%, #e4e7ea 12%, #c6cbd0 38%, #a3a9b0 50%, #b9bfc5 58%, #dfe3e6 82%, #f1f3f5 92%, #c3c8cd 100%)';
 const METAL_SPUN_SHADOW =
-  'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 2px 3px rgba(0, 0, 0, 0.35), 0 6px 10px rgba(0, 0, 0, 0.16)';
+  'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -2px 2px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 3px rgba(0, 0, 0, 0.4), 0 6px 12px rgba(0, 0, 0, 0.18)';
+const METAL_SPUN_PRESSED =
+  'linear-gradient(180deg, #a3a9b0 0%, #c6cbd0 30%, #dfe3e6 55%, #c3c8cd 100%)';
 const METAL_SPUN_INK = '#1f2327';
 
 interface MetalColors {
@@ -1697,7 +1705,11 @@ interface MetalColors {
   primary: string;
   onPrimary: string;
   edge: string;
-  /** One long, angled reflection across the plate (no repeats). */
+  /**
+   * Polished-metal reflections over the plate: a soft glare up top, then
+   * crisp light and dark bands running across it (the anisotropic streaks
+   * brushed metal throws), and a darker floor.
+   */
   sheen: string;
   grain: number;
   plateShadow: string;
@@ -1721,16 +1733,16 @@ const METAL_LIGHT: MetalColors = {
   onPrimary: '#ffffff',
   edge: '#858c93',
   sheen:
-    'radial-gradient(120% 70% at 28% -10%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.08)), linear-gradient(100deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.22) 56%, rgba(255, 255, 255, 0) 74%)',
-  grain: 0.14,
+    'radial-gradient(120% 60% at 30% -12%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 70%, rgba(0, 0, 0, 0.1)), linear-gradient(96deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 9%, rgba(0, 0, 0, 0.12) 18%, rgba(255, 255, 255, 0) 27%, rgba(255, 255, 255, 0.5) 37%, rgba(255, 255, 255, 0.14) 44%, rgba(0, 0, 0, 0.14) 57%, rgba(0, 0, 0, 0.03) 66%, rgba(255, 255, 255, 0.34) 78%, rgba(0, 0, 0, 0.1) 90%, rgba(255, 255, 255, 0.2) 100%)',
+  grain: 0.22,
   plateShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 10px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3)',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.3), 0 10px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3)',
   pane: '#dde1e4',
   paneSheen:
-    'radial-gradient(90% 120% at 70% -20%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.06))',
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 30%, rgba(0, 0, 0, 0.06) 52%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0.3) 100%), linear-gradient(90deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.28) 26%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.05) 66%, rgba(255, 255, 255, 0.2) 84%, rgba(255, 255, 255, 0) 96%)',
   paneBorder: '#8f969d',
   paneShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 3px rgba(0, 0, 0, 0.28), 0 5px 10px rgba(0, 0, 0, 0.14)',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 3px rgba(0, 0, 0, 0.28), 0 5px 10px rgba(0, 0, 0, 0.14)',
   engrave: '0 1px 0 rgba(255, 255, 255, 0.6)',
   divider: 'rgba(0, 0, 0, 0.14)',
   trackLip: 'rgba(255, 255, 255, 0.95)',
@@ -1747,16 +1759,16 @@ const METAL_DARK: MetalColors = {
   onPrimary: '#0a1826',
   edge: '#5b6067',
   sheen:
-    'radial-gradient(120% 70% at 28% -10%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.22)), linear-gradient(100deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.07) 56%, rgba(255, 255, 255, 0) 74%)',
-  grain: 0.18,
+    'radial-gradient(120% 60% at 30% -12%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 70%, rgba(0, 0, 0, 0.22)), linear-gradient(96deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 9%, rgba(0, 0, 0, 0.26) 18%, rgba(255, 255, 255, 0) 27%, rgba(255, 255, 255, 0.12) 37%, rgba(255, 255, 255, 0.03) 44%, rgba(0, 0, 0, 0.3) 57%, rgba(0, 0, 0, 0.08) 66%, rgba(255, 255, 255, 0.1) 78%, rgba(0, 0, 0, 0.22) 90%, rgba(255, 255, 255, 0.06) 100%)',
+  grain: 0.26,
   plateShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 14px 30px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5)',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -2px 0 rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 14px 30px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5)',
   pane: '#4d5259',
   paneSheen:
-    'radial-gradient(90% 120% at 70% -20%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14))',
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 30%, rgba(0, 0, 0, 0.16) 52%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.1) 100%), linear-gradient(90deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.09) 26%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.12) 66%, rgba(255, 255, 255, 0.07) 84%, rgba(255, 255, 255, 0) 96%)',
   paneBorder: 'rgba(255, 255, 255, 0.16)',
   paneShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.45)',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.45)',
   engrave: '0 -1px 0 rgba(0, 0, 0, 0.55)',
   divider: 'rgba(255, 255, 255, 0.12)',
   trackLip: 'rgba(255, 255, 255, 0.14)',
@@ -1771,10 +1783,10 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
   return {
     id: 'metallic',
     name: 'Metallic',
-    version: 6,
+    version: 7,
     author: 'Ultra Card',
     description:
-      'A hi-fi front panel: a brushed metal plate with a real grain and spun-aluminium buttons mounted on it. Silver with engraved dark type in light mode, gunmetal with light type in dark mode, near-black tracks with a lit blue fill.',
+      'A hi-fi front panel: a polished, brushed metal plate with a real grain and spun-aluminium buttons mounted on it. Silver with engraved dark type in light mode, gunmetal with light type in dark mode, near-black tracks with a lit blue fill.',
     icon: 'mdi:anvil',
     source: 'builtin',
     tokens: {
@@ -1863,16 +1875,35 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
    another style keeps it. */
 [data-uc-surface="metallic"][data-uc-role="control"] {
   background: ${METAL_SPUN} !important;
-  border: 1px solid #7f868d !important;
+  border: 1px solid #555b61 !important;
   box-shadow: ${METAL_SPUN_SHADOW} !important;
   color: ${METAL_SPUN_INK} !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
+[data-uc-surface="metallic"][data-uc-role="control"]:active {
+  background: ${METAL_SPUN_PRESSED} !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 ${c.trackLip} !important;
+}
 /* Tracks are sunk into the plate: a near-black well with a lit lip below it.
    The bar's white value text reads on the well and on the lit fill alike. */
 [data-uc-surface="metallic"][data-uc-role="track"]:not([data-uc-palette]) {
-  background: linear-gradient(180deg, #202428, ${METAL_TRACK} 40%, #383d42) !important;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 1px 0 ${c.trackLip} !important;
+  background: linear-gradient(180deg, #14171a, ${METAL_TRACK} 45%, #3a3f44) !important;
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 0 ${c.trackLip} !important;
+}
+/* Fills are anodised metal: the fill keeps its own colour (theme, Design tab
+   or colour-by-state) and this glossy tube reflection and brushed grain sit
+   on top. Animated fills keep their own effect. */
+[data-uc-surface="metallic"][data-uc-role="fill"]:not([class*="bar-anim-"])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.16) 34%, rgba(0, 0, 0, 0.14) 56%, rgba(255, 255, 255, 0.12) 100%), linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.18) 30%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.1) 82%, rgba(255, 255, 255, 0) 100%), ${grain};
+  background-size: 100% 100%, 100% 100%, 640px 320px;
+  /* Overlay keeps the fill's hue: light bands brighten it, dark ones deepen it. */
+  mix-blend-mode: overlay;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 `.trim(),
   };
@@ -2581,35 +2612,72 @@ interface WoodPlankColors {
   seam: string;
   seamLit: string;
 }
+/**
+ * A knot: a dark rim around a paler heart with growth rings, edges roughened
+ * with fine noise so no line is a perfect ellipse, and a long dark tail where
+ * the grain gathers above and below it.
+ */
+const woodKnot = (cx: number, cy: number, s: number, k: string): string => `
+  <g transform='translate(${cx} ${cy}) scale(${s})'>
+    <ellipse rx='11' ry='46' fill='url(#kh)'/>
+    <ellipse rx='8' ry='12.5' fill='url(#kc)' filter='url(#kr)'/>
+    <g fill='none' stroke='${k}' filter='url(#kr)'>
+      <ellipse rx='8' ry='12.5' stroke-opacity='.85' stroke-width='1.8'/>
+      <ellipse rx='6.5' ry='10.5' stroke-opacity='.4' stroke-width='.9'/>
+      <ellipse rx='4.6' ry='7.5' stroke-opacity='.45' stroke-width='.8'/>
+      <ellipse rx='2.8' ry='4.6' stroke-opacity='.5' stroke-width='.7'/>
+      <path d='M-0.6 -2.5 L0.4 0.5 L-0.3 3' stroke-opacity='.7' stroke-width='.6'/>
+    </g>
+  </g>`;
+/**
+ * Where the grain parts round a knot: a displacement map (red above 0.5
+ * pulls from the right, below from the left) that bends the grain lines out
+ * around each knot and back, like real timber.
+ */
+const woodKnotFlow = (cx: number, cy: number, s: number): string => `
+  <g transform='translate(${cx} ${cy}) scale(${s})'>
+    <ellipse cx='-10' rx='14' ry='70' fill='url(#kl)'/>
+    <ellipse cx='10' rx='14' ry='70' fill='url(#kR)'/>
+  </g>`;
+const WOOD_KNOTS: ReadonlyArray<[number, number, number]> = [
+  [78, 140, 1],
+  [182, 420, 0.8],
+];
 const woodPlanks = (w: WoodPlankColors): string =>
   svgDataUrl(`
 <svg xmlns='http://www.w3.org/2000/svg' width='${WOOD_PLANK_W * 4}' height='600'>
   <defs>
+    <radialGradient id='kl'><stop offset='0' stop-color='rgb(235,128,0)'/><stop offset='1' stop-color='rgb(128,128,0)' stop-opacity='0'/></radialGradient>
+    <radialGradient id='kR'><stop offset='0' stop-color='rgb(21,128,0)'/><stop offset='1' stop-color='rgb(128,128,0)' stop-opacity='0'/></radialGradient>
+    <radialGradient id='kc'><stop offset='0' stop-color='${w.knot}' stop-opacity='.75'/><stop offset='.5' stop-color='${w.knot}' stop-opacity='.45'/><stop offset='.9' stop-color='${w.knot}' stop-opacity='.6'/><stop offset='1' stop-color='${w.knot}' stop-opacity='.2'/></radialGradient>
+    <radialGradient id='kh'><stop offset='0' stop-color='${w.knot}' stop-opacity='.45'/><stop offset='.4' stop-color='${w.knot}' stop-opacity='.18'/><stop offset='1' stop-color='${w.knot}' stop-opacity='0'/></radialGradient>
+    <filter id='kr' x='-50%' y='-50%' width='200%' height='200%'>
+      <feTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' seed='3' result='n'/>
+      <feDisplacementMap in='SourceGraphic' in2='n' scale='2.2' xChannelSelector='R' yChannelSelector='G'/>
+    </filter>
     <filter id='d' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
+      <feGaussianBlur in='SourceGraphic' stdDeviation='4' result='m'/>
       <feTurbulence type='fractalNoise' baseFrequency='0.16 0.0035' numOctaves='4' seed='5' stitchTiles='stitch'/>
-      <feColorMatrix values='${w.figure}  1.7 0 0 0 -0.7'/>
+      <feColorMatrix values='${w.figure}  1.7 0 0 0 -0.7' result='g'/>
+      <feDisplacementMap in='g' in2='m' scale='44' xChannelSelector='R' yChannelSelector='G'/>
     </filter>
     <filter id='l' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
+      <feGaussianBlur in='SourceGraphic' stdDeviation='4' result='m'/>
       <feTurbulence type='fractalNoise' baseFrequency='0.09 0.005' numOctaves='3' seed='13' stitchTiles='stitch'/>
-      <feColorMatrix values='${w.streak}  1.4 0 0 0 -0.9'/>
+      <feColorMatrix values='${w.streak}  1.4 0 0 0 -0.9' result='g'/>
+      <feDisplacementMap in='g' in2='m' scale='44' xChannelSelector='R' yChannelSelector='G'/>
     </filter>
     <filter id='p' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
       <feTurbulence type='fractalNoise' baseFrequency='0.9 0.9' numOctaves='1' seed='2' stitchTiles='stitch'/>
       <feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.3 0 0 0 -0.08'/>
     </filter>
+    <g id='m'><rect width='100%' height='100%' fill='rgb(128,128,0)'/>${WOOD_KNOTS.map(([x, y, k]) => woodKnotFlow(x, y, k)).join('')}</g>
   </defs>
   <rect width='100%' height='100%' fill='${w.base}'/>
-  <rect width='100%' height='100%' filter='url(#l)'/>
-  <rect width='100%' height='100%' filter='url(#d)'/>
+  <g filter='url(#l)'><use href='#m'/></g>
+  <g filter='url(#d)'><use href='#m'/></g>
   <rect width='100%' height='100%' filter='url(#p)'/>
-  <g fill='none' stroke-width='1'>
-    <ellipse cx='78' cy='140' rx='5' ry='11' stroke='${w.knot}' stroke-opacity='.7'/>
-    <ellipse cx='78' cy='140' rx='9' ry='19' stroke='${w.knot}' stroke-opacity='.35'/>
-    <ellipse cx='78' cy='140' rx='2' ry='5' fill='${w.knot}' fill-opacity='.6'/>
-    <ellipse cx='182' cy='420' rx='4' ry='9' stroke='${w.knot}' stroke-opacity='.7'/>
-    <ellipse cx='182' cy='420' rx='8' ry='16' stroke='${w.knot}' stroke-opacity='.35'/>
-    <ellipse cx='182' cy='420' rx='1.6' ry='4' fill='${w.knot}' fill-opacity='.6'/>
-  </g>
+  ${WOOD_KNOTS.map(([x, y, k]) => woodKnot(x, y, k, w.knot)).join('')}
   <g>
     <rect x='0' y='0' width='2' height='100%' fill='${w.seam}' fill-opacity='.85'/><rect x='2' y='0' width='1' height='100%' fill='${w.seamLit}' fill-opacity='.3'/>
     <rect x='52' y='0' width='2' height='100%' fill='${w.seam}' fill-opacity='.85'/><rect x='54' y='0' width='1' height='100%' fill='${w.seamLit}' fill-opacity='.3'/>
@@ -2623,7 +2691,7 @@ const WOOD_PLANKS = woodPlanks({
   base: WOOD_BASE,
   figure: '0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0 0.01',
   streak: '0 0 0 0 0.85  0 0 0 0 0.55  0 0 0 0 0.3',
-  knot: '#2a160a',
+  knot: '#1f0f05',
   seam: '#1a0d05',
   seamLit: '#c48a55',
 });
@@ -2662,7 +2730,7 @@ interface WoodColors {
 const woodTheme = (c: WoodColors): UcThemeDefinition => ({
   id: 'wood',
   name: 'Wood',
-  version: 2,
+  version: 3,
   author: 'Ultra Card',
   description:
     'Varnished mahogany planks with real grain, seams and knots, offset per card. Pale maple controls, amber indicators, routed recesses.',
@@ -2769,7 +2837,7 @@ export const WOOD_THEME: UcThemeDefinition = {
         base: '#d8b78c',
         figure: '0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.12',
         streak: '0 0 0 0 1  0 0 0 0 0.93  0 0 0 0 0.8',
-        knot: '#6b4423',
+        knot: '#5a3518',
         seam: '#6b4423',
         seamLit: '#fff3dc',
       }),
