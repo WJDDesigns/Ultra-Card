@@ -12,7 +12,8 @@ import type { HomeAssistant } from '../ha/types';
 import type { UcCardLightConfig } from '../types';
 import { localize } from '../localize/localize';
 import { ucThemeService } from '../services/uc-theme-service';
-import { ucLightSourceService } from '../services/uc-light-source-service';
+import { fixedLight, ucLightSourceService } from '../services/uc-light-source-service';
+import { metallicPreviewStyle } from '../themes/builtin-themes';
 import { hasProAccess } from '../utils/uc-pro-access';
 import { LG_DEFAULTS, lgRefractionUrls, type LgRefraction } from '../themes/uc-liquid-glass-filter';
 import { LG_RIM, LG_RIM_MASK, LG_WALLPAPER_BOX } from '../themes/builtin-themes';
@@ -27,6 +28,7 @@ export class UcLightSettings extends LitElement {
     hass: { attribute: false },
     _draft: { state: true },
     _previewMode: { state: true },
+    metal: { type: Boolean },
   };
 
   declare hass: HomeAssistant | undefined;
@@ -34,6 +36,8 @@ export class UcLightSettings extends LitElement {
   declare _draft: Partial<Light>;
   /** Preview in light or dark; null follows Home Assistant's mode. */
   declare _previewMode: 'light' | 'dark' | null;
+  /** Metallic: light only (Fixed or Sun), a metal preview, no glass or tint. */
+  declare metal: boolean;
 
   private _unsub: (() => void) | null = null;
 
@@ -41,6 +45,7 @@ export class UcLightSettings extends LitElement {
     super();
     this._draft = {};
     this._previewMode = null;
+    this.metal = false;
   }
 
   private get _dark(): boolean {
@@ -345,6 +350,14 @@ export class UcLightSettings extends LitElement {
     </div>`;
   }
 
+  private _metalPreviewStyle(l: Light, dark: boolean): string {
+    const lit =
+      (l.source ?? 'fixed') === 'sun' && ucLightSourceService.active?.source === 'sun'
+        ? ucLightSourceService.currentLight()
+        : fixedLight(typeof l.angle === 'number' ? l.angle : 135);
+    return metallicPreviewStyle(dark, lit.angle, lit.x, lit.y);
+  }
+
   private _previewStyle(l: Light, dark: boolean): string {
     const opacity = (l.opacity ?? LG_DEFAULTS.opacity) / 100;
     const blur = l.blur ?? LG_DEFAULTS.blur;
@@ -394,7 +407,7 @@ export class UcLightSettings extends LitElement {
       { value: 'sun', label: t('source_sun', 'Real sun (follows sun.sun and the weather)'), pro: true },
       { value: 'pointer', label: t('source_pointer', 'Follow the pointer'), pro: true },
       { value: 'tilt', label: t('source_tilt', 'Follow phone tilt'), pro: true },
-    ];
+    ].filter(o => !this.metal || o.value === 'fixed' || o.value === 'sun');
     const qualities = [
       { value: 'auto', label: t('quality_auto', 'Auto (no refraction on weak devices)') },
       { value: 'full', label: t('quality_full', 'Full (blur + refraction)') },
@@ -428,19 +441,23 @@ export class UcLightSettings extends LitElement {
             </div>
           </div>
           <div class="stage ${dark ? 'dark' : ''}" style="background: ${LG_WALLPAPER_BOX(dark)}">
-            <div class="shape s1"></div>
-            <div class="shape s2"></div>
-            <div class="shape s3"></div>
-            <div class="bigword">Aa 21°</div>
-            <div class="glass" style=${this._previewStyle(l, dark)}>
+            ${this.metal
+              ? nothing
+              : html`<div class="shape s1"></div>
+                  <div class="shape s2"></div>
+                  <div class="shape s3"></div>
+                  <div class="bigword">Aa 21°</div>`}
+            <div class="glass" style=${this.metal ? this._metalPreviewStyle(l, dark) : this._previewStyle(l, dark)}>
               <div class="t1">${t('preview_room', 'Living Room')}</div>
               <div class="t2">21.5°</div>
               <div class="t3">${t('preview_sub', 'Humidity 44% · Lights on')}</div>
             </div>
           </div>
           <div class="preview-note">
-            ${t('defaults_note', "Defaults match Apple's Liquid Glass: mostly clear, light frost, bent edges.")}
-            ${SUPPORTS_REFRACTION ? nothing : html` ${t('preview_no_refraction', 'This browser does not show edge refraction.')}`}
+            ${this.metal
+              ? t('metal_preview_note', 'The bright sectors of the spun metal face the light.')
+              : html`${t('defaults_note', "Defaults match Apple's Liquid Glass: mostly clear, light frost, bent edges.")}
+                ${SUPPORTS_REFRACTION ? nothing : html` ${t('preview_no_refraction', 'This browser does not show edge refraction.')}`}`}
           </div>
           <button
             type="button"
@@ -456,7 +473,9 @@ export class UcLightSettings extends LitElement {
         </div>
 
         <div class="groups">
-          <section class="group">
+          ${this.metal
+            ? nothing
+            : html`          <section class="group">
             <div class="group-head"><ha-icon icon="mdi:water-opacity"></ha-icon>${t('group_glass', 'Glass')}</div>
             <div class="two">
               ${this._slider('opacity', t('opacity', 'Opacity'), l.opacity ?? LG_DEFAULTS.opacity, 10, 100, 5, '%', LG_DEFAULTS.opacity, t('opacity_desc', 'Lower shows more of the wallpaper. Text keeps a readable minimum of tint.'))}
@@ -493,10 +512,10 @@ export class UcLightSettings extends LitElement {
                 )}
               </select>
             </div>
-          </section>
+          </section>`}
 
           <section class="group">
-            <div class="group-head"><ha-icon icon="mdi:white-balance-sunny"></ha-icon>${t('group_light', 'Rim light')}</div>
+            <div class="group-head"><ha-icon icon="mdi:white-balance-sunny"></ha-icon>${this.metal ? t('group_metal_light', 'Light') : t('group_light', 'Rim light')}</div>
             <div class="two">
               <div>
                 <div class="row-head"><span>${t('source', 'Light source')}</span></div>
@@ -516,14 +535,18 @@ export class UcLightSettings extends LitElement {
                 </select>
                 ${!pro
                   ? html`<div class="desc">
-                      ${t('pro_note', 'Moving light (sun, pointer, tilt) needs Ultra Card Pro. Fixed angle is free.')}
+                      ${this.metal
+                        ? t('pro_note_metal', 'The real sun needs Ultra Card Pro. A fixed angle is free.')
+                        : t('pro_note', 'Moving light (sun, pointer, tilt) needs Ultra Card Pro. Fixed angle is free.')}
                     </div>`
                   : nothing}
               </div>
               ${source === 'fixed'
                 ? this._slider('angle', t('angle', 'Angle'), angle, 0, 359, 1, '°', undefined)
                 : nothing}
-              ${this._slider('rim', t('rim', 'Brightness'), l.rim ?? LG_DEFAULTS.rim, 0, 200, 10, '%', LG_DEFAULTS.rim)}
+              ${this.metal
+                ? nothing
+                : this._slider('rim', t('rim', 'Brightness'), l.rim ?? LG_DEFAULTS.rim, 0, 200, 10, '%', LG_DEFAULTS.rim)}
             </div>
             ${source === 'sun'
               ? html`<div class="two">
@@ -547,7 +570,9 @@ export class UcLightSettings extends LitElement {
               : nothing}
           </section>
 
-          <section class="group">
+          ${this.metal
+            ? nothing
+            : html`          <section class="group">
             <div class="group-head"><ha-icon icon="mdi:palette-outline"></ha-icon>${t('group_tint', 'Tint (optional)')}</div>
             <ha-entity-picker
               .hass=${this.hass}
@@ -559,7 +584,7 @@ export class UcLightSettings extends LitElement {
             ${l.tint_entity
               ? this._slider('tint_strength', t('tint_strength', 'Tint strength'), l.tint_strength ?? 35, 5, 80, 5, '%', undefined)
               : nothing}
-          </section>
+          </section>`}
         </div>
       </div>
     `;

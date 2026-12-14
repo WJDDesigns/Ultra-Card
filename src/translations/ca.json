@@ -4357,7 +4357,13 @@
       "target_count_one": "Aquesta preconfiguració controla 1 llum ara mateix.",
       "target_count": "Aquesta preconfiguració controla {count} llums ara mateix.",
       "light_controls": "Controls de llum",
-      "test_preset": "Prova la preconfiguració"
+      "test_preset": "Prova la preconfiguració",
+      "metal_title": "Llum",
+      "metal_note": "La llum sobre el metall (un angle fix o el sol real) és comuna a totes les targetes Metallic. Canvia-la al Hub, a Temes.",
+      "open_hub_metal": "Obre la configuració de llum al Hub",
+      "group_metal_light": "Llum",
+      "pro_note_metal": "El sol real requereix Ultra Card Pro. Un angle fix és gratuït.",
+      "metal_preview_note": "Els sectors brillants del metall tornejat miren cap a la llum."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Només el fan servir les targetes amb el tema Liquid Glass. El vostre tema global per defecte és un altre.",
       "light_hide": "Amaga",
       "light_show": "Mostra la configuració",
-      "light_title": "Configuració de Liquid Glass"
+      "light_title": "Configuració de Liquid Glass",
+      "metal_light_title": "Llum de Metallic",
+      "metal_light_desc": "D'on ve la llum sobre el metall tornejat: un angle fix que tries o el sol real. Comuna a totes les targetes Metallic."
     },
     "submit_theme": {
       "create_title": "Share your theme",

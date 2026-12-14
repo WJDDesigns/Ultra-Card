@@ -99,6 +99,13 @@ export interface UcThemeTokens {
    * "Light & glass" settings in the card editor.
    */
   light?: { angle?: number | undefined } | undefined;
+  /**
+   * The theme reads the shared light (`--uc-light-*`) like a glass theme but
+   * has no glass (Metallic): its sectors and rim turn with the light. The
+   * light comes from the same Hub settings, Fixed angle or the Sun only, and
+   * no glass variables are written for it.
+   */
+  light_only?: { angle?: number | undefined } | undefined;
 }
 
 /** Card chrome keys a theme may set. Same shape as `UltraCardConfig.card_*`. */

@@ -151,6 +151,7 @@ export class HubThemesTab extends LitElement {
    */
   private _renderGlassSettings() {
     const global = ucThemeService.getTheme(ucThemeService.getGlobalDefaultId());
+    if (global?.tokens?.light_only && !global.tokens.light) return this._renderMetalLight();
     const isGlass = !!global?.tokens?.light;
     const open = isGlass || this._glassOpen;
     return html`<div class="hub-section">
@@ -173,6 +174,25 @@ export class HubThemesTab extends LitElement {
             </div>`}
       </div>
       ${open ? html`<uc-light-settings .hass=${this.hass}></uc-light-settings>` : nothing}
+    </div>`;
+  }
+
+  /** Metallic as the global default: where its light comes from (Fixed angle or the Sun). */
+  private _renderMetalLight() {
+    return html`<div class="hub-section">
+      <div class="section-header">
+        <div class="header-icon"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></div>
+        <div class="header-content">
+          <h3>${this._t('metal_light_title', 'Metallic light')}</h3>
+          <p>
+            ${this._t(
+              'metal_light_desc',
+              'Where the light on the spun metal comes from: a fixed angle you set, or the real sun. Shared by every Metallic card.'
+            )}
+          </p>
+        </div>
+      </div>
+      <uc-light-settings .hass=${this.hass} metal></uc-light-settings>
     </div>`;
   }
 

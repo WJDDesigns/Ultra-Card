@@ -1178,7 +1178,7 @@ const LG_WALLPAPER_DARK = [
 export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   id: 'liquid_glass',
   name: 'Liquid Glass',
-  version: 10,
+  version: 11,
   author: 'Ultra Card',
   description:
     'Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, a rim light that can follow the real sun, capsule controls.',
@@ -1659,159 +1659,233 @@ export const MOOSE_THEME: UcThemeDefinition = {
     'All browns, like a moose: a pale antler card with cocoa type by day, a dark cocoa hide with antler-cream type by night, saddle-brown controls and a warm tan accent.',
 };
 
-// Metallic: machined aluminium the way Apple finishes it. Wayne (Dec 14 2026)
-// found brushed lines and chrome bands clip-art-like and asked what it would
-// look like if Apple made it: a bead-blasted satin surface, no visible lines,
-// one soft light falloff, a crisp bright chamfer on the edge, quiet controls.
+// Metallic: spun aluminium (Wayne picked "E" from the Dec 14 2026 live
+// prototypes, after rejecting brushed lines, satin, hi-fi bezels and chrome).
+// Each card is a disc of turned metal: fine concentric tool rings round a
+// centre up and to the right, the bright anisotropic "bow tie" that spun
+// metal throws, and a fine grain so nothing bands. Like Liquid Glass has
+// refraction, metal has a live light: the bow tie, a soft glare and the lit
+// rim turn with the shared light (--uc-light-*), which the card drives with
+// its `auto` source (mouse, Android tilt, gentle scroll, slow drift; still
+// with Reduce Motion). All of it is CSS gradients plus one 12 KB grain tile,
+// layered over the card colour, so a Design-tab colour gets the metal too.
+const METAL_CENTRE = '50% 50%';
+const METAL_ANGLE = 'var(--uc-light-angle, 135deg)';
+
 /**
- * Bead-blast: very fine, even noise you only notice up close (no direction,
- * so no lines). Mid-grey blended with "overlay", so it textures whatever
- * colour the plate is (the theme's, or one picked in the Design tab).
+ * The spun sheen as conic stops round the centre: a main pair of bright
+ * lobes plus two weaker pairs, like light on a spun aluminium cap (Wayne's
+ * Dec 14 2026 reference), as translucent white above the mid level and black
+ * below, so it shades any card colour. The lobes turn with the light.
  */
-const metalGrain = (strength: number) =>
-  svgDataUrl(`
-<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>
-  <filter id='g' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
-    <feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/>
-    <feColorMatrix type='matrix' values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/>
-  </filter>
-  <rect width='100%' height='100%' filter='url(#g)' opacity='${strength}'/>
-</svg>`);
+function metalSheen(white: number, black: number): string {
+  const stops: string[] = [];
+  for (let d = 0; d <= 360; d += 5) {
+    const r = (d * Math.PI) / 180;
+    const v =
+      0.55 * Math.abs(Math.cos(r)) ** 2 +
+      0.3 * Math.abs(Math.cos(r * 2 + 0.6)) ** 3 +
+      0.15 * Math.abs(Math.cos(r * 3 + 1.1)) ** 4 -
+      0.35;
+    const c = v >= 0 ? `rgba(255, 255, 255, ${(v * white).toFixed(3)})` : `rgba(0, 0, 0, ${(-v * black).toFixed(3)})`;
+    stops.push(`${c} ${d}deg`);
+  }
+  return `conic-gradient(from ${METAL_ANGLE} at ${METAL_CENTRE}, ${stops.join(', ')})`;
+}
 
 interface MetalColors {
-  plate: string;
+  /** Base metal under the finish (card colour). */
+  metal: string;
   ink: string;
   inkSoft: string;
   primary: string;
   onPrimary: string;
-  edge: string;
-  /** One soft, wide light falloff over the plate: no bands, no streaks. */
-  sheen: string;
-  grain: number;
-  plateShadow: string;
+  sheenWhite: number;
+  sheenBlack: number;
+  /** Strength of the concentric spin rings. */
+  rings: number;
+  /** Soft glare that follows the light. */
+  glare: number;
+  /** Rim brightness. */
+  rim: number;
+  /** Inner lip + drop shadow. */
+  shadow: string;
+  textShadow: string;
   pane: string;
-  paneSheen: string;
   paneBorder: string;
   paneShadow: string;
   divider: string;
-  /** Controls: a satin key with a polished chamfer. */
-  control: string;
-  controlPressed: string;
-  controlInk: string;
-  controlBorder: string;
-  controlShadow: string;
-  /** Tracks: a shallow machined groove. */
   track: string;
   trackShadow: string;
+  glaze: string;
   page: string;
   rack: 'light' | 'dark';
 }
 
-/** Silver: like a MacBook lid. */
+/** Daylight: bright spun aluminium with dark type. */
 const METAL_LIGHT: MetalColors = {
-  plate: '#d9dbde',
-  ink: '#1d1d1f', // 12.9:1 on the plate
-  inkSoft: '#4a4d52', // 6.6:1 on the plate
-  primary: '#0a66c2', // white on it 5.6:1
+  metal: '#c2c7cc',
+  ink: '#0f171c', // 9.9:1 on the base metal
+  inkSoft: '#2a363d', // 7.1:1
+  primary: '#1b63c6', // white on it 5.6:1
   onPrimary: '#ffffff',
-  edge: '#b4b7bc',
-  sheen:
-    'linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.04) 100%)',
-  grain: 0.07,
-  plateShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.12)',
-  pane: '#e6e8ea',
-  paneSheen: 'linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 60%)',
-  paneBorder: 'rgba(0, 0, 0, 0.08)',
-  paneShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.08)',
-  divider: 'rgba(0, 0, 0, 0.1)',
-  control: 'linear-gradient(180deg, #fbfbfc 0%, #eceef0 100%)',
-  controlPressed: 'linear-gradient(180deg, #e2e4e7 0%, #eceef0 100%)',
-  controlInk: '#1d1d1f',
-  controlBorder: 'rgba(0, 0, 0, 0.16)',
-  controlShadow: 'inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06)',
-  track: '#5d6166', // white on it 6.2:1
-  trackShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.8)',
-  page: 'linear-gradient(180deg, #f2f3f5 0%, #e6e8eb 100%)',
+  sheenWhite: 1.5,
+  sheenBlack: 0.9,
+  rings: 0.04,
+  glare: 0.32,
+  rim: 1,
+  shadow:
+    'inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(0, 0, 0, 0.2), 0 14px 32px rgba(20, 30, 45, 0.3), 0 3px 8px rgba(20, 30, 45, 0.22)',
+  textShadow: '0 1px 0 rgba(255, 255, 255, 0.3)',
+  pane: 'linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.24))',
+  paneBorder: 'rgba(255, 255, 255, 0.55)',
+  paneShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 4px 10px rgba(20, 30, 45, 0.16)',
+  divider: 'rgba(15, 23, 28, 0.16)',
+  track: 'linear-gradient(180deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.36))',
+  trackShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.55)',
+  glaze: 'rgba(255, 255, 255, 0.22)',
+  page: 'radial-gradient(120% 80% at 50% 0%, #eef0f2 0%, #d6dadd 60%, #c3c8cc 100%)',
   rack: 'light',
 };
 
-/** Space grey: like a MacBook Pro in the dark. */
+/** Night: dark spun gunmetal with light type. */
 const METAL_DARK: MetalColors = {
-  plate: '#2f3134',
-  ink: '#f5f5f7', // 12.6:1 on the plate
-  inkSoft: '#b9bcc1', // 7.4:1 on the plate
-  primary: '#4ea1f5', // dark type on it 7.4:1
-  onPrimary: '#0a1826',
-  edge: '#1a1b1d',
-  sheen:
-    'linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.12) 100%)',
-  grain: 0.09,
-  plateShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.4)',
-  pane: '#3a3c40',
-  paneSheen: 'linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%)',
-  paneBorder: 'rgba(255, 255, 255, 0.06)',
-  paneShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.35)',
-  divider: 'rgba(255, 255, 255, 0.1)',
-  control: 'linear-gradient(180deg, #55585d 0%, #4a4d51 100%)',
-  controlPressed: 'linear-gradient(180deg, #424549 0%, #4a4d51 100%)',
-  controlInk: '#f5f5f7', // 8.4:1 on the key
-  controlBorder: 'rgba(0, 0, 0, 0.5)',
-  controlShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2)',
-  track: '#1c1d20',
-  trackShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.07)',
-  page: 'linear-gradient(180deg, #17181a 0%, #0f1011 100%)',
+  metal: '#3c4147',
+  ink: '#eef3f7', // 9.3:1 on the base metal
+  inkSoft: '#c3ccd4', // 6.6:1
+  primary: '#4da3ff', // dark type on it 7.4:1
+  onPrimary: '#04121c',
+  sheenWhite: 0.4, // keeps the bright sectors dark enough for coloured text
+  sheenBlack: 1.0,
+  rings: 0.035,
+  glare: 0.12,
+  rim: 0.7,
+  shadow:
+    'inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.6), 0 3px 8px rgba(0, 0, 0, 0.45)',
+  textShadow: '0 1px 2px rgba(0, 0, 0, 0.55)',
+  pane: 'linear-gradient(180deg, rgba(10, 12, 14, 0.55), rgba(10, 12, 14, 0.4))',
+  paneBorder: 'rgba(255, 255, 255, 0.08)',
+  paneShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 4px 10px rgba(0, 0, 0, 0.35)',
+  divider: 'rgba(220, 230, 240, 0.14)',
+  track: 'linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.42))',
+  trackShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.1)',
+  glaze: 'rgba(0, 0, 0, 0.2)',
+  page: 'radial-gradient(120% 80% at 50% 0%, #34373a 0%, #1d1f21 55%, #111213 100%)',
   rack: 'dark',
 };
 
+/** Silver keys: a satin cap with a soft top glare, standing off the metal. */
+const METAL_KEY =
+  'radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #f2f4f6, #c3c9cf)';
+const METAL_KEY_SHADOW =
+  'inset 0 1px 0 #ffffff, inset 0 -1px 1px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.28)';
+const METAL_KEY_INK = '#15191d';
+
+/**
+ * Spun rings: fine concentric lines drawn as CSS gradients (not an image), so
+ * they stay crisp at any screen density. Four interleaved periods (prime-ish,
+ * so they never line up) alternate light and dark lines for a natural lathe
+ * spread without swirls.
+ */
+function metalRings(a: number): string[] {
+  const periods: Array<[number, number]> = [
+    [1.3, 1],
+    [1.9, 0.9],
+    [2.9, 0.7],
+    [4.3, 0.5],
+  ];
+  return periods.map(([p, k], i) => {
+    const rgb = i % 2 ? '0, 0, 0' : '255, 255, 255';
+    const al = +(a * k).toFixed(4);
+    return `repeating-radial-gradient(circle at ${METAL_CENTRE}, rgba(${rgb}, ${al}) 0px, rgba(${rgb}, 0) ${p / 2}px, rgba(${rgb}, ${al}) ${p}px)`;
+  });
+}
+
+/** The spun finish as background layers over the card colour. */
+function metalFinish(c: MetalColors) {
+  const layers = [
+    // Glare where the light falls on the card.
+    `radial-gradient(60% 50% at var(--uc-light-x, 25%) var(--uc-light-y, 15%), rgba(255, 255, 255, ${c.glare}), rgba(255, 255, 255, 0) 70%)`,
+    // Concentric spin rings round the centre.
+    ...metalRings(c.rings),
+    metalSheen(c.sheenWhite, c.sheenBlack),
+    // A soft lift in the middle of the disc.
+    'radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0))',
+  ];
+  const all = (v: string) => layers.map(() => v).join(', ');
+  return { layers, sizes: all('100% 100%'), repeats: all('no-repeat'), positions: all('0 0'), blends: all('normal') };
+}
+
+/**
+ * Inline style for a small Metallic preview (Hub light settings): the card
+ * finish lit from `angle`, in light or dark.
+ */
+export function metallicPreviewStyle(dark: boolean, angle: number, x: number, y: number): string {
+  const c = dark ? METAL_DARK : METAL_LIGHT;
+  const f = metalFinish(c);
+  return [
+    `--uc-light-angle: ${angle}deg`,
+    `--uc-light-x: ${x}%`,
+    `--uc-light-y: ${y}%`,
+    `background-color: ${c.metal}`,
+    `background-image: ${f.layers.join(', ')}`,
+    `background-size: ${f.sizes}`,
+    `background-repeat: ${f.repeats}`,
+    `background-position: ${f.positions}`,
+    `background-blend-mode: ${f.blends}`,
+    `box-shadow: ${c.shadow}`,
+    `color: ${c.ink}`,
+  ].join('; ');
+}
+
 const metallicTheme = (c: MetalColors): UcThemeDefinition => {
-  const grain = metalGrain(c.grain);
+  const { layers, sizes, repeats, positions, blends } = metalFinish(c);
   return {
     id: 'metallic',
     name: 'Metallic',
-    version: 8,
+    version: 12,
     author: 'Ultra Card',
     description:
-      'Machined aluminium, finished the way Apple does it: a satin bead-blasted plate with a soft light falloff and a crisp bright chamfer, quiet satin keys and shallow grooves. Silver in light mode, space grey in dark mode.',
+      'Spun aluminium: fine, even rings round a centred spin, with bright sectors that face the light. Set the light to a fixed angle or the real sun in the Hub. Bright silver by day, gunmetal by night.',
     icon: 'mdi:anvil',
     source: 'builtin',
     tokens: {
       surface: 'glossy',
-      radius: 18,
-      radius_sm: 12,
-      border_width: 1,
-      border_color: c.edge,
-      shadow: c.plateShadow,
+      radius: 22,
+      radius_sm: 14,
+      border_width: 0,
+      // Not 'transparent': the finish selector skips transparent cards.
+      border_color: 'rgba(0, 0, 0, 0)',
+      shadow: c.shadow,
       page_background: c.page,
-      pane_background: `${c.paneSheen}, ${grain} 0 0 / 180px 180px, ${c.pane}`,
+      pane_background: c.pane,
       pane_border: `1px solid ${c.paneBorder}`,
       pane_shadow: c.paneShadow,
       density: 'regular',
       accent: c.primary,
       recipes: { control: 'metallic', track: 'metallic', fill: 'metallic', pane: 'metallic' },
-      font_family: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', system-ui, sans-serif",
+      font_family: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif",
+      light_only: { angle: 135 },
       palette: {
         primary: c.primary,
         on_primary: c.onPrimary,
         accent: c.primary,
-        card_bg: c.plate,
+        card_bg: c.metal,
         text: c.ink,
         text_secondary: c.inkSoft,
         divider: c.divider,
       },
     },
     card: {
-      card_background: c.plate,
-      card_border_radius: 18,
-      card_border_color: c.edge,
-      card_border_width: 1,
-      card_padding: 18,
+      card_background: c.metal,
+      card_border_radius: 22,
+      card_border_width: 0,
+      card_padding: 22,
       card_shadow_enabled: true,
-      card_shadow_color: 'rgba(0, 0, 0, 0.12)',
+      card_shadow_color: 'rgba(0, 0, 0, 0.35)',
       card_shadow_horizontal: 0,
-      card_shadow_vertical: 8,
-      card_shadow_blur: 24,
+      card_shadow_vertical: 14,
+      card_shadow_blur: 32,
       card_shadow_spread: 0,
     },
     modules: {
@@ -1834,62 +1908,82 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
     },
     css: `
 .card-container {
-  box-shadow: ${c.plateShadow};
+  position: relative;
+  box-shadow: ${c.shadow};
+  text-shadow: ${c.textShadow};
   /* Bar value text sits on the groove and the fill, so it stays white here. */
   --uc-bar-text: #ffffff;
-  --uc-bar-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
-  /* Module backdrops (the flat wells many modules draw with HA's secondary
-     background) become a faint tint so the aluminium shows through. */
-  --secondary-background-color: ${c.rack === 'light' ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.05)'};
-  --primary-background-color: ${c.rack === 'light' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.04)'};
+  --uc-bar-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --secondary-background-color: ${c.glaze};
+  --primary-background-color: ${c.glaze};
 }
-/* The bead-blast and one soft falloff, laid over the card colour, so a colour
-   from the Design tab gets the same finish. A card background image or a
-   transparent card replaces them. */
+/* The spun finish over the card colour, so a Design-tab colour is turned
+   metal too. A card background image or a transparent card replaces it. */
 .card-container:not([style*="background-image"]):not([style*="transparent"]) {
-  background-image: ${c.sheen}, ${grain} !important;
-  background-size: 100% 100%, 180px 180px !important;
-  background-repeat: no-repeat, repeat !important;
-  background-blend-mode: normal, overlay !important;
+  background-image: ${layers.join(', ')} !important;
+  background-size: ${sizes} !important;
+  background-repeat: ${repeats} !important;
+  background-position: ${positions} !important;
+  background-blend-mode: ${blends} !important;
 }
-/* Controls are satin keys with a polished chamfer. Only the metallic recipe is
-   touched, so a control a user has switched to another style keeps it. */
-[data-uc-surface="metallic"][data-uc-role="control"] {
-  background: ${c.control} !important;
-  border: 1px solid ${c.controlBorder} !important;
-  box-shadow: ${c.controlShadow} !important;
-  color: ${c.controlInk} !important;
+/* Drawings (printers, plants) keep their own labels crisp. */
+.card-container svg {
   text-shadow: none;
 }
-[data-uc-surface="metallic"][data-uc-role="control"]:active {
-  background: ${c.controlPressed} !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;
+/* The lit rim: a thin bright edge that turns with the light, masked to the
+   border so it never covers the content. */
+.card-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 2.5px;
+  pointer-events: none;
+  background: linear-gradient(${METAL_ANGLE}, rgba(255, 255, 255, ${c.rim}) 0%, rgba(255, 255, 255, ${(c.rim * 0.5).toFixed(2)}) 18%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, ${(c.rim * 0.6).toFixed(2)}) 88%, rgba(255, 255, 255, ${(c.rim * 0.85).toFixed(2)}) 100%);
+  -webkit-mask: ${LG_RIM_MASK};
+  -webkit-mask-composite: xor;
+  mask: ${LG_RIM_MASK};
+  mask-composite: exclude;
 }
-/* Tracks are a shallow groove milled into the plate. */
+/* Metallic controls are silver keys. Only the metallic recipe is touched, so
+   a control a user has switched to another style keeps it. */
+[data-uc-surface="metallic"][data-uc-role="control"] {
+  background: ${METAL_KEY} !important;
+  border: 0 !important;
+  box-shadow: ${METAL_KEY_SHADOW} !important;
+  color: ${METAL_KEY_INK} !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+[data-uc-surface="metallic"][data-uc-role="control"]:active {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+}
+/* Tracks are grooves turned into the metal. */
 [data-uc-surface="metallic"][data-uc-role="track"]:not([data-uc-palette]) {
   background: ${c.track} !important;
   box-shadow: ${c.trackShadow} !important;
 }
-/* Fills keep their own colour (theme, Design tab or colour-by-state) with a
-   faint top light, like anodised aluminium. Animated fills keep their effect. */
+/* Fills keep their own colour (theme, Design tab or colour-by-state) and get
+   a glossy cap. Animated fills keep their effect. */
 [data-uc-surface="metallic"][data-uc-role="fill"]:not([class*="bar-anim-"])::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.1) 55%, rgba(255, 255, 255, 0.05) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card-container::before { opacity: 0.6; }
 }
 `.trim(),
   };
 };
 
 /**
- * "Metallic": machined aluminium as Apple finishes it. A satin bead-blasted
- * plate (fine, directionless grain), one soft light falloff, a crisp bright
- * chamfer and a soft shadow; satin keys, shallow grooves, fills with a faint
- * top light. Silver in light mode, space grey in dark mode.
+ * "Metallic": spun aluminium with a live light. Light mode: bright silver,
+ * dark type. Dark mode: gunmetal, light type.
  */
 export const METALLIC_THEME: UcThemeDefinition = lightDark(
   metallicTheme(METAL_LIGHT),

@@ -25,6 +25,9 @@
  *   pointer follows the mouse / finger across the page. Pro.
  *   tilt    follows the phone's tilt (deviceorientation). Pro.
  *
+ * Metallic uses the same light (Fixed or Sun) without the glass variables
+ * (`glass: false`).
+ *
  * Several cards can register; the first card that asks for a moving source
  * wins, so one dashboard has one light. Nothing is written while no
  * registered card uses a light-aware theme.
@@ -50,6 +53,11 @@ export interface UcLightSettings {
   refraction?: LgRefraction | undefined;
   /** Rim light brightness, 0–200 %. */
   rim?: number | undefined;
+  /**
+   * false for a theme that only wants the light (Metallic), not the glass
+   * variables. The glass settings then come from a glass card on the page.
+   */
+  glass?: boolean | undefined;
 }
 
 export interface UcLightState {
@@ -292,12 +300,24 @@ class UcLightSourceService {
 
   private _recompute(): void {
     let chosen: UcLightSettings | null = null;
+    let glass: UcLightSettings | null = null;
     for (const { settings, pro } of this._regs.values()) {
       const s: UcLightSettings = pro || settings.source === 'fixed' ? settings : { ...settings, source: 'fixed' };
       if (!chosen || (chosen.source === 'fixed' && s.source !== 'fixed')) chosen = s;
+      if (!glass && s.glass !== false) glass = s;
     }
     if (chosen && prefersReducedMotion() && (chosen.source === 'pointer' || chosen.source === 'tilt')) {
       chosen = { ...chosen, source: 'fixed' };
+    }
+    // One light per page, but the glass look always comes from a glass card.
+    if (chosen && glass && chosen !== glass) {
+      chosen = {
+        ...glass,
+        source: chosen.source,
+        angle: chosen.angle,
+        sunEntity: chosen.sunEntity,
+        weatherEntity: chosen.weatherEntity,
+      };
     }
     this._active = chosen;
     this._listen(chosen?.source ?? null);
@@ -343,6 +363,10 @@ class UcLightSourceService {
       '--uc-light-intensity': String(Math.round(l.intensity * ((this._active.rim ?? LG_DEFAULTS.rim) / 100) * 100) / 100),
     };
     const a = this._active;
+    if (a.glass === false) {
+      this._commit(vars);
+      return;
+    }
     if (typeof a.opacity === 'number') vars['--uc-lg-opacity'] = String(Math.min(1, Math.max(0.1, a.opacity / 100)));
     if (typeof a.blur === 'number') {
       const b = Math.min(40, Math.max(0, a.blur));
@@ -365,6 +389,11 @@ class UcLightSourceService {
         vars['--uc-lg-refract-pane'] = urls.pane;
       }
     }
+    this._commit(vars);
+  }
+
+  private _commit(vars: Record<string, string>): void {
+    const root = document.documentElement;
     const key = JSON.stringify(vars);
     if (key === this._written) return;
     for (const v of VARS) if (!(v in vars)) root.style.removeProperty(v);

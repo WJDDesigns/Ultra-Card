@@ -555,7 +555,7 @@
     {
       "id": "liquid_glass",
       "name": "Liquid Glass",
-      "version": 10,
+      "version": 11,
       "author": "Ultra Card",
       "description": "Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, a rim light that can follow the real sun, capsule controls.",
       "icon": "mdi:water-opacity",
@@ -915,52 +915,54 @@
     {
       "id": "metallic",
       "name": "Metallic",
-      "version": 8,
+      "version": 12,
       "author": "Ultra Card",
-      "description": "Machined aluminium, finished the way Apple does it: a satin bead-blasted plate with a soft light falloff and a crisp bright chamfer, quiet satin keys and shallow grooves. Silver in light mode, space grey in dark mode.",
+      "description": "Spun aluminium: fine, even rings round a centred spin, with bright sectors that face the light. Set the light to a fixed angle or the real sun in the Hub. Bright silver by day, gunmetal by night.",
       "icon": "mdi:anvil",
       "source": "builtin",
       "tokens": {
         "surface": "glossy",
-        "radius": 18,
-        "radius_sm": 12,
-        "border_width": 1,
-        "border_color": "#b4b7bc",
-        "shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.12)",
-        "page_background": "linear-gradient(180deg, #f2f3f5 0%, #e6e8eb 100%)",
-        "pane_background": "linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 60%), url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%271 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27 opacity=%270.07%27/%3E%3C/svg%3E\") 0 0 / 180px 180px, #e6e8ea",
-        "pane_border": "1px solid rgba(0, 0, 0, 0.08)",
-        "pane_shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.08)",
+        "radius": 22,
+        "radius_sm": 14,
+        "border_width": 0,
+        "border_color": "rgba(0, 0, 0, 0)",
+        "shadow": "inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(0, 0, 0, 0.2), 0 14px 32px rgba(20, 30, 45, 0.3), 0 3px 8px rgba(20, 30, 45, 0.22)",
+        "page_background": "radial-gradient(120% 80% at 50% 0%, #eef0f2 0%, #d6dadd 60%, #c3c8cc 100%)",
+        "pane_background": "linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.24))",
+        "pane_border": "1px solid rgba(255, 255, 255, 0.55)",
+        "pane_shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 4px 10px rgba(20, 30, 45, 0.16)",
         "density": "regular",
-        "accent": "#0a66c2",
+        "accent": "#1b63c6",
         "recipes": {
           "control": "metallic",
           "track": "metallic",
           "fill": "metallic",
           "pane": "metallic"
         },
-        "font_family": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', system-ui, sans-serif",
+        "font_family": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif",
+        "light_only": {
+          "angle": 135
+        },
         "palette": {
-          "primary": "#0a66c2",
+          "primary": "#1b63c6",
           "on_primary": "#ffffff",
-          "accent": "#0a66c2",
-          "card_bg": "#d9dbde",
-          "text": "#1d1d1f",
-          "text_secondary": "#4a4d52",
-          "divider": "rgba(0, 0, 0, 0.1)"
+          "accent": "#1b63c6",
+          "card_bg": "#c2c7cc",
+          "text": "#0f171c",
+          "text_secondary": "#2a363d",
+          "divider": "rgba(15, 23, 28, 0.16)"
         }
       },
       "card": {
-        "card_background": "#d9dbde",
-        "card_border_radius": 18,
-        "card_border_color": "#b4b7bc",
-        "card_border_width": 1,
-        "card_padding": 18,
+        "card_background": "#c2c7cc",
+        "card_border_radius": 22,
+        "card_border_width": 0,
+        "card_padding": 22,
         "card_shadow_enabled": true,
-        "card_shadow_color": "rgba(0, 0, 0, 0.12)",
+        "card_shadow_color": "rgba(0, 0, 0, 0.35)",
         "card_shadow_horizontal": 0,
-        "card_shadow_vertical": 8,
-        "card_shadow_blur": 24,
+        "card_shadow_vertical": 14,
+        "card_shadow_blur": 32,
         "card_shadow_spread": 0
       },
       "modules": {
@@ -988,7 +990,7 @@
         },
         "area_summary": {
           "style_preset": "compact_controls",
-          "accent_color": "#0a66c2",
+          "accent_color": "#1b63c6",
           "tile_border_radius": 12
         },
         "auto_entity_list": {
@@ -1004,52 +1006,54 @@
           "style": "switch_1"
         }
       },
-      "css": ".card-container {\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.12);\n  /* Bar value text sits on the groove and the fill, so it stays white here. */\n  --uc-bar-text: #ffffff;\n  --uc-bar-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);\n  /* Module backdrops (the flat wells many modules draw with HA's secondary\n     background) become a faint tint so the aluminium shows through. */\n  --secondary-background-color: rgba(255, 255, 255, 0.35);\n  --primary-background-color: rgba(255, 255, 255, 0.25);\n}\n/* The bead-blast and one soft falloff, laid over the card colour, so a colour\n   from the Design tab gets the same finish. A card background image or a\n   transparent card replaces them. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.04) 100%), url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%271 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27 opacity=%270.07%27/%3E%3C/svg%3E\") !important;\n  background-size: 100% 100%, 180px 180px !important;\n  background-repeat: no-repeat, repeat !important;\n  background-blend-mode: normal, overlay !important;\n}\n/* Controls are satin keys with a polished chamfer. Only the metallic recipe is\n   touched, so a control a user has switched to another style keeps it. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"] {\n  background: linear-gradient(180deg, #fbfbfc 0%, #eceef0 100%) !important;\n  border: 1px solid rgba(0, 0, 0, 0.16) !important;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06) !important;\n  color: #1d1d1f !important;\n  text-shadow: none;\n}\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"]:active {\n  background: linear-gradient(180deg, #e2e4e7 0%, #eceef0 100%) !important;\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;\n}\n/* Tracks are a shallow groove milled into the plate. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"track\"]:not([data-uc-palette]) {\n  background: #5d6166 !important;\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.8) !important;\n}\n/* Fills keep their own colour (theme, Design tab or colour-by-state) with a\n   faint top light, like anodised aluminium. Animated fills keep their effect. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"fill\"]:not([class*=\"bar-anim-\"])::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}",
+      "css": ".card-container {\n  position: relative;\n  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(0, 0, 0, 0.2), 0 14px 32px rgba(20, 30, 45, 0.3), 0 3px 8px rgba(20, 30, 45, 0.22);\n  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);\n  /* Bar value text sits on the groove and the fill, so it stays white here. */\n  --uc-bar-text: #ffffff;\n  --uc-bar-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);\n  --secondary-background-color: rgba(255, 255, 255, 0.22);\n  --primary-background-color: rgba(255, 255, 255, 0.22);\n}\n/* The spun finish over the card colour, so a Design-tab colour is turned\n   metal too. A card background image or a transparent card replaces it. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: radial-gradient(60% 50% at var(--uc-light-x, 25%) var(--uc-light-y, 15%), rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%), repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0) 0.65px, rgba(255, 255, 255, 0.04) 1.3px), repeating-radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.036) 0px, rgba(0, 0, 0, 0) 0.95px, rgba(0, 0, 0, 0.036) 1.9px), repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.028) 0px, rgba(255, 255, 255, 0) 1.45px, rgba(255, 255, 255, 0.028) 2.9px), repeating-radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.02) 0px, rgba(0, 0, 0, 0) 2.15px, rgba(0, 0, 0, 0.02) 4.3px), conic-gradient(from var(--uc-light-angle, 135deg) at 50% 50%, rgba(255, 255, 255, 0.563) 0deg, rgba(255, 255, 255, 0.458) 5deg, rgba(255, 255, 255, 0.364) 10deg, rgba(255, 255, 255, 0.283) 15deg, rgba(255, 255, 255, 0.232) 20deg, rgba(255, 255, 255, 0.222) 25deg, rgba(255, 255, 255, 0.236) 30deg, rgba(255, 255, 255, 0.242) 35deg, rgba(255, 255, 255, 0.215) 40deg, rgba(255, 255, 255, 0.152) 45deg, rgba(255, 255, 255, 0.081) 50deg, rgba(255, 255, 255, 0.033) 55deg, rgba(255, 255, 255, 0.021) 60deg, rgba(255, 255, 255, 0.025) 65deg, rgba(255, 255, 255, 0.015) 70deg, rgba(0, 0, 0, 0.013) 75deg, rgba(0, 0, 0, 0.043) 80deg, rgba(0, 0, 0, 0.066) 85deg, rgba(0, 0, 0, 0.078) 90deg, rgba(0, 0, 0, 0.089) 95deg, rgba(0, 0, 0, 0.112) 100deg, rgba(0, 0, 0, 0.150) 105deg, rgba(0, 0, 0, 0.185) 110deg, rgba(0, 0, 0, 0.199) 115deg, rgba(0, 0, 0, 0.185) 120deg, rgba(0, 0, 0, 0.148) 125deg, rgba(0, 0, 0, 0.091) 130deg, rgba(0, 0, 0, 0.018) 135deg, rgba(255, 255, 255, 0.133) 140deg, rgba(255, 255, 255, 0.339) 145deg, rgba(255, 255, 255, 0.566) 150deg, rgba(255, 255, 255, 0.761) 155deg, rgba(255, 255, 255, 0.871) 160deg, rgba(255, 255, 255, 0.875) 165deg, rgba(255, 255, 255, 0.795) 170deg, rgba(255, 255, 255, 0.679) 175deg, rgba(255, 255, 255, 0.563) 180deg, rgba(255, 255, 255, 0.458) 185deg, rgba(255, 255, 255, 0.364) 190deg, rgba(255, 255, 255, 0.283) 195deg, rgba(255, 255, 255, 0.232) 200deg, rgba(255, 255, 255, 0.222) 205deg, rgba(255, 255, 255, 0.236) 210deg, rgba(255, 255, 255, 0.242) 215deg, rgba(255, 255, 255, 0.215) 220deg, rgba(255, 255, 255, 0.152) 225deg, rgba(255, 255, 255, 0.081) 230deg, rgba(255, 255, 255, 0.033) 235deg, rgba(255, 255, 255, 0.021) 240deg, rgba(255, 255, 255, 0.025) 245deg, rgba(255, 255, 255, 0.015) 250deg, rgba(0, 0, 0, 0.013) 255deg, rgba(0, 0, 0, 0.043) 260deg, rgba(0, 0, 0, 0.066) 265deg, rgba(0, 0, 0, 0.078) 270deg, rgba(0, 0, 0, 0.089) 275deg, rgba(0, 0, 0, 0.112) 280deg, rgba(0, 0, 0, 0.150) 285deg, rgba(0, 0, 0, 0.185) 290deg, rgba(0, 0, 0, 0.199) 295deg, rgba(0, 0, 0, 0.185) 300deg, rgba(0, 0, 0, 0.148) 305deg, rgba(0, 0, 0, 0.091) 310deg, rgba(0, 0, 0, 0.018) 315deg, rgba(255, 255, 255, 0.133) 320deg, rgba(255, 255, 255, 0.339) 325deg, rgba(255, 255, 255, 0.566) 330deg, rgba(255, 255, 255, 0.761) 335deg, rgba(255, 255, 255, 0.871) 340deg, rgba(255, 255, 255, 0.875) 345deg, rgba(255, 255, 255, 0.795) 350deg, rgba(255, 255, 255, 0.679) 355deg, rgba(255, 255, 255, 0.563) 360deg), radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)) !important;\n  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;\n  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;\n  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0 !important;\n  background-blend-mode: normal, normal, normal, normal, normal, normal, normal !important;\n}\n/* Drawings (printers, plants) keep their own labels crisp. */\n.card-container svg {\n  text-shadow: none;\n}\n/* The lit rim: a thin bright edge that turns with the light, masked to the\n   border so it never covers the content. */\n.card-container::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  border-radius: inherit;\n  padding: 2.5px;\n  pointer-events: none;\n  background: linear-gradient(var(--uc-light-angle, 135deg), rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.50) 18%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.60) 88%, rgba(255, 255, 255, 0.85) 100%);\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  mask-composite: exclude;\n}\n/* Metallic controls are silver keys. Only the metallic recipe is touched, so\n   a control a user has switched to another style keeps it. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"] {\n  background: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #f2f4f6, #c3c9cf) !important;\n  border: 0 !important;\n  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 1px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.28) !important;\n  color: #15191d !important;\n  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);\n}\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"]:active {\n  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2) !important;\n}\n/* Tracks are grooves turned into the metal. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"track\"]:not([data-uc-palette]) {\n  background: linear-gradient(180deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.36)) !important;\n  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.55) !important;\n}\n/* Fills keep their own colour (theme, Design tab or colour-by-state) and get\n   a glossy cap. Animated fills keep their effect. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"fill\"]:not([class*=\"bar-anim-\"])::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.1) 55%, rgba(255, 255, 255, 0.05) 100%);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);\n}\n@media (prefers-reduced-transparency: reduce) {\n  .card-container::before { opacity: 0.6; }\n}",
       "dark": {
         "tokens": {
           "surface": "glossy",
-          "radius": 18,
-          "radius_sm": 12,
-          "border_width": 1,
-          "border_color": "#1a1b1d",
-          "shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.4)",
-          "page_background": "linear-gradient(180deg, #17181a 0%, #0f1011 100%)",
-          "pane_background": "linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%), url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%271 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27 opacity=%270.09%27/%3E%3C/svg%3E\") 0 0 / 180px 180px, #3a3c40",
-          "pane_border": "1px solid rgba(255, 255, 255, 0.06)",
-          "pane_shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.35)",
+          "radius": 22,
+          "radius_sm": 14,
+          "border_width": 0,
+          "border_color": "rgba(0, 0, 0, 0)",
+          "shadow": "inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.6), 0 3px 8px rgba(0, 0, 0, 0.45)",
+          "page_background": "radial-gradient(120% 80% at 50% 0%, #34373a 0%, #1d1f21 55%, #111213 100%)",
+          "pane_background": "linear-gradient(180deg, rgba(10, 12, 14, 0.55), rgba(10, 12, 14, 0.4))",
+          "pane_border": "1px solid rgba(255, 255, 255, 0.08)",
+          "pane_shadow": "inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 4px 10px rgba(0, 0, 0, 0.35)",
           "density": "regular",
-          "accent": "#4ea1f5",
+          "accent": "#4da3ff",
           "recipes": {
             "control": "metallic",
             "track": "metallic",
             "fill": "metallic",
             "pane": "metallic"
           },
-          "font_family": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', system-ui, sans-serif",
+          "font_family": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif",
+          "light_only": {
+            "angle": 135
+          },
           "palette": {
-            "primary": "#4ea1f5",
-            "on_primary": "#0a1826",
-            "accent": "#4ea1f5",
-            "card_bg": "#2f3134",
-            "text": "#f5f5f7",
-            "text_secondary": "#b9bcc1",
-            "divider": "rgba(255, 255, 255, 0.1)"
+            "primary": "#4da3ff",
+            "on_primary": "#04121c",
+            "accent": "#4da3ff",
+            "card_bg": "#3c4147",
+            "text": "#eef3f7",
+            "text_secondary": "#c3ccd4",
+            "divider": "rgba(220, 230, 240, 0.14)"
           }
         },
         "card": {
-          "card_background": "#2f3134",
-          "card_border_radius": 18,
-          "card_border_color": "#1a1b1d",
-          "card_border_width": 1,
-          "card_padding": 18,
+          "card_background": "#3c4147",
+          "card_border_radius": 22,
+          "card_border_width": 0,
+          "card_padding": 22,
           "card_shadow_enabled": true,
-          "card_shadow_color": "rgba(0, 0, 0, 0.12)",
+          "card_shadow_color": "rgba(0, 0, 0, 0.35)",
           "card_shadow_horizontal": 0,
-          "card_shadow_vertical": 8,
-          "card_shadow_blur": 24,
+          "card_shadow_vertical": 14,
+          "card_shadow_blur": 32,
           "card_shadow_spread": 0
         },
-        "css": ".card-container {\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.4);\n  /* Bar value text sits on the groove and the fill, so it stays white here. */\n  --uc-bar-text: #ffffff;\n  --uc-bar-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);\n  /* Module backdrops (the flat wells many modules draw with HA's secondary\n     background) become a faint tint so the aluminium shows through. */\n  --secondary-background-color: rgba(255, 255, 255, 0.05);\n  --primary-background-color: rgba(255, 255, 255, 0.04);\n}\n/* The bead-blast and one soft falloff, laid over the card colour, so a colour\n   from the Design tab gets the same finish. A card background image or a\n   transparent card replaces them. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.12) 100%), url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%271 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27 opacity=%270.09%27/%3E%3C/svg%3E\") !important;\n  background-size: 100% 100%, 180px 180px !important;\n  background-repeat: no-repeat, repeat !important;\n  background-blend-mode: normal, overlay !important;\n}\n/* Controls are satin keys with a polished chamfer. Only the metallic recipe is\n   touched, so a control a user has switched to another style keeps it. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"] {\n  background: linear-gradient(180deg, #55585d 0%, #4a4d51 100%) !important;\n  border: 1px solid rgba(0, 0, 0, 0.5) !important;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2) !important;\n  color: #f5f5f7 !important;\n  text-shadow: none;\n}\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"]:active {\n  background: linear-gradient(180deg, #424549 0%, #4a4d51 100%) !important;\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;\n}\n/* Tracks are a shallow groove milled into the plate. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"track\"]:not([data-uc-palette]) {\n  background: #1c1d20 !important;\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.07) !important;\n}\n/* Fills keep their own colour (theme, Design tab or colour-by-state) with a\n   faint top light, like anodised aluminium. Animated fills keep their effect. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"fill\"]:not([class*=\"bar-anim-\"])::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}"
+        "css": ".card-container {\n  position: relative;\n  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.6), 0 3px 8px rgba(0, 0, 0, 0.45);\n  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);\n  /* Bar value text sits on the groove and the fill, so it stays white here. */\n  --uc-bar-text: #ffffff;\n  --uc-bar-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);\n  --secondary-background-color: rgba(0, 0, 0, 0.2);\n  --primary-background-color: rgba(0, 0, 0, 0.2);\n}\n/* The spun finish over the card colour, so a Design-tab colour is turned\n   metal too. A card background image or a transparent card replaces it. */\n.card-container:not([style*=\"background-image\"]):not([style*=\"transparent\"]) {\n  background-image: radial-gradient(60% 50% at var(--uc-light-x, 25%) var(--uc-light-y, 15%), rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 70%), repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0) 0.65px, rgba(255, 255, 255, 0.035) 1.3px), repeating-radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.0315) 0px, rgba(0, 0, 0, 0) 0.95px, rgba(0, 0, 0, 0.0315) 1.9px), repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.0245) 0px, rgba(255, 255, 255, 0) 1.45px, rgba(255, 255, 255, 0.0245) 2.9px), repeating-radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.0175) 0px, rgba(0, 0, 0, 0) 2.15px, rgba(0, 0, 0, 0.0175) 4.3px), conic-gradient(from var(--uc-light-angle, 135deg) at 50% 50%, rgba(255, 255, 255, 0.150) 0deg, rgba(255, 255, 255, 0.122) 5deg, rgba(255, 255, 255, 0.097) 10deg, rgba(255, 255, 255, 0.076) 15deg, rgba(255, 255, 255, 0.062) 20deg, rgba(255, 255, 255, 0.059) 25deg, rgba(255, 255, 255, 0.063) 30deg, rgba(255, 255, 255, 0.064) 35deg, rgba(255, 255, 255, 0.057) 40deg, rgba(255, 255, 255, 0.041) 45deg, rgba(255, 255, 255, 0.022) 50deg, rgba(255, 255, 255, 0.009) 55deg, rgba(255, 255, 255, 0.006) 60deg, rgba(255, 255, 255, 0.007) 65deg, rgba(255, 255, 255, 0.004) 70deg, rgba(0, 0, 0, 0.014) 75deg, rgba(0, 0, 0, 0.047) 80deg, rgba(0, 0, 0, 0.073) 85deg, rgba(0, 0, 0, 0.087) 90deg, rgba(0, 0, 0, 0.099) 95deg, rgba(0, 0, 0, 0.125) 100deg, rgba(0, 0, 0, 0.166) 105deg, rgba(0, 0, 0, 0.206) 110deg, rgba(0, 0, 0, 0.221) 115deg, rgba(0, 0, 0, 0.206) 120deg, rgba(0, 0, 0, 0.164) 125deg, rgba(0, 0, 0, 0.102) 130deg, rgba(0, 0, 0, 0.020) 135deg, rgba(255, 255, 255, 0.035) 140deg, rgba(255, 255, 255, 0.090) 145deg, rgba(255, 255, 255, 0.151) 150deg, rgba(255, 255, 255, 0.203) 155deg, rgba(255, 255, 255, 0.232) 160deg, rgba(255, 255, 255, 0.233) 165deg, rgba(255, 255, 255, 0.212) 170deg, rgba(255, 255, 255, 0.181) 175deg, rgba(255, 255, 255, 0.150) 180deg, rgba(255, 255, 255, 0.122) 185deg, rgba(255, 255, 255, 0.097) 190deg, rgba(255, 255, 255, 0.076) 195deg, rgba(255, 255, 255, 0.062) 200deg, rgba(255, 255, 255, 0.059) 205deg, rgba(255, 255, 255, 0.063) 210deg, rgba(255, 255, 255, 0.064) 215deg, rgba(255, 255, 255, 0.057) 220deg, rgba(255, 255, 255, 0.041) 225deg, rgba(255, 255, 255, 0.022) 230deg, rgba(255, 255, 255, 0.009) 235deg, rgba(255, 255, 255, 0.006) 240deg, rgba(255, 255, 255, 0.007) 245deg, rgba(255, 255, 255, 0.004) 250deg, rgba(0, 0, 0, 0.014) 255deg, rgba(0, 0, 0, 0.047) 260deg, rgba(0, 0, 0, 0.073) 265deg, rgba(0, 0, 0, 0.087) 270deg, rgba(0, 0, 0, 0.099) 275deg, rgba(0, 0, 0, 0.125) 280deg, rgba(0, 0, 0, 0.166) 285deg, rgba(0, 0, 0, 0.206) 290deg, rgba(0, 0, 0, 0.221) 295deg, rgba(0, 0, 0, 0.206) 300deg, rgba(0, 0, 0, 0.164) 305deg, rgba(0, 0, 0, 0.102) 310deg, rgba(0, 0, 0, 0.020) 315deg, rgba(255, 255, 255, 0.035) 320deg, rgba(255, 255, 255, 0.090) 325deg, rgba(255, 255, 255, 0.151) 330deg, rgba(255, 255, 255, 0.203) 335deg, rgba(255, 255, 255, 0.232) 340deg, rgba(255, 255, 255, 0.233) 345deg, rgba(255, 255, 255, 0.212) 350deg, rgba(255, 255, 255, 0.181) 355deg, rgba(255, 255, 255, 0.150) 360deg), radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)) !important;\n  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;\n  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;\n  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0 !important;\n  background-blend-mode: normal, normal, normal, normal, normal, normal, normal !important;\n}\n/* Drawings (printers, plants) keep their own labels crisp. */\n.card-container svg {\n  text-shadow: none;\n}\n/* The lit rim: a thin bright edge that turns with the light, masked to the\n   border so it never covers the content. */\n.card-container::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  border-radius: inherit;\n  padding: 2.5px;\n  pointer-events: none;\n  background: linear-gradient(var(--uc-light-angle, 135deg), rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.35) 18%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.42) 88%, rgba(255, 255, 255, 0.59) 100%);\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  mask-composite: exclude;\n}\n/* Metallic controls are silver keys. Only the metallic recipe is touched, so\n   a control a user has switched to another style keeps it. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"] {\n  background: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #f2f4f6, #c3c9cf) !important;\n  border: 0 !important;\n  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 1px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.28) !important;\n  color: #15191d !important;\n  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);\n}\n[data-uc-surface=\"metallic\"][data-uc-role=\"control\"]:active {\n  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2) !important;\n}\n/* Tracks are grooves turned into the metal. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"track\"]:not([data-uc-palette]) {\n  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.42)) !important;\n  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.1) !important;\n}\n/* Fills keep their own colour (theme, Design tab or colour-by-state) and get\n   a glossy cap. Animated fills keep their effect. */\n[data-uc-surface=\"metallic\"][data-uc-role=\"fill\"]:not([class*=\"bar-anim-\"])::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.1) 55%, rgba(255, 255, 255, 0.05) 100%);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);\n}\n@media (prefers-reduced-transparency: reduce) {\n  .card-container::before { opacity: 0.6; }\n}"
       }
     },
     {

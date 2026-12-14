@@ -6,7 +6,7 @@ import {
   sunLight,
   ucLightSourceService,
 } from './uc-light-source-service';
-import { LIQUID_GLASS_THEME } from '../themes/builtin-themes';
+import { LIQUID_GLASS_THEME, METALLIC_THEME } from '../themes/builtin-themes';
 import { sanitizeThemeDefinition, scanThemeCss } from '../themes/uc-theme-validate';
 
 const root = () => document.documentElement.style;
@@ -98,6 +98,34 @@ describe('uc-light-source-service', () => {
     expect(root().getPropertyValue('--uc-lg-backdrop')).toBe('none');
     expect(root().getPropertyValue('--uc-lg-card-filter')).toBe('none');
     expect(root().getPropertyValue('--uc-lg-matte-tint')).toContain('rgba');
+  });
+});
+
+describe('Metallic light (no glass)', () => {
+  beforeEach(() => ucLightSourceService._resetForTests());
+
+  it('writes only the light, not the glass variables', () => {
+    ucLightSourceService.register({}, { source: 'fixed', angle: 200, quality: 'auto', glass: false }, false);
+    ucLightSourceService._flushForTests();
+    expect(root().getPropertyValue('--uc-light-angle')).toBe('200deg');
+    expect(root().getPropertyValue('--uc-lg-card-filter')).toBe('');
+    expect(root().getPropertyValue('--uc-lg-backdrop')).toBe('');
+  });
+
+  it('keeps the glass settings from a glass card on the same page', () => {
+    ucLightSourceService.register({}, { source: 'fixed', angle: 135, quality: 'matte' }, false);
+    ucLightSourceService.register({}, { source: 'sun', angle: 135, quality: 'auto', glass: false }, true);
+    ucLightSourceService._flushForTests();
+    expect(ucLightSourceService.active?.source).toBe('sun');
+    expect(ucLightSourceService.active?.quality).toBe('matte');
+    expect(root().getPropertyValue('--uc-lg-backdrop')).toBe('none');
+  });
+
+  it('Metallic declares a light without glass and reads it in its CSS', () => {
+    expect(METALLIC_THEME.tokens.light_only).toBeTruthy();
+    expect(METALLIC_THEME.tokens.light).toBeUndefined();
+    expect(METALLIC_THEME.css).toContain('var(--uc-light-angle, 135deg)');
+    expect(METALLIC_THEME.dark?.css).toContain('var(--uc-light-angle, 135deg)');
   });
 });
 

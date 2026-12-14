@@ -231,6 +231,11 @@ function sanitizeTokens(raw: unknown): UcThemeTokens | null {
     const angle = num((r.light as Record<string, unknown>).angle, 0, 360);
     tokens.light = angle !== undefined ? { angle } : {};
   }
+  if (r.light_only === true) tokens.light_only = {};
+  else if (r.light_only && typeof r.light_only === 'object') {
+    const angle = num((r.light_only as Record<string, unknown>).angle, 0, 360);
+    tokens.light_only = angle !== undefined ? { angle } : {};
+  }
   return tokens;
 }
 
