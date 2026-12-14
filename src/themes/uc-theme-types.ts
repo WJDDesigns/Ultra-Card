@@ -84,6 +84,13 @@ export interface UcThemeTokens {
    */
   page_background?: string | undefined;
   /**
+   * Optional page background for tall, narrow (portrait) screens such as
+   * phones. A wide photo cropped to fill a phone shows only a zoomed-in
+   * slice of it, so photo themes can supply a portrait framing here.
+   * Falls back to `page_background`.
+   */
+  page_background_portrait?: string | undefined;
+  /**
    * Surface recipe per role for modules that defer to the theme
    * (`'theme'`): what a button, a bar track, a bar fill and an inner pane
    * are painted like. Unset roles derive from `surface`
