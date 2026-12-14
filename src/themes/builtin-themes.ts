@@ -1659,44 +1659,24 @@ export const MOOSE_THEME: UcThemeDefinition = {
     'All browns, like a moose: a pale antler card with cocoa type by day, a dark cocoa hide with antler-cream type by night, saddle-brown controls and a warm tan accent.',
 };
 
-// Metallic: a hi-fi front panel. The plate is brushed metal with a real
-// grain; the knobs and keys mounted on it are spun aluminium.
-const METAL_TRACK = '#2a2e32'; // sunk track behind fills (white on it 13.7:1)
+// Metallic: machined aluminium the way Apple finishes it. Wayne (Dec 14 2026)
+// found brushed lines and chrome bands clip-art-like and asked what it would
+// look like if Apple made it: a bead-blasted satin surface, no visible lines,
+// one soft light falloff, a crisp bright chamfer on the edge, quiet controls.
 /**
- * Brushed grain: fractal noise stretched hundreds of times wider than it is
- * tall, so it reads as the fine, uneven streaks a brush leaves in metal. It
- * is a mid-grey texture blended with "overlay", so it shades whatever colour
- * the plate is (the theme's, or one picked in the Design tab) without
- * changing it. Wayne (Dec 13 2026) wanted it to look real, not repeat.
+ * Bead-blast: very fine, even noise you only notice up close (no direction,
+ * so no lines). Mid-grey blended with "overlay", so it textures whatever
+ * colour the plate is (the theme's, or one picked in the Design tab).
  */
 const metalGrain = (strength: number) =>
   svgDataUrl(`
-<svg xmlns='http://www.w3.org/2000/svg' width='640' height='320'>
+<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>
   <filter id='g' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'>
-    <feTurbulence type='fractalNoise' baseFrequency='0.002 0.8' numOctaves='3' seed='7' stitchTiles='stitch'/>
+    <feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/>
     <feColorMatrix type='matrix' values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/>
-    <feComponentTransfer>
-      <feFuncR type='linear' slope='1.6' intercept='-0.3'/>
-      <feFuncG type='linear' slope='1.6' intercept='-0.3'/>
-      <feFuncB type='linear' slope='1.6' intercept='-0.3'/>
-    </feComponentTransfer>
   </filter>
   <rect width='100%' height='100%' filter='url(#g)' opacity='${strength}'/>
 </svg>`);
-/**
- * Controls are polished chrome keys, both modes: a curved-tube reflection top
- * to bottom (bright lip, a dark horizon band just under the middle, a lit
- * floor), crisp side reflections like the swatch Wayne sent, and a faint spun
- * sweep over the face so knobs still turn the light. Mounted in a dark
- * bevelled rim with a lit inner edge.
- */
-const METAL_SPUN =
-  'linear-gradient(90deg, rgba(255, 255, 255, 0) 4%, rgba(255, 255, 255, 0.45) 18%, rgba(255, 255, 255, 0) 32%, rgba(0, 0, 0, 0.07) 58%, rgba(255, 255, 255, 0.32) 80%, rgba(255, 255, 255, 0) 94%), conic-gradient(from 20deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.06) 12%, rgba(255, 255, 255, 0.26) 25%, rgba(0, 0, 0, 0.06) 38%, rgba(255, 255, 255, 0.22) 50%, rgba(0, 0, 0, 0.06) 63%, rgba(255, 255, 255, 0.26) 76%, rgba(0, 0, 0, 0.06) 88%, rgba(255, 255, 255, 0.22)), linear-gradient(180deg, #fbfcfd 0%, #e4e7ea 12%, #c6cbd0 38%, #a3a9b0 50%, #b9bfc5 58%, #dfe3e6 82%, #f1f3f5 92%, #c3c8cd 100%)';
-const METAL_SPUN_SHADOW =
-  'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -2px 2px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 3px rgba(0, 0, 0, 0.4), 0 6px 12px rgba(0, 0, 0, 0.18)';
-const METAL_SPUN_PRESSED =
-  'linear-gradient(180deg, #a3a9b0 0%, #c6cbd0 30%, #dfe3e6 55%, #c3c8cd 100%)';
-const METAL_SPUN_INK = '#1f2327';
 
 interface MetalColors {
   plate: string;
@@ -1705,11 +1685,7 @@ interface MetalColors {
   primary: string;
   onPrimary: string;
   edge: string;
-  /**
-   * Polished-metal reflections over the plate: a soft glare up top, then
-   * crisp light and dark bands running across it (the anisotropic streaks
-   * brushed metal throws), and a darker floor.
-   */
+  /** One soft, wide light falloff over the plate: no bands, no streaks. */
   sheen: string;
   grain: number;
   plateShadow: string;
@@ -1717,76 +1693,87 @@ interface MetalColors {
   paneSheen: string;
   paneBorder: string;
   paneShadow: string;
-  engrave: string;
   divider: string;
-  trackLip: string;
+  /** Controls: a satin key with a polished chamfer. */
+  control: string;
+  controlPressed: string;
+  controlInk: string;
+  controlBorder: string;
+  controlShadow: string;
+  /** Tracks: a shallow machined groove. */
+  track: string;
+  trackShadow: string;
   page: string;
   rack: 'light' | 'dark';
 }
 
-/** Silver: a bright aluminium plate with dark engraved type. */
+/** Silver: like a MacBook lid. */
 const METAL_LIGHT: MetalColors = {
-  plate: '#b9bec4',
-  ink: '#1f2327', // 8.1:1 on the plate
-  inkSoft: '#363e47', // 5.5:1 on the plate
-  primary: '#1f6aa8', // the lit blue (white on it 5.7:1)
+  plate: '#d9dbde',
+  ink: '#1d1d1f', // 12.9:1 on the plate
+  inkSoft: '#4a4d52', // 6.6:1 on the plate
+  primary: '#0a66c2', // white on it 5.6:1
   onPrimary: '#ffffff',
-  edge: '#858c93',
+  edge: '#b4b7bc',
   sheen:
-    'radial-gradient(120% 60% at 30% -12%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 70%, rgba(0, 0, 0, 0.1)), linear-gradient(96deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 9%, rgba(0, 0, 0, 0.12) 18%, rgba(255, 255, 255, 0) 27%, rgba(255, 255, 255, 0.5) 37%, rgba(255, 255, 255, 0.14) 44%, rgba(0, 0, 0, 0.14) 57%, rgba(0, 0, 0, 0.03) 66%, rgba(255, 255, 255, 0.34) 78%, rgba(0, 0, 0, 0.1) 90%, rgba(255, 255, 255, 0.2) 100%)',
-  grain: 0.22,
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.04) 100%)',
+  grain: 0.07,
   plateShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.3), 0 10px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3)',
-  pane: '#dde1e4',
-  paneSheen:
-    'linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 30%, rgba(0, 0, 0, 0.06) 52%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0.3) 100%), linear-gradient(90deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.28) 26%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.05) 66%, rgba(255, 255, 255, 0.2) 84%, rgba(255, 255, 255, 0) 96%)',
-  paneBorder: '#8f969d',
-  paneShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 3px rgba(0, 0, 0, 0.28), 0 5px 10px rgba(0, 0, 0, 0.14)',
-  engrave: '0 1px 0 rgba(255, 255, 255, 0.6)',
-  divider: 'rgba(0, 0, 0, 0.14)',
-  trackLip: 'rgba(255, 255, 255, 0.95)',
-  page: 'linear-gradient(180deg, #e3e6e9 0%, #d3d7db 60%, #c6cbd0 100%)',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.12)',
+  pane: '#e6e8ea',
+  paneSheen: 'linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 60%)',
+  paneBorder: 'rgba(0, 0, 0, 0.08)',
+  paneShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.08)',
+  divider: 'rgba(0, 0, 0, 0.1)',
+  control: 'linear-gradient(180deg, #fbfbfc 0%, #eceef0 100%)',
+  controlPressed: 'linear-gradient(180deg, #e2e4e7 0%, #eceef0 100%)',
+  controlInk: '#1d1d1f',
+  controlBorder: 'rgba(0, 0, 0, 0.16)',
+  controlShadow: 'inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06)',
+  track: '#5d6166', // white on it 6.2:1
+  trackShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.8)',
+  page: 'linear-gradient(180deg, #f2f3f5 0%, #e6e8eb 100%)',
   rack: 'light',
 };
 
-/** Gunmetal: a dark brushed plate with light type; the knobs stay silver. */
+/** Space grey: like a MacBook Pro in the dark. */
 const METAL_DARK: MetalColors = {
-  plate: '#34383e',
-  ink: '#eef1f4', // 10.2:1 on the plate
-  inkSoft: '#c3c9cf', // 7.0:1 on the plate
-  primary: '#5aa9f0', // the lit blue, brighter on dark metal
+  plate: '#2f3134',
+  ink: '#f5f5f7', // 12.6:1 on the plate
+  inkSoft: '#b9bcc1', // 7.4:1 on the plate
+  primary: '#4ea1f5', // dark type on it 7.4:1
   onPrimary: '#0a1826',
-  edge: '#5b6067',
+  edge: '#1a1b1d',
   sheen:
-    'radial-gradient(120% 60% at 30% -12%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 70%, rgba(0, 0, 0, 0.22)), linear-gradient(96deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 9%, rgba(0, 0, 0, 0.26) 18%, rgba(255, 255, 255, 0) 27%, rgba(255, 255, 255, 0.12) 37%, rgba(255, 255, 255, 0.03) 44%, rgba(0, 0, 0, 0.3) 57%, rgba(0, 0, 0, 0.08) 66%, rgba(255, 255, 255, 0.1) 78%, rgba(0, 0, 0, 0.22) 90%, rgba(255, 255, 255, 0.06) 100%)',
-  grain: 0.26,
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.12) 100%)',
+  grain: 0.09,
   plateShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -2px 0 rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 14px 30px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5)',
-  pane: '#4d5259',
-  paneSheen:
-    'linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 30%, rgba(0, 0, 0, 0.16) 52%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.1) 100%), linear-gradient(90deg, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0.09) 26%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.12) 66%, rgba(255, 255, 255, 0.07) 84%, rgba(255, 255, 255, 0) 96%)',
-  paneBorder: 'rgba(255, 255, 255, 0.16)',
-  paneShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.45)',
-  engrave: '0 -1px 0 rgba(0, 0, 0, 0.55)',
-  divider: 'rgba(255, 255, 255, 0.12)',
-  trackLip: 'rgba(255, 255, 255, 0.14)',
-  page: 'linear-gradient(180deg, #1f2327 0%, #16191c 60%, #101214 100%)',
+    'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.4)',
+  pane: '#3a3c40',
+  paneSheen: 'linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%)',
+  paneBorder: 'rgba(255, 255, 255, 0.06)',
+  paneShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.35)',
+  divider: 'rgba(255, 255, 255, 0.1)',
+  control: 'linear-gradient(180deg, #55585d 0%, #4a4d51 100%)',
+  controlPressed: 'linear-gradient(180deg, #424549 0%, #4a4d51 100%)',
+  controlInk: '#f5f5f7', // 8.4:1 on the key
+  controlBorder: 'rgba(0, 0, 0, 0.5)',
+  controlShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2)',
+  track: '#1c1d20',
+  trackShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.07)',
+  page: 'linear-gradient(180deg, #17181a 0%, #0f1011 100%)',
   rack: 'dark',
 };
 
 const metallicTheme = (c: MetalColors): UcThemeDefinition => {
   const grain = metalGrain(c.grain);
-  // One entry per top-level gradient in the sheen, so sizes and blend modes line up.
-  const sheenLayers = c.sheen.split(/,\s*(?=(?:radial|linear|conic)-gradient\()/);
   return {
     id: 'metallic',
     name: 'Metallic',
-    version: 7,
+    version: 8,
     author: 'Ultra Card',
     description:
-      'A hi-fi front panel: a polished, brushed metal plate with a real grain and spun-aluminium buttons mounted on it. Silver with engraved dark type in light mode, gunmetal with light type in dark mode, near-black tracks with a lit blue fill.',
+      'Machined aluminium, finished the way Apple does it: a satin bead-blasted plate with a soft light falloff and a crisp bright chamfer, quiet satin keys and shallow grooves. Silver in light mode, space grey in dark mode.',
     icon: 'mdi:anvil',
     source: 'builtin',
     tokens: {
@@ -1797,14 +1784,13 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
       border_color: c.edge,
       shadow: c.plateShadow,
       page_background: c.page,
-      pane_background: `${c.paneSheen}, ${grain} 0 0 / 640px 320px, ${c.pane}`,
+      pane_background: `${c.paneSheen}, ${grain} 0 0 / 180px 180px, ${c.pane}`,
       pane_border: `1px solid ${c.paneBorder}`,
       pane_shadow: c.paneShadow,
       density: 'regular',
       accent: c.primary,
       recipes: { control: 'metallic', track: 'metallic', fill: 'metallic', pane: 'metallic' },
-      font_family:
-        "'Rajdhani', 'Barlow Semi Condensed', 'Roboto Condensed', 'Oswald', system-ui, sans-serif",
+      font_family: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', system-ui, sans-serif",
       palette: {
         primary: c.primary,
         on_primary: c.onPrimary,
@@ -1822,9 +1808,9 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
       card_border_width: 1,
       card_padding: 18,
       card_shadow_enabled: true,
-      card_shadow_color: 'rgba(0, 0, 0, 0.3)',
+      card_shadow_color: 'rgba(0, 0, 0, 0.12)',
       card_shadow_horizontal: 0,
-      card_shadow_vertical: 10,
+      card_shadow_vertical: 8,
       card_shadow_blur: 24,
       card_shadow_spread: 0,
     },
@@ -1849,73 +1835,61 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
     css: `
 .card-container {
   box-shadow: ${c.plateShadow};
-  /* Engraved type: a hairline of light (or shadow, on gunmetal) on each glyph. */
-  text-shadow: ${c.engrave};
-  letter-spacing: 0.02em;
-  /* Bar value text sits on the dark well and the lit fill, so it stays white here. */
+  /* Bar value text sits on the groove and the fill, so it stays white here. */
   --uc-bar-text: #ffffff;
-  --uc-bar-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-  /* Module backdrops (the flat grey wells many modules draw with HA's
-     secondary background) would sit as dull slabs on the plate; make them a
-     faint glaze so the metal shows through. */
-  --secondary-background-color: rgba(255, 255, 255, 0.1);
-  --primary-background-color: rgba(255, 255, 255, 0.06);
+  --uc-bar-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  /* Module backdrops (the flat wells many modules draw with HA's secondary
+     background) become a faint tint so the aluminium shows through. */
+  --secondary-background-color: ${c.rack === 'light' ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.05)'};
+  --primary-background-color: ${c.rack === 'light' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.04)'};
 }
-/* The brushed grain and one long reflection, laid over the card colour, so a
-   colour from the Design tab is brushed too. A card background image or a
+/* The bead-blast and one soft falloff, laid over the card colour, so a colour
+   from the Design tab gets the same finish. A card background image or a
    transparent card replaces them. */
 .card-container:not([style*="background-image"]):not([style*="transparent"]) {
   background-image: ${c.sheen}, ${grain} !important;
-  background-size: ${sheenLayers.map(() => '100% 100%').join(', ')}, 640px 320px !important;
-  background-repeat: ${sheenLayers.map(() => 'no-repeat').join(', ')}, repeat !important;
-  background-blend-mode: ${sheenLayers.map(() => 'normal').join(', ')}, overlay !important;
+  background-size: 100% 100%, 180px 180px !important;
+  background-repeat: no-repeat, repeat !important;
+  background-blend-mode: normal, overlay !important;
 }
-/* Every metallic control is spun aluminium with dark type, in both modes.
-   Only the metallic recipe is touched, so a control a user has switched to
-   another style keeps it. */
+/* Controls are satin keys with a polished chamfer. Only the metallic recipe is
+   touched, so a control a user has switched to another style keeps it. */
 [data-uc-surface="metallic"][data-uc-role="control"] {
-  background: ${METAL_SPUN} !important;
-  border: 1px solid #555b61 !important;
-  box-shadow: ${METAL_SPUN_SHADOW} !important;
-  color: ${METAL_SPUN_INK} !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: ${c.control} !important;
+  border: 1px solid ${c.controlBorder} !important;
+  box-shadow: ${c.controlShadow} !important;
+  color: ${c.controlInk} !important;
+  text-shadow: none;
 }
 [data-uc-surface="metallic"][data-uc-role="control"]:active {
-  background: ${METAL_SPUN_PRESSED} !important;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 ${c.trackLip} !important;
+  background: ${c.controlPressed} !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;
 }
-/* Tracks are sunk into the plate: a near-black well with a lit lip below it.
-   The bar's white value text reads on the well and on the lit fill alike. */
+/* Tracks are a shallow groove milled into the plate. */
 [data-uc-surface="metallic"][data-uc-role="track"]:not([data-uc-palette]) {
-  background: linear-gradient(180deg, #14171a, ${METAL_TRACK} 45%, #3a3f44) !important;
-  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 0 ${c.trackLip} !important;
+  background: ${c.track} !important;
+  box-shadow: ${c.trackShadow} !important;
 }
-/* Fills are anodised metal: the fill keeps its own colour (theme, Design tab
-   or colour-by-state) and this glossy tube reflection and brushed grain sit
-   on top. Animated fills keep their own effect. */
+/* Fills keep their own colour (theme, Design tab or colour-by-state) with a
+   faint top light, like anodised aluminium. Animated fills keep their effect. */
 [data-uc-surface="metallic"][data-uc-role="fill"]:not([class*="bar-anim-"])::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.16) 34%, rgba(0, 0, 0, 0.14) 56%, rgba(255, 255, 255, 0.12) 100%), linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.18) 30%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.1) 82%, rgba(255, 255, 255, 0) 100%), ${grain};
-  background-size: 100% 100%, 100% 100%, 640px 320px;
-  /* Overlay keeps the fill's hue: light bands brighten it, dark ones deepen it. */
-  mix-blend-mode: overlay;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 `.trim(),
   };
 };
 
 /**
- * "Metallic": a hi-fi front panel. The card is a brushed metal plate (a real
- * stretched-noise grain, one long angled reflection, a lit top lip, a drop
- * shadow). Panes are a lighter brushed alloy raised off the plate; controls
- * are spun aluminium knobs and keys, the only round shine on the card. Bar
- * tracks are sunk near-black with a lit blue fill. Silver in light mode,
- * gunmetal in dark mode.
+ * "Metallic": machined aluminium as Apple finishes it. A satin bead-blasted
+ * plate (fine, directionless grain), one soft light falloff, a crisp bright
+ * chamfer and a soft shadow; satin keys, shallow grooves, fills with a faint
+ * top light. Silver in light mode, space grey in dark mode.
  */
 export const METALLIC_THEME: UcThemeDefinition = lightDark(
   metallicTheme(METAL_LIGHT),
