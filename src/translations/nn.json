@@ -4357,7 +4357,13 @@
       "target_count_one": "Denne forhåndsinnstillinga styrer 1 lys akkurat no.",
       "target_count": "Denne forhåndsinnstillinga styrer {count} lys akkurat no.",
       "light_controls": "Lysstyring",
-      "test_preset": "Test forhåndsinnstilling"
+      "test_preset": "Test forhåndsinnstilling",
+      "metal_title": "Lys",
+      "metal_note": "Lyset på metallet (ein fast vinkel eller den ekte sola) blir delt av alle Metallic-kort. Endra det i Huben under Tema.",
+      "open_hub_metal": "Opna lysinnstillingane i Huben",
+      "group_metal_light": "Lys",
+      "pro_note_metal": "Den ekte sola krev Ultra Card Pro. Ein fast vinkel er gratis.",
+      "metal_preview_note": "Dei lyse sektorane i det dreia metallet vender mot lyset."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Blir berre brukt av kort med temaet Liquid Glass. Det globale standardtemaet ditt er eit anna.",
       "light_hide": "Skjul",
       "light_show": "Vis innstillingar",
-      "light_title": "Liquid Glass-innstillingar"
+      "light_title": "Liquid Glass-innstillingar",
+      "metal_light_title": "Metallic-lys",
+      "metal_light_desc": "Kvar lyset på det dreia metallet kjem frå: ein fast vinkel du stiller inn, eller den ekte sola. Delt av alle Metallic-kort."
     },
     "submit_theme": {
       "create_title": "Share your theme",

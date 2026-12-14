@@ -4357,7 +4357,13 @@
       "target_count_one": "Ce préréglage contrôle actuellement 1 lumière.",
       "target_count": "Ce préréglage contrôle actuellement {count} lumières.",
       "light_controls": "Contrôles de la lumière",
-      "test_preset": "Tester le préréglage"
+      "test_preset": "Tester le préréglage",
+      "metal_title": "Lumière",
+      "metal_note": "La lumière sur le métal (un angle fixe ou le vrai soleil) est partagée par toutes les cartes Metallic. Modifiez-la dans le Hub, sous Thèmes.",
+      "open_hub_metal": "Ouvrir les réglages de lumière dans le Hub",
+      "group_metal_light": "Lumière",
+      "pro_note_metal": "Le vrai soleil nécessite Ultra Card Pro. Un angle fixe est gratuit.",
+      "metal_preview_note": "Les secteurs brillants du métal tourné font face à la lumière."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Utilisé uniquement par les cartes réglées sur le thème Liquid Glass. Votre thème global par défaut est un autre thème.",
       "light_hide": "Masquer",
       "light_show": "Afficher les réglages",
-      "light_title": "Réglages Liquid Glass"
+      "light_title": "Réglages Liquid Glass",
+      "metal_light_title": "Lumière Metallic",
+      "metal_light_desc": "D'où vient la lumière sur le métal tourné : un angle fixe que vous réglez, ou le vrai soleil. Partagée par toutes les cartes Metallic."
     },
     "submit_theme": {
       "create_title": "Share your theme",

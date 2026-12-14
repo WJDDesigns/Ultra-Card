@@ -4357,7 +4357,13 @@
       "target_count_one": "Deze voorkeur bedient nu 1 lamp.",
       "target_count": "Deze voorkeur bedient nu {count} lampen.",
       "light_controls": "Lichtbediening",
-      "test_preset": "Voorkeur testen"
+      "test_preset": "Voorkeur testen",
+      "metal_title": "Licht",
+      "metal_note": "Het licht op het metaal (een vaste hoek of de echte zon) geldt voor alle Metallic-kaarten. Wijzig het in de Hub onder Thema's.",
+      "open_hub_metal": "Lichtinstellingen openen in de Hub",
+      "group_metal_light": "Licht",
+      "pro_note_metal": "De echte zon vereist Ultra Card Pro. Een vaste hoek is gratis.",
+      "metal_preview_note": "De heldere sectoren van het gedraaide metaal wijzen naar het licht."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Alleen gebruikt door kaarten met het Liquid Glass-thema. Je globale standaardthema is een ander thema.",
       "light_hide": "Verbergen",
       "light_show": "Instellingen tonen",
-      "light_title": "Liquid Glass-instellingen"
+      "light_title": "Liquid Glass-instellingen",
+      "metal_light_title": "Metallic-licht",
+      "metal_light_desc": "Waar het licht op het gedraaide metaal vandaan komt: een vaste hoek die je instelt, of de echte zon. Geldt voor alle Metallic-kaarten."
     },
     "submit_theme": {
       "create_title": "Share your theme",

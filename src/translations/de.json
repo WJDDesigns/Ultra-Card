@@ -4361,7 +4361,13 @@
       "target_count_one": "Diese Vorgabe steuert aktuell 1 Licht.",
       "target_count": "Diese Vorgabe steuert aktuell {count} Lichter.",
       "light_controls": "Lichtsteuerung",
-      "test_preset": "Vorgabe testen"
+      "test_preset": "Vorgabe testen",
+      "metal_title": "Licht",
+      "metal_note": "Das Licht auf dem Metall (ein fester Winkel oder die echte Sonne) gilt für alle Metallic-Karten. Ändern Sie es im Hub unter Themes.",
+      "open_hub_metal": "Lichteinstellungen im Hub öffnen",
+      "group_metal_light": "Licht",
+      "pro_note_metal": "Die echte Sonne erfordert Ultra Card Pro. Ein fester Winkel ist kostenlos.",
+      "metal_preview_note": "Die hellen Sektoren des gedrehten Metalls zeigen zum Licht."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Wird nur von Karten mit dem Liquid-Glass-Design verwendet. Ihr globales Standarddesign ist ein anderes.",
       "light_hide": "Ausblenden",
       "light_show": "Einstellungen anzeigen",
-      "light_title": "Liquid-Glass-Einstellungen"
+      "light_title": "Liquid-Glass-Einstellungen",
+      "metal_light_title": "Metallic-Licht",
+      "metal_light_desc": "Woher das Licht auf dem gedrehten Metall kommt: ein fester Winkel, den Sie einstellen, oder die echte Sonne. Gilt für alle Metallic-Karten."
     },
     "submit_theme": {
       "create_title": "Teilen Sie Ihr Theme",

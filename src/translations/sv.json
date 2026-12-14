@@ -4357,7 +4357,13 @@
       "target_count_one": "Denna preset styr 1 lampa just nu.",
       "target_count": "Denna preset styr {count} lampor just nu.",
       "light_controls": "Ljusreglage",
-      "test_preset": "Testa preset"
+      "test_preset": "Testa preset",
+      "metal_title": "Ljus",
+      "metal_note": "Ljuset på metallen (en fast vinkel eller den riktiga solen) delas av alla Metallic-kort. Ändra det i Hubben under Teman.",
+      "open_hub_metal": "Öppna ljusinställningarna i Hubben",
+      "group_metal_light": "Ljus",
+      "pro_note_metal": "Den riktiga solen kräver Ultra Card Pro. En fast vinkel är gratis.",
+      "metal_preview_note": "De ljusa sektorerna i den svarvade metallen vänder sig mot ljuset."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Används bara av kort som har temat Liquid Glass. Ditt globala standardtema är ett annat.",
       "light_hide": "Dölj",
       "light_show": "Visa inställningar",
-      "light_title": "Liquid Glass-inställningar"
+      "light_title": "Liquid Glass-inställningar",
+      "metal_light_title": "Metallic-ljus",
+      "metal_light_desc": "Var ljuset på den svarvade metallen kommer ifrån: en fast vinkel som du ställer in, eller den riktiga solen. Delas av alla Metallic-kort."
     },
     "submit_theme": {
       "create_title": "Share your theme",

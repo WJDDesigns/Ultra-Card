@@ -4357,7 +4357,13 @@
       "target_count_one": "Questa impostazione controlla 1 luce al momento.",
       "target_count": "Questa impostazione controlla {count} luci al momento.",
       "light_controls": "Controlli luce",
-      "test_preset": "Prova impostazione"
+      "test_preset": "Prova impostazione",
+      "metal_title": "Luce",
+      "metal_note": "La luce sul metallo (un angolo fisso o il sole reale) è condivisa da tutte le schede Metallic. Modificala nell'Hub, in Temi.",
+      "open_hub_metal": "Apri le impostazioni della luce nell'Hub",
+      "group_metal_light": "Luce",
+      "pro_note_metal": "Il sole reale richiede Ultra Card Pro. Un angolo fisso è gratuito.",
+      "metal_preview_note": "I settori luminosi del metallo tornito guardano verso la luce."
     },
     "accordion": {
       "preview": {
@@ -9646,7 +9652,9 @@
       "light_desc_other": "Usato solo dalle schede impostate sul tema Liquid Glass. Il tuo tema globale predefinito è un altro.",
       "light_hide": "Nascondi",
       "light_show": "Mostra impostazioni",
-      "light_title": "Impostazioni Liquid Glass"
+      "light_title": "Impostazioni Liquid Glass",
+      "metal_light_title": "Luce Metallic",
+      "metal_light_desc": "Da dove arriva la luce sul metallo tornito: un angolo fisso che imposti tu o il sole reale. Condivisa da tutte le schede Metallic."
     },
     "submit_theme": {
       "create_title": "Condividi il tuo tema",
