@@ -2836,6 +2836,36 @@ export class UltraBatteryFleetModule extends BaseUltraModule {
         }
       }
 
+      /* Narrow cards (a narrow column, or a theme with roomier type): the
+         sparkline shrinks, then the optional columns drop, before anything is
+         squeezed out or runs past the row's edge. */
+      .uc-bf-table {
+        container-type: inline-size;
+      }
+      .uc-bf-row {
+        min-width: 0;
+        overflow: hidden;
+      }
+      .uc-bf-col-spark {
+        flex: 0 1 60px;
+        min-width: 32px;
+        overflow: hidden;
+      }
+      .uc-bf-col-spark .uc-bf-spark {
+        width: 100%;
+        max-width: 60px;
+      }
+      @container (max-width: 440px) {
+        .uc-bf-col-drain {
+          display: none !important;
+        }
+      }
+      @container (max-width: 280px) {
+        .uc-bf-col-spark {
+          display: none !important;
+        }
+      }
+
       /* Narrow screens: drop the two widest optional columns rather than
          squeezing the device name into nothing. */
       @media (max-width: 480px) {

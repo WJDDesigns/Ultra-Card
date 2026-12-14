@@ -11,7 +11,9 @@
   header b { font-size: 15px; margin-right: 6px; }
   label { display: inline-flex; gap: 6px; align-items: center; }
   select, input { font: inherit; background: #2b2f39; color: #eee; border: 1px solid #3b4050; border-radius: 6px; padding: 4px 6px; }
-  .frames { display: grid; grid-template-columns: 1fr 1fr; height: calc(100% - 52px); }
+  /* Capped at the screen: some viewers size this page to its content, which made
+     each pane (and a theme's cover photo) thousands of pixels tall. */
+  .frames { display: grid; grid-template-columns: 1fr 1fr; height: min(calc(100% - 52px), var(--frames-max, 100vh)); }
   .frames.one { grid-template-columns: 1fr; }
   .pane { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid #000; }
   .pane > div { padding: 4px 10px; font-size: 12px; background: #2b2f39; }
@@ -80,6 +82,9 @@
     const tabs = document.querySelector('.tabs');
     const h = Math.max(560, window.innerHeight - (tabs ? tabs.offsetHeight : 0));
     document.documentElement.style.setProperty('--pane-h', h + 'px');
+    const head = document.querySelector('header');
+    const screenH = Math.min(window.innerHeight, screen.availHeight || window.innerHeight);
+    document.documentElement.style.setProperty('--frames-max', Math.max(480, screenH - (head ? head.offsetHeight : 52)) + 'px');
   };
   addEventListener('resize', fit);
   for (const id of ['theme', 'module', 'mode', 'wall', 'variants']) $(id).addEventListener('change', () => { go(); fit(); });

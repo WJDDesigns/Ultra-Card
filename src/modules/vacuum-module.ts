@@ -5151,9 +5151,12 @@ export class UltraVacuumModule extends BaseUltraModule {
         50% { opacity: 0.4; }
       }
       
-      /* Prevent clipping on brushes */
+      /* Prevent clipping on brushes. While cleaning, the robot swivels and its
+         side brushes swing past the drawing's box: keep a little room above and
+         below so they never poke out of the card. */
       .vacuum-svg-container {
         overflow: visible;
+        margin-block: 8px;
       }
       .vacuum-roller-animate line {
         animation: roller-move 0.3s linear infinite;

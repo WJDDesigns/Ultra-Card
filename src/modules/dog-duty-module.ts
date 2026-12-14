@@ -2859,6 +2859,14 @@ export class UltraDogDutyModule extends BaseUltraModule {
         --mdc-icon-size: 36px;
         opacity: 0.7;
       }
+      /* The heat spots drift over this hint and themes paint the yard in any
+         colour, so it reads as a photo caption: white on a dark scrim. */
+      .dog-duty-bg-placeholder span {
+        padding: 4px 10px;
+        border-radius: var(--uc-r-10, 10px);
+        background: rgba(0, 0, 0, 0.62);
+        color: #ffffff;
+      }
 
       .dog-duty-heatmap {
         position: absolute;
