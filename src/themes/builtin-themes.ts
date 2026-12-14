@@ -1778,7 +1778,8 @@ const METAL_KEY_SHADOW =
   'inset 0 1px 0 #ffffff, inset 0 -1px 1px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.28)';
 const METAL_KEY_INK = '#15191d';
 
-const metallicTheme = (c: MetalColors): UcThemeDefinition => {
+/** The spun finish as background layers over the card colour. */
+function metalFinish(c: MetalColors) {
   const layers = [
     // Glare where the light falls on the card.
     `radial-gradient(60% 50% at var(--uc-light-x, 25%) var(--uc-light-y, 15%), rgba(255, 255, 255, ${c.glare}), rgba(255, 255, 255, 0) 70%)`,
@@ -1793,13 +1794,40 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
   const repeats = each('no-repeat', 'no-repeat');
   const positions = each('center', '0 0');
   const blends = each('overlay', 'normal');
+  return { layers, sizes, repeats, positions, blends };
+}
+
+/**
+ * Inline style for a small Metallic preview (Hub light settings): the card
+ * finish lit from `angle`, in light or dark.
+ */
+export function metallicPreviewStyle(dark: boolean, angle: number, x: number, y: number): string {
+  const c = dark ? METAL_DARK : METAL_LIGHT;
+  const f = metalFinish(c);
+  return [
+    `--uc-light-angle: ${angle}deg`,
+    `--uc-light-x: ${x}%`,
+    `--uc-light-y: ${y}%`,
+    `background-color: ${c.metal}`,
+    `background-image: ${f.layers.join(', ')}`,
+    `background-size: ${f.sizes}`,
+    `background-repeat: ${f.repeats}`,
+    `background-position: ${f.positions}`,
+    `background-blend-mode: ${f.blends}`,
+    `box-shadow: ${c.shadow}`,
+    `color: ${c.ink}`,
+  ].join('; ');
+}
+
+const metallicTheme = (c: MetalColors): UcThemeDefinition => {
+  const { layers, sizes, repeats, positions, blends } = metalFinish(c);
   return {
     id: 'metallic',
     name: 'Metallic',
     version: 11,
     author: 'Ultra Card',
     description:
-      'Spun aluminium: fine circular brushing and bright sectors of light of light that moves with your mouse, your phone\'s tilt or a scroll, and drifts slowly on its own. Bright silver by day, gunmetal by night.',
+      'Spun aluminium: fine circular brushing round a centred spin, with bright sectors that face the light. Set the light to a fixed angle or the real sun in the Hub. Bright silver by day, gunmetal by night.',
     icon: 'mdi:anvil',
     source: 'builtin',
     tokens: {
@@ -1818,7 +1846,7 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
       accent: c.primary,
       recipes: { control: 'metallic', track: 'metallic', fill: 'metallic', pane: 'metallic' },
       font_family: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif",
-      light_motion: { angle: 135 },
+      light_only: { angle: 135 },
       palette: {
         primary: c.primary,
         on_primary: c.onPrimary,

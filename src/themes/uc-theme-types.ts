@@ -100,13 +100,12 @@ export interface UcThemeTokens {
    */
   light?: { angle?: number | undefined } | undefined;
   /**
-   * The theme paints a moving light of its own (Metallic): it reads
-   * `--uc-light-*` like a glass theme but has no glass settings, and its
-   * light moves by itself (`auto`: mouse, tilt where the browser shares it
-   * freely, gentle scroll, slow drift). Free. A card whose global light
-   * source is set in the Hub follows that instead.
+   * The theme reads the shared light (`--uc-light-*`) like a glass theme but
+   * has no glass (Metallic): its sectors and rim turn with the light. The
+   * light comes from the same Hub settings, Fixed angle or the Sun only, and
+   * no glass variables are written for it.
    */
-  light_motion?: { angle?: number | undefined } | undefined;
+  light_only?: { angle?: number | undefined } | undefined;
 }
 
 /** Card chrome keys a theme may set. Same shape as `UltraCardConfig.card_*`. */

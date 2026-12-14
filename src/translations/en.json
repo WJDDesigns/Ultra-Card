@@ -4719,7 +4719,13 @@
       "target_count_one": "This preset controls 1 light right now.",
       "target_count": "This preset controls {count} lights right now.",
       "light_controls": "Light Controls",
-      "test_preset": "Test Preset"
+      "test_preset": "Test Preset",
+      "metal_title": "Light",
+      "metal_note": "The light on the metal (a fixed angle or the real sun) is shared by every Metallic card. Change it in the Hub under Themes.",
+      "open_hub_metal": "Open light settings in the Hub",
+      "group_metal_light": "Light",
+      "pro_note_metal": "The real sun needs Ultra Card Pro. A fixed angle is free.",
+      "metal_preview_note": "The bright sectors of the spun metal face the light."
     },
     "accordion": {
       "preview": {
@@ -9520,7 +9526,9 @@
       "light_desc_other": "Only used by cards set to the Liquid Glass theme. Your global default is another theme.",
       "light_hide": "Hide",
       "light_show": "Show settings",
-      "light_title": "Liquid Glass settings"
+      "light_title": "Liquid Glass settings",
+      "metal_light_title": "Metallic light",
+      "metal_light_desc": "Where the light on the spun metal comes from: a fixed angle you set, or the real sun. Shared by every Metallic card."
     },
     "submit_theme": {
       "create_title": "Share your theme",

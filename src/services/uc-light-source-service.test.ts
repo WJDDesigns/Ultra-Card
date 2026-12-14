@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
-  AUTO_SCROLL_DEG_PER_PX,
-  AUTO_SCROLL_MAX_STEP,
-  autoPointerOffset,
-  autoTiltOffset,
   angleFromPoint,
   fixedLight,
   resolveQuality,
@@ -105,38 +101,28 @@ describe('uc-light-source-service', () => {
   });
 });
 
-describe('auto light (Metallic)', () => {
+describe('Metallic light (no glass)', () => {
   beforeEach(() => ucLightSourceService._resetForTests());
 
-  it('is free, and writes only the light, not the glass variables', () => {
-    ucLightSourceService.register({}, { source: 'auto', angle: 135, quality: 'auto', glass: false }, false);
+  it('writes only the light, not the glass variables', () => {
+    ucLightSourceService.register({}, { source: 'fixed', angle: 200, quality: 'auto', glass: false }, false);
     ucLightSourceService._flushForTests();
-    expect(ucLightSourceService.active?.source).toBe('auto');
-    expect(root().getPropertyValue('--uc-light-angle')).toBe('135deg');
+    expect(root().getPropertyValue('--uc-light-angle')).toBe('200deg');
     expect(root().getPropertyValue('--uc-lg-card-filter')).toBe('');
     expect(root().getPropertyValue('--uc-lg-backdrop')).toBe('');
   });
 
   it('keeps the glass settings from a glass card on the same page', () => {
     ucLightSourceService.register({}, { source: 'fixed', angle: 135, quality: 'matte' }, false);
-    ucLightSourceService.register({}, { source: 'auto', angle: 135, quality: 'auto', glass: false }, false);
+    ucLightSourceService.register({}, { source: 'sun', angle: 135, quality: 'auto', glass: false }, true);
     ucLightSourceService._flushForTests();
-    expect(ucLightSourceService.active?.source).toBe('auto');
+    expect(ucLightSourceService.active?.source).toBe('sun');
     expect(ucLightSourceService.active?.quality).toBe('matte');
     expect(root().getPropertyValue('--uc-lg-backdrop')).toBe('none');
   });
 
-  it('turns gently: small offsets for mouse and tilt, a capped step per scroll', () => {
-    expect(autoPointerOffset(50, 50)).toBe(0);
-    expect(Math.abs(autoPointerOffset(100, 100))).toBeLessThanOrEqual(75);
-    expect(Math.abs(autoTiltOffset(90, 90))).toBeLessThanOrEqual(100);
-    // A 1000 px scroll turns the light about 30 degrees, never more than 3 per event.
-    expect(1000 * AUTO_SCROLL_DEG_PER_PX).toBeLessThanOrEqual(30);
-    expect(AUTO_SCROLL_MAX_STEP).toBeLessThanOrEqual(3);
-  });
-
-  it('Metallic declares its moving light and reads the light in its CSS', () => {
-    expect(METALLIC_THEME.tokens.light_motion).toBeTruthy();
+  it('Metallic declares a light without glass and reads it in its CSS', () => {
+    expect(METALLIC_THEME.tokens.light_only).toBeTruthy();
     expect(METALLIC_THEME.tokens.light).toBeUndefined();
     expect(METALLIC_THEME.css).toContain('var(--uc-light-angle, 135deg)');
     expect(METALLIC_THEME.dark?.css).toContain('var(--uc-light-angle, 135deg)');
