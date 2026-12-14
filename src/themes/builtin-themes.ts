@@ -2,7 +2,7 @@ import type { UcThemeDefinition } from './uc-theme-types';
 import { UC_THEME_HA_NATIVE } from './uc-theme-types';
 import { svgDataUrl, svgFilterUrl } from './uc-theme-artwork';
 import { lgRefractionFilter, LG_DEFAULTS } from './uc-liquid-glass-filter';
-import { METAL_GRAIN_TILE } from './uc-metal-grain';
+import { METAL_BRUSH_TEXTURE, METAL_BRUSH_SIZE } from './uc-metal-brush';
 import { DOOM_HALL_PHOTO, DOOM_HALL_DAY_PHOTO } from './uc-doom-hall-photo';
 import { M3E_SPRING_FAST, M3E_SPRING_FAST_MS } from './uc-m3-motion';
 
@@ -1179,7 +1179,7 @@ const LG_WALLPAPER_DARK = [
 export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   id: 'liquid_glass',
   name: 'Liquid Glass',
-  version: 10,
+  version: 11,
   author: 'Ultra Card',
   description:
     'Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, a rim light that can follow the real sun, capsule controls.',
@@ -1670,32 +1670,28 @@ export const MOOSE_THEME: UcThemeDefinition = {
 // its `auto` source (mouse, Android tilt, gentle scroll, slow drift; still
 // with Reduce Motion). All of it is CSS gradients plus one 12 KB grain tile,
 // layered over the card colour, so a Design-tab colour gets the metal too.
-const METAL_CENTRE = '62% 42%';
+const METAL_CENTRE = '50% 50%';
 const METAL_ANGLE = 'var(--uc-light-angle, 135deg)';
 
 /**
- * The spun sheen as conic stops: brightness peaks where the tool rings run
- * across the light (|cos| of the angle from the light), as translucent white
- * above the mid level and black below, so it shades any card colour.
+ * The spun sheen as conic stops round the centre: a main pair of bright
+ * lobes plus two weaker pairs, like light on a spun aluminium cap (Wayne's
+ * Dec 14 2026 reference), as translucent white above the mid level and black
+ * below, so it shades any card colour. The lobes turn with the light.
  */
 function metalSheen(white: number, black: number): string {
   const stops: string[] = [];
-  for (let d = 0; d <= 360; d += 7.5) {
-    const a = Math.abs(Math.cos((d * Math.PI) / 180));
-    const v = 0.24 + a ** 3 * 0.38 + a ** 30 * 0.18 - 0.42;
+  for (let d = 0; d <= 360; d += 5) {
+    const r = (d * Math.PI) / 180;
+    const v =
+      0.55 * Math.abs(Math.cos(r)) ** 2 +
+      0.3 * Math.abs(Math.cos(r * 2 + 0.6)) ** 3 +
+      0.15 * Math.abs(Math.cos(r * 3 + 1.1)) ** 4 -
+      0.35;
     const c = v >= 0 ? `rgba(255, 255, 255, ${(v * white).toFixed(3)})` : `rgba(0, 0, 0, ${(-v * black).toFixed(3)})`;
     stops.push(`${c} ${d}deg`);
   }
   return `conic-gradient(from ${METAL_ANGLE} at ${METAL_CENTRE}, ${stops.join(', ')})`;
-}
-
-/** Turning marks: a fine ring pitch plus two slower ones so the rings vary like a real cut. */
-function metalRings(a: number): string {
-  return [
-    `repeating-radial-gradient(circle at ${METAL_CENTRE}, rgba(255, 255, 255, ${a}) 0px, rgba(255, 255, 255, 0) 1.1px, rgba(0, 0, 0, ${a}) 2.2px, rgba(0, 0, 0, 0) 3.3px)`,
-    `repeating-radial-gradient(circle at ${METAL_CENTRE}, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, ${(a * 0.7).toFixed(3)}) 5px, rgba(0, 0, 0, 0) 11.3px)`,
-    `repeating-radial-gradient(circle at ${METAL_CENTRE}, rgba(255, 255, 255, 0) 0px, rgba(255, 255, 255, ${(a * 0.6).toFixed(3)}) 9px, rgba(255, 255, 255, 0) 23.7px)`,
-  ].join(', ');
 }
 
 interface MetalColors {
@@ -1707,7 +1703,6 @@ interface MetalColors {
   onPrimary: string;
   sheenWhite: number;
   sheenBlack: number;
-  rings: number;
   /** Soft glare that follows the light. */
   glare: number;
   /** Rim brightness. */
@@ -1728,14 +1723,13 @@ interface MetalColors {
 
 /** Daylight: bright spun aluminium with dark type. */
 const METAL_LIGHT: MetalColors = {
-  metal: '#bcc2c8',
+  metal: '#c2c7cc',
   ink: '#0f171c', // 9.9:1 on the base metal
   inkSoft: '#2a363d', // 7.1:1
   primary: '#1b63c6', // white on it 5.6:1
   onPrimary: '#ffffff',
-  sheenWhite: 1.6,
+  sheenWhite: 1.5,
   sheenBlack: 0.9,
-  rings: 0.05,
   glare: 0.32,
   rim: 1,
   shadow:
@@ -1754,14 +1748,13 @@ const METAL_LIGHT: MetalColors = {
 
 /** Night: dark spun gunmetal with light type. */
 const METAL_DARK: MetalColors = {
-  metal: '#3a3f45',
+  metal: '#3c4147',
   ink: '#eef3f7', // 9.3:1 on the base metal
   inkSoft: '#c3ccd4', // 6.6:1
   primary: '#4da3ff', // dark type on it 7.4:1
   onPrimary: '#04121c',
-  sheenWhite: 0.55,
-  sheenBlack: 1.1,
-  rings: 0.05,
+  sheenWhite: 0.4, // keeps the bright sectors dark enough for coloured text
+  sheenBlack: 1.0,
   glare: 0.12,
   rim: 0.7,
   shadow:
@@ -1789,23 +1782,24 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
   const layers = [
     // Glare where the light falls on the card.
     `radial-gradient(60% 50% at var(--uc-light-x, 25%) var(--uc-light-y, 15%), rgba(255, 255, 255, ${c.glare}), rgba(255, 255, 255, 0) 70%)`,
-    `url('${METAL_GRAIN_TILE}')`,
-    metalRings(c.rings),
+    // Circular brushing, centred, overlay-blended.
+    `url('${METAL_BRUSH_TEXTURE}')`,
     metalSheen(c.sheenWhite, c.sheenBlack),
-    // One soft studio falloff, brighter at the top.
-    'linear-gradient(170deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.06))',
+    // A soft lift in the middle of the disc.
+    'radial-gradient(70% 70% at 50% 50%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0))',
   ];
-  const n = layers.length + 2; // metalRings is three layers
-  const sizes = Array.from({ length: n }, (_, i) => (i === 1 ? '128px 128px' : '100% 100%')).join(', ');
-  const repeats = Array.from({ length: n }, (_, i) => (i === 1 ? 'repeat' : 'no-repeat')).join(', ');
-  const blends = Array.from({ length: n }, (_, i) => (i === 1 ? 'overlay' : 'normal')).join(', ');
+  const each = (brush: string, other: string) => layers.map((_, i) => (i === 1 ? brush : other)).join(', ');
+  const sizes = each(`${METAL_BRUSH_SIZE}px ${METAL_BRUSH_SIZE}px`, '100% 100%');
+  const repeats = each('no-repeat', 'no-repeat');
+  const positions = each('center', '0 0');
+  const blends = each('overlay', 'normal');
   return {
     id: 'metallic',
     name: 'Metallic',
-    version: 10,
+    version: 11,
     author: 'Ultra Card',
     description:
-      'Spun aluminium: fine turned rings and a bright bow tie of light that moves with your mouse, your phone\'s tilt or a scroll, and drifts slowly on its own. Bright silver by day, gunmetal by night.',
+      'Spun aluminium: fine circular brushing and bright sectors of light of light that moves with your mouse, your phone\'s tilt or a scroll, and drifts slowly on its own. Bright silver by day, gunmetal by night.',
     icon: 'mdi:anvil',
     source: 'builtin',
     tokens: {
@@ -1882,6 +1876,7 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
   background-image: ${layers.join(', ')} !important;
   background-size: ${sizes} !important;
   background-repeat: ${repeats} !important;
+  background-position: ${positions} !important;
   background-blend-mode: ${blends} !important;
 }
 /* Drawings (printers, plants) keep their own labels crisp. */
@@ -1896,7 +1891,7 @@ const metallicTheme = (c: MetalColors): UcThemeDefinition => {
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 2.5px;
   pointer-events: none;
   background: linear-gradient(${METAL_ANGLE}, rgba(255, 255, 255, ${c.rim}) 0%, rgba(255, 255, 255, ${(c.rim * 0.5).toFixed(2)}) 18%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, ${(c.rim * 0.6).toFixed(2)}) 88%, rgba(255, 255, 255, ${(c.rim * 0.85).toFixed(2)}) 100%);
   -webkit-mask: ${LG_RIM_MASK};
