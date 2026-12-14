@@ -81,7 +81,7 @@
     "@codemirror/view": "^6.34.2",
     "@lezer/highlight": "^1.2.1",
     "@mdi/js": "^7.4.47",
-    "@tiptap/core": "3.35.1",
+    "@tiptap/core": "3.35.2",
     "@tiptap/extension-color": "3.35.1",
     "@tiptap/extension-highlight": "3.35.1",
     "@tiptap/extension-link": "3.35.1",
