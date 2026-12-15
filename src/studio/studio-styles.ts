@@ -860,6 +860,54 @@ export const studioStyles = css`
     flex: 1 0 auto;
   }
 
+  .layer.fs {
+    cursor: pointer;
+    gap: 4px;
+    padding-left: 2px;
+    border-top: 2px solid transparent;
+  }
+
+  .layer.fs.drop {
+    border-top-color: var(--primary-color);
+  }
+
+  .layer.fs.faded .l-text {
+    opacity: 0.5;
+  }
+
+  .layer.fs .grip-ic {
+    cursor: grab;
+    opacity: 0.5;
+  }
+
+  .layer.fs .l-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ib.small {
+    width: 28px;
+    height: 28px;
+    --mdc-icon-size: 16px;
+    opacity: 0.55;
+  }
+
+  .layer.fs:hover .ib.small,
+  .ib.small.on {
+    opacity: 1;
+  }
+
+  .ib.small.on ha-icon {
+    color: var(--primary-color);
+  }
+
+  .fly-note {
+    padding: 2px 10px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--secondary-text-color);
+  }
+
   .frame-bg {
     position: absolute;
     inset: 0;

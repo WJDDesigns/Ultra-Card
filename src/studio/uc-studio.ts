@@ -13,7 +13,7 @@ import type { HomeAssistant } from '../ha/types';
 import { localize, onLocaleLoaded } from '../localize/localize';
 import { studioStyles } from './studio-styles';
 import { styleMap } from 'lit/directives/style-map.js';
-import { flattenSectionsToCards } from '../freespace/uc-freespace-config';
+import { cardLabel as fsCardLabel, flattenSectionsToCards } from '../freespace/uc-freespace-config';
 import {
   StudioHistory,
   cardIcon,
@@ -68,6 +68,32 @@ interface Toast {
 
 const DEVICE_WIDTH: Record<Device, string> = { desktop: '100%', tablet: '834px', phone: '390px' };
 const FREESPACE_TYPE = 'custom:ultra-freespace-view';
+
+type FsBreakpoint = 'desktop' | 'laptop' | 'tablet' | 'phone';
+interface FsLayer {
+  index: number;
+  name: string;
+  type: string;
+  hidden: boolean;
+  locked: boolean;
+  grouped: boolean;
+  off: boolean;
+}
+/** What a FreeSpace page tells Studio about itself (event `uc-fs-state`). */
+interface FsState {
+  editing: boolean;
+  breakpoint: FsBreakpoint;
+  custom: boolean;
+  selection: number[];
+  layers: FsLayer[];
+}
+const FS_SIZES: Array<{ id: FsBreakpoint; icon: string; label: string }> = [
+  { id: 'desktop', icon: 'mdi:monitor', label: 'Desktop' },
+  { id: 'laptop', icon: 'mdi:laptop', label: 'Laptop' },
+  { id: 'tablet', icon: 'mdi:tablet', label: 'Tablet' },
+  { id: 'phone', icon: 'mdi:cellphone', label: 'Phone' },
+];
+const IMAGE_SELECTOR = { media: { accept: ['image/*'], image_upload: true, clearable: true } };
 const OPEN_KEY = 'uc-studio:open';
 const PANEL_W_KEY = 'uc-studio:panel-width';
 const draftKey = (urlPath: string | null): string => `uc-studio:draft:${urlPath ?? '_default'}`;
@@ -145,6 +171,9 @@ export class UcStudio extends LitElement {
   @state() private _bgResolved: Record<string, string> = {};
   private _bgPending = new Set<string>();
   private _fsEditFor: boolean | undefined;
+  /** Live layers, size and selection of the open FreeSpace page. */
+  @state() private _fs: FsState | null = null;
+  @state() private _layerDrag: { from: number; over: number } | null = null;
   @state() private _clip: Record<string, Loose> | null = null;
   @state() private _sel: ConfigPath | null = null;
   @state() private _hover: ConfigPath | null = null;
@@ -276,6 +305,7 @@ export class UcStudio extends LitElement {
   /** A card's name for people: its own title, else the entity's name, else its type. */
   private _label(card: Record<string, Loose> | undefined | null): string {
     if (!card) return '';
+    if (isUltraCardType(card.type)) return fsCardLabel(card, this.hass?.states).name;
     const label = cardLabel(card);
     if (typeof card.entity === 'string' && label === card.entity) {
       const name = this.hass?.states?.[card.entity]?.attributes?.friendly_name;
@@ -751,6 +781,47 @@ export class UcStudio extends LitElement {
     return this._isFreeSpace() && !this._preview;
   }
 
+  private _fsCmd(detail: Record<string, unknown>): void {
+    window.dispatchEvent(new CustomEvent('uc-studio-command', { detail }));
+  }
+
+  private _onFsState = (e: Event): void => {
+    e.stopPropagation();
+    this._fs = (e as CustomEvent).detail as FsState;
+  };
+
+  private _dropLayer(): void {
+    const drag = this._layerDrag;
+    this._layerDrag = null;
+    if (!drag || !this._fs || drag.from === drag.over) return;
+    const order = this._fs.layers.map(l => l.index);
+    const [moved] = order.splice(drag.from, 1);
+    if (moved === undefined) return;
+    order.splice(drag.over, 0, moved);
+    this._fsCmd({ type: 'reorder', order });
+  }
+
+  private _setBackground(value: Record<string, Loose>): void {
+    const view = this._draft?.views?.[this._view];
+    if (!view) return;
+    const clean: Record<string, Loose> = {};
+    for (const [k, v] of Object.entries(value || {})) {
+      if (v === undefined || v === null || v === '') continue;
+      clean[k] = v;
+    }
+    let next: Loose;
+    if (typeof clean.css === 'string') next = clean.css;
+    else {
+      delete clean.css;
+      next = clean.image ? clean : undefined;
+    }
+    if (safeJson(next) === safeJson(view.background)) return;
+    const updated = { ...view };
+    if (next === undefined) delete updated.background;
+    else updated.background = next;
+    this._commit(setAt(this._draft, ['views', this._view], updated), 'none', 'bg');
+  }
+
   /** Turn the open page into a FreeSpace page, keeping every card. */
   private _switchToFreeSpace(): void {
     const view = this._draft?.views?.[this._view];
@@ -813,6 +884,8 @@ export class UcStudio extends LitElement {
       config: this._draft,
       rawConfig: this._draft,
       editMode: this._fsEdit(),
+      // FreeSpace hides its own layers, size switch and undo: Studio's replace them.
+      ucStudio: true,
       urlPath: this._dash?.urlPath ?? null,
       mode: this._dash?.mode ?? 'storage',
       locale: this.hass?.locale,
@@ -1247,6 +1320,7 @@ export class UcStudio extends LitElement {
   private _goView(index: number): void {
     if (index === this._view) return;
     this._view = index;
+    this._fs = null;
     this._sel = null;
     this._hover = null;
     this._selRect = null;
@@ -1392,6 +1466,40 @@ export class UcStudio extends LitElement {
       { name: 'subview', selector: { boolean: {} } },
     ];
   }
+
+  private _bgSchema(view: Loose): unknown[] {
+    if (typeof view?.background === 'string') return [{ name: 'css', selector: { text: {} } }];
+    const select = (options: string[]): unknown => ({ select: { mode: 'dropdown', options } });
+    return [
+      { name: 'image', selector: IMAGE_SELECTOR },
+      ...(view?.background?.image
+        ? [
+            {
+              name: 'opacity',
+              selector: { number: { min: 5, max: 100, step: 5, mode: 'slider' } },
+            },
+            { name: 'size', selector: select(['cover', 'contain', 'auto']) },
+            {
+              name: 'alignment',
+              selector: select(['center', 'top center', 'bottom center', 'top left', 'top right']),
+            },
+            { name: 'repeat', selector: select(['no-repeat', 'repeat']) },
+          ]
+        : []),
+    ];
+  }
+
+  private _bgLabel = (schema: { name: string }): string => {
+    const labels: Record<string, string> = {
+      image: this._t('bg_image', 'Picture behind the cards'),
+      css: this._t('bg_css', 'Background (CSS)'),
+      opacity: this._t('bg_opacity', 'How strong the picture shows'),
+      size: this._t('bg_size', 'Fit'),
+      alignment: this._t('bg_align', 'Position'),
+      repeat: this._t('bg_repeat', 'Repeat'),
+    };
+    return labels[schema.name] ?? schema.name;
+  };
 
   private _viewLabel = (schema: { name: string }): string => {
     const labels: Record<string, string> = {
@@ -1556,27 +1664,47 @@ export class UcStudio extends LitElement {
                       role="group"
                       aria-label=${this._t('device', 'Screen size')}
                     >
-                      ${(['desktop', 'tablet', 'phone'] as Device[]).map(
-                        d => html`
-                          <button
-                            class=${this._device === d ? 'on' : ''}
-                            title=${
-                              d === 'desktop'
-                                ? this._t('dev_desktop', 'Computer')
-                                : d === 'tablet'
-                                  ? this._t('dev_tablet', 'Tablet')
-                                  : this._t('dev_phone', 'Phone')
-                            }
-                            @click=${() => {
-                              this._device = d;
-                            }}
-                          >
-                            <ha-icon
-                              icon=${d === 'desktop' ? 'mdi:monitor' : d === 'tablet' ? 'mdi:tablet' : 'mdi:cellphone'}
-                            ></ha-icon>
-                          </button>
-                        `
-                      )}
+                      ${
+                        this._isFreeSpace() && !this._preview
+                          ? FS_SIZES.map(
+                              b => html`
+                                <button
+                                  class=${(this._fs?.breakpoint ?? 'desktop') === b.id ? 'on' : ''}
+                                  title=${this._t(`fs_${b.id}`, b.label)}
+                                  @click=${() => this._fsCmd({ type: 'breakpoint', breakpoint: b.id })}
+                                >
+                                  <ha-icon icon=${b.icon}></ha-icon>
+                                </button>
+                              `
+                            )
+                          : (['desktop', 'tablet', 'phone'] as Device[]).map(
+                              d => html`
+                                <button
+                                  class=${this._device === d ? 'on' : ''}
+                                  title=${
+                                    d === 'desktop'
+                                      ? this._t('dev_desktop', 'Computer')
+                                      : d === 'tablet'
+                                        ? this._t('dev_tablet', 'Tablet')
+                                        : this._t('dev_phone', 'Phone')
+                                  }
+                                  @click=${() => {
+                                    this._device = d;
+                                  }}
+                                >
+                                  <ha-icon
+                                    icon=${
+                                      d === 'desktop'
+                                        ? 'mdi:monitor'
+                                        : d === 'tablet'
+                                          ? 'mdi:tablet'
+                                          : 'mdi:cellphone'
+                                    }
+                                  ></ha-icon>
+                                </button>
+                              `
+                            )
+                      }
                     </div>
                     <span class="sep wide-only"></span>
                     <button
@@ -1793,14 +1921,17 @@ export class UcStudio extends LitElement {
               </div>`
             : nothing
         }
-        <div class="canvas ${this._device === 'desktop' ? 'full' : ''}">
+        <div class="canvas ${this._device === 'desktop' || this._isFreeSpace() ? 'full' : ''}">
           <div
             class="canvas-inner"
             style="position:relative;min-height:100%;${
               this.layout === 'narrow' && (panelOpen || flyOpen) ? 'padding-bottom:70vh' : ''
             }"
           >
-            <div class="frame-wrap" style="--frame-w:${DEVICE_WIDTH[this._device]}">
+            <div
+              class="frame-wrap"
+              style="--frame-w:${this._isFreeSpace() ? '100%' : DEVICE_WIDTH[this._device]}"
+            >
               <div class="frame-bg" style=${styleMap(this._bgStyle())}></div>
               ${
                 hasViews
@@ -1816,6 +1947,7 @@ export class UcStudio extends LitElement {
                       @touchend=${{ handleEvent: this._swallow, capture: true }}
                       @dblclick=${{ handleEvent: this._swallow, capture: true }}
                       @contextmenu=${{ handleEvent: this._onCanvasMenu, capture: true }}
+                      @uc-fs-state=${this._onFsState}
                       @fs-select-card=${this._onFsSelect}
                       @fs-interaction-start=${this._onFsSelect}
                       @ll-edit-card=${this._onLlEdit}
@@ -1960,6 +2092,11 @@ export class UcStudio extends LitElement {
                 ${item('mdi:plus', this._t('add_card', 'Add a card'), () => (this._fly = 'add'))}
                 ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._clip })}
                 ${sep}
+                ${item('mdi:image-outline', this._t('m_background', 'Change background'), () => {
+                  this._code = false;
+                  this._select(null);
+                  if (this.layout === 'narrow') this._sheet = true;
+                })}
                 ${item('mdi:cog-outline', this._t('page_settings', 'Page settings'), () => {
                   this._select(null);
                   if (this.layout === 'narrow') this._sheet = true;
@@ -2215,13 +2352,41 @@ export class UcStudio extends LitElement {
                       this._setView(e.detail.value);
                     }}
                   ></ha-form>
+                  <div class="group-title">${this._t('background', 'Background')}</div>
+                  <ha-form
+                    .hass=${this.hass}
+                    .data=${
+                      typeof view.background === 'string'
+                        ? { css: view.background }
+                        : (view.background ?? {})
+                    }
+                    .schema=${this._bgSchema(view)}
+                    .computeLabel=${this._bgLabel}
+                    @value-changed=${(e: CustomEvent) => {
+                      e.stopPropagation();
+                      this._setBackground(e.detail.value);
+                    }}
+                  ></ha-form>
+                  ${
+                    !view.background && this._draft?.background
+                      ? html`<div class="hint">
+                          ${this._t('bg_inherit', "This page shows the dashboard's own background until you pick one here.")}
+                        </div>`
+                      : nothing
+                  }
                   <div class="group-title">${this._t('layout', 'Layout')}</div>
                   <div class="p-note">
                     <ha-icon icon="mdi:view-dashboard-outline"></ha-icon>
                     <div>
                       ${this._t('layout_type', 'This page uses the layout')}:
                       <b
-                        >${cardTypeLabel(view.type || (Array.isArray(view.sections) ? 'sections' : 'masonry'))}</b
+                        >${
+                          view.type === FREESPACE_TYPE
+                            ? 'FreeSpace'
+                            : cardTypeLabel(
+                                view.type || (Array.isArray(view.sections) ? 'sections' : 'masonry')
+                              )
+                        }</b
                       >
                     </div>
                   </div>
@@ -2261,6 +2426,115 @@ export class UcStudio extends LitElement {
     >
       <ha-icon icon="mdi:close"></ha-icon>
     </button>`;
+
+    if (fly === 'layers' && this._fsEdit() && this._fs) {
+      const fs = this._fs;
+      const drag = this._layerDrag;
+      return html`
+        <div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>
+        <div class="fly-scroll">
+          <div class="fly-note">
+            ${this._t('layers_fs_hint', 'Top of the list sits in front. Drag a row to change the order.')}
+          </div>
+          ${
+            fs.layers.length === 0
+              ? html`<div class="empty">
+                  <ha-icon icon="mdi:layers-outline"></ha-icon>
+                  ${this._t('layers_empty', 'This page is empty. Add your first card.')}
+                </div>`
+              : fs.layers.map((l, pos) => {
+                  const path: ConfigPath = ['views', this._view, 'cards', l.index];
+                  const tags = [
+                    l.hidden ? this._t('l_hidden', 'Hidden') : '',
+                    l.off ? this._t('l_off', 'Off canvas') : '',
+                    l.grouped ? this._t('l_grouped', 'Grouped') : '',
+                  ].filter(Boolean);
+                  return html`<div
+                    class="layer fs ${fs.selection.includes(l.index) ? 'sel' : ''} ${
+                      l.hidden ? 'faded' : ''
+                    } ${drag?.over === pos && drag.from !== pos ? 'drop' : ''}"
+                    draggable=${fs.editing ? 'true' : 'false'}
+                    @dragstart=${(e: DragEvent) => {
+                      e.dataTransfer?.setData('text/plain', String(l.index));
+                      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                      this._layerDrag = { from: pos, over: pos };
+                    }}
+                    @dragover=${(e: DragEvent) => {
+                      if (!this._layerDrag) return;
+                      e.preventDefault();
+                      if (this._layerDrag.over !== pos)
+                        this._layerDrag = { ...this._layerDrag, over: pos };
+                    }}
+                    @drop=${(e: DragEvent) => {
+                      e.preventDefault();
+                      this._dropLayer();
+                    }}
+                    @dragend=${() => (this._layerDrag = null)}
+                    @click=${(e: MouseEvent) => {
+                      this._fsCmd({
+                        type: 'select',
+                        index: l.index,
+                        additive: e.shiftKey || e.metaKey || e.ctrlKey,
+                      });
+                      this._select(path, false);
+                    }}
+                    @contextmenu=${(e: MouseEvent) => {
+                      this._fsCmd({ type: 'select', index: l.index });
+                      this._select(path, false);
+                      this._openMenu(e, path);
+                    }}
+                  >
+                    <ha-icon class="grip-ic" icon="mdi:drag-vertical"></ha-icon>
+                    <span class="l-text">
+                      <span class="l-name">${l.name}</span>
+                      <span class="l-type">${[l.type, ...tags].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    ${
+                      l.off
+                        ? html`<button
+                            class="ib small"
+                            title=${this._t('l_bring', 'Move onto the canvas')}
+                            @click=${(e: Event) => {
+                              e.stopPropagation();
+                              this._fsCmd({ type: 'bring', index: l.index });
+                            }}
+                          >
+                            <ha-icon icon="mdi:image-filter-center-focus"></ha-icon>
+                          </button>`
+                        : nothing
+                    }
+                    <button
+                      class="ib small ${l.hidden ? 'on' : ''}"
+                      title=${l.hidden ? this._t('l_show', 'Show') : this._t('l_hide', 'Hide on this screen size')}
+                      ?disabled=${!fs.editing}
+                      @click=${(e: Event) => {
+                        e.stopPropagation();
+                        this._fsCmd({ type: 'toggle-hidden', index: l.index });
+                      }}
+                    >
+                      <ha-icon
+                        icon=${l.hidden ? 'mdi:eye-off-outline' : 'mdi:eye-outline'}
+                      ></ha-icon>
+                    </button>
+                    <button
+                      class="ib small ${l.locked ? 'on' : ''}"
+                      title=${l.locked ? this._t('l_unlock', 'Unlock') : this._t('l_lock', 'Lock in place')}
+                      ?disabled=${!fs.editing}
+                      @click=${(e: Event) => {
+                        e.stopPropagation();
+                        this._fsCmd({ type: 'toggle-locked', index: l.index });
+                      }}
+                    >
+                      <ha-icon
+                        icon=${l.locked ? 'mdi:lock' : 'mdi:lock-open-variant-outline'}
+                      ></ha-icon>
+                    </button>
+                  </div>`;
+                })
+          }
+        </div>
+      `;
+    }
 
     if (fly === 'layers') {
       const refs = this._refs();
