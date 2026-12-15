@@ -3,7 +3,7 @@
  * how big it is in real life and which entities it suits. No three.js here,
  * so the editor can use it without loading the 3D chunk.
  */
-import type { FloorplanObjectKind } from '../../types';
+import type { FloorplanFloorMaterial, FloorplanObjectKind, FloorplanWallMaterial } from '../../types';
 
 export interface Fp3dCatalogEntry {
   kind: FloorplanObjectKind;
@@ -70,3 +70,46 @@ export function kindForEntity(entityId: string, deviceClass?: string): Floorplan
   if (/bin|waste|trash|garbage|recycl|rubbish|refuse/.test(id)) return 'bin';
   return null;
 }
+
+/** Floor finishes, in picker order ('plan' = the plan picture). */
+export const FLOOR_MATERIALS: FloorplanFloorMaterial[] = [
+  'plan',
+  'plain',
+  'wood',
+  'light_wood',
+  'dark_wood',
+  'herringbone',
+  'tile',
+  'marble',
+  'carpet',
+  'concrete',
+];
+/** Wall finishes, in picker order. */
+export const WALL_MATERIALS: FloorplanWallMaterial[] = [
+  'paint',
+  'plaster',
+  'brick',
+  'stone',
+  'wood_panel',
+  'concrete',
+  'glass',
+];
+/** English names for the finishes (translated under editor.floorplan.mat_<kind>). */
+export const FINISH_LABELS: Record<string, string> = {
+  plan: 'Plan picture',
+  plain: 'Plain color',
+  wood: 'Wood',
+  light_wood: 'Light wood',
+  dark_wood: 'Dark wood',
+  herringbone: 'Herringbone',
+  tile: 'Tile',
+  marble: 'Marble',
+  carpet: 'Carpet',
+  concrete: 'Concrete',
+  paint: 'Paint',
+  plaster: 'Plaster',
+  brick: 'Brick',
+  stone: 'Stone',
+  wood_panel: 'Wood panels',
+  glass: 'Glass',
+};
