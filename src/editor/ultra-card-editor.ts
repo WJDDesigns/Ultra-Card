@@ -1427,6 +1427,7 @@ export class UltraCardEditor extends LitElement {
                 .hass=${this.hass}
                 .config=${this.config}
                 .isFullScreen=${this._isFullScreen}
+                .studio=${this.studio}
                 .cloudUser=${this._cloudUser}
                 @uc-layout-config-local=${this._handleLayoutConfigLocal}
                 @switch-tab=${(e: CustomEvent) => (this._activeTab = e.detail.tab)}

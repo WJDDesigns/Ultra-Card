@@ -183,6 +183,22 @@ export class LayoutTab extends LitElement {
   @property({ attribute: false }) public config!: UltraCardConfig;
   @property({ attribute: false }) public cloudUser: any | null | undefined;
   @property({ type: Boolean }) public isFullScreen = false;
+  /** Set by UC Studio: a card that holds one module shows that module's settings, not the builder. */
+  @property({ type: Boolean }) public studio = false;
+  @state() private _studioBuilder = false;
+
+  /** In Studio, a card with exactly one module is treated as that module. */
+  private _studioSingle(): boolean {
+    if (!this.studio || this._studioBuilder) return false;
+    const rows = this.config?.layout?.rows;
+    return (
+      Array.isArray(rows) &&
+      rows.length === 1 &&
+      rows[0]?.columns?.length === 1 &&
+      rows[0].columns[0]?.modules?.length === 1
+    );
+  }
+
 
   @state() private _showModuleSelector = false;
   @state() private _selectedRowIndex = -1;
@@ -17992,17 +18008,40 @@ export class LayoutTab extends LitElement {
         }}
       >
         <div class="panel-header">
-          <button
-            class="panel-back-btn"
-            @click=${() => this._closeModuleSettings()}
-            title="${localize('editor.layout.back_to_builder', lang, 'Back to builder')}"
-          >
-            <ha-icon icon="mdi:chevron-left"></ha-icon>
-          </button>
+          ${
+            this._studioSingle()
+              ? ''
+              : html`<button
+                  class="panel-back-btn"
+                  @click=${() => this._closeModuleSettings()}
+                  title="${localize('editor.layout.back_to_builder', lang, 'Back to builder')}"
+                >
+                  <ha-icon icon="mdi:chevron-left"></ha-icon>
+                </button>`
+          }
           <h3 class="panel-title">${this._getModuleSettingsTitle(module, lang)}</h3>
           <div class="header-actions">
+            ${
+              this._studioSingle()
+                ? html`<button
+                    class="action-button"
+                    @click=${() => {
+                      this._studioBuilder = true;
+                      this._closeModuleSettings();
+                    }}
+                    title="${localize(
+                      'editor.layout.studio_open_builder',
+                      lang,
+                      'Combine more modules in this card (rows and columns)'
+                    )}"
+                  >
+                    <ha-icon icon="mdi:view-grid-plus-outline"></ha-icon>
+                  </button>`
+                : ''
+            }
             <button
               class="action-button duplicate-button"
+              style=${this._studioSingle() ? 'display:none' : ''}
               @click=${() => {
                 if (this._selectedModule) {
                   this._duplicateModule(
@@ -18019,6 +18058,7 @@ export class LayoutTab extends LitElement {
             </button>
             <button
               class="action-button delete-button"
+              style=${this._studioSingle() ? 'display:none' : ''}
               @click=${() => {
                 if (this._selectedModule) {
                   this._deleteModule(
@@ -20364,6 +20404,10 @@ export class LayoutTab extends LitElement {
     // Component has finished initial render
   }
   protected override updated(changedProperties: Map<string, any>): void {
+    // UC Studio: a card that is one module opens straight on that module's settings.
+    if (this._studioSingle() && !this._showModuleSettings && !this._isClosingModuleSettings) {
+      this._openModuleSettings(0, 0, 0);
+    }
     super.updated(changedProperties);
 
     // Position the drop indicator line (insertion space) when dragging
@@ -20724,7 +20768,7 @@ export class LayoutTab extends LitElement {
 
         ${this._renderBreadcrumbs()}
         ${
-          this._showOnboarding
+          this._showOnboarding && !this.studio
             ? html`
                 <uc-editor-onboarding
                   .hass=${this.hass}
