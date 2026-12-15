@@ -72,6 +72,7 @@ import { localize } from '../localize/localize';
 import {
   FREESPACE_IMPL_TAG,
   FREESPACE_ITEM_TAG,
+  FREESPACE_LAYOUT_FLAGS,
   FREESPACE_PINS,
   type FreeSpaceAlign,
   type FreeSpaceBackgroundSize,
@@ -2194,6 +2195,11 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       breakpoint: this._activeBreakpoint(),
       custom: this._isCustom(this._activeBreakpoint()),
       selection: [...this._selection],
+      count: this._selection.length,
+      sel: this._studioSel(),
+      pinsActive: this._preferFullWidth(),
+      grouped: this._selection.some(i => !!this._layouts[i]?.group),
+      canPaste: (void this._clipTick, !!readClipboard()),
       layers: layerOrder(this._layouts).flatMap(i => {
         const l = this._layouts[i];
         if (!l) return [];
@@ -2217,14 +2223,100 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this.dispatchEvent(new CustomEvent('uc-fs-state', { detail, bubbles: true, composed: true }));
   }
 
+  /** The one selected card's place and size, for Studio's side panel. */
+  private _studioSel(): Record<string, unknown> | null {
+    const i = this._selection.length === 1 ? this._selected : null;
+    const l = i === null ? undefined : this._layouts[i];
+    if (i === null || !l) return null;
+    return {
+      index: i,
+      x: Math.round(l.x),
+      y: Math.round(l.y),
+      w: Math.round(l.w),
+      h: Math.round(l.h),
+      r: Math.round(l.r),
+      auto_h: !!l.auto_h,
+      keep_ratio: !!l.keep_ratio,
+      locked: !!l.locked,
+      hidden: !!l.hidden,
+      pin: l.pin ?? 'left',
+    };
+  }
+
   private _onStudioCommand = (ev: Event): void => {
     if (!this._hosted() || !this.isConnected) return;
     const d = (ev as CustomEvent).detail as
-      | { type: string; index?: number; additive?: boolean; order?: number[]; breakpoint?: FreeSpaceBreakpoint }
+      | {
+          type: string;
+          index?: number;
+          additive?: boolean;
+          order?: number[];
+          breakpoint?: FreeSpaceBreakpoint;
+          key?: 'x' | 'y' | 'w' | 'h' | 'r';
+          value?: number | string;
+          flag?: FreeSpaceLayoutFlag;
+          pin?: FreeSpacePin;
+          align?: FreeSpaceAlign;
+          target?: 'selection' | 'canvas';
+          axis?: 'horizontal' | 'vertical';
+          action?: ZOrderAction;
+          grouped?: boolean;
+        }
       | undefined;
     if (!d) return;
     const i = d.index;
+    const multi = this._selection.length > 1;
+    /** The cards a command is for: the whole selection when `i` is part of it. */
+    const targets = (): number[] =>
+      typeof i === 'number'
+        ? this._selection.includes(i)
+          ? [...this._selection]
+          : [i]
+        : [...this._selection];
     switch (d.type) {
+      case 'set-field':
+        if (typeof i === 'number' && d.key && ['x', 'y', 'w', 'h', 'r'].includes(d.key))
+          this._setField(i, d.key, String(d.value ?? ''));
+        break;
+      case 'toggle-flag':
+        if (d.flag && FREESPACE_LAYOUT_FLAGS.includes(d.flag)) this._toggleFlag(targets(), d.flag);
+        break;
+      case 'pin':
+        if (!d.pin || !FREESPACE_PINS.includes(d.pin) || !this._editingAllowed()) break;
+        if (multi) this._pinSelection(d.pin);
+        else if (typeof i === 'number') this._setPin(i, d.pin);
+        break;
+      case 'align':
+        if (!d.align || !this._editingAllowed()) break;
+        if (multi) {
+          this._alignTarget = d.target === 'canvas' ? 'canvas' : 'selection';
+          this._alignSelection(d.align);
+        } else if (typeof i === 'number') this._align(i, d.align);
+        break;
+      case 'distribute':
+        if (d.axis && this._editingAllowed()) this._distributeSelection(d.axis);
+        break;
+      case 'z-order':
+        if (typeof i === 'number' && d.action && this._editingAllowed())
+          void this._onFsZOrder(
+            new CustomEvent('fs-z-order', { detail: { cardIndex: i, action: d.action } })
+          );
+        break;
+      case 'group':
+        this._setGroupFor(targets(), !!d.grouped);
+        break;
+      case 'duplicate':
+        if (typeof i === 'number') void this._duplicate(this._targets(i));
+        break;
+      case 'copy':
+        if (typeof i === 'number') this._copy(this._targets(i));
+        break;
+      case 'paste':
+        void this._paste();
+        break;
+      case 'reset-desktop':
+        this._resetSelectionToDesktop();
+        break;
       case 'state':
         this._studioState = '';
         this._announceToStudio();
@@ -3454,9 +3546,9 @@ export class UltraFreeSpaceViewImpl extends LitElement {
             `
           : nothing}
         ${this._copyFromTools()}
-        ${multi
+        ${multi && !this._hosted()
           ? this._renderMultiTools()
-          : idx !== null && selectedLayout
+          : idx !== null && selectedLayout && !this._hosted()
           ? this._renderSelectionTools(idx, selectedLayout)
           : html`
               <span class="tb-sep"></span>

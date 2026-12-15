@@ -733,7 +733,9 @@ export function cardLabel(
  */
 export function flattenSectionsToCards(
   viewConfig: any,
-  options?: FreeSpaceViewOptions
+  options?: FreeSpaceViewOptions,
+  /** Where each card sits right now (same order as the result), to keep the page looking the same. */
+  measured?: Array<{ x: number; y: number; w: number; h: number } | null>
 ): any {
   const opts = options ?? readFreeSpaceOptions(viewConfig);
   const existingCards: any[] = Array.isArray(viewConfig?.cards) ? [...viewConfig.cards] : [];
@@ -743,7 +745,35 @@ export function flattenSectionsToCards(
     const sectionCards = Array.isArray(section.cards) ? section.cards : [];
     for (const c of sectionCards) existingCards.push(c);
   }
-  const layouts = assignDefaultLayouts(existingCards, opts, undefined, 'desktop');
+  let existing: Array<FreeSpaceCardLayout | null> | undefined;
+  if (measured?.some(Boolean)) {
+    const bottom = Math.max(0, ...measured.map(m => (m ? m.y + m.h : 0)));
+    let spare = 0;
+    existing = existingCards.map((_, i) => {
+      const m = measured[i];
+      if (m && m.w > 0 && m.h > 0)
+        return clampLayout({
+          x: Math.round(m.x),
+          y: Math.round(m.y),
+          w: Math.round(m.w),
+          h: Math.round(m.h),
+          r: 0,
+          z: i + 1,
+        });
+      // Not on screen right now (a hidden card): park it under everything else.
+      const parked = {
+        x: 16 + (spare % 3) * (DEFAULT_CARD_W + 16),
+        y: bottom + 24 + Math.floor(spare / 3) * (DEFAULT_CARD_H + 16),
+        w: DEFAULT_CARD_W,
+        h: DEFAULT_CARD_H,
+        r: 0,
+        z: i + 1,
+      };
+      spare += 1;
+      return parked;
+    });
+  }
+  const layouts = assignDefaultLayouts(existingCards, opts, existing, 'desktop');
   const cards = existingCards.map((c, i) => {
     const card = isRecord(c) ? { ...c } : {};
     card.view_layout = serializeViewLayoutStore({ desktop: layouts[i] });

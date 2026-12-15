@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   StudioHistory,
+  backgroundKind,
   cardLabel,
   cardTypeLabel,
   defaultInsertList,
@@ -9,8 +10,13 @@ import {
   insertAt,
   isUltraCardType,
   listViewCards,
+  hexToRgb,
   moveBy,
+  moveTo,
+  parseGradient,
   removeAt,
+  rgbToHex,
+  sectionName,
   setAt,
 } from '../studio-config';
 
@@ -174,5 +180,96 @@ describe('StudioHistory', () => {
     const h = new StudioHistory<number>(0, 3);
     for (let i = 1; i <= 10; i++) h.push(i);
     expect(h.steps).toBe(3);
+  });
+});
+
+describe('moveTo', () => {
+  const cfg = () => ({
+    views: [
+      {
+        sections: [
+          { cards: [{ type: 'a' }, { type: 'b' }, { type: 'c' }] },
+          { cards: [{ type: 'd' }] },
+        ],
+        cards: [{ type: 'stack', cards: [{ type: 'x' }, { type: 'y' }] }, { type: 'z' }],
+      },
+    ],
+  });
+  const types = (list: unknown): string[] => (list as Array<{ type: string }>).map(c => c.type);
+
+  it('moves later inside one list', () => {
+    const list = ['views', 0, 'sections', 0, 'cards'];
+    const r = moveTo(cfg(), [...list, 0], list, 3);
+    expect(types(getAt(r.config, list))).toEqual(['b', 'c', 'a']);
+    expect(r.path).toEqual([...list, 2]);
+  });
+
+  it('moves earlier inside one list', () => {
+    const list = ['views', 0, 'sections', 0, 'cards'];
+    const r = moveTo(cfg(), [...list, 2], list, 0);
+    expect(types(getAt(r.config, list))).toEqual(['c', 'a', 'b']);
+  });
+
+  it('leaves a card that is dropped on its own spot', () => {
+    const start = cfg();
+    const list = ['views', 0, 'sections', 0, 'cards'];
+    expect(moveTo(start, [...list, 1], list, 1).config).toBe(start);
+    expect(moveTo(start, [...list, 1], list, 2).config).toBe(start);
+  });
+
+  it('moves into another section', () => {
+    const from = ['views', 0, 'sections', 0, 'cards', 1];
+    const to = ['views', 0, 'sections', 1, 'cards'];
+    const r = moveTo(cfg(), from, to, 1);
+    expect(types(getAt(r.config, ['views', 0, 'sections', 0, 'cards']))).toEqual(['a', 'c']);
+    expect(types(getAt(r.config, to))).toEqual(['d', 'b']);
+    expect(r.path).toEqual([...to, 1]);
+  });
+
+  it('moves a nested card out to the page', () => {
+    const r = moveTo(cfg(), ['views', 0, 'cards', 0, 'cards', 1], ['views', 0, 'cards'], 0);
+    expect(types(getAt(r.config, ['views', 0, 'cards']))).toEqual(['y', 'stack', 'z']);
+    expect(types(getAt(r.config, ['views', 0, 'cards', 1, 'cards']))).toEqual(['x']);
+    expect(r.path).toEqual(['views', 0, 'cards', 0]);
+  });
+
+  it('moves a page card into a stack that comes after it', () => {
+    const start = cfg();
+    start.views[0]!.cards.unshift({ type: 'q' });
+    const r = moveTo(start, ['views', 0, 'cards', 0], ['views', 0, 'cards', 1, 'cards'], 0);
+    expect(types(getAt(r.config, ['views', 0, 'cards']))).toEqual(['stack', 'z']);
+    expect(types(getAt(r.config, r.path.slice(0, -1)))).toEqual(['q', 'x', 'y']);
+  });
+
+  it('never moves a card into itself', () => {
+    const start = cfg();
+    const r = moveTo(start, ['views', 0, 'cards', 0], ['views', 0, 'cards', 0, 'cards'], 0);
+    expect(r.config).toBe(start);
+  });
+});
+
+describe('page backgrounds', () => {
+  it('tells the kinds apart', () => {
+    expect(backgroundKind(undefined)).toBe('none');
+    expect(backgroundKind('#1f2a44')).toBe('color');
+    expect(backgroundKind('linear-gradient(to bottom, #1f2a44, #0b1020)')).toBe('gradient');
+    expect(backgroundKind('center / cover url(/local/x.png)')).toBe('css');
+    expect(backgroundKind({ image: '/local/x.png' })).toBe('image');
+  });
+
+  it('round-trips colours and gradients', () => {
+    expect(rgbToHex(hexToRgb('#1f2a44'))).toBe('#1f2a44');
+    expect(hexToRgb('#fff')).toEqual([255, 255, 255]);
+    expect(parseGradient('linear-gradient(to right, #000000, #ffffff)')).toEqual({
+      direction: 'to right',
+      from: '#000000',
+      to: '#ffffff',
+    });
+  });
+
+  it('names a section by its title or heading', () => {
+    expect(sectionName({ title: 'Lights' })).toBe('Lights');
+    expect(sectionName({ cards: [{ type: 'heading', heading: 'Climate' }] })).toBe('Climate');
+    expect(sectionName({ cards: [] })).toBe('');
   });
 });

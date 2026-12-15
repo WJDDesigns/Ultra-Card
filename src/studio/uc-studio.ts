@@ -13,7 +13,12 @@ import type { HomeAssistant } from '../ha/types';
 import { localize, onLocaleLoaded } from '../localize/localize';
 import { studioStyles } from './studio-styles';
 import { styleMap } from 'lit/directives/style-map.js';
-import { cardLabel as fsCardLabel, flattenSectionsToCards } from '../freespace/uc-freespace-config';
+import {
+  cardLabel as fsCardLabel,
+  effectiveCanvasWidth,
+  flattenSectionsToCards,
+  readFreeSpaceOptions,
+} from '../freespace/uc-freespace-config';
 import {
   StudioHistory,
   cardIcon,
@@ -30,6 +35,13 @@ import {
   type ConfigPath,
   type Loose,
   type StudioCardRef,
+  backgroundKind,
+  hexToRgb,
+  moveTo,
+  parseGradient,
+  rgbToHex,
+  sectionName,
+  type BackgroundKind,
 } from './studio-config';
 import {
   createCardEditor,
@@ -85,7 +97,31 @@ interface FsState {
   breakpoint: FsBreakpoint;
   custom: boolean;
   selection: number[];
+  count: number;
+  sel: FsSel | null;
+  pinsActive: boolean;
+  grouped: boolean;
+  canPaste: boolean;
   layers: FsLayer[];
+}
+/** Place and size of the one selected FreeSpace card. */
+interface FsSel {
+  index: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r: number;
+  auto_h: boolean;
+  keep_ratio: boolean;
+  locked: boolean;
+  hidden: boolean;
+  pin: 'left' | 'center' | 'right' | 'stretch';
+}
+interface DropTarget {
+  list: ConfigPath;
+  index: number;
+  rect: Rect;
 }
 const FS_SIZES: Array<{ id: FsBreakpoint; icon: string; label: string }> = [
   { id: 'desktop', icon: 'mdi:monitor', label: 'Desktop' },
@@ -93,7 +129,22 @@ const FS_SIZES: Array<{ id: FsBreakpoint; icon: string; label: string }> = [
   { id: 'tablet', icon: 'mdi:tablet', label: 'Tablet' },
   { id: 'phone', icon: 'mdi:cellphone', label: 'Phone' },
 ];
+type Rect4 = { x: number; y: number; w: number; h: number };
+const BG_KINDS: Array<{ id: BackgroundKind; icon: string; label: string }> = [
+  { id: 'none', icon: 'mdi:cancel', label: 'None' },
+  { id: 'color', icon: 'mdi:palette', label: 'Colour' },
+  { id: 'gradient', icon: 'mdi:gradient-vertical', label: 'Gradient' },
+  { id: 'image', icon: 'mdi:image-outline', label: 'Picture' },
+  { id: 'css', icon: 'mdi:code-braces', label: 'Custom' },
+];
+const GRADIENT_DIRECTIONS = ['to bottom', 'to right', 'to bottom right', 'to top right'];
 const IMAGE_SELECTOR = { media: { accept: ['image/*'], image_upload: true, clearable: true } };
+type MenuItem = (
+  icon: string,
+  label: string,
+  fn: () => void,
+  opts?: { hint?: string; disabled?: boolean; danger?: boolean }
+) => TemplateResult;
 const OPEN_KEY = 'uc-studio:open';
 const PANEL_W_KEY = 'uc-studio:panel-width';
 const draftKey = (urlPath: string | null): string => `uc-studio:draft:${urlPath ?? '_default'}`;
@@ -166,7 +217,26 @@ export class UcStudio extends LitElement {
   @state() private _published: Loose = null;
   @state() private _view = 0;
   /** Right-click menu: where it opens and what it acts on. */
-  @state() private _menu: { x: number; y: number; path: ConfigPath | null } | null = null;
+  @state() private _menu: {
+    x: number;
+    y: number;
+    path: ConfigPath | null;
+    section?: number;
+  } | null = null;
+  @state() private _arrangeOpen = true;
+  @state() private _bgKind: BackgroundKind | null = null;
+  @state() private _drop: DropTarget | null = null;
+  @state() private _ghost: { x: number; y: number; label: string } | null = null;
+  @state() private _rowDrop: { key: string; after: boolean } | null = null;
+  private _cardDrag: {
+    path: ConfigPath;
+    x: number;
+    y: number;
+    active: boolean;
+    slots: Array<{ path: ConfigPath; el: HTMLElement }>;
+  } | null = null;
+  private _rowDrag: ConfigPath | null = null;
+  private _skipClick = false;
   /** media-source wallpapers, resolved to a real address. */
   @state() private _bgResolved: Record<string, string> = {};
   private _bgPending = new Set<string>();
@@ -246,7 +316,7 @@ export class UcStudio extends LitElement {
       this._placeRings();
     });
     this._resizeObs.observe(this);
-    window.addEventListener('keydown', this._onKeydown);
+    window.addEventListener('keydown', this._onKeydown, true);
     try {
       const w = Number(localStorage.getItem(PANEL_W_KEY));
       if (w >= 320 && w <= 900) this._panelWidth = w;
@@ -260,7 +330,7 @@ export class UcStudio extends LitElement {
     super.disconnectedCallback();
     this._localeUnsub?.();
     this._resizeObs?.disconnect();
-    window.removeEventListener('keydown', this._onKeydown);
+    window.removeEventListener('keydown', this._onKeydown, true);
     window.clearInterval(this._ringTimer);
     window.clearTimeout(this._toastTimer);
     window.clearTimeout(this._rebuildTimer);
@@ -295,6 +365,13 @@ export class UcStudio extends LitElement {
       changed.has('_device')
     ) {
       requestAnimationFrame(() => this._placeRings());
+    }
+    if (changed.has('_view') || changed.has('_draft') || changed.has('layout')) {
+      if (changed.has('_view'))
+        this.renderRoot
+          .querySelector('.page-tab.active')
+          ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      this._fadePages();
     }
   }
 
@@ -473,6 +550,7 @@ export class UcStudio extends LitElement {
                       <div class="dash-art"><ha-icon icon=${d.icon}></ha-icon></div>
                       <div class="dash-body">
                         <div class="dash-title">${d.title}</div>
+                        <div class="dash-path">/${d.urlPath ?? 'lovelace'}</div>
                         <div class="chips">
                           ${
                             this._hasLocalDraft(d)
@@ -583,6 +661,7 @@ export class UcStudio extends LitElement {
   }
 
   private _applyHistory(config: Loose): void {
+    this._bgKind = null;
     this._draft = config;
     this._lastCommitKey = '';
     this._lovelaceFor = undefined;
@@ -809,8 +888,13 @@ export class UcStudio extends LitElement {
       if (v === undefined || v === null || v === '') continue;
       clean[k] = v;
     }
+    const kind = this._bgKind ?? backgroundKind(view.background);
     let next: Loose;
-    if (typeof clean.css === 'string') next = clean.css;
+    if (kind === 'none') next = undefined;
+    else if (kind === 'color') next = rgbToHex(clean.color);
+    else if (kind === 'gradient')
+      next = `linear-gradient(${clean.direction || 'to bottom'}, ${rgbToHex(clean.from)}, ${rgbToHex(clean.to)})`;
+    else if (kind === 'css') next = typeof clean.css === 'string' ? clean.css : undefined;
     else {
       delete clean.css;
       next = clean.image ? clean : undefined;
@@ -826,7 +910,10 @@ export class UcStudio extends LitElement {
   private _switchToFreeSpace(): void {
     const view = this._draft?.views?.[this._view];
     if (!view || this._isFreeSpace()) return;
-    const flat = flattenSectionsToCards(view) as Record<string, Loose>;
+    const flat = flattenSectionsToCards(view, undefined, this._measureForFreeSpace(view)) as Record<
+      string,
+      Loose
+    >;
     for (const key of ['max_columns', 'dense_section_placement', 'top_margin', 'badges', 'header'])
       delete flat[key];
     flat.type = FREESPACE_TYPE;
@@ -836,6 +923,47 @@ export class UcStudio extends LitElement {
       text: this._t('fs_switched', 'This page is now a FreeSpace page. Drag cards anywhere.'),
       action: this._t('undo', 'Undo'),
       run: () => this._undo(),
+    });
+  }
+
+  /**
+   * Where every card of this page sits on screen right now, in the order
+   * FreeSpace will list them, scaled to FreeSpace's canvas width. The page
+   * then looks the same after the switch instead of a pile of small boxes.
+   */
+  private _measureForFreeSpace(view: Loose): Array<Rect4 | null> | undefined {
+    const host = this._viewEl as HTMLElement | null;
+    if (!host?.isConnected) return undefined;
+    const base = host.getBoundingClientRect();
+    if (base.width < 200) return undefined;
+    const paths: ConfigPath[] = [];
+    (Array.isArray(view.cards) ? view.cards : []).forEach((_: unknown, i: number) =>
+      paths.push(['views', this._view, 'cards', i])
+    );
+    (Array.isArray(view.sections) ? view.sections : []).forEach((s: Loose, si: number) => {
+      if (!s || typeof s !== 'object') return;
+      (Array.isArray(s.cards) ? s.cards : []).forEach((_: unknown, i: number) =>
+        paths.push(['views', this._view, 'sections', si, 'cards', i])
+      );
+    });
+    const all: HTMLElement[] = [];
+    collectCardElements(this._containerEl, all);
+    const byPath = new Map<string, HTMLElement>();
+    for (const el of all) {
+      const path = this._pathOfElement(el);
+      if (path && !byPath.has(pathKey(path))) byPath.set(pathKey(path), el);
+    }
+    const canvas = effectiveCanvasWidth(readFreeSpaceOptions(view), 'desktop');
+    const scale = canvas / base.width;
+    return paths.map(path => {
+      const r = byPath.get(pathKey(path))?.getBoundingClientRect();
+      if (!r || r.width < 4 || r.height < 4) return null;
+      return {
+        x: (r.left - base.left) * scale,
+        y: Math.max(0, r.top - base.top),
+        w: r.width * scale,
+        h: r.height,
+      };
     });
   }
 
@@ -1004,6 +1132,11 @@ export class UcStudio extends LitElement {
   private _onCanvasClick = (e: Event): void => {
     if (this._preview) return;
     this._menu = null;
+    if (this._skipClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     const fs = this._fsEdit();
     if (!fs) {
       e.preventDefault();
@@ -1029,24 +1162,230 @@ export class UcStudio extends LitElement {
 
   /** Right-click on the canvas: Studio's menu for the card under the pointer. */
   private _onCanvasMenu = (e: MouseEvent): void => {
-    // FreeSpace pages bring their own card menu (order, group, lock…).
-    if (this._preview || this._fsEdit()) return;
+    if (this._preview) return;
+    const nodes = e.composedPath().filter((n): n is HTMLElement => n instanceof HTMLElement);
+    if (this._fsEdit()) {
+      // One menu everywhere: Studio's, also on a FreeSpace page. FreeSpace's
+      // own tool bars keep the browser's menu (their number boxes need it).
+      if (nodes.some(n => /(^|\s)(tb-|toolbar|zoom|canvas-pop|fs-pop)/.test(n.className || '')))
+        return;
+      e.preventDefault();
+      e.stopPropagation();
+      const item = nodes.find(n => n.localName === 'uc-freespace-item') as Loose;
+      const index = item?.cardIndex;
+      if (typeof index !== 'number') {
+        this._openMenu(e, null);
+        return;
+      }
+      const path: ConfigPath = ['views', this._view, 'cards', index];
+      if (!this._fs?.selection.includes(index)) this._fsCmd({ type: 'select', index });
+      this._select(path, false);
+      this._openMenu(e, path);
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     const hit = this._pick(e);
     if (hit) {
       this._selEl = hit.el;
       this._select(hit.path, false);
+      this._openMenu(e, hit.path);
+      return;
     }
-    this._openMenu(e, hit?.path ?? null);
+    const section = nodes.find(n => n.localName === 'hui-section') as Loose;
+    this._openMenu(e, null, typeof section?.index === 'number' ? section.index : undefined);
   };
 
-  private _openMenu(e: MouseEvent, path: ConfigPath | null): void {
+  private _openMenu(e: MouseEvent, path: ConfigPath | null, section?: number): void {
     e.preventDefault();
     const box = this.getBoundingClientRect();
-    const x = Math.max(8, Math.min(e.clientX - box.left, box.width - 236));
-    const y = Math.max(8, Math.min(e.clientY - box.top, box.height - (path ? 330 : 190)));
-    this._menu = { x, y, path };
+    const tall = path ? (this._fsEdit() ? 520 : 330) : section !== undefined ? 250 : 230;
+    const x = Math.max(8, Math.min(e.clientX - box.left, box.width - 246));
+    const y = Math.max(8, Math.min(e.clientY - box.top, box.height - tall));
+    this._menu = section === undefined ? { x, y, path } : { x, y, path, section };
+  }
+
+  // ───────────────────────── drag to reorder ─────────────────────────
+
+  /** Cards that can be dragged to a new spot: the ones placed straight on the page or in a section. */
+  private _dragSlots(): Array<{ path: ConfigPath; el: HTMLElement }> {
+    const all: HTMLElement[] = [];
+    collectCardElements(this._containerEl, all);
+    const top = new Set(
+      this._refs()
+        .filter(r => r.depth === 0)
+        .map(r => pathKey(r.path))
+    );
+    const out: Array<{ path: ConfigPath; el: HTMLElement }> = [];
+    const seen = new Set<string>();
+    for (const el of all) {
+      const path = this._pathOfElement(el);
+      if (!path) continue;
+      const key = pathKey(path);
+      if (!top.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      out.push({ path, el });
+    }
+    return out;
+  }
+
+  private _onCanvasDown = (e: PointerEvent): void => {
+    if (this._preview || this._fsEdit() || e.button !== 0 || e.pointerType === 'touch') return;
+    const slots = this._dragSlots();
+    const nodes = e.composedPath();
+    const hit = slots.find(s => nodes.includes(s.el));
+    if (!hit) return;
+    this._cardDrag = { path: hit.path, x: e.clientX, y: e.clientY, active: false, slots };
+    window.addEventListener('pointermove', this._onDragMove, true);
+    window.addEventListener('pointerup', this._onDragEnd, true);
+    window.addEventListener('pointercancel', this._onDragEnd, true);
+  };
+
+  private _onDragMove = (e: PointerEvent): void => {
+    const drag = this._cardDrag;
+    if (!drag) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.active = true;
+      this._hover = null;
+      this._hoverRect = null;
+    }
+    e.preventDefault();
+    const box = this.getBoundingClientRect();
+    this._ghost = {
+      x: e.clientX - box.left,
+      y: e.clientY - box.top,
+      label: this._label(getAt(this._draft, drag.path)),
+    };
+    this._drop = this._dropAt(e.clientX, e.clientY);
+    const canvas = this.renderRoot.querySelector('.canvas');
+    if (canvas) {
+      const c = canvas.getBoundingClientRect();
+      if (e.clientY < c.top + 48) canvas.scrollBy({ top: -14 });
+      else if (e.clientY > c.bottom - 48) canvas.scrollBy({ top: 14 });
+    }
+  };
+
+  /** The gap the pointer is nearest to, as a place in a card list plus the bar to draw. */
+  private _dropAt(x: number, y: number): DropTarget | null {
+    const drag = this._cardDrag;
+    const inner = this.renderRoot.querySelector('.canvas-inner');
+    if (!drag || !inner) return null;
+    const base = inner.getBoundingClientRect();
+    let best: { path: ConfigPath; r: DOMRect; d: number } | null = null;
+    for (const slot of drag.slots) {
+      if (samePath(slot.path, drag.path) || !slot.el.isConnected) continue;
+      const r = slot.el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      const d = Math.hypot(dx, dy);
+      if (!best || d < best.d) best = { path: slot.path, r, d };
+    }
+    if (!best) return null;
+    const { r, path } = best;
+    const list = path.slice(0, -1);
+    const index = path[path.length - 1] as number;
+    // Side by side with a neighbour: drop left or right of it. Otherwise above or below.
+    const beside = drag.slots.some(s => {
+      if (s.path === path || samePath(s.path, drag.path)) return false;
+      if (pathKey(s.path.slice(0, -1)) !== pathKey(list)) return false;
+      const o = s.el.getBoundingClientRect();
+      return (
+        Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top) > Math.min(o.height, r.height) / 2
+      );
+    });
+    const after = beside ? x > r.left + r.width / 2 : y > r.top + r.height / 2;
+    const rect: Rect = beside
+      ? {
+          top: r.top - base.top,
+          left: (after ? r.right + 2 : r.left - 6) - base.left,
+          width: 4,
+          height: r.height,
+        }
+      : {
+          top: (after ? r.bottom + 2 : r.top - 6) - base.top,
+          left: r.left - base.left,
+          width: r.width,
+          height: 4,
+        };
+    return { list, index: index + (after ? 1 : 0), rect };
+  }
+
+  private _onDragEnd = (): void => {
+    window.removeEventListener('pointermove', this._onDragMove, true);
+    window.removeEventListener('pointerup', this._onDragEnd, true);
+    window.removeEventListener('pointercancel', this._onDragEnd, true);
+    const drag = this._cardDrag;
+    const drop = this._drop;
+    this._cardDrag = null;
+    this._drop = null;
+    this._ghost = null;
+    if (!drag?.active) return;
+    // The click that follows a drag must not pick another card.
+    this._skipClick = true;
+    window.setTimeout(() => (this._skipClick = false), 0);
+    if (drop) this._moveCardTo(drag.path, drop.list, drop.index);
+  };
+
+  private _moveCardTo(from: ConfigPath, list: ConfigPath, index: number): void {
+    let draft = this._draft;
+    if (!Array.isArray(getAt(draft, list))) draft = setAt(draft, list, []);
+    const moved = moveTo(draft, from, list, index);
+    if (moved.config === draft) return;
+    this._commit(moved.config, 'now');
+    this._select(moved.path);
+  }
+
+  private _dropRow(target: ConfigPath, after: boolean): void {
+    const from = this._rowDrag;
+    this._rowDrag = null;
+    this._rowDrop = null;
+    if (!from || samePath(from, target)) return;
+    const index = target[target.length - 1];
+    if (typeof index !== 'number') return;
+    this._moveCardTo(from, target.slice(0, -1), index + (after ? 1 : 0));
+  }
+
+  private _sectionLabel(index: number): string {
+    const name = sectionName(this._draft?.views?.[this._view]?.sections?.[index]);
+    return name || `${this._t('section', 'Section')} ${index + 1}`;
+  }
+
+  private _moveSection(index: number, delta: number): void {
+    const moved = moveBy(this._draft, ['views', this._view, 'sections', index], delta);
+    if (moved.config !== this._draft) this._commit(moved.config, 'now');
+  }
+
+  private _deleteSection(index: number): void {
+    const label = this._sectionLabel(index);
+    this._sel = null;
+    this._commit(removeAt(this._draft, ['views', this._view, 'sections', index]), 'now');
+    this._showToast({
+      icon: 'mdi:delete',
+      text: `${this._t('deleted', 'Removed')} ${label}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  private _openBackground(): void {
+    this._code = false;
+    this._select(null);
+    this._fly = this.layout === 'wide' ? this._fly : null;
+    if (this.layout === 'narrow') this._sheet = true;
+    void this.updateComplete.then(() =>
+      this.renderRoot
+        .querySelector('.bg-group')
+        ?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    );
+  }
+
+  /** Duplicate, the right way for the page type. */
+  private _dup(path: ConfigPath): void {
+    const index = path[path.length - 1];
+    if (this._fsEdit() && typeof index === 'number') this._fsCmd({ type: 'duplicate', index });
+    else this._duplicateCard(path);
   }
 
   /** FreeSpace asks to edit or remove a card: Studio does it. */
@@ -1074,7 +1413,8 @@ export class UcStudio extends LitElement {
   };
 
   private _onCanvasMove = (e: PointerEvent): void => {
-    if (this._preview || e.pointerType === 'touch' || this._fsEdit()) return;
+    if (this._preview || e.pointerType === 'touch' || this._fsEdit() || this._cardDrag?.active)
+      return;
     const hit = this._pick(e);
     if (samePath(hit?.path ?? null, this._hover)) return;
     this._hoverEl = hit?.el ?? null;
@@ -1225,18 +1565,27 @@ export class UcStudio extends LitElement {
     this._select(moved.path);
   }
 
+  private _addInto: ConfigPath | null = null;
+
   private async _addCard(type: string): Promise<void> {
     if (!this._draft) return;
-    this._insertCard(await stubCardConfig(this.hass, type));
+    const into = this._addInto;
+    this._addInto = null;
+    const config = await stubCardConfig(this.hass, type);
+    if (into && getAt(this._draft, into.slice(0, -1))) this._insertCard(config, into);
+    else this._insertCard(config);
   }
 
-  private _insertCard(config: Record<string, Loose>): void {
+  private _insertCard(config: Record<string, Loose>, into?: ConfigPath): void {
     if (!this._draft) return;
     let draft = this._draft;
     let list: ConfigPath;
     let index: number | undefined;
-    const at = this._sel ? this._parentList(this._sel) : null;
-    if (at) {
+    const at = this._sel && !into ? this._parentList(this._sel) : null;
+    if (into) {
+      list = into;
+      if (!Array.isArray(getAt(draft, list))) draft = setAt(draft, list, []);
+    } else if (at) {
       list = at.list;
       index = at.index + 1;
     } else {
@@ -1317,9 +1666,19 @@ export class UcStudio extends LitElement {
     });
   }
 
+  /** Fade the edge of the page tabs where more of them are out of sight. */
+  private _fadePages = (): void => {
+    const el = this.renderRoot.querySelector('.pages') as HTMLElement | null;
+    if (!el) return;
+    el.classList.toggle('more-left', el.scrollLeft > 4);
+    el.classList.toggle('more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
   private _goView(index: number): void {
     if (index === this._view) return;
     this._view = index;
+    this._bgKind = null;
+    this._menu = null;
     this._fs = null;
     this._sel = null;
     this._hover = null;
@@ -1467,9 +1826,16 @@ export class UcStudio extends LitElement {
     ];
   }
 
-  private _bgSchema(view: Loose): unknown[] {
-    if (typeof view?.background === 'string') return [{ name: 'css', selector: { text: {} } }];
+  private _bgSchema(kind: BackgroundKind, view: Loose): unknown[] {
     const select = (options: string[]): unknown => ({ select: { mode: 'dropdown', options } });
+    if (kind === 'css') return [{ name: 'css', selector: { text: {} } }];
+    if (kind === 'color') return [{ name: 'color', selector: { color_rgb: {} } }];
+    if (kind === 'gradient')
+      return [
+        { name: 'from', selector: { color_rgb: {} } },
+        { name: 'to', selector: { color_rgb: {} } },
+        { name: 'direction', selector: select(GRADIENT_DIRECTIONS) },
+      ];
     return [
       { name: 'image', selector: IMAGE_SELECTOR },
       ...(view?.background?.image
@@ -1493,6 +1859,10 @@ export class UcStudio extends LitElement {
     const labels: Record<string, string> = {
       image: this._t('bg_image', 'Picture behind the cards'),
       css: this._t('bg_css', 'Background (CSS)'),
+      color: this._t('bg_color', 'Colour'),
+      from: this._t('bg_from', 'Starts with'),
+      to: this._t('bg_to', 'Ends with'),
+      direction: this._t('bg_direction', 'Direction'),
       opacity: this._t('bg_opacity', 'How strong the picture shows'),
       size: this._t('bg_size', 'Fit'),
       alignment: this._t('bg_align', 'Position'),
@@ -1581,7 +1951,7 @@ export class UcStudio extends LitElement {
       this._redo();
     } else if (mod && key === 'd' && this._sel) {
       e.preventDefault();
-      this._duplicateCard(this._sel);
+      this._dup(this._sel);
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && this._sel) {
       e.preventDefault();
       this._deleteCard(this._sel);
@@ -1623,7 +1993,21 @@ export class UcStudio extends LitElement {
             ready
               ? html`
                   <span class="brk"></span>
-                  <div class="pages" role="tablist">
+                  <div
+                    class="pages"
+                    role="tablist"
+                    @scroll=${this._fadePages}
+                    @wheel=${(e: WheelEvent) => {
+                      const el = e.currentTarget as HTMLElement;
+                      if (
+                        el.scrollWidth <= el.clientWidth ||
+                        Math.abs(e.deltaX) > Math.abs(e.deltaY)
+                      )
+                        return;
+                      e.preventDefault();
+                      el.scrollLeft += e.deltaY;
+                    }}
+                  >
                     ${views.map(
                       (v, i) => html`
                         <button
@@ -1683,7 +2067,7 @@ export class UcStudio extends LitElement {
                                   class=${this._device === d ? 'on' : ''}
                                   title=${
                                     d === 'desktop'
-                                      ? this._t('dev_desktop', 'Computer')
+                                      ? this._t('dev_desktop', 'Desktop')
                                       : d === 'tablet'
                                         ? this._t('dev_tablet', 'Tablet')
                                         : this._t('dev_phone', 'Phone')
@@ -1880,6 +2264,9 @@ export class UcStudio extends LitElement {
               ${this._railButton('layers', 'mdi:layers-triple', this._t('layers', 'Layers'))}
               ${this._railButton('add', 'mdi:plus-box', this._t('add', 'Add'))}
               ${this._railButton('history', 'mdi:history', this._t('history', 'History'))}
+              <button class="rail-btn" @click=${() => this._openBackground()}>
+                <ha-icon icon="mdi:image-outline"></ha-icon>${this._t('background', 'Background')}
+              </button>
             </div>`
           : nothing
       }
@@ -1921,7 +2308,14 @@ export class UcStudio extends LitElement {
               </div>`
             : nothing
         }
-        <div class="canvas ${this._device === 'desktop' || this._isFreeSpace() ? 'full' : ''}">
+        <div
+          class="canvas ${this._device === 'desktop' || this._isFreeSpace() ? 'full' : ''}"
+          @contextmenu=${(e: MouseEvent) => {
+            // Empty space around the page: the page's own menu.
+            if (e.defaultPrevented || this._preview || !hasViews) return;
+            this._openMenu(e, null);
+          }}
+        >
           <div
             class="canvas-inner"
             style="position:relative;min-height:100%;${
@@ -1939,7 +2333,13 @@ export class UcStudio extends LitElement {
                       id="frame"
                       class=${this._preview ? '' : 'select'}
                       @click=${{ handleEvent: this._onCanvasClick, capture: true }}
-                      @pointerdown=${{ handleEvent: this._swallow, capture: true }}
+                      @pointerdown=${{
+                        handleEvent: (e: PointerEvent) => {
+                          this._onCanvasDown(e);
+                          this._swallow(e);
+                        },
+                        capture: true,
+                      }}
                       @pointerup=${{ handleEvent: this._swallow, capture: true }}
                       @mousedown=${{ handleEvent: this._swallow, capture: true }}
                       @mouseup=${{ handleEvent: this._swallow, capture: true }}
@@ -1947,6 +2347,9 @@ export class UcStudio extends LitElement {
                       @touchend=${{ handleEvent: this._swallow, capture: true }}
                       @dblclick=${{ handleEvent: this._swallow, capture: true }}
                       @contextmenu=${{ handleEvent: this._onCanvasMenu, capture: true }}
+                      @dragstart=${(e: Event) => {
+                        if (!this._fsEdit() && !this._preview) e.preventDefault();
+                      }}
                       @uc-fs-state=${this._onFsState}
                       @fs-select-card=${this._onFsSelect}
                       @fs-interaction-start=${this._onFsSelect}
@@ -1965,6 +2368,16 @@ export class UcStudio extends LitElement {
                     </div>`
               }
             </div>
+            ${
+              this._drop
+                ? html`<div
+                    class="drop-bar"
+                    style="top:${this._drop.rect.top}px;left:${this._drop.rect.left}px;width:${
+                      this._drop.rect.width
+                    }px;height:${this._drop.rect.height}px"
+                  ></div>`
+                : nothing
+            }
             ${
               this._hoverRect
                 ? html`<div
@@ -2015,6 +2428,13 @@ export class UcStudio extends LitElement {
           : nothing
       }
       ${this._renderMenu()}
+      ${
+        this._ghost
+          ? html`<div class="ghost" style="left:${this._ghost.x}px;top:${this._ghost.y}px">
+              <ha-icon icon="mdi:cursor-move"></ha-icon>${this._ghost.label}
+            </div>`
+          : nothing
+      }
 
       <div
         class="panel ${panelOpen ? '' : 'closed'} ${this._dragging ? 'dragging' : ''}"
@@ -2033,18 +2453,11 @@ export class UcStudio extends LitElement {
     const menu = this._menu;
     if (!menu) return nothing;
     const path = menu.path;
-    const at = path ? this._parentList(path) : null;
-    const count = at ? ((getAt(this._draft, at.list) as unknown[]) || []).length : 0;
     const run = (fn: () => void) => (): void => {
       this._menu = null;
       fn();
     };
-    const item = (
-      icon: string,
-      label: string,
-      fn: () => void,
-      opts: { hint?: string; disabled?: boolean; danger?: boolean } = {}
-    ): TemplateResult =>
+    const item: MenuItem = (icon, label, fn, opts = {}) =>
       html`<button
         class="menu-item ${opts.danger ? 'danger' : ''}"
         role="menuitem"
@@ -2067,65 +2480,145 @@ export class UcStudio extends LitElement {
       <div class="menu" role="menu" style="left:${menu.x}px;top:${menu.y}px">
         ${
           path
-            ? html`
-                ${item('mdi:pencil-outline', this._t('m_edit', 'Edit settings'), () => {
-                  this._code = false;
-                  this._select(path);
-                  if (this.layout === 'narrow') this._sheet = true;
-                })}
-                ${item('mdi:code-braces', this._t('m_code', 'Edit as code'), () => {
-                  this._select(path);
-                  this._code = true;
-                  if (this.layout === 'narrow') this._sheet = true;
-                })}
-                ${sep}
-                ${item('mdi:content-duplicate', this._t('duplicate', 'Duplicate'), () => this._duplicateCard(path), { hint: 'Ctrl D', disabled: !at })}
-                ${item('mdi:content-copy', this._t('m_copy', 'Copy'), () => this._copyCard(path))}
-                ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._clip })}
-                ${sep}
-                ${item('mdi:arrow-up', this._t('move_up', 'Move earlier'), () => this._moveCard(path, -1), { disabled: !at || at.index === 0 })}
-                ${item('mdi:arrow-down', this._t('move_down', 'Move later'), () => this._moveCard(path, 1), { disabled: !at || at.index >= count - 1 })}
-                ${sep}
-                ${item('mdi:delete-outline', this._t('delete', 'Remove'), () => this._deleteCard(path), { hint: 'Del', disabled: !at, danger: true })}
-              `
-            : html`
-                ${item('mdi:plus', this._t('add_card', 'Add a card'), () => (this._fly = 'add'))}
-                ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._clip })}
-                ${sep}
-                ${item('mdi:image-outline', this._t('m_background', 'Change background'), () => {
-                  this._code = false;
-                  this._select(null);
-                  if (this.layout === 'narrow') this._sheet = true;
-                })}
-                ${item('mdi:cog-outline', this._t('page_settings', 'Page settings'), () => {
-                  this._select(null);
-                  if (this.layout === 'narrow') this._sheet = true;
-                })}
-                ${
-                  this._isFreeSpace()
-                    ? nothing
-                    : item(
-                        'mdi:cursor-move',
-                        this._t('fs_switch', 'Switch this page to FreeSpace'),
-                        () => this._switchToFreeSpace()
-                      )
-                }
-                ${sep}
-                ${item('mdi:undo', this._t('undo', 'Undo'), () => this._undo(), { hint: 'Ctrl Z', disabled: !this._history.canUndo })}
-              `
+            ? this._menuForCard(path, item, sep)
+            : menu.section !== undefined
+              ? this._menuForSection(menu.section, item, sep)
+              : this._menuForPage(item, sep)
         }
       </div>
     `;
+  }
+
+  private _menuForCard(path: ConfigPath, item: MenuItem, sep: TemplateResult): TemplateResult {
+    const at = this._parentList(path);
+    const count = at ? ((getAt(this._draft, at.list) as unknown[]) || []).length : 0;
+    const fs = this._fsEdit() ? this._fs : null;
+    const index = path[path.length - 1] as number;
+    const layer = fs?.layers.find(l => l.index === index);
+    const many = (fs?.count ?? 0) > 1 && !!fs?.selection.includes(index);
+    const cmd = (detail: Record<string, unknown>) => (): void => this._fsCmd({ index, ...detail });
+    return html`
+      ${item('mdi:pencil-outline', this._t('m_edit', 'Edit settings'), () => {
+        this._code = false;
+        this._select(path);
+        if (this.layout === 'narrow') this._sheet = true;
+      })}
+      ${item('mdi:code-braces', this._t('m_code', 'Edit as code'), () => {
+        this._select(path);
+        this._code = true;
+        if (this.layout === 'narrow') this._sheet = true;
+      })}
+      ${sep}
+      ${item('mdi:content-duplicate', this._t('duplicate', 'Duplicate'), () => this._dup(path), { hint: 'Ctrl D', disabled: !at })}
+      ${item('mdi:content-copy', this._t('m_copy', 'Copy'), () => this._copyCard(path))}
+      ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._canPaste() })}
+      ${sep}
+      ${
+        fs
+          ? html`
+              ${item('mdi:arrange-bring-to-front', this._t('z_front', 'Bring to front'), cmd({ type: 'z-order', action: 'front' }))}
+              ${item('mdi:arrange-bring-forward', this._t('z_forward', 'Bring forward'), cmd({ type: 'z-order', action: 'forward' }))}
+              ${item('mdi:arrange-send-backward', this._t('z_backward', 'Send backward'), cmd({ type: 'z-order', action: 'backward' }))}
+              ${item('mdi:arrange-send-to-back', this._t('z_back', 'Send to back'), cmd({ type: 'z-order', action: 'back' }))}
+              ${sep}
+              ${item(
+                layer?.locked ? 'mdi:lock-open-variant-outline' : 'mdi:lock-outline',
+                layer?.locked ? this._t('l_unlock', 'Unlock') : this._t('l_lock', 'Lock in place'),
+                cmd({ type: 'toggle-flag', flag: 'locked' })
+              )}
+              ${item(
+                layer?.hidden ? 'mdi:eye-outline' : 'mdi:eye-off-outline',
+                layer?.hidden
+                  ? this._t('l_show_size', 'Show on this screen size')
+                  : this._t('l_hide', 'Hide on this screen size'),
+                cmd({ type: 'toggle-flag', flag: 'hidden' })
+              )}
+              ${many ? item('mdi:group', this._t('m_group', 'Group these cards'), cmd({ type: 'group', grouped: true })) : nothing}
+              ${layer?.grouped ? item('mdi:ungroup', this._t('m_ungroup', 'Ungroup'), cmd({ type: 'group', grouped: false })) : nothing}
+            `
+          : html`
+              ${item('mdi:arrow-up', this._t('move_up', 'Move earlier'), () => this._moveCard(path, -1), { disabled: !at || at.index === 0 })}
+              ${item('mdi:arrow-down', this._t('move_down', 'Move later'), () => this._moveCard(path, 1), { disabled: !at || at.index >= count - 1 })}
+            `
+      }
+      ${sep}
+      ${item('mdi:delete-outline', this._t('delete', 'Remove'), () => this._deleteCard(path), { hint: 'Del', disabled: !at, danger: true })}
+    `;
+  }
+
+  private _menuForSection(index: number, item: MenuItem, sep: TemplateResult): TemplateResult {
+    const sections = this._draft?.views?.[this._view]?.sections;
+    const count = Array.isArray(sections) ? sections.length : 0;
+    return html`
+      <div class="menu-title">${this._sectionLabel(index)}</div>
+      ${item('mdi:plus', this._t('m_add_here', 'Add a card to this section'), () => {
+        this._addInto = ['views', this._view, 'sections', index, 'cards'];
+        this._fly = 'add';
+      })}
+      ${item(
+        'mdi:content-paste',
+        this._t('m_paste_here', 'Paste here'),
+        () => {
+          if (this._clip)
+            this._insertCard(JSON.parse(JSON.stringify(this._clip)), [
+              'views',
+              this._view,
+              'sections',
+              index,
+              'cards',
+            ]);
+        },
+        { disabled: !this._clip }
+      )}
+      ${sep}
+      ${item('mdi:arrow-left', this._t('sec_earlier', 'Move section earlier'), () => this._moveSection(index, -1), { disabled: index === 0 })}
+      ${item('mdi:arrow-right', this._t('sec_later', 'Move section later'), () => this._moveSection(index, 1), { disabled: index >= count - 1 })}
+      ${sep}
+      ${item('mdi:delete-outline', this._t('sec_delete', 'Remove section'), () => this._deleteSection(index), { danger: true })}
+    `;
+  }
+
+  private _menuForPage(item: MenuItem, sep: TemplateResult): TemplateResult {
+    return html`
+      ${item('mdi:plus', this._t('add_card', 'Add a card'), () => (this._fly = 'add'))}
+      ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._canPaste() })}
+      ${sep}
+      ${item('mdi:image-outline', this._t('m_background', 'Change background'), () => this._openBackground())}
+      ${item('mdi:cog-outline', this._t('page_settings', 'Page settings'), () => {
+        this._select(null);
+        if (this.layout === 'narrow') this._sheet = true;
+      })}
+      ${
+        this._isFreeSpace()
+          ? nothing
+          : item('mdi:cursor-move', this._t('fs_switch', 'Switch this page to FreeSpace'), () =>
+              this._switchToFreeSpace()
+            )
+      }
+      ${sep}
+      ${item('mdi:undo', this._t('undo', 'Undo'), () => this._undo(), { hint: 'Ctrl Z', disabled: !this._history.canUndo })}
+    `;
+  }
+
+  private _canPaste(): boolean {
+    return !!this._clip || (this._fsEdit() && !!this._fs?.canPaste);
   }
 
   private _copyCard(path: ConfigPath): void {
     const card = getAt(this._draft, path);
     if (!card) return;
     this._clip = JSON.parse(JSON.stringify(card));
+    const index = path[path.length - 1];
+    // FreeSpace keeps its own clipboard too, so a paste lands beside the original.
+    if (this._fsEdit() && typeof index === 'number') this._fsCmd({ type: 'copy', index });
     this._showToast({ text: this._t('copied', 'Card copied.') });
   }
 
   private _pasteCard(): void {
+    if (this._fsEdit() && this._fs?.canPaste) {
+      this._fsCmd({ type: 'paste' });
+      return;
+    }
     if (!this._clip) return;
     this._insertCard(JSON.parse(JSON.stringify(this._clip)));
   }
@@ -2134,27 +2627,31 @@ export class UcStudio extends LitElement {
     const at = this._parentList(path);
     const count = at ? ((getAt(this._draft, at.list) as unknown[]) || []).length : 0;
     return html`
-      <button
-        class="ib"
-        title=${this._t('move_up', 'Move earlier')}
-        ?disabled=${!at || at.index === 0}
-        @click=${() => this._moveCard(path, -1)}
-      >
-        <ha-icon icon="mdi:arrow-up"></ha-icon>
-      </button>
-      <button
-        class="ib"
-        title=${this._t('move_down', 'Move later')}
-        ?disabled=${!at || at.index >= count - 1}
-        @click=${() => this._moveCard(path, 1)}
-      >
-        <ha-icon icon="mdi:arrow-down"></ha-icon>
-      </button>
+      ${
+        this._fsEdit()
+          ? nothing
+          : html`<button
+                class="ib"
+                title=${this._t('move_up', 'Move earlier')}
+                ?disabled=${!at || at.index === 0}
+                @click=${() => this._moveCard(path, -1)}
+              >
+                <ha-icon icon="mdi:arrow-up"></ha-icon>
+              </button>
+              <button
+                class="ib"
+                title=${this._t('move_down', 'Move later')}
+                ?disabled=${!at || at.index >= count - 1}
+                @click=${() => this._moveCard(path, 1)}
+              >
+                <ha-icon icon="mdi:arrow-down"></ha-icon>
+              </button>`
+      }
       <button
         class="ib"
         title="${this._t('duplicate', 'Duplicate')} (Ctrl+D)"
         ?disabled=${!at}
-        @click=${() => this._duplicateCard(path)}
+        @click=${() => this._dup(path)}
       >
         <ha-icon icon="mdi:content-duplicate"></ha-icon>
       </button>
@@ -2238,6 +2735,7 @@ export class UcStudio extends LitElement {
         ${this._modeSwitch()}
         <div class="p-actions">${this._cardActions(path)}</div>
       </div>
+      ${this._code ? nothing : this._renderArrange(path)}
       <div class="p-body ${!this._code && isUltraCardType(card.type) ? 'flush' : ''}">
         ${
           this._code
@@ -2266,6 +2764,256 @@ export class UcStudio extends LitElement {
                 }
                 <div id="editor-host"></div>
               `
+        }
+      </div>
+    `;
+  }
+
+  private _renderBackground(view: Loose): TemplateResult {
+    const kind = this._bgKind ?? backgroundKind(view.background);
+    const bg = view.background;
+    const gradient = parseGradient(bg);
+    const data: Record<string, Loose> =
+      kind === 'color'
+        ? {
+            color: hexToRgb(
+              typeof bg === 'string' && backgroundKind(bg) === 'color' ? bg : '#1f2a44'
+            ),
+          }
+        : kind === 'gradient'
+          ? {
+              from: hexToRgb(gradient?.from ?? '#1f2a44'),
+              to: hexToRgb(gradient?.to ?? '#0b1020'),
+              direction: gradient?.direction ?? 'to bottom',
+            }
+          : kind === 'css'
+            ? { css: typeof bg === 'string' ? bg : '' }
+            : kind === 'image' && bg && typeof bg === 'object'
+              ? bg
+              : {};
+    return html`
+      <div class="group-title bg-group">${this._t('background', 'Background')}</div>
+      <div class="bg-kinds" role="radiogroup" aria-label=${this._t('background', 'Background')}>
+        ${BG_KINDS.map(
+          k =>
+            html`<button
+              class="bg-kind ${kind === k.id ? 'on' : ''}"
+              role="radio"
+              aria-checked=${kind === k.id ? 'true' : 'false'}
+              @click=${() => this._pickBgKind(k.id)}
+            >
+              <ha-icon icon=${k.icon}></ha-icon>${this._t(`bg_kind_${k.id}`, k.label)}
+            </button>`
+        )}
+      </div>
+      ${
+        kind === 'none'
+          ? nothing
+          : html`<ha-form
+              .hass=${this.hass}
+              .data=${data}
+              .schema=${this._bgSchema(kind, view)}
+              .computeLabel=${this._bgLabel}
+              @value-changed=${(e: CustomEvent) => {
+                e.stopPropagation();
+                this._setBackground(e.detail.value);
+              }}
+            ></ha-form>`
+      }
+      ${
+        !view.background && this._draft?.background
+          ? html`<div class="hint">
+              ${this._t('bg_inherit', "This page shows the dashboard's own background until you pick one here.")}
+            </div>`
+          : nothing
+      }
+      ${
+        this._isFreeSpace()
+          ? html`<div class="hint">
+              ${this._t(
+                'bg_fs_hint',
+                'A FreeSpace page can also have its own canvas colour, in the canvas tool above the page. This background sits behind it.'
+              )}
+            </div>`
+          : nothing
+      }
+    `;
+  }
+
+  private _pickBgKind(kind: BackgroundKind): void {
+    this._bgKind = kind;
+    const view = this._draft?.views?.[this._view];
+    if (!view) return;
+    // Picking a kind shows something straight away, so the choice is visible.
+    if (kind === 'none') this._setBackground({});
+    else if (kind === 'color' && backgroundKind(view.background) !== 'color')
+      this._setBackground({ color: hexToRgb('#1f2a44') });
+    else if (kind === 'gradient' && backgroundKind(view.background) !== 'gradient')
+      this._setBackground({
+        from: hexToRgb('#1f2a44'),
+        to: hexToRgb('#0b1020'),
+        direction: 'to bottom',
+      });
+  }
+
+  /** Place, size and order of the picked FreeSpace card (FreeSpace's own bar, moved here). */
+  private _renderArrange(path: ConfigPath): TemplateResult | typeof nothing {
+    const fs = this._fsEdit() ? this._fs : null;
+    const index = path[path.length - 1];
+    if (!fs || typeof index !== 'number' || !fs.selection.includes(index)) return nothing;
+    const many = fs.count > 1;
+    const s = !many && fs.sel?.index === index ? fs.sel : null;
+    if (!many && !s) return nothing;
+    const locked = !!s?.locked;
+    const off = !fs.editing;
+    const tool = (
+      icon: string,
+      label: string,
+      detail: Record<string, unknown>,
+      opts: { on?: boolean; disabled?: boolean } = {}
+    ): TemplateResult =>
+      html`<button
+        class="ib ar-btn ${opts.on ? 'on' : ''}"
+        title=${label}
+        aria-label=${label}
+        aria-pressed=${opts.on ? 'true' : 'false'}
+        ?disabled=${off || !!opts.disabled}
+        @click=${() => this._fsCmd({ index, ...detail })}
+      >
+        <ha-icon icon=${icon}></ha-icon>
+      </button>`;
+    const num = (key: string, label: string, value: number, disabled = false): TemplateResult =>
+      html`<label class="ar-num">
+        <span>${label}</span>
+        <input
+          type="number"
+          inputmode="numeric"
+          .value=${String(value)}
+          ?disabled=${off || disabled}
+          @change=${(e: Event) =>
+            this._fsCmd({
+              type: 'set-field',
+              index,
+              key,
+              value: (e.target as HTMLInputElement).value,
+            })}
+        />
+      </label>`;
+    const align = (a: string, icon: string, label: string): TemplateResult =>
+      tool(icon, label, { type: 'align', align: a, target: 'selection' }, { disabled: locked });
+    const size = FS_SIZES.find(b => b.id === fs.breakpoint)?.label ?? '';
+    return html`
+      <div class="arrange ${this._arrangeOpen ? 'open' : ''}">
+        <button
+          class="ar-head"
+          aria-expanded=${this._arrangeOpen ? 'true' : 'false'}
+          @click=${() => (this._arrangeOpen = !this._arrangeOpen)}
+        >
+          <ha-icon icon="mdi:move-resize"></ha-icon>
+          <span class="ar-title"
+            >${
+              many
+                ? `${fs.count} ${this._t('ar_many', 'cards picked')}`
+                : this._t('ar_title', 'Position and size')
+            }</span
+          >
+          <span class="ar-sum">${s ? `${s.w} × ${s.h}` : ''}${size ? ` · ${size}` : ''}</span>
+          <ha-icon class="ar-caret" icon="mdi:chevron-down"></ha-icon>
+        </button>
+        ${
+          !this._arrangeOpen
+            ? nothing
+            : html`<div class="ar-body">
+                ${
+                  !fs.editing
+                    ? html`<div class="hint" style="margin:0 0 8px">
+                        ${this._t(
+                          'ar_follow',
+                          'This screen size follows the Desktop layout. Pick Custom on the page to arrange it on its own.'
+                        )}
+                      </div>`
+                    : nothing
+                }
+                ${
+                  s
+                    ? html`<div class="ar-grid">
+                          ${num('x', this._t('ar_x', 'Left'), s.x, locked)}
+                          ${num('y', this._t('ar_y', 'Top'), s.y, locked)}
+                          ${num('w', this._t('ar_w', 'Width'), s.w, locked)}
+                          ${num('h', this._t('ar_h', 'Height'), s.h, locked || s.auto_h)}
+                          ${num('r', this._t('ar_r', 'Turn °'), s.r, locked)}
+                        </div>
+                        <div class="ar-row">
+                          <span class="ar-label">${this._t('ar_size', 'Size')}</span>
+                          ${tool('mdi:arrow-collapse-vertical', this._t('ar_auto_h', 'Height follows what is in the card'), { type: 'toggle-flag', flag: 'auto_h' }, { on: s.auto_h, disabled: locked })}
+                          ${tool('mdi:aspect-ratio', this._t('ar_ratio', 'Keep the shape when resizing'), { type: 'toggle-flag', flag: 'keep_ratio' }, { on: s.keep_ratio, disabled: locked })}
+                        </div>`
+                    : nothing
+                }
+                <div class="ar-row">
+                  <span class="ar-label"
+                    >${many ? this._t('ar_line_up', 'Line up') : this._t('ar_on_page', 'On the page')}</span
+                  >
+                  ${align('left', 'mdi:align-horizontal-left', this._t('al_left', 'Left'))}
+                  ${align('center', 'mdi:align-horizontal-center', this._t('al_center', 'Center'))}
+                  ${align('right', 'mdi:align-horizontal-right', this._t('al_right', 'Right'))}
+                  ${align('top', 'mdi:align-vertical-top', this._t('al_top', 'Top'))}
+                  ${
+                    many
+                      ? html`${align('middle', 'mdi:align-vertical-center', this._t('al_middle', 'Middle'))}
+                        ${align('bottom', 'mdi:align-vertical-bottom', this._t('al_bottom', 'Bottom'))}`
+                      : nothing
+                  }
+                </div>
+                ${
+                  many && fs.count > 2
+                    ? html`<div class="ar-row">
+                        <span class="ar-label">${this._t('ar_space', 'Space evenly')}</span>
+                        ${tool('mdi:distribute-horizontal-center', this._t('ar_space_h', 'Across'), { type: 'distribute', axis: 'horizontal' })}
+                        ${tool('mdi:distribute-vertical-center', this._t('ar_space_v', 'Down'), { type: 'distribute', axis: 'vertical' })}
+                      </div>`
+                    : nothing
+                }
+                ${
+                  s
+                    ? html`<div class="ar-row">
+                        <span class="ar-label">${this._t('ar_order', 'In front or behind')}</span>
+                        ${tool('mdi:arrange-bring-to-front', this._t('z_front', 'Bring to front'), { type: 'z-order', action: 'front' })}
+                        ${tool('mdi:arrange-bring-forward', this._t('z_forward', 'Bring forward'), { type: 'z-order', action: 'forward' })}
+                        ${tool('mdi:arrange-send-backward', this._t('z_backward', 'Send backward'), { type: 'z-order', action: 'backward' })}
+                        ${tool('mdi:arrange-send-to-back', this._t('z_back', 'Send to back'), { type: 'z-order', action: 'back' })}
+                      </div>`
+                    : nothing
+                }
+                <div class="ar-row ${fs.pinsActive ? '' : 'muted'}">
+                  <span class="ar-label">${this._t('ar_pin', 'On wider screens')}</span>
+                  ${tool('mdi:format-horizontal-align-left', this._t('pin_left', 'Stay on the left'), { type: 'pin', pin: 'left' }, { on: s?.pin === 'left' })}
+                  ${tool('mdi:format-horizontal-align-center', this._t('pin_center', 'Stay in the middle'), { type: 'pin', pin: 'center' }, { on: s?.pin === 'center' })}
+                  ${tool('mdi:format-horizontal-align-right', this._t('pin_right', 'Stay on the right'), { type: 'pin', pin: 'right' }, { on: s?.pin === 'right' })}
+                  ${tool('mdi:arrow-expand-horizontal', this._t('pin_stretch', 'Stretch with the screen'), { type: 'pin', pin: 'stretch' }, { on: s?.pin === 'stretch' })}
+                </div>
+                ${
+                  fs.pinsActive
+                    ? nothing
+                    : html`<div class="hint" style="margin:-2px 0 8px">
+                        ${this._t('ar_pin_off', 'Works when Full width is on (Ultra Card Hub, Home).')}
+                      </div>`
+                }
+                <div class="ar-row">
+                  <span class="ar-label">${this._t('ar_more', 'More')}</span>
+                  ${tool(s?.locked ? 'mdi:lock' : 'mdi:lock-open-variant-outline', s?.locked ? this._t('l_unlock', 'Unlock') : this._t('l_lock', 'Lock in place'), { type: 'toggle-flag', flag: 'locked' }, { on: !!s?.locked })}
+                  ${tool(s?.hidden ? 'mdi:eye-off-outline' : 'mdi:eye-outline', s?.hidden ? this._t('l_show_size', 'Show on this screen size') : this._t('l_hide', 'Hide on this screen size'), { type: 'toggle-flag', flag: 'hidden' }, { on: !!s?.hidden })}
+                  ${many ? tool('mdi:group', this._t('m_group', 'Group these cards'), { type: 'group', grouped: true }) : nothing}
+                  ${fs.grouped ? tool('mdi:ungroup', this._t('m_ungroup', 'Ungroup'), { type: 'group', grouped: false }) : nothing}
+                  ${
+                    fs.breakpoint !== 'desktop'
+                      ? tool('mdi:restore', this._t('ar_reset', 'Put back where Desktop has it'), {
+                          type: 'reset-desktop',
+                        })
+                      : nothing
+                  }
+                </div>
+              </div>`
         }
       </div>
     `;
@@ -2352,28 +3100,7 @@ export class UcStudio extends LitElement {
                       this._setView(e.detail.value);
                     }}
                   ></ha-form>
-                  <div class="group-title">${this._t('background', 'Background')}</div>
-                  <ha-form
-                    .hass=${this.hass}
-                    .data=${
-                      typeof view.background === 'string'
-                        ? { css: view.background }
-                        : (view.background ?? {})
-                    }
-                    .schema=${this._bgSchema(view)}
-                    .computeLabel=${this._bgLabel}
-                    @value-changed=${(e: CustomEvent) => {
-                      e.stopPropagation();
-                      this._setBackground(e.detail.value);
-                    }}
-                  ></ha-form>
-                  ${
-                    !view.background && this._draft?.background
-                      ? html`<div class="hint">
-                          ${this._t('bg_inherit', "This page shows the dashboard's own background until you pick one here.")}
-                        </div>`
-                      : nothing
-                  }
+                  ${this._renderBackground(view)}
                   <div class="group-title">${this._t('layout', 'Layout')}</div>
                   <div class="p-note">
                     <ha-icon icon="mdi:view-dashboard-outline"></ha-icon>
@@ -2559,19 +3286,69 @@ export class UcStudio extends LitElement {
                   </div>
                 </div>`
               : refs.map(ref => {
+                  const sec = ref.section;
                   const head =
-                    ref.depth === 0 && ref.section !== lastSection && ref.section !== undefined
-                      ? html`<div class="sec-label">
-                          ${this._t('section', 'Section')} ${ref.section + 1}
+                    ref.depth === 0 && sec !== lastSection && sec !== undefined
+                      ? html`<div
+                          class="sec-label"
+                          @contextmenu=${(e: MouseEvent) => this._openMenu(e, null, sec)}
+                          @dragover=${(e: DragEvent) => {
+                            if (this._rowDrag) e.preventDefault();
+                          }}
+                          @drop=${(e: DragEvent) => {
+                            e.preventDefault();
+                            const from = this._rowDrag;
+                            this._rowDrag = null;
+                            this._rowDrop = null;
+                            if (from)
+                              this._moveCardTo(
+                                from,
+                                ['views', this._view, 'sections', sec, 'cards'],
+                                0
+                              );
+                          }}
+                        >
+                          ${this._sectionLabel(sec)}
                         </div>`
                       : nothing;
+                  const key = pathKey(ref.path);
+                  const movable = typeof ref.path[ref.path.length - 1] === 'number';
                   if (ref.depth === 0) lastSection = ref.section;
                   return html`${head}
                     <button
                       class="layer ${samePath(ref.path, this._sel) ? 'sel' : ''} ${
                         samePath(ref.path, this._hover) ? 'hover' : ''
+                      } ${
+                        this._rowDrop?.key === key
+                          ? this._rowDrop.after
+                            ? 'drop-after'
+                            : 'drop-before'
+                          : ''
                       }"
                       style="--depth:${ref.depth}"
+                      draggable=${movable ? 'true' : 'false'}
+                      @dragstart=${(e: DragEvent) => {
+                        e.dataTransfer?.setData('text/plain', key);
+                        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                        this._rowDrag = ref.path;
+                      }}
+                      @dragover=${(e: DragEvent) => {
+                        const from = this._rowDrag;
+                        if (!from || !movable || `${key}/`.startsWith(`${pathKey(from)}/`)) return;
+                        e.preventDefault();
+                        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                        const after = e.clientY > r.top + r.height / 2;
+                        if (this._rowDrop?.key !== key || this._rowDrop.after !== after)
+                          this._rowDrop = { key, after };
+                      }}
+                      @drop=${(e: DragEvent) => {
+                        e.preventDefault();
+                        this._dropRow(ref.path, !!this._rowDrop?.after);
+                      }}
+                      @dragend=${() => {
+                        this._rowDrag = null;
+                        this._rowDrop = null;
+                      }}
                       @click=${() => this._select(ref.path)}
                       @contextmenu=${(e: MouseEvent) => {
                         this._select(ref.path);

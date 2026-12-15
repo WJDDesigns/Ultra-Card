@@ -89,6 +89,111 @@ export function moveBy<T>(
   return { config: setAt(root, parentPath, next), path: [...parentPath, to] };
 }
 
+/**
+ * Move the item at `from` to position `index` of the list at `toList`.
+ * `index` counts the list as it is before the move. A card is never moved
+ * into itself.
+ */
+export function moveTo<T>(
+  root: T,
+  from: ConfigPath,
+  toList: ConfigPath,
+  index: number
+): { config: T; path: ConfigPath } {
+  const same = { config: root, path: from };
+  const fromList = from.slice(0, -1);
+  const fromIndex = from[from.length - 1];
+  const item = getAt(root, from);
+  const target = getAt(root, toList);
+  if (typeof fromIndex !== 'number' || item === undefined || !Array.isArray(target)) return same;
+  if (`${toList.join('/')}/`.startsWith(`${from.join('/')}/`)) return same;
+  let at = Math.max(0, Math.min(target.length, Math.round(index)));
+  if (fromList.join('/') === toList.join('/')) {
+    if (at > fromIndex) at -= 1;
+    if (at === fromIndex) return same;
+    const next = target.slice();
+    next.splice(fromIndex, 1);
+    next.splice(at, 0, item);
+    return { config: setAt(root, toList, next), path: [...toList, at] };
+  }
+  // Put it in first, then take the original out. Either step can shift the
+  // other path when one list sits inside the other.
+  const inserted = insertAt(root, toList, item, at);
+  const fromAfter = from.slice();
+  const hop = fromAfter[toList.length];
+  if (
+    from.length > toList.length &&
+    from.slice(0, toList.length).join('/') === toList.join('/') &&
+    typeof hop === 'number' &&
+    hop >= at
+  )
+    fromAfter[toList.length] = hop + 1;
+  const done = removeAt(inserted, fromAfter);
+  const landed: ConfigPath = [...toList, at];
+  const step = landed[fromList.length];
+  if (
+    landed.length > fromList.length &&
+    landed.slice(0, fromList.length).join('/') === fromList.join('/') &&
+    typeof step === 'number' &&
+    step > fromIndex
+  )
+    landed[fromList.length] = step - 1;
+  return { config: done, path: landed };
+}
+
+/** A section's name: its title, else its first heading, else nothing. */
+export function sectionName(section: Loose): string {
+  if (!section || typeof section !== 'object') return '';
+  if (typeof section.title === 'string' && section.title.trim()) return section.title.trim();
+  const cards = Array.isArray(section.cards) ? section.cards : [];
+  const heading = cards.find((c: Loose) => c?.type === 'heading' && typeof c.heading === 'string');
+  return heading?.heading?.trim() || '';
+}
+
+/** What kind of page background a Lovelace `background` value is. */
+export type BackgroundKind = 'none' | 'color' | 'gradient' | 'image' | 'css';
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const GRADIENT =
+  /^linear-gradient\(\s*([^,]+?)\s*,\s*(#[0-9a-f]{3,6})\s*,\s*(#[0-9a-f]{3,6})\s*\)$/i;
+
+export function backgroundKind(bg: unknown): BackgroundKind {
+  if (typeof bg === 'string') {
+    const v = bg.trim();
+    if (!v) return 'none';
+    if (HEX.test(v)) return 'color';
+    if (GRADIENT.test(v)) return 'gradient';
+    return 'css';
+  }
+  if (bg && typeof bg === 'object' && (bg as Loose).image) return 'image';
+  return 'none';
+}
+
+export function hexToRgb(hex: string): [number, number, number] {
+  let h = hex.trim().replace('#', '');
+  if (h.length === 3) h = h.replace(/./g, c => c + c);
+  const n = parseInt(h, 16);
+  if (!Number.isFinite(n) || h.length !== 6) return [0, 0, 0];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+export function rgbToHex(rgb: unknown): string {
+  const list = Array.isArray(rgb) ? rgb : [0, 0, 0];
+  return `#${[0, 1, 2]
+    .map(i =>
+      Math.max(0, Math.min(255, Math.round(Number(list[i]) || 0)))
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`;
+}
+
+export function parseGradient(bg: unknown): { direction: string; from: string; to: string } | null {
+  if (typeof bg !== 'string') return null;
+  const m = GRADIENT.exec(bg.trim());
+  return m && m[1] && m[2] && m[3] ? { direction: m[1], from: m[2], to: m[3] } : null;
+}
+
 const isCard = (v: unknown): v is Record<string, Loose> =>
   !!v && typeof v === 'object' && !Array.isArray(v) && typeof (v as Loose).type === 'string';
 
