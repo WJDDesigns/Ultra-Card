@@ -1060,6 +1060,69 @@ export const studioStyles = css`
   .p-bar[hidden] {
     display: none;
   }
+  :host([tight]) .fly:not(.closed) {
+    width: 236px;
+  }
+  :host([tight]) .fly-inner {
+    width: 236px;
+  }
+  .many-acts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .many-act {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border: 1px solid var(--st-border);
+    border-radius: 12px;
+    background: var(--card-background-color, #fff);
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      border-color 0.12s ease;
+  }
+  .many-act:hover:not([disabled]) {
+    border-color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.06);
+  }
+  .many-act[disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .many-act.danger {
+    color: var(--error-color, #db4437);
+  }
+  .many-name {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--secondary-text-color);
+  }
+  .many-name input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+    padding: 9px 10px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--primary-text-color);
+    background: var(--st-surface-2);
+    border: 1px solid var(--st-border);
+    border-radius: 10px;
+    outline: none;
+  }
+  .many-name input:focus {
+    border-color: var(--primary-color);
+  }
   .layers-group {
     margin: 0 0 8px;
     width: 100%;

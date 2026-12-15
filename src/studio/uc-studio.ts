@@ -321,6 +321,8 @@ export class UcStudio extends LitElement {
   @state() private _folded = new Set<string>();
   /** The group whose name is being typed. */
   @state() private _renaming: string | null = null;
+  /** The pointer is over the left flyout (Layers, Add…). */
+  private _inFly = false;
   /** The child picked inside the selected container card. */
   @state() private _childSel: number | null = null;
   @state() private _clip: Record<string, Loose> | null = null;
@@ -353,6 +355,9 @@ export class UcStudio extends LitElement {
   @state() private _addFilter: 'all' | 'free' | 'pro' = 'all';
   @state() private _editor: 'loading' | 'ready' | 'none' = 'loading';
   @state() private _panelWidth = 440;
+  @state() private _tight = false;
+  /** The person set the panel width themselves (dragged it, or it was remembered). */
+  private _panelUser = false;
   @state() private _dragging = false;
   @state() private _restorePoints: RestorePoint[] = [];
 
@@ -399,6 +404,9 @@ export class UcStudio extends LitElement {
       const w = entries[0]?.contentRect.width ?? this.offsetWidth;
       if (!w) return;
       const next: Layout = w < 720 ? 'narrow' : w < 1180 ? 'mid' : 'wide';
+      // Not much room for three columns: slimmer side panels leave more for the page.
+      this.toggleAttribute('tight', w >= 1180 && w < 1400);
+      this._tight = w >= 1180 && w < 1400;
       if (next !== this.layout) {
         this.layout = next;
         if (next !== 'wide' && this._fly === 'layers') this._fly = null;
@@ -410,7 +418,10 @@ export class UcStudio extends LitElement {
     window.addEventListener('keydown', this._onKeydown, true);
     try {
       const w = Number(localStorage.getItem(PANEL_W_KEY));
-      if (w >= 320 && w <= 900) this._panelWidth = w;
+      if (w >= 320 && w <= 900) {
+        this._panelWidth = w;
+        this._panelUser = true;
+      }
     } catch {
       /* ignore */
     }
@@ -497,8 +508,11 @@ export class UcStudio extends LitElement {
   /** A card's name for people: its own title, else the entity's name, else its type. */
   private _label(card: Record<string, Loose> | undefined | null): string {
     if (!card) return '';
-    if (isUltraCardType(card.type))
+    if (isUltraCardType(card.type)) {
+      const box = containerModule(card);
+      if (box) return this._moduleLabel(box);
       return ultraCardName(card) || fsCardLabel(card, this.hass?.states).name;
+    }
     const label = cardLabel(card);
     if (typeof card.entity === 'string' && label === card.entity) {
       const name = this.hass?.states?.[card.entity]?.attributes?.friendly_name;
@@ -1002,6 +1016,7 @@ export class UcStudio extends LitElement {
     const next = (e as CustomEvent).detail as FsState;
     this._fs = next;
     this._fsStale = false;
+    if (next.selection.length > 1) this._arrangeOpen = true;
     if (!this._fsEdit() || !before) return;
     // The panel follows what is picked on the page, also when nothing is.
     const last = next.selection[next.selection.length - 1];
@@ -1040,6 +1055,131 @@ export class UcStudio extends LitElement {
         i !== index && containerModule(c) ? [{ index: i, name: this._label(c) }] : []
       )
       .slice(0, 6);
+  }
+
+  /** The group id when the selection is exactly one whole group. */
+  private _oneGroup(fs: FsState | null | undefined): string {
+    if (!fs || fs.selection.length < 2) return '';
+    const picked = fs.layers.filter(l => fs.selection.includes(l.index));
+    const id = picked[0]?.group || '';
+    if (!id || picked.some(l => l.group !== id)) return '';
+    return fs.layers.filter(l => l.group === id).length === picked.length ? id : '';
+  }
+
+  private _deleteMany(indices: number[]): void {
+    if (!indices.length) return;
+    this._commit(removeIndices(this._draft, this._cardsPath(), indices), 'now');
+    this._sel = null;
+    this._showToast({
+      icon: 'mdi:delete',
+      text: `${this._t('deleted', 'Removed')} ${indices.length} ${this._t('cards_word', 'cards')}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  /** The right panel while several cards (or a whole group) are selected. */
+  private _renderManyPanel(path: ConfigPath, fs: FsState): TemplateResult {
+    const indices = [...fs.selection];
+    const picked = fs.layers.filter(l => indices.includes(l.index));
+    const group = this._oneGroup(fs);
+    const anyGrouped = picked.some(l => l.group);
+    const allHidden = picked.every(l => l.hidden);
+    const allLocked = picked.every(l => l.locked);
+    const word = this._t('group', 'Group');
+    const view = this._draft.views[this._view];
+    const act = (icon: string, label: string, run: () => void, danger = false): TemplateResult =>
+      html`<button
+        class="many-act ${danger ? 'danger' : ''}"
+        ?disabled=${!fs.editing}
+        @click=${run}
+      >
+        <ha-icon icon=${icon}></ha-icon><span>${label}</span>
+      </button>`;
+    return html`
+      <div class="p-head">
+        <div class="p-icon">
+          <ha-icon icon=${group ? 'mdi:group' : 'mdi:select-multiple'}></ha-icon>
+        </div>
+        <div class="p-titles">
+          <div class="p-name">
+            ${group ? groupLabel(group, word) : `${indices.length} ${this._t('cards_selected', 'cards selected')}`}
+          </div>
+          <div class="crumbs">
+            <button @click=${() => this._select(null)}>
+              ${view?.title || `${this._t('page', 'Page')} ${this._view + 1}`}
+            </button>
+            <ha-icon icon="mdi:chevron-right"></ha-icon>
+            <span>
+              ${group ? `${word} · ${indices.length} ${this._t('cards_word', 'cards')}` : this._t('selection', 'Selection')}
+            </span>
+          </div>
+        </div>
+        <button
+          class="ib"
+          title=${this._t('close', 'Close')}
+          @click=${() => {
+            this._fsCmd({ type: 'deselect' });
+            this._select(null);
+          }}
+        >
+          <ha-icon icon="mdi:close"></ha-icon>
+        </button>
+      </div>
+      <div class="p-body">
+        ${
+          group
+            ? html`<label class="many-name">
+                <span>${this._t('g_name', 'Group name')}</span>
+                <input
+                  .value=${groupLabel(group, word)}
+                  ?disabled=${!fs.editing}
+                  @keydown=${(e: KeyboardEvent) => {
+                    e.stopPropagation();
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                  }}
+                  @change=${(e: Event) => this._renameGroup(group, (e.target as HTMLInputElement).value)}
+                />
+              </label>`
+            : nothing
+        }
+        <div class="many-acts">
+          ${
+            group
+              ? act('mdi:ungroup', this._t('m_ungroup', 'Ungroup'), () =>
+                  this._fsCmd({ type: 'group-set', indices, group: null })
+                )
+              : act(
+                  'mdi:group',
+                  anyGrouped ? this._t('regroup', 'Make one group') : this._t('group_btn', 'Group'),
+                  () => this._fsCmd({ type: 'group', grouped: true })
+                )
+          }
+          ${act('mdi:content-duplicate', this._t('duplicate', 'Duplicate'), () => this._fsCmd({ type: 'duplicate', indices }))}
+          ${act(
+            allHidden ? 'mdi:eye-outline' : 'mdi:eye-off-outline',
+            allHidden ? this._t('l_show', 'Show') : this._t('hide', 'Hide'),
+            () => this._fsCmd({ type: 'toggle-flag', flag: 'hidden', indices })
+          )}
+          ${act(
+            allLocked ? 'mdi:lock-open-variant-outline' : 'mdi:lock-outline',
+            allLocked ? this._t('l_unlock', 'Unlock') : this._t('lock', 'Lock'),
+            () => this._fsCmd({ type: 'toggle-flag', flag: 'locked', indices })
+          )}
+          ${act('mdi:delete-outline', this._t('delete', 'Remove'), () => this._deleteMany(indices), true)}
+        </div>
+        ${this._renderArrange(path)}
+        <div class="p-note">
+          <ha-icon icon="mdi:information-outline"></ha-icon>
+          <div>
+            ${this._t(
+              'many_note',
+              'Moving, aligning, hiding and locking here apply to every selected card. Click one card to edit its own settings.'
+            )}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   private _cardsPath(): ConfigPath {
@@ -1936,7 +2076,8 @@ export class UcStudio extends LitElement {
       this._fly = null;
     }
     if (!path && this.layout === 'narrow') this._sheet = false;
-    if (path && this.layout === 'mid') this._fly = null;
+    // Picking from Layers keeps Layers open; picking on the page gives the page its room back.
+    if (path && this.layout === 'mid' && !this._inFly) this._fly = null;
     if (path && reveal) {
       requestAnimationFrame(() => {
         const el = this._elementForPath(path);
@@ -2036,6 +2177,18 @@ export class UcStudio extends LitElement {
 
   private _deleteCard(path: ConfigPath): void {
     if (!this._parentList(path)) return;
+    const index = path[path.length - 1] as number;
+    const fs = this._fsEdit() ? this._fs : null;
+    // Several cards (or a group) are picked: they all go, in one step.
+    if (fs && fs.selection.length > 1 && fs.selection.includes(index)) {
+      this._deleteMany([...fs.selection]);
+      return;
+    }
+    // A child of a container is being edited: remove the child, not the container.
+    if (this._childSel !== null && samePath(path, this._sel)) {
+      this._deleteChild(index, this._childSel);
+      return;
+    }
     const label = this._label(getAt(this._draft, path));
     this._commit(removeAt(this._draft, path), 'now');
     this._sel = null;
@@ -2453,6 +2606,7 @@ export class UcStudio extends LitElement {
     const move = (ev: PointerEvent): void => {
       const max = Math.max(360, this.offsetWidth * 0.7);
       this._panelWidth = Math.round(Math.min(max, Math.max(320, startW + (startX - ev.clientX))));
+      this._panelUser = true;
     };
     const up = (): void => {
       window.removeEventListener('pointermove', move);
@@ -2937,7 +3091,12 @@ export class UcStudio extends LitElement {
             </div>`
           : nothing
       }
-      <div class="fly ${flyOpen ? '' : 'closed'}" aria-hidden=${flyOpen ? 'false' : 'true'}>
+      <div
+        class="fly ${flyOpen ? '' : 'closed'}"
+        aria-hidden=${flyOpen ? 'false' : 'true'}
+        @pointerenter=${() => (this._inFly = true)}
+        @pointerleave=${() => (this._inFly = false)}
+      >
         <div class="sheet-handle"></div>
         <div class="fly-inner">${this._fly ? this._renderFly(this._fly) : nothing}</div>
       </div>
@@ -3122,7 +3281,7 @@ export class UcStudio extends LitElement {
 
       <div
         class="panel ${panelOpen ? '' : 'closed'} ${this._dragging ? 'dragging' : ''}"
-        style="--panel-w:${this._panelWidth}px"
+        style="--panel-w:${this._tight && !this._panelUser ? Math.min(this._panelWidth, 372) : this._panelWidth}px"
         @pointerdown=${{ handleEvent: this._onPanelGesture, capture: true }}
         @keydown=${{ handleEvent: this._onPanelGesture, capture: true }}
       >
@@ -3333,7 +3492,7 @@ export class UcStudio extends LitElement {
       }
       ${box ? html`<ha-icon class="kind-ic" icon=${this._moduleIcon(box)}></ha-icon>` : nothing}
       <span class="l-text">
-        <span class="l-name">${l.name}</span>
+        <span class="l-name">${box ? this._label(card) : l.name}</span>
         <span class="l-type">${[l.type, ...tags].filter(Boolean).join(' · ')}</span>
       </span>
       ${
@@ -3566,7 +3725,7 @@ export class UcStudio extends LitElement {
                   : this._t('l_hide', 'Hide on this screen size'),
                 cmd({ type: 'toggle-flag', flag: 'hidden' })
               )}
-              ${many ? item('mdi:group', this._t('m_group', 'Group these cards'), cmd({ type: 'group', grouped: true })) : nothing}
+              ${many && !this._oneGroup(fs) ? item('mdi:group', this._t('m_group', 'Group these cards'), cmd({ type: 'group', grouped: true })) : nothing}
               ${layer?.grouped ? item('mdi:ungroup', this._t('m_ungroup', 'Ungroup'), cmd({ type: 'group', grouped: false })) : nothing}
               ${layer?.group ? item('mdi:arrow-top-left', this._t('m_leave_group', 'Take out of the group'), () => this._fsCmd({ type: 'group-set', indices: [index], group: null })) : nothing}
               ${this._containersFor(index).map(c =>
@@ -3875,6 +4034,9 @@ export class UcStudio extends LitElement {
     const view = this._draft.views[this._view];
     const child = this._childSel !== null ? containerChildren(card)[this._childSel] : undefined;
     const cardIndex = path[path.length - 1] as number;
+    const fsMany = this._fsEdit() ? this._fs : null;
+    if (fsMany && fsMany.selection.length > 1 && fsMany.selection.includes(cardIndex))
+      return this._renderManyPanel(path, fsMany);
     return html`
       <div class="p-head">
         <div class="p-icon">
@@ -4340,7 +4502,7 @@ export class UcStudio extends LitElement {
             )}
           </div>
           ${
-            fs.selection.length > 1
+            fs.selection.length > 1 && !this._oneGroup(fs)
               ? html`<button
                   class="btn small layers-group"
                   ?disabled=${!fs.editing}
