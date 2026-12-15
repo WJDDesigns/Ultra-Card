@@ -1,5 +1,33 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta8
+
+This beta is mostly about how things look. Every theme now has a light and a dark version that follows Home Assistant, Material got a refresh, there are two new themes, and Metallic finally looks like real metal. I also snuck in a few things you asked for, like more control over the TV Remote and Light presets that work with whole rooms. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+**Ultra Card Connect 1.13.1** is out alongside this beta. Update it to get the new Metallic light settings in the Hub.
+
+### 🚀 New Features
+
+- **Light and dark for every theme** - All the built-in themes now switch between light and dark with Home Assistant, and text stays easy to read in both. Neumorphic Light and Dark are now just one Neumorphic theme (your existing cards keep working)
+- **Material refresh** - Material now uses Google's newest Material 3 Expressive look, with rounder shapes, bolder buttons and bouncier motion
+- **New Fluent theme** - The clean look from Microsoft's apps
+- **New Doom theme** - Iron cards with gold corners over a stone hall, with a bright daytime hall in light mode
+- **Metallic looks like real metal** - Spun aluminium with fine rings and a shine that faces the light. You can set where the light comes from in the Hub under Themes, or have it follow the sun
+- **TV Remote, your way** - Every button can now press any entity, run an action or be hidden, so it works with pretty much any TV, projector or IR blaster. There are also two new layouts and an optional rewind and fast forward row
+- **Light presets for whole rooms** - A Light preset can now target an area or a label, and new lights you add there are picked up automatically
+
+### 🔧 Improvements
+
+- **Navigation matches your theme** - The default Navigation bar now uses your card theme's colours and font
+- **Easier to read everywhere** - I went through every module and fixed text that was too faint on some themes. Colours you pick yourself are left alone
+- **Theme polish** - Green Terminal's light mode loses its stripes, Wood knots look more real, the Doom background has a softer blur, and Battery Fleet no longer runs to the edge of the card
+- **Doom on phones** - Phones get a tall version of the Doom background, so it no longer looks stretched
+- **Light settings only where they matter** - The Hub only shows the glass or metal light settings when you're actually using Liquid Glass or Metallic
+- **Long labels fit** - Option buttons in the editor turn into a dropdown when the words don't fit, so translated labels don't overlap anymore
+- **Translations** - All the new settings are translated into every language, with clearer German wording in a few spots
+
 ## Version 3.14.7-beta7
 
 The seventh 3.14.7 beta brings global Light & glass settings for the Liquid Glass theme (with a dark mode that follows Home Assistant), a 3D view for the Floorplan module, room editing right on the Floorplan preview, tabs that glide, and a big round of visual fixes found by checking every module in every theme. It also fixes card export/import, presets and share links, which broke in beta2, and image uploads for SVG and WebP. This is a pre-release for testing, so please report anything odd on GitHub or Discord.

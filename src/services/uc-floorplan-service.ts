@@ -108,7 +108,12 @@ export function isEntityActive(
   if (!stateObj) return false;
   const state = String(stateObj.state ?? '');
   if (activeState !== undefined && activeState.trim() !== '') {
-    return state === activeState.trim();
+    // Several states separated by commas, e.g. "0, today" or "running, rinsing".
+    const wanted = activeState
+      .split(',')
+      .map(x => x.trim())
+      .filter(Boolean);
+    return wanted.includes(state);
   }
   if (UNAVAILABLE.has(state)) return false;
 
@@ -221,10 +226,13 @@ export function aspectRatioCss(ratio: FloorplanAspectRatio | undefined): string 
 }
 
 /** Every entity the module draws (markers then zones), de-duplicated. */
-export function floorplanEntityIds(module: Pick<FloorplanModule, 'markers' | 'zones'>): string[] {
+export function floorplanEntityIds(
+  module: Pick<FloorplanModule, 'markers' | 'zones'> & Partial<Pick<FloorplanModule, 'objects_3d'>>
+): string[] {
   const ids = new Set<string>();
   for (const marker of module.markers || []) if (marker?.entity) ids.add(marker.entity);
   for (const zone of module.zones || []) if (zone?.entity) ids.add(zone.entity);
+  for (const obj of module.objects_3d || []) if (obj?.entity) ids.add(obj.entity);
   return [...ids];
 }
 
