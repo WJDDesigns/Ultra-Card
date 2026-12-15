@@ -8187,6 +8187,10 @@ export interface FloorplanMarker {
   active_state?: string | undefined;
   /** Radial glow tinted by the light's color. Undefined = on for lights (module glow_lights). */
   glow?: boolean | undefined;
+  /** Hide the marker while its entity is not active (e.g. a bin only on collection day). */
+  only_when_active?: boolean | undefined;
+  /** Floor this marker is on (see FloorplanModule.floors); empty = the first floor. */
+  floor?: string | undefined;
   tap_action?: ModuleActionConfig | undefined;
   hold_action?: ModuleActionConfig | undefined;
   double_tap_action?: ModuleActionConfig | undefined;
@@ -8213,6 +8217,70 @@ export interface FloorplanZone {
   inactive_opacity?: number | undefined;
   show_outline?: boolean | undefined;
   active_state?: string | undefined;
+  /** Temperature sensor for the heatmap (module heatmap on). */
+  temperature_entity?: string | undefined;
+  /** Motion / occupancy sensor: the room pulses while it is on. */
+  motion_entity?: string | undefined;
+  /** Floor this room is on (see FloorplanModule.floors). */
+  floor?: string | undefined;
+  tap_action?: ModuleActionConfig | undefined;
+  hold_action?: ModuleActionConfig | undefined;
+  double_tap_action?: ModuleActionConfig | undefined;
+}
+
+/** Kinds of 3D object that can stand in a Floorplan's 3D view. */
+export type FloorplanObjectKind =
+  | 'floor_lamp'
+  | 'table_lamp'
+  | 'ceiling_light'
+  | 'tv'
+  | 'speaker'
+  | 'ceiling_fan'
+  | 'standing_fan'
+  | 'bin'
+  | 'door'
+  | 'window_blind'
+  | 'washer'
+  | 'fridge'
+  | 'robot_vacuum'
+  | 'sofa'
+  | 'armchair'
+  | 'bed'
+  | 'table'
+  | 'chair'
+  | 'desk'
+  | 'cabinet'
+  | 'plant'
+  | 'rug'
+  | 'box';
+
+/** A 3D object placed in the Floorplan's 3D view: furniture, or a thing that follows an entity. */
+export interface FloorplanObject {
+  id: string;
+  kind: FloorplanObjectKind;
+  /** Optional entity whose state the object shows (lamp on, TV on, fan spinning, door open …). */
+  entity?: string | undefined;
+  name?: string | undefined;
+  /** Position in percent of the plan picture. */
+  x: number;
+  y: number;
+  /** Turn in degrees (0–359). */
+  rotation?: number | undefined;
+  /** Overall size in percent (default 100 = real size). */
+  scale?: number | undefined;
+  /** Stretch in percent (default 100). */
+  width?: number | undefined;
+  depth?: number | undefined;
+  height?: number | undefined;
+  /** Height above the floor in centimetres (e.g. a wall-mounted TV). */
+  lift?: number | undefined;
+  /** Main colour (body, fabric, wood …); empty = the object's own colour. */
+  color?: string | undefined;
+  /** Lit colour (lamp, screen, ring); empty = the light's own colour or the theme accent. */
+  accent_color?: string | undefined;
+  /** Treat this exact state as "active" instead of the domain default. */
+  active_state?: string | undefined;
+  floor?: string | undefined;
   tap_action?: ModuleActionConfig | undefined;
   hold_action?: ModuleActionConfig | undefined;
   double_tap_action?: ModuleActionConfig | undefined;
@@ -8274,9 +8342,71 @@ export interface FloorplanModule extends BaseModule {
   auto_zoom?: boolean | undefined;
   /** 3D: render quality. Auto lowers it on phones. */
   quality_3d?: 'auto' | 'low' | 'high' | undefined;
+  /** 3D: furniture and entity objects standing in the house. */
+  objects_3d?: FloorplanObject[] | undefined;
+  /** 3D: real width of the plan in metres, so objects come out the right size (default 12). */
+  house_width?: number | undefined;
+  /** 3D: soft shadows under objects and walls (default true). */
+  shadows_3d?: boolean | undefined;
+  /** Pinch / ctrl+wheel to zoom the plan; double-tap resets the view (default true). */
+  allow_zoom?: boolean | undefined;
+  /** Tint rooms by their temperature sensor. */
+  heatmap?: boolean | undefined;
+  /** Heatmap range; empty = 16–26 °C (61–79 °F). */
+  heatmap_min?: number | undefined;
+  heatmap_max?: number | undefined;
+  /** People shown as dots in the room a room sensor reports (Bermuda, ESPresense …). */
+  people?: FloorplanPerson[] | undefined;
+  /** 3D: light the house from the real sun (sun.sun). */
+  sun_light?: boolean | undefined;
+  /** 3D: which way is north, degrees clockwise from the top of the plan. */
+  north_offset?: number | undefined;
+  /** 3D: tapping a room without its own actions flies the camera into it (default true). */
+  fly_to_rooms?: boolean | undefined;
+  /** 3D editor: objects dragged near a wall snap against it (default true). */
+  snap_objects?: boolean | undefined;
+  /** 3D: raise walls around room zones (default true). Turn off when you draw walls. */
+  zone_walls?: boolean | undefined;
+  /** 3D: walls drawn by hand, with optional door gaps. */
+  walls?: FloorplanWall[] | undefined;
+  /** Extra floors; markers, rooms, objects and walls pick theirs. The first floor uses `image`. */
+  floors?: FloorplanFloor[] | undefined;
+  /** Name of the first floor on the floor buttons (default "Ground floor"). */
+  first_floor_name?: string | undefined;
 }
 
 export type FloorplanView = '2d' | '3d';
+
+export interface FloorplanPerson {
+  id: string;
+  /** person / device_tracker entity: picture, name, and whether they are home. */
+  entity: string;
+  /** Sensor whose state is the room name (Bermuda, ESPresense, room-assistant …). */
+  room_entity?: string | undefined;
+  name?: string | undefined;
+  color?: string | undefined;
+}
+
+export interface FloorplanWall {
+  id: string;
+  /** Ends, in percent of the plan. */
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  /** Door gap: centre along the wall in percent (0–100) and width in percent of the wall. */
+  door?: boolean | undefined;
+  door_at?: number | undefined;
+  door_width?: number | undefined;
+  floor?: string | undefined;
+}
+
+export interface FloorplanFloor {
+  id: string;
+  name: string;
+  image?: string | undefined;
+  dark_image?: string | undefined;
+}
 
 export interface FloorplanCamera {
   /** Degrees around the house, 0 = from the bottom edge of the plan. */
