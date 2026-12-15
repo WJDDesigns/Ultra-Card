@@ -6,6 +6,7 @@ import {
   ARTBOARD_PADDING,
   DEFAULT_CARD_H,
   DEFAULT_CARD_W,
+  MIN_CARD_H,
   DEFAULT_FREESPACE_OPTIONS,
   FREESPACE_LAYOUT_FLAGS,
   FREESPACE_PINS,
@@ -728,12 +729,40 @@ export function cardLabel(
 }
 
 /**
+ * FreeSpace cards are at least MIN_CARD_H tall. A shorter one (a heading)
+ * grows, so everything below it in the same column moves down by the
+ * difference instead of ending up underneath it.
+ */
+export function makeRoomForMinHeight<T extends { x: number; y: number; w: number; h: number }>(
+  boxes: Array<T | null>
+): Array<T | null> {
+  const out = boxes.map(b => (b ? { ...b } : null));
+  const order = out
+    .map((b, i) => ({ b, i }))
+    .filter((e): e is { b: T; i: number } => !!e.b)
+    .sort((p, q) => p.b.y - q.b.y);
+  for (const { b } of order) {
+    const grow = MIN_CARD_H - b.h;
+    if (grow <= 0) continue;
+    const bottom = b.y + b.h;
+    for (const { b: o } of order) {
+      if (o === b || o.y < bottom - 1) continue;
+      if (o.x < b.x + b.w - 1 && o.x + o.w > b.x + 1) o.y += grow;
+    }
+    b.h = MIN_CARD_H;
+  }
+  return out;
+}
+
+/**
  * Flatten sections[].cards into a flat cards[] for FreeSpace import.
  * Removes `sections` and assigns default desktop layouts.
  */
 export function flattenSectionsToCards(
   viewConfig: any,
-  options?: FreeSpaceViewOptions
+  options?: FreeSpaceViewOptions,
+  /** Where each card sits right now (same order as the result), to keep the page looking the same. */
+  measured?: Array<{ x: number; y: number; w: number; h: number } | null>
 ): any {
   const opts = options ?? readFreeSpaceOptions(viewConfig);
   const existingCards: any[] = Array.isArray(viewConfig?.cards) ? [...viewConfig.cards] : [];
@@ -743,7 +772,36 @@ export function flattenSectionsToCards(
     const sectionCards = Array.isArray(section.cards) ? section.cards : [];
     for (const c of sectionCards) existingCards.push(c);
   }
-  const layouts = assignDefaultLayouts(existingCards, opts, undefined, 'desktop');
+  let existing: Array<FreeSpaceCardLayout | null> | undefined;
+  if (measured?.some(Boolean)) {
+    const boxes = makeRoomForMinHeight(measured);
+    const bottom = Math.max(0, ...boxes.map(m => (m ? m.y + m.h : 0)));
+    let spare = 0;
+    existing = existingCards.map((_, i) => {
+      const m = boxes[i];
+      if (m && m.w > 0 && m.h > 0)
+        return clampLayout({
+          x: Math.round(m.x),
+          y: Math.round(m.y),
+          w: Math.round(m.w),
+          h: Math.round(m.h),
+          r: 0,
+          z: i + 1,
+        });
+      // Not on screen right now (a hidden card): park it under everything else.
+      const parked = {
+        x: 16 + (spare % 3) * (DEFAULT_CARD_W + 16),
+        y: bottom + 24 + Math.floor(spare / 3) * (DEFAULT_CARD_H + 16),
+        w: DEFAULT_CARD_W,
+        h: DEFAULT_CARD_H,
+        r: 0,
+        z: i + 1,
+      };
+      spare += 1;
+      return parked;
+    });
+  }
+  const layouts = assignDefaultLayouts(existingCards, opts, existing, 'desktop');
   const cards = existingCards.map((c, i) => {
     const card = isRecord(c) ? { ...c } : {};
     card.view_layout = serializeViewLayoutStore({ desktop: layouts[i] });

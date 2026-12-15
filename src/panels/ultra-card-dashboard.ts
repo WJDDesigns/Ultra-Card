@@ -2,6 +2,8 @@
  * Ultra Card Hub - Home Assistant sidebar panel (grouped navigation).
  */
 import '../public-path';
+// The UC Studio sidebar page ships in this bundle (second sidebar entry).
+import './uc-studio-panel';
 import { LitElement, html, css, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from '../ha/types';

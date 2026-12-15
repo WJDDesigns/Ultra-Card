@@ -1,0 +1,428 @@
+/**
+ * UC Studio – pure helpers for reading and changing a dashboard config.
+ *
+ * A dashboard config is treated as immutable: every change returns a new
+ * object that shares everything it did not touch, so undo/redo is a stack of
+ * references and "what changed" checks are identity checks.
+ */
+
+export type ConfigPath = Array<string | number>;
+
+/**
+ * Dashboard config is free-form JSON: its shape belongs to Home Assistant and
+ * to each card, not to Studio. This one alias marks every place that handles it.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Loose = any;
+
+export interface StudioCardRef {
+  /** Path of the card object inside the dashboard config. */
+  path: ConfigPath;
+  config: Record<string, Loose>;
+  /** Depth 0 = placed directly on the page or in a section. */
+  depth: number;
+  /** Section index when the card sits in a section. */
+  section?: number | undefined;
+}
+
+export function getAt(root: unknown, path: ConfigPath): Loose {
+  let node: Loose = root;
+  for (const key of path) {
+    if (node === null || node === undefined) return undefined;
+    node = node[key as Loose];
+  }
+  return node;
+}
+
+/** Copy-on-write set. Returns `root` itself when nothing changes. */
+export function setAt<T>(root: T, path: ConfigPath, value: unknown): T {
+  if (path.length === 0) return value as T;
+  const [head, ...rest] = path;
+  const current: Loose = root as Loose;
+  const child = current === null || current === undefined ? undefined : current[head as Loose];
+  const nextChild = setAt(child, rest, value);
+  if (nextChild === child && current !== null && current !== undefined && head in current)
+    return root;
+  if (Array.isArray(current)) {
+    const copy = current.slice();
+    copy[head as number] = nextChild;
+    return copy as unknown as T;
+  }
+  return { ...(current ?? {}), [head]: nextChild } as T;
+}
+
+/** Remove the array item at `path` (the last key must be an index). */
+export function removeAt<T>(root: T, path: ConfigPath): T {
+  const parentPath = path.slice(0, -1);
+  const index = path[path.length - 1] as number;
+  const list = getAt(root, parentPath);
+  if (!Array.isArray(list) || index < 0 || index >= list.length) return root;
+  const next = list.slice();
+  next.splice(index, 1);
+  return setAt(root, parentPath, next);
+}
+
+/** Insert `value` into the array at `listPath`, at `index` (end when omitted). */
+export function insertAt<T>(root: T, listPath: ConfigPath, value: unknown, index?: number): T {
+  const list = getAt(root, listPath);
+  const next = Array.isArray(list) ? list.slice() : [];
+  const at = index === undefined || index > next.length ? next.length : Math.max(0, index);
+  next.splice(at, 0, value);
+  return setAt(root, listPath, next);
+}
+
+/** Move an array item by `delta` places inside its own list. */
+export function moveBy<T>(
+  root: T,
+  path: ConfigPath,
+  delta: number
+): { config: T; path: ConfigPath } {
+  const parentPath = path.slice(0, -1);
+  const index = path[path.length - 1] as number;
+  const list = getAt(root, parentPath);
+  if (!Array.isArray(list)) return { config: root, path };
+  const to = Math.max(0, Math.min(list.length - 1, index + delta));
+  if (to === index) return { config: root, path };
+  const next = list.slice();
+  const [item] = next.splice(index, 1);
+  next.splice(to, 0, item);
+  return { config: setAt(root, parentPath, next), path: [...parentPath, to] };
+}
+
+/**
+ * Move the item at `from` to position `index` of the list at `toList`.
+ * `index` counts the list as it is before the move. A card is never moved
+ * into itself.
+ */
+export function moveTo<T>(
+  root: T,
+  from: ConfigPath,
+  toList: ConfigPath,
+  index: number
+): { config: T; path: ConfigPath } {
+  const same = { config: root, path: from };
+  const fromList = from.slice(0, -1);
+  const fromIndex = from[from.length - 1];
+  const item = getAt(root, from);
+  const target = getAt(root, toList);
+  if (typeof fromIndex !== 'number' || item === undefined || !Array.isArray(target)) return same;
+  if (`${toList.join('/')}/`.startsWith(`${from.join('/')}/`)) return same;
+  let at = Math.max(0, Math.min(target.length, Math.round(index)));
+  if (fromList.join('/') === toList.join('/')) {
+    if (at > fromIndex) at -= 1;
+    if (at === fromIndex) return same;
+    const next = target.slice();
+    next.splice(fromIndex, 1);
+    next.splice(at, 0, item);
+    return { config: setAt(root, toList, next), path: [...toList, at] };
+  }
+  // Put it in first, then take the original out. Either step can shift the
+  // other path when one list sits inside the other.
+  const inserted = insertAt(root, toList, item, at);
+  const fromAfter = from.slice();
+  const hop = fromAfter[toList.length];
+  if (
+    from.length > toList.length &&
+    from.slice(0, toList.length).join('/') === toList.join('/') &&
+    typeof hop === 'number' &&
+    hop >= at
+  )
+    fromAfter[toList.length] = hop + 1;
+  const done = removeAt(inserted, fromAfter);
+  const landed: ConfigPath = [...toList, at];
+  const step = landed[fromList.length];
+  if (
+    landed.length > fromList.length &&
+    landed.slice(0, fromList.length).join('/') === fromList.join('/') &&
+    typeof step === 'number' &&
+    step > fromIndex
+  )
+    landed[fromList.length] = step - 1;
+  return { config: done, path: landed };
+}
+
+/**
+ * A name for an Ultra Card taken from what its modules are called
+ * ("Outside Air Quality"), so four gauges are not all listed as "Gauge".
+ */
+export function ultraCardName(card: Loose): string {
+  for (const key of ['card_name', 'name', 'title']) {
+    const v = card?.[key];
+    if (typeof v === 'string' && v.trim() && !v.includes('{{')) return v.trim();
+  }
+  const names: string[] = [];
+  const visit = (mod: Loose, depth: number): void => {
+    if (!mod || typeof mod !== 'object' || depth > 4 || names.length >= 2) return;
+    for (const key of ['name', 'title', 'module_name']) {
+      const v = mod[key];
+      if (typeof v === 'string' && v.trim() && !v.includes('{{') && v.length <= 40) {
+        if (!names.includes(v.trim())) names.push(v.trim());
+        break;
+      }
+    }
+    if (Array.isArray(mod.modules)) mod.modules.forEach((m: Loose) => visit(m, depth + 1));
+  };
+  const rows = Array.isArray(card?.layout?.rows) ? card.layout.rows : [];
+  for (const row of rows)
+    for (const col of Array.isArray(row?.columns) ? row.columns : [])
+      for (const mod of Array.isArray(col?.modules) ? col.modules : []) visit(mod, 0);
+  return names.join(', ');
+}
+
+/** A section's name: its title, else its first heading, else nothing. */
+export function sectionName(section: Loose): string {
+  if (!section || typeof section !== 'object') return '';
+  if (typeof section.title === 'string' && section.title.trim()) return section.title.trim();
+  const cards = Array.isArray(section.cards) ? section.cards : [];
+  const heading = cards.find((c: Loose) => c?.type === 'heading' && typeof c.heading === 'string');
+  return heading?.heading?.trim() || '';
+}
+
+/** What kind of page background a Lovelace `background` value is. */
+export type BackgroundKind = 'none' | 'color' | 'gradient' | 'image' | 'css';
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const GRADIENT =
+  /^linear-gradient\(\s*([^,]+?)\s*,\s*(#[0-9a-f]{3,6})\s*,\s*(#[0-9a-f]{3,6})\s*\)$/i;
+
+export function backgroundKind(bg: unknown): BackgroundKind {
+  if (typeof bg === 'string') {
+    const v = bg.trim();
+    if (!v) return 'none';
+    if (HEX.test(v)) return 'color';
+    if (GRADIENT.test(v)) return 'gradient';
+    return 'css';
+  }
+  if (bg && typeof bg === 'object' && (bg as Loose).image) return 'image';
+  return 'none';
+}
+
+export function hexToRgb(hex: string): [number, number, number] {
+  let h = hex.trim().replace('#', '');
+  if (h.length === 3) h = h.replace(/./g, c => c + c);
+  const n = parseInt(h, 16);
+  if (!Number.isFinite(n) || h.length !== 6) return [0, 0, 0];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+export function rgbToHex(rgb: unknown): string {
+  const list = Array.isArray(rgb) ? rgb : [0, 0, 0];
+  return `#${[0, 1, 2]
+    .map(i =>
+      Math.max(0, Math.min(255, Math.round(Number(list[i]) || 0)))
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`;
+}
+
+export function parseGradient(bg: unknown): { direction: string; from: string; to: string } | null {
+  if (typeof bg !== 'string') return null;
+  const m = GRADIENT.exec(bg.trim());
+  return m && m[1] && m[2] && m[3] ? { direction: m[1], from: m[2], to: m[3] } : null;
+}
+
+const isCard = (v: unknown): v is Record<string, Loose> =>
+  !!v && typeof v === 'object' && !Array.isArray(v) && typeof (v as Loose).type === 'string';
+
+/** Keys under which cards nest other cards (stacks, conditional, grids). */
+const NEST_KEYS = ['cards', 'card'] as const;
+
+function walkCard(
+  card: Record<string, Loose>,
+  path: ConfigPath,
+  depth: number,
+  section: number | undefined,
+  out: StudioCardRef[]
+): void {
+  out.push({ path, config: card, depth, section });
+  for (const key of NEST_KEYS) {
+    const child = card[key];
+    if (Array.isArray(child)) {
+      child.forEach((c, i) => {
+        if (isCard(c)) walkCard(c, [...path, key, i], depth + 1, section, out);
+      });
+    } else if (isCard(child)) {
+      walkCard(child, [...path, key], depth + 1, section, out);
+    }
+  }
+}
+
+/** Every card of one view, parents before children, in page order. */
+export function listViewCards(config: Loose, viewIndex: number): StudioCardRef[] {
+  const out: StudioCardRef[] = [];
+  const view = config?.views?.[viewIndex];
+  if (!view || typeof view !== 'object') return out;
+  const base: ConfigPath = ['views', viewIndex];
+  if (Array.isArray(view.cards)) {
+    view.cards.forEach((c: unknown, i: number) => {
+      if (isCard(c)) walkCard(c, [...base, 'cards', i], 0, undefined, out);
+    });
+  }
+  if (Array.isArray(view.sections)) {
+    view.sections.forEach((s: Loose, si: number) => {
+      if (!s || !Array.isArray(s.cards)) return;
+      s.cards.forEach((c: unknown, i: number) => {
+        if (isCard(c)) walkCard(c, [...base, 'sections', si, 'cards', i], 0, si, out);
+      });
+    });
+  }
+  return out;
+}
+
+/**
+ * Find the card a rendered element was built from. Home Assistant hands the
+ * config object itself to the element, so identity is tried first; a card that
+ * was copied on the way (strategies, some custom views) is matched by content.
+ */
+export function findCardPath(
+  config: Loose,
+  viewIndex: number,
+  cardConfig: unknown
+): ConfigPath | null {
+  if (!cardConfig || typeof cardConfig !== 'object') return null;
+  const cards = listViewCards(config, viewIndex);
+  const same = cards.find(c => c.config === cardConfig);
+  if (same) return same.path;
+  let wanted: string;
+  try {
+    wanted = JSON.stringify(cardConfig);
+  } catch {
+    return null;
+  }
+  for (const c of cards) {
+    try {
+      if (JSON.stringify(c.config) === wanted) return c.path;
+    } catch {
+      /* skip */
+    }
+  }
+  return null;
+}
+
+/** Where a new card goes on a view: the last section, or the view's card list. */
+export function defaultInsertList(config: Loose, viewIndex: number): ConfigPath {
+  const view = config?.views?.[viewIndex] ?? {};
+  const base: ConfigPath = ['views', viewIndex];
+  if (view.type === 'sections' || Array.isArray(view.sections)) {
+    const count = Array.isArray(view.sections) ? view.sections.length : 0;
+    return [...base, 'sections', Math.max(0, count - 1), 'cards'];
+  }
+  return [...base, 'cards'];
+}
+
+export const isUltraCardType = (type: unknown): boolean =>
+  type === 'custom:ultra-card' || type === 'custom:ultra-vehicle-card';
+
+/** A short human name for a card, for the Layers list and the breadcrumb. */
+export function cardLabel(card: Record<string, Loose> | undefined): string {
+  if (!card) return '';
+  const pick = (...keys: string[]): string => {
+    for (const k of keys) {
+      const v = card[k];
+      if (typeof v === 'string' && v.trim()) return v.trim();
+    }
+    return '';
+  };
+  const named = pick('card_name', 'title', 'name', 'heading');
+  if (named) return named;
+  if (typeof card.entity === 'string') return card.entity;
+  return cardTypeLabel(card.type);
+}
+
+export function cardTypeLabel(type: unknown): string {
+  if (typeof type !== 'string') return 'Card';
+  if (isUltraCardType(type)) return 'Ultra Card';
+  const raw = type.startsWith('custom:') ? type.slice(7) : type;
+  return (
+    raw
+      .replace(/[-_]+/g, ' ')
+      .replace(/\bcard\b/gi, '')
+      .trim()
+      .replace(/^./, c => c.toUpperCase()) || 'Card'
+  );
+}
+
+export function cardIcon(type: unknown): string {
+  if (isUltraCardType(type)) return 'mdi:cards';
+  const map: Record<string, string> = {
+    tile: 'mdi:square-rounded',
+    button: 'mdi:gesture-tap-button',
+    entities: 'mdi:format-list-bulleted',
+    entity: 'mdi:square-outline',
+    markdown: 'mdi:language-markdown',
+    heading: 'mdi:format-header-1',
+    gauge: 'mdi:gauge',
+    'picture-entity': 'mdi:image',
+    picture: 'mdi:image',
+    'vertical-stack': 'mdi:view-agenda',
+    'horizontal-stack': 'mdi:view-column',
+    grid: 'mdi:view-grid',
+    weather: 'mdi:weather-partly-cloudy',
+    'weather-forecast': 'mdi:weather-partly-cloudy',
+    thermostat: 'mdi:thermostat',
+    'media-control': 'mdi:play-circle',
+    map: 'mdi:map',
+    'history-graph': 'mdi:chart-line',
+    sensor: 'mdi:chart-bell-curve',
+    light: 'mdi:lightbulb',
+    area: 'mdi:texture-box',
+    conditional: 'mdi:help-rhombus',
+  };
+  return (typeof type === 'string' && map[type]) || 'mdi:card-outline';
+}
+
+/** Undo/redo history of one draft. */
+export class StudioHistory<T> {
+  private _past: T[] = [];
+  private _future: T[] = [];
+  constructor(
+    public present: T,
+    private readonly _limit = 100
+  ) {}
+
+  push(next: T): void {
+    if (next === this.present) return;
+    this._past.push(this.present);
+    if (this._past.length > this._limit) this._past.shift();
+    this.present = next;
+    this._future = [];
+  }
+
+  /** Replace the present without a new undo step (typing in one field). */
+  amend(next: T): void {
+    this.present = next;
+  }
+
+  get canUndo(): boolean {
+    return this._past.length > 0;
+  }
+  get canRedo(): boolean {
+    return this._future.length > 0;
+  }
+  get steps(): number {
+    return this._past.length;
+  }
+
+  undo(): T {
+    const prev = this._past.pop();
+    if (prev === undefined) return this.present;
+    this._future.push(this.present);
+    this.present = prev;
+    return prev;
+  }
+
+  redo(): T {
+    const next = this._future.pop();
+    if (next === undefined) return this.present;
+    this._past.push(this.present);
+    this.present = next;
+    return next;
+  }
+
+  reset(present: T): void {
+    this._past = [];
+    this._future = [];
+    this.present = present;
+  }
+}

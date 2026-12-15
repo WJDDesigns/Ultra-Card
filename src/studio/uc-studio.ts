@@ -1,0 +1,3621 @@
+/**
+ * UC Studio – a full-page dashboard editor inside the Ultra Card sidebar page.
+ *
+ * The page on the canvas is drawn by Home Assistant's own view element, so it
+ * looks exactly like the live dashboard. Studio adds selection, a settings
+ * panel that follows what is selected, and a draft that only reaches the real
+ * dashboard on Publish.
+ */
+import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { property, state } from 'lit/decorators.js';
+import yaml from 'js-yaml';
+import type { HomeAssistant } from '../ha/types';
+import { localize, onLocaleLoaded } from '../localize/localize';
+import { studioStyles } from './studio-styles';
+import { styleMap } from 'lit/directives/style-map.js';
+import {
+  cardLabel as fsCardLabel,
+  effectiveCanvasWidth,
+  flattenSectionsToCards,
+  readFreeSpaceOptions,
+} from '../freespace/uc-freespace-config';
+import {
+  StudioHistory,
+  cardIcon,
+  cardLabel,
+  cardTypeLabel,
+  defaultInsertList,
+  getAt,
+  insertAt,
+  isUltraCardType,
+  listViewCards,
+  moveBy,
+  removeAt,
+  setAt,
+  type ConfigPath,
+  type Loose,
+  type StudioCardRef,
+  backgroundKind,
+  ultraCardName,
+  hexToRgb,
+  moveTo,
+  parseGradient,
+  rgbToHex,
+  sectionName,
+  type BackgroundKind,
+} from './studio-config';
+import {
+  createCardEditor,
+  ensureLovelaceLoaded,
+  listDashboards,
+  loadDashboardConfig,
+  loadDashboardResources,
+  saveDashboardConfig,
+  stubCardConfig,
+  type StudioDashboard,
+} from './studio-ha';
+
+type Layout = 'wide' | 'mid' | 'narrow';
+type Device = 'desktop' | 'tablet' | 'phone';
+type Fly = 'layers' | 'add' | 'history';
+type Rebuild = 'none' | 'soon' | 'now';
+
+interface Rect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+interface RestorePoint {
+  at: number;
+  config: unknown;
+}
+
+interface Toast {
+  text: string;
+  icon?: string;
+  action?: string;
+  run?: () => void;
+}
+
+const DEVICE_WIDTH: Record<Device, string> = { desktop: '100%', tablet: '834px', phone: '390px' };
+const FREESPACE_TYPE = 'custom:ultra-freespace-view';
+
+type FsBreakpoint = 'desktop' | 'laptop' | 'tablet' | 'phone';
+interface FsLayer {
+  index: number;
+  name: string;
+  type: string;
+  hidden: boolean;
+  locked: boolean;
+  grouped: boolean;
+  off: boolean;
+}
+/** What a FreeSpace page tells Studio about itself (event `uc-fs-state`). */
+interface FsState {
+  editing: boolean;
+  breakpoint: FsBreakpoint;
+  custom: boolean;
+  selection: number[];
+  count: number;
+  sel: FsSel | null;
+  pinsActive: boolean;
+  grouped: boolean;
+  canPaste: boolean;
+  layers: FsLayer[];
+}
+/** Place and size of the one selected FreeSpace card. */
+interface FsSel {
+  index: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r: number;
+  auto_h: boolean;
+  keep_ratio: boolean;
+  locked: boolean;
+  hidden: boolean;
+  pin: 'left' | 'center' | 'right' | 'stretch';
+}
+interface DropTarget {
+  list: ConfigPath;
+  index: number;
+  rect: Rect;
+}
+const FS_SIZES: Array<{ id: FsBreakpoint; icon: string; label: string }> = [
+  { id: 'desktop', icon: 'mdi:monitor', label: 'Desktop' },
+  { id: 'laptop', icon: 'mdi:laptop', label: 'Laptop' },
+  { id: 'tablet', icon: 'mdi:tablet', label: 'Tablet' },
+  { id: 'phone', icon: 'mdi:cellphone', label: 'Phone' },
+];
+type Rect4 = { x: number; y: number; w: number; h: number };
+const BG_KINDS: Array<{ id: BackgroundKind; icon: string; label: string }> = [
+  { id: 'none', icon: 'mdi:cancel', label: 'None' },
+  { id: 'color', icon: 'mdi:palette', label: 'Colour' },
+  { id: 'gradient', icon: 'mdi:gradient-vertical', label: 'Gradient' },
+  { id: 'image', icon: 'mdi:image-outline', label: 'Picture' },
+  { id: 'css', icon: 'mdi:code-braces', label: 'Custom' },
+];
+const GRADIENT_DIRECTIONS = ['to bottom', 'to right', 'to bottom right', 'to top right'];
+const IMAGE_SELECTOR = { media: { accept: ['image/*'], image_upload: true, clearable: true } };
+type MenuItem = (
+  icon: string,
+  label: string,
+  fn: () => void,
+  opts?: { hint?: string; disabled?: boolean; danger?: boolean }
+) => TemplateResult;
+const OPEN_KEY = 'uc-studio:open';
+const PANEL_W_KEY = 'uc-studio:panel-width';
+const draftKey = (urlPath: string | null): string => `uc-studio:draft:${urlPath ?? '_default'}`;
+const restoreKey = (urlPath: string | null): string => `uc-studio:restore:${urlPath ?? '_default'}`;
+const MAX_RESTORE_POINTS = 5;
+
+const ADD_TYPES: Array<{ type: string; icon: string; label: string }> = [
+  { type: 'tile', icon: 'mdi:square-rounded', label: 'Tile' },
+  { type: 'button', icon: 'mdi:gesture-tap-button', label: 'Button' },
+  { type: 'entities', icon: 'mdi:format-list-bulleted', label: 'Entities' },
+  { type: 'heading', icon: 'mdi:format-header-1', label: 'Heading' },
+  { type: 'markdown', icon: 'mdi:language-markdown', label: 'Markdown' },
+  { type: 'gauge', icon: 'mdi:gauge', label: 'Gauge' },
+  { type: 'sensor', icon: 'mdi:chart-bell-curve', label: 'Sensor' },
+  { type: 'weather-forecast', icon: 'mdi:weather-partly-cloudy', label: 'Weather' },
+  { type: 'thermostat', icon: 'mdi:thermostat', label: 'Thermostat' },
+  { type: 'media-control', icon: 'mdi:play-circle', label: 'Media' },
+  { type: 'picture', icon: 'mdi:image', label: 'Picture' },
+  { type: 'map', icon: 'mdi:map', label: 'Map' },
+  { type: 'history-graph', icon: 'mdi:chart-line', label: 'History graph' },
+  { type: 'area', icon: 'mdi:texture-box', label: 'Area' },
+  { type: 'vertical-stack', icon: 'mdi:view-agenda', label: 'Vertical stack' },
+  { type: 'horizontal-stack', icon: 'mdi:view-column', label: 'Horizontal stack' },
+  { type: 'grid', icon: 'mdi:view-grid', label: 'Grid' },
+];
+
+const samePath = (a: ConfigPath | null, b: ConfigPath | null): boolean =>
+  !!a && !!b && a.length === b.length && a.every((seg, i) => seg === b[i]);
+
+const pathKey = (p: ConfigPath): string => p.join('/');
+
+function hashString(text: string): string {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return String(h);
+}
+
+function safeJson(value: unknown): string {
+  try {
+    return JSON.stringify(value) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+/** Every `hui-card` under `root`, through shadow roots, in page order. */
+function collectCardElements(root: Node, out: HTMLElement[], budget = { left: 40000 }): void {
+  const kids: Element[] = [];
+  if (root instanceof Element && root.shadowRoot)
+    kids.push(...Array.from(root.shadowRoot.children));
+  if ('children' in root) kids.push(...Array.from((root as Element).children));
+  for (const el of kids) {
+    if (budget.left-- <= 0) return;
+    if (el.localName === 'hui-card') out.push(el as HTMLElement);
+    if (el.localName === 'svg' || el.localName === 'style') continue;
+    collectCardElements(el, out, budget);
+  }
+}
+
+export class UcStudio extends LitElement {
+  @property({ attribute: false }) public hass!: HomeAssistant;
+
+  @property({ reflect: true }) public layout: Layout = 'wide';
+
+  @state() private _dashboards: StudioDashboard[] | null = null;
+  @state() private _dash: StudioDashboard | null = null;
+  @state() private _load: 'loading' | 'ready' | 'generated' | 'error' = 'loading';
+  @state() private _loadError = '';
+  @state() private _draft: Loose = null;
+  @state() private _published: Loose = null;
+  @state() private _view = 0;
+  /** Right-click menu: where it opens and what it acts on. */
+  @state() private _menu: {
+    x: number;
+    y: number;
+    path: ConfigPath | null;
+    section?: number;
+  } | null = null;
+  @state() private _arrangeOpen = true;
+  @state() private _fsStale = false;
+  private _fsWatch: number | undefined;
+  private _fsWatchFor = '';
+  @state() private _bgKind: BackgroundKind | null = null;
+  @state() private _drop: DropTarget | null = null;
+  @state() private _ghost: { x: number; y: number; label: string } | null = null;
+  @state() private _rowDrop: { key: string; after: boolean } | null = null;
+  private _cardDrag: {
+    path: ConfigPath;
+    x: number;
+    y: number;
+    active: boolean;
+    slots: Array<{ path: ConfigPath; el: HTMLElement }>;
+  } | null = null;
+  private _rowDrag: ConfigPath | null = null;
+  private _skipClick = false;
+  /** media-source wallpapers, resolved to a real address. */
+  @state() private _bgResolved: Record<string, string> = {};
+  private _bgPending = new Set<string>();
+  private _fsEditFor: boolean | undefined;
+  /** Live layers, size and selection of the open FreeSpace page. */
+  @state() private _fs: FsState | null = null;
+  @state() private _layerDrag: { from: number; over: number } | null = null;
+  @state() private _clip: Record<string, Loose> | null = null;
+  @state() private _sel: ConfigPath | null = null;
+  @state() private _hover: ConfigPath | null = null;
+  @state() private _device: Device = 'desktop';
+  @state() private _preview = false;
+  @state() private _fly: Fly | null = null;
+  @state() private _sheet = false;
+  @state() private _code = false;
+  @state() private _codeText = '';
+  @state() private _codeError = '';
+  @state() private _toast: Toast | null = null;
+  @state() private _publishing = false;
+  @state() private _conflict = false;
+  @state() private _selRect: Rect | null = null;
+  @state() private _hoverRect: Rect | null = null;
+  @state() private _addQuery = '';
+  @state() private _editor: 'loading' | 'ready' | 'none' = 'loading';
+  @state() private _panelWidth = 440;
+  @state() private _dragging = false;
+  @state() private _restorePoints: RestorePoint[] = [];
+
+  private _history = new StudioHistory<Loose>(null);
+  private _publishedJson = '';
+  private _cardRefs: StudioCardRef[] = [];
+  private _cardRefsFor: unknown = undefined;
+  private _cardRefsView = -1;
+  /** Configs a rendered card may still hold after an edit, mapped to their path. */
+  private _aliases = new WeakMap<object, string>();
+  private _viewEl: Loose = null;
+  private _containerEl: Loose = null;
+  private _lovelaceFor: unknown = undefined;
+  private _viewFor = -1;
+  private _rebuildTimer: number | undefined;
+  private _selEl: HTMLElement | null = null;
+  private _hoverEl: HTMLElement | null = null;
+  private _ringTimer: number | undefined;
+  private _toastTimer: number | undefined;
+  private _persistTimer: number | undefined;
+  private _lastCommitKey = '';
+  private _lastCommitAt = 0;
+  private _editorEl: Loose = null;
+  private _editorKey = '';
+  private _editorToken = 0;
+  private _editorDraft: unknown = undefined;
+  private _editorMountedAt = 0;
+  private _lastPanelGesture = 0;
+  private _codeFor: unknown = undefined;
+  private _codeKey = '';
+  private _resizeObs: ResizeObserver | undefined;
+  private _localeUnsub: (() => void) | undefined;
+  private _openToken = 0;
+  private _booted = false;
+
+  static override styles = studioStyles;
+
+  // ───────────────────────── lifecycle ─────────────────────────
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this._localeUnsub = onLocaleLoaded(() => this.requestUpdate());
+    this._resizeObs = new ResizeObserver(entries => {
+      const w = entries[0]?.contentRect.width ?? this.offsetWidth;
+      if (!w) return;
+      const next: Layout = w < 720 ? 'narrow' : w < 1180 ? 'mid' : 'wide';
+      if (next !== this.layout) {
+        this.layout = next;
+        if (next !== 'wide' && this._fly === 'layers') this._fly = null;
+        if (next === 'wide' && !this._fly) this._fly = 'layers';
+      }
+      this._placeRings();
+    });
+    this._resizeObs.observe(this);
+    window.addEventListener('keydown', this._onKeydown, true);
+    try {
+      const w = Number(localStorage.getItem(PANEL_W_KEY));
+      if (w >= 320 && w <= 900) this._panelWidth = w;
+    } catch {
+      /* ignore */
+    }
+    this._ringTimer = window.setInterval(() => this._placeRings(), 400);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._localeUnsub?.();
+    this._resizeObs?.disconnect();
+    window.removeEventListener('keydown', this._onKeydown, true);
+    window.clearInterval(this._ringTimer);
+    window.clearTimeout(this._toastTimer);
+    window.clearTimeout(this._rebuildTimer);
+    this._flushPersist();
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    if (changed.has('hass') && this.hass && !this._booted) {
+      this._booted = true;
+      void this._boot();
+    }
+    if (this._code && this._draft) {
+      const key = this._sel ? `c:${pathKey(this._sel)}` : `v:${this._view}`;
+      if (this._codeFor !== this._draft || this._codeKey !== key) {
+        this._codeFor = this._draft;
+        this._codeKey = key;
+        this._codeText = this._dumpYaml(this._codeTarget());
+        this._codeError = '';
+      }
+    }
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    if (this._dash && this._load === 'ready') {
+      this._syncView(changed.has('hass'));
+      void this._syncEditor(changed.has('hass'));
+    }
+    if (
+      changed.has('_sel') ||
+      changed.has('_draft') ||
+      changed.has('_view') ||
+      changed.has('_device')
+    ) {
+      requestAnimationFrame(() => this._placeRings());
+    }
+    const watch = `${this._dash?.urlPath}|${this._view}|${this._fsEdit()}|${this._load}`;
+    if (watch !== this._fsWatchFor) {
+      this._fsWatchFor = watch;
+      this._watchFreeSpace();
+    }
+    if (changed.has('_view') || changed.has('_draft') || changed.has('layout')) {
+      if (changed.has('_view'))
+        this.renderRoot
+          .querySelector('.page-tab.active')
+          ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      this._fadePages();
+    }
+  }
+
+  private _t(key: string, fallback: string): string {
+    return localize(`studio.${key}`, this.hass?.locale?.language ?? 'en', fallback);
+  }
+
+  /** A card's name for people: its own title, else the entity's name, else its type. */
+  private _label(card: Record<string, Loose> | undefined | null): string {
+    if (!card) return '';
+    if (isUltraCardType(card.type))
+      return ultraCardName(card) || fsCardLabel(card, this.hass?.states).name;
+    const label = cardLabel(card);
+    if (typeof card.entity === 'string' && label === card.entity) {
+      const name = this.hass?.states?.[card.entity]?.attributes?.friendly_name;
+      if (typeof name === 'string' && name) return name;
+    }
+    return label;
+  }
+
+  private _fire(open: boolean): void {
+    this.dispatchEvent(
+      new CustomEvent('studio-open-changed', { detail: { open }, bubbles: true, composed: true })
+    );
+  }
+
+  // ───────────────────────── home ─────────────────────────
+
+  private async _boot(): Promise<void> {
+    const list = await listDashboards(this.hass);
+    this._dashboards = list;
+    let wanted: string | null | undefined;
+    let wantedView: string | null = null;
+    try {
+      const params = new URLSearchParams(location.search);
+      const fromUrl = params.get('studio');
+      wantedView = params.get('view');
+      const stored = sessionStorage.getItem(OPEN_KEY);
+      const raw = fromUrl ?? stored;
+      if (raw !== null) wanted = raw === '_default' ? null : raw;
+      if (fromUrl !== null) {
+        // The link did its job; a reload should not jump back to it.
+        params.delete('studio');
+        params.delete('view');
+        const rest = params.toString();
+        history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}`);
+      }
+    } catch {
+      /* ignore */
+    }
+    if (wanted !== undefined) {
+      const dash = list.find(d => d.urlPath === wanted);
+      if (dash) void this._open(dash, wantedView);
+    }
+  }
+
+  private _hasLocalDraft(d: StudioDashboard): boolean {
+    try {
+      return !!localStorage.getItem(draftKey(d.urlPath));
+    } catch {
+      return false;
+    }
+  }
+
+  private async _open(dash: StudioDashboard, wantedView: string | null = null): Promise<void> {
+    const token = ++this._openToken;
+    this._dash = dash;
+    this._load = 'loading';
+    this._loadError = '';
+    this._draft = null;
+    this._sel = null;
+    this._hover = null;
+    this._view = 0;
+    this._preview = false;
+    this._code = false;
+    this._conflict = false;
+    this._fly = this.layout === 'wide' ? 'layers' : null;
+    this._sheet = false;
+    this._fire(true);
+    try {
+      sessionStorage.setItem(OPEN_KEY, dash.urlPath ?? '_default');
+    } catch {
+      /* ignore */
+    }
+
+    const [ready, , , loaded] = await Promise.all([
+      ensureLovelaceLoaded(),
+      // The card forms take their labels from the dashboard editor's strings.
+      Promise.resolve((this.hass as Loose).loadFragmentTranslation?.('lovelace')).catch(
+        () => undefined
+      ),
+      loadDashboardResources(this.hass),
+      loadDashboardConfig(this.hass, dash.urlPath, false),
+    ]);
+    if (token !== this._openToken) return;
+
+    if (loaded.kind === 'generated') {
+      this._load = 'generated';
+      return;
+    }
+    if (loaded.kind === 'error') {
+      this._load = 'error';
+      this._loadError = loaded.message;
+      return;
+    }
+    if (!ready) {
+      this._load = 'error';
+      this._loadError = this._t(
+        'error_no_view',
+        "Home Assistant's dashboard code did not load in this tab. Reload the page and try again."
+      );
+      return;
+    }
+
+    this._published = loaded.config;
+    this._publishedJson = safeJson(loaded.config);
+    this._history = new StudioHistory<Loose>(loaded.config);
+    this._draft = loaded.config;
+    this._aliases = new WeakMap();
+    this._restorePoints = this._readRestorePoints();
+    if (wantedView) {
+      const views: Loose[] = Array.isArray(loaded.config.views) ? loaded.config.views : [];
+      const byPath = views.findIndex(v => v?.path === wantedView);
+      const byIndex = /^\d+$/.test(wantedView) ? Number(wantedView) : -1;
+      const index = byPath >= 0 ? byPath : byIndex;
+      if (index >= 0 && index < views.length) this._view = index;
+    }
+    this._load = 'ready';
+    this._restoreLocalDraft();
+  }
+
+  private _close(): void {
+    this._flushPersist();
+    this._openToken++;
+    this._teardownView();
+    this._dash = null;
+    this._draft = null;
+    this._sel = null;
+    this._toast = null;
+    try {
+      sessionStorage.removeItem(OPEN_KEY);
+    } catch {
+      /* ignore */
+    }
+    this._fire(false);
+    void listDashboards(this.hass).then(list => {
+      this._dashboards = list;
+    });
+  }
+
+  private _renderHome(): TemplateResult {
+    const list = this._dashboards;
+    return html`
+      <div class="home">
+        <div class="home-head">
+          <div>
+            <h2>${this._t('home_title', 'Your dashboards')}</h2>
+            <p>
+              ${this._t(
+                'home_sub',
+                'Pick a dashboard to open it in Studio. You work on a draft, and nothing changes on the real dashboard until you publish.'
+              )}
+            </p>
+          </div>
+        </div>
+        <div class="gallery">
+          ${
+            list === null
+              ? [0, 1, 2].map(() => html`<div class="skeleton"></div>`)
+              : list.map(
+                  (d, i) => html`
+                    <button class="dash" style="--i:${i}" @click=${() => this._open(d)}>
+                      <span class="dash-open">
+                        <ha-icon icon="mdi:pencil-ruler" style="--mdc-icon-size:14px"></ha-icon>
+                        ${this._t('open', 'Open')}
+                      </span>
+                      <div class="dash-art"><ha-icon icon=${d.icon}></ha-icon></div>
+                      <div class="dash-body">
+                        <div class="dash-title">${d.title}</div>
+                        <div class="dash-path">/${d.urlPath ?? 'lovelace'}</div>
+                        <div class="chips">
+                          ${
+                            this._hasLocalDraft(d)
+                              ? html`<span class="chip warn"
+                                  ><ha-icon icon="mdi:pencil"></ha-icon
+                                  >${this._t('chip_draft', 'Draft')}</span
+                                >`
+                              : nothing
+                          }
+                          ${
+                            d.urlPath === null
+                              ? html`<span class="chip accent"
+                                  >${this._t('chip_default', 'Default')}</span
+                                >`
+                              : nothing
+                          }
+                          ${
+                            d.mode === 'yaml'
+                              ? html`<span class="chip">${this._t('chip_yaml', 'YAML file')}</span>`
+                              : nothing
+                          }
+                          ${
+                            d.requireAdmin
+                              ? html`<span class="chip"
+                                  >${this._t('chip_admin', 'Admins only')}</span
+                                >`
+                              : nothing
+                          }
+                          ${
+                            !d.showInSidebar
+                              ? html`<span class="chip"
+                                  >${this._t('chip_hidden', 'Not in sidebar')}</span
+                                >`
+                              : nothing
+                          }
+                        </div>
+                      </div>
+                    </button>
+                  `
+                )
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  // ───────────────────────── draft ─────────────────────────
+
+  private get _dirty(): boolean {
+    return !!this._dash && this._draft !== this._published;
+  }
+
+  private get _readOnly(): boolean {
+    return this._dash?.mode === 'yaml';
+  }
+
+  private _refs(): StudioCardRef[] {
+    if (this._cardRefsFor !== this._draft || this._cardRefsView !== this._view) {
+      this._cardRefs = this._draft ? listViewCards(this._draft, this._view) : [];
+      this._cardRefsFor = this._draft;
+      this._cardRefsView = this._view;
+    }
+    return this._cardRefs;
+  }
+
+  /**
+   * Make `next` the draft. `key` groups quick repeats (typing in one field)
+   * into a single undo step.
+   */
+  private _commit(next: Loose, rebuild: Rebuild, key = ''): void {
+    if (!next || next === this._draft) return;
+    const now = Date.now();
+    if (
+      key &&
+      key === this._lastCommitKey &&
+      now - this._lastCommitAt < 900 &&
+      this._history.canUndo
+    ) {
+      this._history.amend(next);
+    } else {
+      this._history.push(next);
+    }
+    this._lastCommitKey = key;
+    this._lastCommitAt = now;
+    this._draft = next;
+    this._conflict = false;
+    if (rebuild === 'now') {
+      window.clearTimeout(this._rebuildTimer);
+      this._lovelaceFor = undefined;
+    } else if (rebuild === 'soon') {
+      window.clearTimeout(this._rebuildTimer);
+      this._rebuildTimer = window.setTimeout(() => {
+        this._lovelaceFor = undefined;
+        this.requestUpdate();
+      }, 280);
+    }
+    // The page keeps the lovelace object it was given until the next rebuild.
+    // Anything on it that saves (FreeSpace does, on every drag) must save on
+    // top of this draft, not on top of the copy from before this change.
+    const live = this._viewEl?.lovelace;
+    if (live && typeof live === 'object') {
+      live.config = next;
+      live.rawConfig = next;
+    }
+    this._schedulePersist();
+  }
+
+  private _undo(): void {
+    if (!this._history.canUndo) return;
+    this._applyHistory(this._history.undo());
+  }
+
+  private _redo(): void {
+    if (!this._history.canRedo) return;
+    this._applyHistory(this._history.redo());
+  }
+
+  private _applyHistory(config: Loose): void {
+    this._bgKind = null;
+    this._toast = null;
+    this._draft = config;
+    this._lastCommitKey = '';
+    this._lovelaceFor = undefined;
+    this._editorDraft = undefined;
+    const views = Array.isArray(config?.views) ? config.views.length : 0;
+    if (this._view >= views) this._view = Math.max(0, views - 1);
+    if (this._sel && !getAt(config, this._sel)?.type) this._sel = null;
+    this._schedulePersist();
+  }
+
+  private _schedulePersist(): void {
+    window.clearTimeout(this._persistTimer);
+    this._persistTimer = window.setTimeout(() => this._flushPersist(), 500);
+  }
+
+  private _flushPersist(): void {
+    window.clearTimeout(this._persistTimer);
+    this._persistTimer = undefined;
+    const dash = this._dash;
+    if (!dash || this._load !== 'ready') return;
+    try {
+      if (this._draft === this._published) {
+        localStorage.removeItem(draftKey(dash.urlPath));
+      } else {
+        localStorage.setItem(
+          draftKey(dash.urlPath),
+          JSON.stringify({
+            base: hashString(this._publishedJson),
+            at: Date.now(),
+            config: this._draft,
+          })
+        );
+      }
+    } catch {
+      /* storage full or blocked: the draft still lives in this tab */
+    }
+  }
+
+  private _restoreLocalDraft(): void {
+    const dash = this._dash;
+    if (!dash) return;
+    let saved: { base?: string; config?: unknown } | null;
+    try {
+      const raw = localStorage.getItem(draftKey(dash.urlPath));
+      saved = raw ? JSON.parse(raw) : null;
+    } catch {
+      saved = null;
+    }
+    if (!saved?.config || typeof saved.config !== 'object') return;
+    if (saved.base !== hashString(this._publishedJson)) {
+      try {
+        localStorage.removeItem(draftKey(dash.urlPath));
+      } catch {
+        /* ignore */
+      }
+      this._showToast({
+        icon: 'mdi:information-outline',
+        text: this._t(
+          'draft_stale',
+          'This dashboard changed since your last draft, so Studio opened the current version.'
+        ),
+      });
+      return;
+    }
+    if (safeJson(saved.config) === this._publishedJson) return;
+    this._history.push(saved.config);
+    this._draft = saved.config;
+    this._lovelaceFor = undefined;
+    this._showToast({
+      icon: 'mdi:pencil',
+      text: this._t('draft_back', 'Your unpublished draft is back.'),
+      action: this._t('discard', 'Discard'),
+      run: () => this._discardDraft(),
+    });
+  }
+
+  private _discardDraft(): void {
+    if (!this._dirty) return;
+    this._history.push(this._published);
+    this._applyHistory(this._published);
+    this._showToast({
+      icon: 'mdi:undo',
+      text: this._t('draft_discarded', 'Draft discarded.'),
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  private _readRestorePoints(): RestorePoint[] {
+    try {
+      const raw = localStorage.getItem(restoreKey(this._dash?.urlPath ?? null));
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.filter(p => p && typeof p.at === 'number' && p.config) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private _addRestorePoint(config: unknown): void {
+    let points = [{ at: Date.now(), config }, ...this._restorePoints].slice(0, MAX_RESTORE_POINTS);
+    // Drop the oldest until the list fits in storage.
+    while (points.length) {
+      try {
+        localStorage.setItem(restoreKey(this._dash?.urlPath ?? null), JSON.stringify(points));
+        break;
+      } catch {
+        points = points.slice(0, -1);
+      }
+    }
+    this._restorePoints = points;
+  }
+
+  private async _publish(overwrite = false): Promise<void> {
+    const dash = this._dash;
+    if (!dash || !this._dirty || this._publishing || this._readOnly) return;
+    this._publishing = true;
+    try {
+      const remote = await loadDashboardConfig(this.hass, dash.urlPath, true);
+      const remoteJson = remote.kind === 'config' ? safeJson(remote.config) : '';
+      if (!overwrite && remote.kind === 'config' && remoteJson !== this._publishedJson) {
+        this._conflict = true;
+        return;
+      }
+      if (remote.kind === 'config') this._addRestorePoint(remote.config);
+      const saved = this._draft;
+      await saveDashboardConfig(this.hass, dash.urlPath, saved);
+      this._published = saved;
+      this._publishedJson = safeJson(saved);
+      this._conflict = false;
+      this._flushPersist();
+      this._showToast({
+        icon: 'mdi:check-circle',
+        text: this._t('published', 'Published. Your dashboard is live.'),
+      });
+    } catch (err: Loose) {
+      this._showToast({
+        icon: 'mdi:alert-circle',
+        text: `${this._t('publish_failed', 'Could not publish')}: ${err?.message || err}`,
+      });
+    } finally {
+      this._publishing = false;
+    }
+  }
+
+  private async _reloadRemote(): Promise<void> {
+    const dash = this._dash;
+    if (!dash) return;
+    const remote = await loadDashboardConfig(this.hass, dash.urlPath, true);
+    if (remote.kind !== 'config') return;
+    this._published = remote.config;
+    this._publishedJson = safeJson(remote.config);
+    this._history.push(remote.config);
+    this._applyHistory(remote.config);
+    this._conflict = false;
+    this._showToast({
+      icon: 'mdi:refresh',
+      text: this._t('reloaded', 'Loaded the current dashboard. Undo brings your draft back.'),
+    });
+  }
+
+  private async _copyYaml(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this._dumpYaml(this._draft));
+      this._showToast({
+        icon: 'mdi:content-copy',
+        text: this._t('yaml_copied', 'Dashboard YAML copied.'),
+      });
+    } catch {
+      this._showToast({
+        icon: 'mdi:alert-circle',
+        text: this._t('copy_failed', 'Could not copy.'),
+      });
+    }
+  }
+
+  private _showToast(toast: Toast): void {
+    this._toast = toast;
+    window.clearTimeout(this._toastTimer);
+    this._toastTimer = window.setTimeout(
+      () => {
+        this._toast = null;
+      },
+      toast.action ? 9000 : 4000
+    );
+  }
+
+  // ───────────────────────── canvas ─────────────────────────
+
+  /** The open page is a FreeSpace page (cards placed freely). */
+  private _isFreeSpace(): boolean {
+    return this._draft?.views?.[this._view]?.type === FREESPACE_TYPE;
+  }
+
+  /** FreeSpace's own drag, resize and layout tools run the canvas. */
+  private _fsEdit(): boolean {
+    return this._isFreeSpace() && !this._preview;
+  }
+
+  private _fsCmd(detail: Record<string, unknown>): void {
+    window.dispatchEvent(new CustomEvent('uc-studio-command', { detail }));
+  }
+
+  private _onFsState = (e: Event): void => {
+    e.stopPropagation();
+    const before = this._fs;
+    const next = (e as CustomEvent).detail as FsState;
+    this._fs = next;
+    this._fsStale = false;
+    if (!this._fsEdit() || !before) return;
+    // The panel follows what is picked on the page, also when nothing is.
+    const last = next.selection[next.selection.length - 1];
+    const mine = this._sel?.length === 4 && this._sel[2] === 'cards' ? this._sel[3] : undefined;
+    if (last === undefined) {
+      if (before.selection.length && mine !== undefined) this._select(null, false);
+    } else if (
+      !next.selection.includes(mine as number) &&
+      before.selection.join() !== next.selection.join()
+    ) {
+      this._select(['views', this._view, 'cards', last], false);
+    }
+  };
+
+  /** A FreeSpace page that never reports in is running card code from before this Studio. */
+  private _watchFreeSpace(): void {
+    window.clearTimeout(this._fsWatch);
+    this._fsStale = false;
+    if (!this._fsEdit()) return;
+    const view = this._view;
+    this._fsWatch = window.setTimeout(() => {
+      if (this._view === view && this._fsEdit() && !this._fs && this._viewEl?.isConnected) {
+        this._fsCmd({ type: 'state' });
+        window.setTimeout(() => {
+          if (this._view === view && this._fsEdit() && !this._fs) this._fsStale = true;
+        }, 1500);
+      }
+    }, 6000);
+  }
+
+  private _dropLayer(): void {
+    const drag = this._layerDrag;
+    this._layerDrag = null;
+    if (!drag || !this._fs || drag.from === drag.over) return;
+    const order = this._fs.layers.map(l => l.index);
+    const [moved] = order.splice(drag.from, 1);
+    if (moved === undefined) return;
+    order.splice(drag.over, 0, moved);
+    this._fsCmd({ type: 'reorder', order });
+  }
+
+  private _setBackground(value: Record<string, Loose>): void {
+    const view = this._draft?.views?.[this._view];
+    if (!view) return;
+    const clean: Record<string, Loose> = {};
+    for (const [k, v] of Object.entries(value || {})) {
+      if (v === undefined || v === null || v === '') continue;
+      clean[k] = v;
+    }
+    const kind = this._bgKind ?? backgroundKind(view.background);
+    let next: Loose;
+    if (kind === 'none') next = undefined;
+    else if (kind === 'color') next = rgbToHex(clean.color);
+    else if (kind === 'gradient')
+      next = `linear-gradient(${clean.direction || 'to bottom'}, ${rgbToHex(clean.from)}, ${rgbToHex(clean.to)})`;
+    else if (kind === 'css') next = typeof clean.css === 'string' ? clean.css : undefined;
+    else {
+      delete clean.css;
+      next = clean.image ? clean : undefined;
+    }
+    if (safeJson(next) === safeJson(view.background)) return;
+    const updated = { ...view };
+    if (next === undefined) delete updated.background;
+    else updated.background = next;
+    this._commit(setAt(this._draft, ['views', this._view], updated), 'none', 'bg');
+  }
+
+  /** Turn the open page into a FreeSpace page, keeping every card. */
+  private _switchToFreeSpace(): void {
+    const view = this._draft?.views?.[this._view];
+    if (!view || this._isFreeSpace()) return;
+    const flat = flattenSectionsToCards(view, undefined, this._measureForFreeSpace(view)) as Record<
+      string,
+      Loose
+    >;
+    for (const key of ['max_columns', 'dense_section_placement', 'top_margin', 'badges', 'header'])
+      delete flat[key];
+    flat.type = FREESPACE_TYPE;
+    this._sel = null;
+    this._commit(setAt(this._draft, ['views', this._view], flat), 'now');
+    this._showToast({
+      text: this._t('fs_switched', 'This page is now a FreeSpace page. Drag cards anywhere.'),
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  /**
+   * Where every card of this page sits on screen right now, in the order
+   * FreeSpace will list them, scaled to FreeSpace's canvas width. The page
+   * then looks the same after the switch instead of a pile of small boxes.
+   */
+  private _measureForFreeSpace(view: Loose): Array<Rect4 | null> | undefined {
+    const host = this._viewEl as HTMLElement | null;
+    if (!host?.isConnected) return undefined;
+    const base = host.getBoundingClientRect();
+    if (base.width < 200) return undefined;
+    const paths: ConfigPath[] = [];
+    (Array.isArray(view.cards) ? view.cards : []).forEach((_: unknown, i: number) =>
+      paths.push(['views', this._view, 'cards', i])
+    );
+    (Array.isArray(view.sections) ? view.sections : []).forEach((s: Loose, si: number) => {
+      if (!s || typeof s !== 'object') return;
+      (Array.isArray(s.cards) ? s.cards : []).forEach((_: unknown, i: number) =>
+        paths.push(['views', this._view, 'sections', si, 'cards', i])
+      );
+    });
+    const all: HTMLElement[] = [];
+    collectCardElements(this._containerEl, all);
+    const byPath = new Map<string, HTMLElement>();
+    for (const el of all) {
+      const path = this._pathOfElement(el);
+      if (path && !byPath.has(pathKey(path))) byPath.set(pathKey(path), el);
+    }
+    const canvas = effectiveCanvasWidth(readFreeSpaceOptions(view), 'desktop');
+    const scale = canvas / base.width;
+    return paths.map(path => {
+      const r = byPath.get(pathKey(path))?.getBoundingClientRect();
+      if (!r || r.width < 4 || r.height < 4) return null;
+      return {
+        x: (r.left - base.left) * scale,
+        y: Math.max(0, r.top - base.top),
+        w: r.width * scale,
+        h: r.height,
+      };
+    });
+  }
+
+  /** The page wallpaper, as Home Assistant would paint it behind the cards. */
+  private _bgStyle(): Record<string, string> {
+    const view = this._draft?.views?.[this._view] ?? {};
+    const bg = view.background ?? this._draft?.background;
+    const resolve = (src: string): string | null => {
+      if (!src.startsWith('media-source://')) return src;
+      const hit = this._bgResolved[src];
+      if (hit) return hit;
+      if (!this._bgPending.has(src)) {
+        this._bgPending.add(src);
+        this.hass
+          .callWS<{ url: string }>({ type: 'media_source/resolve_media', media_content_id: src })
+          .then(r => {
+            if (r?.url) this._bgResolved = { ...this._bgResolved, [src]: r.url };
+          })
+          .catch(() => undefined);
+      }
+      return null;
+    };
+    if (typeof bg === 'string' && bg) {
+      const value = resolve(bg);
+      if (!value) return {};
+      return {
+        background: value.startsWith('media-source') ? '' : value.replace(/\bfixed\b/g, ''),
+      };
+    }
+    if (bg && typeof bg === 'object' && bg.image) {
+      const raw = typeof bg.image === 'object' ? bg.image.media_content_id : bg.image;
+      const url = typeof raw === 'string' ? resolve(raw) : null;
+      if (!url) return {};
+      const out: Record<string, string> = {
+        background: `${bg.alignment ?? 'center'} / ${bg.size ?? 'cover'} ${bg.repeat ?? 'no-repeat'} url('${String(url).replace(/'/g, '%27')}')`,
+      };
+      if (bg.opacity) out.opacity = `${Number(bg.opacity) / 100}`;
+      return out;
+    }
+    return {};
+  }
+
+  private _makeLovelace(): Loose {
+    const noop = (): void => undefined;
+    return {
+      config: this._draft,
+      rawConfig: this._draft,
+      editMode: this._fsEdit(),
+      // FreeSpace hides its own layers, size switch and undo: Studio's replace them.
+      ucStudio: true,
+      urlPath: this._dash?.urlPath ?? null,
+      mode: this._dash?.mode ?? 'storage',
+      locale: this.hass?.locale,
+      enableFullEditMode: noop,
+      setEditMode: noop,
+      saveConfig: async (config: Loose): Promise<void> => {
+        this._commit(config, 'now');
+      },
+      deleteConfig: async (): Promise<void> => undefined,
+      showToast: noop,
+    };
+  }
+
+  private _teardownView(): void {
+    this._containerEl?.remove();
+    this._viewEl = null;
+    this._containerEl = null;
+    this._lovelaceFor = undefined;
+    this._viewFor = -1;
+    this._selEl = null;
+    this._hoverEl = null;
+    this._editorEl?.remove();
+    this._editorEl = null;
+    this._editorKey = '';
+  }
+
+  private _syncView(hassChanged: boolean): void {
+    const frame = this.renderRoot.querySelector('#frame');
+    if (!frame || !this._draft || !Array.isArray(this._draft.views) || !this._draft.views.length)
+      return;
+    if (!customElements.get('hui-view')) return;
+
+    if (!this._viewEl) {
+      const view = document.createElement('hui-view') as Loose;
+      const container = customElements.get('hui-view-container')
+        ? (document.createElement('hui-view-container') as Loose)
+        : document.createElement('div');
+      container.appendChild(view);
+      this._viewEl = view;
+      this._containerEl = container;
+      this._lovelaceFor = undefined;
+    }
+    const view = this._viewEl;
+    const container = this._containerEl;
+    const narrow = this.layout === 'narrow' || this._device === 'phone';
+
+    if (hassChanged || view.hass !== this.hass) {
+      view.hass = this.hass;
+      container.hass = this.hass;
+    }
+    if (view.narrow !== narrow) view.narrow = narrow;
+
+    const fsEdit = this._fsEdit();
+    if (this._fsEditFor !== fsEdit) {
+      this._fsEditFor = fsEdit;
+      this._lovelaceFor = undefined;
+    }
+    if (this._lovelaceFor !== this._draft && this._lovelaceFor === undefined) {
+      // A structural change (or the first render): hand the whole draft over.
+      this._lovelaceFor = this._draft;
+      this._aliases = new WeakMap();
+      this._selEl = null;
+      this._hoverEl = null;
+      view.lovelace = this._makeLovelace();
+    }
+    if (this._viewFor !== this._view) {
+      this._viewFor = this._view;
+      view.index = this._view;
+      this._selEl = null;
+    }
+    const viewConfig = this._draft.views[this._view] ?? {};
+    container.background = viewConfig.background ?? this._draft.background;
+    container.theme = viewConfig.theme;
+    if (container.parentNode !== frame) frame.appendChild(container);
+  }
+
+  private _pathOfElement(el: Loose): ConfigPath | null {
+    const cfg = el?.config;
+    if (!cfg || typeof cfg !== 'object') return null;
+    const refs = this._refs();
+    const same = refs.find(r => r.config === cfg);
+    if (same) return same.path;
+    const alias = this._aliases.get(cfg);
+    if (alias !== undefined) {
+      const hit = refs.find(r => pathKey(r.path) === alias);
+      if (hit) return hit.path;
+    }
+    const wanted = safeJson(cfg);
+    return refs.find(r => safeJson(r.config) === wanted)?.path ?? null;
+  }
+
+  private _elementForPath(path: ConfigPath | null): HTMLElement | null {
+    if (!path || !this._containerEl) return null;
+    const all: HTMLElement[] = [];
+    collectCardElements(this._containerEl, all);
+    return all.find(el => samePath(this._pathOfElement(el), path)) ?? null;
+  }
+
+  /** The card a click or hover at this event would pick, outermost first. */
+  private _pick(e: Event): { path: ConfigPath; el: HTMLElement } | null {
+    const chain: Array<{ path: ConfigPath; el: HTMLElement }> = [];
+    for (const node of e.composedPath()) {
+      if (node === this._containerEl) break;
+      if (node instanceof HTMLElement && node.localName === 'hui-card') {
+        const path = this._pathOfElement(node);
+        if (path) chain.unshift({ path, el: node });
+      }
+    }
+    if (!chain.length) return null;
+    const at = chain.findIndex(c => samePath(c.path, this._sel));
+    if (at >= 0 && at < chain.length - 1) return chain[at + 1];
+    if (at === chain.length - 1) return chain[at];
+    return chain[0];
+  }
+
+  private _onCanvasClick = (e: Event): void => {
+    if (this._preview) return;
+    this._menu = null;
+    if (this._skipClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    const fs = this._fsEdit();
+    if (!fs) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const hit = this._pick(e);
+    // On a FreeSpace page a click on the empty canvas or its tools is FreeSpace's.
+    if (fs && !hit) return;
+    if (!hit) {
+      this._select(null);
+      return;
+    }
+    this._selEl = hit.el;
+    this._select(hit.path, false);
+    if (this.layout === 'narrow') requestAnimationFrame(() => this._reveal(hit.el));
+  };
+
+  /** In select mode the page must not react: no toggles, no more-info. */
+  private _swallow = (e: Event): void => {
+    if (this._preview || this._fsEdit()) return;
+    e.stopPropagation();
+  };
+
+  /** Right-click on the canvas: Studio's menu for the card under the pointer. */
+  private _onCanvasMenu = (e: MouseEvent): void => {
+    if (this._preview) return;
+    const nodes = e.composedPath().filter((n): n is HTMLElement => n instanceof HTMLElement);
+    if (this._fsEdit()) {
+      // One menu everywhere: Studio's, also on a FreeSpace page. FreeSpace's
+      // own tool bars keep the browser's menu (their number boxes need it).
+      if (nodes.some(n => /(^|\s)(tb-|toolbar|zoom|canvas-pop|fs-pop)/.test(n.className || '')))
+        return;
+      e.preventDefault();
+      e.stopPropagation();
+      const item = nodes.find(n => n.localName === 'uc-freespace-item') as Loose;
+      const index = item?.cardIndex;
+      if (typeof index !== 'number') {
+        this._openMenu(e, null);
+        return;
+      }
+      const path: ConfigPath = ['views', this._view, 'cards', index];
+      if (!this._fs?.selection.includes(index)) this._fsCmd({ type: 'select', index });
+      this._select(path, false);
+      this._openMenu(e, path);
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const hit = this._pick(e);
+    if (hit) {
+      this._selEl = hit.el;
+      this._select(hit.path, false);
+      this._openMenu(e, hit.path);
+      return;
+    }
+    this._openMenu(e, null, this._sectionAt(e, nodes));
+  };
+
+  /** Which section a point on a Sections page belongs to (its column, even below its last card). */
+  private _sectionAt(e: MouseEvent, nodes: HTMLElement[]): number | undefined {
+    const sections = this._draft?.views?.[this._view]?.sections;
+    if (!Array.isArray(sections) || !sections.length) return undefined;
+    const indexOf = (el: Loose, all: HTMLElement[]): number => {
+      if (typeof el?.index === 'number') return el.index;
+      const byConfig = sections.indexOf(el?.config);
+      return byConfig >= 0 ? byConfig : all.indexOf(el);
+    };
+    const all: HTMLElement[] = [];
+    const walk = (root: Loose): void => {
+      for (const el of root?.querySelectorAll?.('*') ?? []) {
+        if (el.localName === 'hui-section') all.push(el);
+        else if (el.shadowRoot) walk(el.shadowRoot);
+      }
+    };
+    walk(this._containerEl?.shadowRoot ?? this._containerEl);
+    walk(this._containerEl);
+    const list = [...new Set(all)];
+    const hit = nodes.find(n => n.localName === 'hui-section');
+    const el =
+      hit ??
+      list.find(s => {
+        const r = s.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top;
+      });
+    if (!el) return undefined;
+    const index = indexOf(el, list);
+    return index >= 0 && index < sections.length ? index : undefined;
+  }
+
+  private _openMenu(e: MouseEvent, path: ConfigPath | null, section?: number): void {
+    e.preventDefault();
+    const box = this.getBoundingClientRect();
+    const tall = path ? (this._fsEdit() ? 520 : 330) : section !== undefined ? 250 : 230;
+    const x = Math.max(8, Math.min(e.clientX - box.left, box.width - 246));
+    const y = Math.max(8, Math.min(e.clientY - box.top, box.height - tall));
+    this._menu = section === undefined ? { x, y, path } : { x, y, path, section };
+  }
+
+  // ───────────────────────── drag to reorder ─────────────────────────
+
+  /** Cards that can be dragged to a new spot: the ones placed straight on the page or in a section. */
+  private _dragSlots(): Array<{ path: ConfigPath; el: HTMLElement }> {
+    const all: HTMLElement[] = [];
+    collectCardElements(this._containerEl, all);
+    const top = new Set(
+      this._refs()
+        .filter(r => r.depth === 0)
+        .map(r => pathKey(r.path))
+    );
+    const out: Array<{ path: ConfigPath; el: HTMLElement }> = [];
+    const seen = new Set<string>();
+    for (const el of all) {
+      const path = this._pathOfElement(el);
+      if (!path) continue;
+      const key = pathKey(path);
+      if (!top.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      out.push({ path, el });
+    }
+    return out;
+  }
+
+  private _onCanvasDown = (e: PointerEvent): void => {
+    if (this._preview || this._fsEdit() || e.button !== 0 || e.pointerType === 'touch') return;
+    const slots = this._dragSlots();
+    const nodes = e.composedPath();
+    const hit = slots.find(s => nodes.includes(s.el));
+    if (!hit) return;
+    this._cardDrag = { path: hit.path, x: e.clientX, y: e.clientY, active: false, slots };
+    window.addEventListener('pointermove', this._onDragMove, true);
+    window.addEventListener('pointerup', this._onDragEnd, true);
+    window.addEventListener('pointercancel', this._onDragEnd, true);
+  };
+
+  private _onDragMove = (e: PointerEvent): void => {
+    const drag = this._cardDrag;
+    if (!drag) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.active = true;
+      this._hover = null;
+      this._hoverRect = null;
+    }
+    e.preventDefault();
+    const box = this.getBoundingClientRect();
+    this._ghost = {
+      x: e.clientX - box.left,
+      y: e.clientY - box.top,
+      label: this._label(getAt(this._draft, drag.path)),
+    };
+    this._drop = this._dropAt(e.clientX, e.clientY);
+    const canvas = this.renderRoot.querySelector('.canvas');
+    if (canvas) {
+      const c = canvas.getBoundingClientRect();
+      if (e.clientY < c.top + 48) canvas.scrollBy({ top: -14 });
+      else if (e.clientY > c.bottom - 48) canvas.scrollBy({ top: 14 });
+    }
+  };
+
+  /** The gap the pointer is nearest to, as a place in a card list plus the bar to draw. */
+  private _dropAt(x: number, y: number): DropTarget | null {
+    const drag = this._cardDrag;
+    const inner = this.renderRoot.querySelector('.canvas-inner');
+    if (!drag || !inner) return null;
+    const base = inner.getBoundingClientRect();
+    let best: { path: ConfigPath; r: DOMRect; d: number } | null = null;
+    for (const slot of drag.slots) {
+      if (samePath(slot.path, drag.path) || !slot.el.isConnected) continue;
+      const r = slot.el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      const d = Math.hypot(dx, dy);
+      if (!best || d < best.d) best = { path: slot.path, r, d };
+    }
+    if (!best) return null;
+    const { r, path } = best;
+    const list = path.slice(0, -1);
+    const index = path[path.length - 1] as number;
+    // Side by side with a neighbour: drop left or right of it. Otherwise above or below.
+    const beside = drag.slots.some(s => {
+      if (s.path === path || samePath(s.path, drag.path)) return false;
+      if (pathKey(s.path.slice(0, -1)) !== pathKey(list)) return false;
+      const o = s.el.getBoundingClientRect();
+      return (
+        Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top) > Math.min(o.height, r.height) / 2
+      );
+    });
+    const after = beside ? x > r.left + r.width / 2 : y > r.top + r.height / 2;
+    const rect: Rect = beside
+      ? {
+          top: r.top - base.top,
+          left: (after ? r.right + 2 : r.left - 6) - base.left,
+          width: 4,
+          height: r.height,
+        }
+      : {
+          top: (after ? r.bottom + 2 : r.top - 6) - base.top,
+          left: r.left - base.left,
+          width: r.width,
+          height: 4,
+        };
+    return { list, index: index + (after ? 1 : 0), rect };
+  }
+
+  private _onDragEnd = (): void => {
+    window.removeEventListener('pointermove', this._onDragMove, true);
+    window.removeEventListener('pointerup', this._onDragEnd, true);
+    window.removeEventListener('pointercancel', this._onDragEnd, true);
+    const drag = this._cardDrag;
+    const drop = this._drop;
+    this._cardDrag = null;
+    this._drop = null;
+    this._ghost = null;
+    if (!drag?.active) return;
+    // The click that follows a drag must not pick another card.
+    this._skipClick = true;
+    window.setTimeout(() => (this._skipClick = false), 0);
+    if (drop) this._moveCardTo(drag.path, drop.list, drop.index);
+  };
+
+  private _moveCardTo(from: ConfigPath, list: ConfigPath, index: number): void {
+    let draft = this._draft;
+    if (!Array.isArray(getAt(draft, list))) draft = setAt(draft, list, []);
+    const moved = moveTo(draft, from, list, index);
+    if (moved.config === draft) return;
+    this._commit(moved.config, 'now');
+    this._select(moved.path);
+  }
+
+  private _dropRow(target: ConfigPath, after: boolean): void {
+    const from = this._rowDrag;
+    this._rowDrag = null;
+    this._rowDrop = null;
+    if (!from || samePath(from, target)) return;
+    const index = target[target.length - 1];
+    if (typeof index !== 'number') return;
+    this._moveCardTo(from, target.slice(0, -1), index + (after ? 1 : 0));
+  }
+
+  private _sectionLabel(index: number): string {
+    const name = sectionName(this._draft?.views?.[this._view]?.sections?.[index]);
+    return name || `${this._t('section', 'Section')} ${index + 1}`;
+  }
+
+  private _moveSection(index: number, delta: number): void {
+    const moved = moveBy(this._draft, ['views', this._view, 'sections', index], delta);
+    if (moved.config !== this._draft) this._commit(moved.config, 'now');
+  }
+
+  private _deleteSection(index: number): void {
+    const label = this._sectionLabel(index);
+    this._sel = null;
+    this._commit(removeAt(this._draft, ['views', this._view, 'sections', index]), 'now');
+    this._showToast({
+      icon: 'mdi:delete',
+      text: `${this._t('deleted', 'Removed')} ${label}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  private _openBackground(): void {
+    this._code = false;
+    this._select(null);
+    this._fly = this.layout === 'wide' ? this._fly : null;
+    if (this.layout === 'narrow') this._sheet = true;
+    void this.updateComplete.then(() =>
+      this.renderRoot
+        .querySelector('.bg-group')
+        ?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    );
+  }
+
+  /** Duplicate, the right way for the page type. */
+  private _dup(path: ConfigPath): void {
+    const index = path[path.length - 1];
+    if (this._fsEdit() && typeof index === 'number') this._fsCmd({ type: 'duplicate', index });
+    else this._duplicateCard(path);
+  }
+
+  /** FreeSpace asks to edit or remove a card: Studio does it. */
+  private _onLlEdit = (e: Event): void => {
+    e.stopPropagation();
+    const path = (e as CustomEvent).detail?.path;
+    if (!Array.isArray(path) || path.length < 2) return;
+    this._select(['views', path[0] as number, 'cards', path[1] as number]);
+    if (this.layout === 'narrow') this._sheet = true;
+  };
+
+  /** A card picked on a FreeSpace page: the side panel follows it. */
+  private _onFsSelect = (e: Event): void => {
+    const index = (e as CustomEvent).detail?.cardIndex;
+    if (typeof index !== 'number' || !this._fsEdit()) return;
+    const path: ConfigPath = ['views', this._view, 'cards', index];
+    if (!samePath(path, this._sel)) this._select(path, false);
+  };
+
+  private _onLlDelete = (e: Event): void => {
+    e.stopPropagation();
+    const path = (e as CustomEvent).detail?.path;
+    if (!Array.isArray(path) || path.length < 2) return;
+    this._deleteCard(['views', path[0] as number, 'cards', path[1] as number]);
+  };
+
+  private _onCanvasMove = (e: PointerEvent): void => {
+    if (this._preview || e.pointerType === 'touch' || this._fsEdit() || this._cardDrag?.active)
+      return;
+    const hit = this._pick(e);
+    if (samePath(hit?.path ?? null, this._hover)) return;
+    this._hoverEl = hit?.el ?? null;
+    this._hover = hit?.path ?? null;
+    this._placeRings();
+  };
+
+  private _onCanvasLeave = (): void => {
+    this._hover = null;
+    this._hoverEl = null;
+    this._hoverRect = null;
+  };
+
+  private _select(path: ConfigPath | null, reveal = true): void {
+    if (!samePath(path, this._sel)) this._selEl = reveal ? null : this._selEl;
+    this._sel = path;
+    this._hover = null;
+    this._hoverRect = null;
+    if (path && this.layout === 'narrow') {
+      this._sheet = true;
+      this._fly = null;
+    }
+    if (!path && this.layout === 'narrow') this._sheet = false;
+    if (path && this.layout === 'mid') this._fly = null;
+    if (path && reveal) {
+      requestAnimationFrame(() => {
+        const el = this._elementForPath(path);
+        this._selEl = el;
+        this._reveal(el);
+        this._placeRings();
+      });
+    }
+  }
+
+  /** Bring a card into the part of the canvas that is not covered by a sheet. */
+  private _reveal(el: HTMLElement | null): void {
+    const canvas = this.renderRoot.querySelector('.canvas');
+    if (!el || !canvas) return;
+    if (this.layout !== 'narrow') {
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
+    const c = canvas.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    canvas.scrollBy({ top: r.top - c.top - 64, behavior: 'smooth' });
+  }
+
+  private _rectOf(el: HTMLElement | null, base: DOMRect): Rect | null {
+    if (!el || !el.isConnected) return null;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return null;
+    return { top: r.top - base.top, left: r.left - base.left, width: r.width, height: r.height };
+  }
+
+  private _placeRings(): void {
+    if (!this._dash || this._load !== 'ready') return;
+    const inner = this.renderRoot.querySelector('.canvas-inner');
+    if (!inner) return;
+    const base = inner.getBoundingClientRect();
+    let sel: Rect | null = null;
+    if (this._sel && !this._preview && !this._fsEdit()) {
+      if (!this._selEl?.isConnected || !samePath(this._pathOfElement(this._selEl), this._sel)) {
+        this._selEl = this._elementForPath(this._sel);
+      }
+      sel = this._rectOf(this._selEl, base);
+    }
+    const hover =
+      this._hover && !this._preview && !samePath(this._hover, this._sel)
+        ? this._rectOf(
+            this._hoverEl?.isConnected ? this._hoverEl : this._elementForPath(this._hover),
+            base
+          )
+        : null;
+    const diff = (a: Rect | null, b: Rect | null): boolean =>
+      !a || !b
+        ? a !== b
+        : Math.abs(a.top - b.top) > 0.5 ||
+          Math.abs(a.left - b.left) > 0.5 ||
+          Math.abs(a.width - b.width) > 0.5 ||
+          Math.abs(a.height - b.height) > 0.5;
+    if (diff(sel, this._selRect)) this._selRect = sel;
+    if (diff(hover, this._hoverRect)) this._hoverRect = hover;
+  }
+
+  // ───────────────────────── edits ─────────────────────────
+
+  /** Change one card's settings without redrawing the page around it. */
+  private _setCard(path: ConfigPath, config: Loose, source: 'editor' | 'code'): void {
+    const old = getAt(this._draft, path);
+    if (!old || !config || typeof config !== 'object') return;
+    const key = pathKey(path);
+    // Cards above this one keep their old config object on screen; remember
+    // which path those objects stand for.
+    for (const ref of this._refs()) {
+      const refKey = pathKey(ref.path);
+      if (key === refKey || key.startsWith(`${refKey}/`)) this._aliases.set(ref.config, refKey);
+    }
+    const el =
+      samePath(path, this._sel) && this._selEl?.isConnected
+        ? this._selEl
+        : this._elementForPath(path);
+    const next = setAt(this._draft, path, config);
+    if (source === 'editor') this._editorDraft = next;
+    if (el) {
+      this._commit(next, 'none', `card:${key}`);
+      try {
+        (el as Loose).config = config;
+      } catch {
+        this._lovelaceFor = undefined;
+      }
+    } else {
+      this._commit(next, 'now', `card:${key}`);
+    }
+  }
+
+  private _parentList(path: ConfigPath): { list: ConfigPath; index: number } | null {
+    const index = path[path.length - 1];
+    if (typeof index !== 'number') return null;
+    return { list: path.slice(0, -1), index };
+  }
+
+  private _deleteCard(path: ConfigPath): void {
+    if (!this._parentList(path)) return;
+    const label = this._label(getAt(this._draft, path));
+    this._commit(removeAt(this._draft, path), 'now');
+    this._sel = null;
+    this._showToast({
+      icon: 'mdi:delete',
+      text: `${this._t('deleted', 'Removed')} ${label}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  private _duplicateCard(path: ConfigPath): void {
+    const at = this._parentList(path);
+    const card = getAt(this._draft, path);
+    if (!at || !card) return;
+    const copy = JSON.parse(JSON.stringify(card));
+    this._commit(insertAt(this._draft, at.list, copy, at.index + 1), 'now');
+    this._select([...at.list, at.index + 1]);
+  }
+
+  private _moveCard(path: ConfigPath, delta: number): void {
+    const moved = moveBy(this._draft, path, delta);
+    if (moved.config === this._draft) return;
+    this._commit(moved.config, 'now');
+    this._select(moved.path);
+  }
+
+  private _addInto: ConfigPath | null = null;
+
+  private async _addCard(type: string): Promise<void> {
+    if (!this._draft) return;
+    const into = this._addInto;
+    this._addInto = null;
+    const config = await stubCardConfig(this.hass, type);
+    if (into && getAt(this._draft, into.slice(0, -1))) this._insertCard(config, into);
+    else this._insertCard(config);
+  }
+
+  private _insertCard(config: Record<string, Loose>, into?: ConfigPath): void {
+    if (!this._draft) return;
+    let draft = this._draft;
+    let list: ConfigPath;
+    let index: number | undefined;
+    const at = this._sel && !into ? this._parentList(this._sel) : null;
+    if (into) {
+      list = into;
+      if (!Array.isArray(getAt(draft, list))) draft = setAt(draft, list, []);
+    } else if (at) {
+      list = at.list;
+      index = at.index + 1;
+    } else {
+      const view = draft.views?.[this._view] ?? {};
+      const usesSections = view.type === 'sections' || Array.isArray(view.sections);
+      if (usesSections && !(Array.isArray(view.sections) && view.sections.length)) {
+        draft = setAt(draft, ['views', this._view, 'sections'], [{ type: 'grid', cards: [] }]);
+      }
+      list = defaultInsertList(draft, this._view);
+      if (!Array.isArray(getAt(draft, list))) draft = setAt(draft, list, []);
+    }
+    const next = insertAt(draft, list, config, index);
+    const finalIndex = index ?? (getAt(next, list) as unknown[]).length - 1;
+    this._commit(next, 'now');
+    if (this.layout !== 'wide') this._fly = null;
+    this._select([...list, finalIndex]);
+  }
+
+  private _addSection(): void {
+    const path: ConfigPath = ['views', this._view, 'sections'];
+    const sections = getAt(this._draft, path);
+    const base = Array.isArray(sections) ? this._draft : setAt(this._draft, path, []);
+    this._commit(insertAt(base, path, { type: 'grid', cards: [] }), 'now');
+  }
+
+  private _setView(value: Record<string, Loose>): void {
+    const clean: Record<string, Loose> = {};
+    for (const [k, v] of Object.entries(value || {})) {
+      if (v === undefined || v === null || v === '') continue;
+      if (k === 'subview' && v === false) continue;
+      if (k === 'dense_section_placement' && v === false) continue;
+      clean[k] = v;
+    }
+    // Only the fields this form owns change. Everything else on the page
+    // (background, cards, layout) stays as the draft has it right now.
+    const current = this._draft.views[this._view] ?? {};
+    const merged: Record<string, Loose> = { ...current };
+    for (const field of this._viewSchema(current) as Array<{ name: string }>) {
+      if (field.name in clean) merged[field.name] = clean[field.name];
+      else delete merged[field.name];
+    }
+    if (safeJson(merged) === safeJson(current)) return;
+    this._commit(setAt(this._draft, ['views', this._view], merged), 'soon', `view:${this._view}`);
+  }
+
+  private _addPage(): void {
+    const views = Array.isArray(this._draft?.views) ? this._draft.views : [];
+    const page = {
+      title: `${this._t('page', 'Page')} ${views.length + 1}`,
+      type: 'sections',
+      sections: [{ type: 'grid', cards: [] }],
+    };
+    this._commit(insertAt(this._draft, ['views'], page), 'now');
+    this._sel = null;
+    this._view = views.length;
+  }
+
+  private _duplicatePage(): void {
+    const view = this._draft.views[this._view];
+    const copy = JSON.parse(JSON.stringify(view));
+    delete copy.path;
+    if (copy.title) copy.title = `${copy.title} 2`;
+    this._commit(insertAt(this._draft, ['views'], copy, this._view + 1), 'now');
+    this._sel = null;
+    this._view += 1;
+  }
+
+  private _movePage(delta: number): void {
+    const moved = moveBy(this._draft, ['views', this._view], delta);
+    if (moved.config === this._draft) return;
+    this._commit(moved.config, 'now');
+    this._sel = null;
+    this._view = moved.path[1] as number;
+  }
+
+  private _deletePage(): void {
+    if ((this._draft.views?.length ?? 0) < 2) return;
+    this._commit(removeAt(this._draft, ['views', this._view]), 'now');
+    this._sel = null;
+    this._view = Math.max(0, this._view - 1);
+    this._showToast({
+      icon: 'mdi:delete',
+      text: this._t('page_deleted', 'Page removed.'),
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  /** Fade the edge of the page tabs where more of them are out of sight. */
+  private _fadePages = (): void => {
+    const el = this.renderRoot.querySelector('.pages') as HTMLElement | null;
+    if (!el) return;
+    el.classList.toggle('more-left', el.scrollLeft > 4);
+    el.classList.toggle('more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  private _goView(index: number): void {
+    if (index === this._view) return;
+    this._view = index;
+    this._bgKind = null;
+    this._menu = null;
+    this._fs = null;
+    this._sel = null;
+    this._hover = null;
+    this._selRect = null;
+    this._hoverRect = null;
+  }
+
+  // ───────────────────────── settings panel ─────────────────────────
+
+  private async _syncEditor(hassChanged: boolean): Promise<void> {
+    const host = this.renderRoot.querySelector('#editor-host');
+    const card = this._sel ? getAt(this._draft, this._sel) : null;
+    if (!host || !card || this._code) {
+      if (!host && this._editorEl) {
+        this._editorEl.remove();
+        this._editorEl = null;
+        this._editorKey = '';
+      }
+      return;
+    }
+    const sel = this._sel;
+    if (!sel) return;
+    const key = `${pathKey(sel)}|${card.type}`;
+    if (key !== this._editorKey) {
+      this._editorKey = key;
+      const token = ++this._editorToken;
+      this._editorEl?.remove();
+      this._editorEl = null;
+      this._editor = 'loading';
+      this._editorDraft = this._draft;
+      const el = (await createCardEditor(this.hass, card)) as Loose;
+      if (token !== this._editorToken) return;
+      if (!el) {
+        this._editor = 'none';
+        return;
+      }
+      el.lovelace = this._draft;
+      el.studio = true;
+      el.addEventListener('uc-studio-expand', (ev: Event) => {
+        ev.stopPropagation();
+        // Wide, but the page keeps enough room to stay readable.
+        const roomy = Math.round(
+          Math.max(360, Math.min(this.offsetWidth * 0.62, this.offsetWidth - 440))
+        );
+        const widen = this._panelWidth < roomy - 8;
+        this._panelWidth = widen ? roomy : 440;
+        if (widen && this._fly === 'layers') this._fly = null;
+        this._placeRings();
+      });
+      el.addEventListener('config-changed', (ev: Event) => {
+        ev.stopPropagation();
+        const next = (ev as CustomEvent).detail?.config;
+        if (!next || !this._sel || key !== this._editorKey) return;
+        // Some forms announce their defaults the moment they open. Nobody
+        // touched anything yet, so that is not an edit and makes no draft.
+        if (this._lastPanelGesture < this._editorMountedAt) return;
+        this._setCard(this._sel, next, 'editor');
+      });
+      this._editorEl = el;
+      this._editorMountedAt = Date.now();
+      this._editor = 'ready';
+      await this.updateComplete;
+      const fresh = this.renderRoot.querySelector('#editor-host');
+      if (token === this._editorToken && fresh && el.parentNode !== fresh) fresh.appendChild(el);
+      return;
+    }
+    const el = this._editorEl;
+    if (!el) return;
+    if (el.parentNode !== host) host.appendChild(el);
+    if (hassChanged) el.hass = this.hass;
+    if (this._editorDraft !== this._draft) {
+      // The card changed somewhere else (undo, code view): show that.
+      this._editorDraft = this._draft;
+      try {
+        this._editorMountedAt = Date.now();
+        el.lovelace = this._draft;
+        el.setConfig?.(card);
+      } catch {
+        /* the form keeps its last valid state */
+      }
+    }
+  }
+
+  private _dumpYaml(value: unknown): string {
+    try {
+      return yaml.dump(value ?? {}, { lineWidth: -1, noRefs: true });
+    } catch {
+      return '';
+    }
+  }
+
+  private _codeTarget(): unknown {
+    return this._sel ? getAt(this._draft, this._sel) : this._draft?.views?.[this._view];
+  }
+
+  private _onCodeInput = (e: Event): void => {
+    const text = (e.target as HTMLTextAreaElement).value;
+    this._codeText = text;
+    let parsed: Loose;
+    try {
+      parsed = yaml.load(text);
+    } catch (err: Loose) {
+      this._codeError = err?.message || String(err);
+      return;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      this._codeError = this._t(
+        'code_need_object',
+        'This needs to be a list of settings, like "type: tile".'
+      );
+      return;
+    }
+    if (this._sel && typeof parsed.type !== 'string') {
+      this._codeError = this._t('code_need_type', 'A card needs a "type" line.');
+      return;
+    }
+    this._codeError = '';
+    if (this._sel) {
+      this._setCard(this._sel, parsed, 'code');
+    } else {
+      this._commit(
+        setAt(this._draft, ['views', this._view], parsed),
+        'soon',
+        `view-code:${this._view}`
+      );
+    }
+    // Keep what was typed (comments, spacing) while it still matches the draft.
+    this._codeFor = this._draft;
+  };
+
+  private _viewSchema(view: Loose): unknown[] {
+    const sections = view?.type === 'sections' || Array.isArray(view?.sections);
+    return [
+      { name: 'title', selector: { text: {} } },
+      { name: 'icon', selector: { icon: {} } },
+      { name: 'path', selector: { text: {} } },
+      { name: 'theme', selector: { theme: {} } },
+      ...(sections
+        ? [
+            { name: 'max_columns', selector: { number: { min: 1, max: 10, mode: 'slider' } } },
+            { name: 'dense_section_placement', selector: { boolean: {} } },
+          ]
+        : []),
+      { name: 'subview', selector: { boolean: {} } },
+    ];
+  }
+
+  private _bgSchema(kind: BackgroundKind, view: Loose): unknown[] {
+    const select = (options: string[]): unknown => ({ select: { mode: 'dropdown', options } });
+    if (kind === 'css') return [{ name: 'css', selector: { text: {} } }];
+    if (kind === 'color') return [{ name: 'color', selector: { color_rgb: {} } }];
+    if (kind === 'gradient')
+      return [
+        { name: 'from', selector: { color_rgb: {} } },
+        { name: 'to', selector: { color_rgb: {} } },
+        { name: 'direction', selector: select(GRADIENT_DIRECTIONS) },
+      ];
+    return [
+      { name: 'image', selector: IMAGE_SELECTOR },
+      ...(view?.background?.image
+        ? [
+            {
+              name: 'opacity',
+              selector: { number: { min: 5, max: 100, step: 5, mode: 'slider' } },
+            },
+            { name: 'size', selector: select(['cover', 'contain', 'auto']) },
+            {
+              name: 'alignment',
+              selector: select(['center', 'top center', 'bottom center', 'top left', 'top right']),
+            },
+            { name: 'repeat', selector: select(['no-repeat', 'repeat']) },
+          ]
+        : []),
+    ];
+  }
+
+  private _bgLabel = (schema: { name: string }): string => {
+    const labels: Record<string, string> = {
+      image: this._t('bg_image', 'Picture behind the cards'),
+      css: this._t('bg_css', 'Background (CSS)'),
+      color: this._t('bg_color', 'Colour'),
+      from: this._t('bg_from', 'Starts with'),
+      to: this._t('bg_to', 'Ends with'),
+      direction: this._t('bg_direction', 'Direction'),
+      opacity: this._t('bg_opacity', 'How strong the picture shows'),
+      size: this._t('bg_size', 'Fit'),
+      alignment: this._t('bg_align', 'Position'),
+      repeat: this._t('bg_repeat', 'Repeat'),
+    };
+    return labels[schema.name] ?? schema.name;
+  };
+
+  private _viewLabel = (schema: { name: string }): string => {
+    const labels: Record<string, string> = {
+      title: this._t('f_title', 'Page name'),
+      icon: this._t('f_icon', 'Icon'),
+      path: this._t('f_path', 'Web address (optional)'),
+      theme: this._t('f_theme', 'Theme'),
+      max_columns: this._t('f_columns', 'Most columns side by side'),
+      dense_section_placement: this._t('f_dense', 'Fill gaps between sections'),
+      subview: this._t('f_subview', 'Hide from the page tabs (sub page)'),
+    };
+    return labels[schema.name] ?? schema.name;
+  };
+
+  private _onPanelGesture = (): void => {
+    this._lastPanelGesture = Date.now();
+  };
+
+  private _onGripDown = (e: PointerEvent): void => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = this._panelWidth;
+    this._dragging = true;
+    const move = (ev: PointerEvent): void => {
+      const max = Math.max(360, this.offsetWidth * 0.7);
+      this._panelWidth = Math.round(Math.min(max, Math.max(320, startW + (startX - ev.clientX))));
+    };
+    const up = (): void => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      this._dragging = false;
+      try {
+        localStorage.setItem(PANEL_W_KEY, String(this._panelWidth));
+      } catch {
+        /* ignore */
+      }
+      this._placeRings();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  private _onKeydown = (e: KeyboardEvent): void => {
+    if (!this._dash || this._load !== 'ready' || !this.isConnected) return;
+    const path = e.composedPath();
+    const typing = path.some(n => {
+      if (!(n instanceof HTMLElement)) return false;
+      const tag = n.localName;
+      return (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        n.isContentEditable ||
+        n.classList?.contains('panel') ||
+        tag.endsWith('-dialog') ||
+        tag === 'ha-dialog'
+      );
+    });
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      void this._publish();
+      return;
+    }
+    if (typing) return;
+    if (e.key === 'Escape' && this._menu) {
+      this._menu = null;
+      return;
+    }
+    // FreeSpace has its own shortcuts while the pointer is working its canvas.
+    if (this._fsEdit() && this._containerEl && path.includes(this._containerEl)) return;
+    const key = e.key.toLowerCase();
+    if (mod && key === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) this._redo();
+      else this._undo();
+    } else if (mod && key === 'y') {
+      e.preventDefault();
+      this._redo();
+    } else if (mod && key === 'd' && this._sel) {
+      e.preventDefault();
+      this._dup(this._sel);
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && this._sel) {
+      e.preventDefault();
+      this._deleteCard(this._sel);
+    } else if (e.key === 'Escape') {
+      if (this._fly && this.layout !== 'wide') this._fly = null;
+      else if (this._sel) this._select(null);
+    }
+  };
+
+  // ───────────────────────── render ─────────────────────────
+
+  protected override render(): TemplateResult {
+    if (!this._dash) return this._renderHome();
+    return this._renderWorkspace();
+  }
+
+  private _renderWorkspace(): TemplateResult {
+    const dash = this._dash;
+    if (!dash) return html``;
+    const ready = this._load === 'ready';
+    const views: Loose[] = ready && Array.isArray(this._draft?.views) ? this._draft.views : [];
+    const narrow = this.layout === 'narrow';
+    const panelOpen = ready && !this._preview && (narrow ? this._sheet : true);
+    const flyOpen = ready && !this._preview && !!this._fly;
+    const showScrim =
+      ready && ((narrow && (panelOpen || flyOpen)) || (this.layout === 'mid' && flyOpen));
+
+    return html`
+      <div class="ws">
+        <div class="top">
+          <button class="ib" title=${this._t('back', 'All dashboards')} @click=${this._close}>
+            <ha-icon icon="mdi:arrow-left"></ha-icon>
+          </button>
+          <div class="top-title">
+            <ha-icon icon=${dash.icon}></ha-icon>
+            <span>${dash.title}</span>
+          </div>
+          ${
+            ready
+              ? html`
+                  <span class="brk"></span>
+                  <div
+                    class="pages"
+                    role="tablist"
+                    @scroll=${this._fadePages}
+                    @wheel=${(e: WheelEvent) => {
+                      const el = e.currentTarget as HTMLElement;
+                      if (
+                        el.scrollWidth <= el.clientWidth ||
+                        Math.abs(e.deltaX) > Math.abs(e.deltaY)
+                      )
+                        return;
+                      e.preventDefault();
+                      el.scrollLeft += e.deltaY;
+                    }}
+                  >
+                    ${views.map(
+                      (v, i) => html`
+                        <button
+                          class="page-tab ${i === this._view ? 'active' : ''}"
+                          role="tab"
+                          aria-selected=${i === this._view ? 'true' : 'false'}
+                          @click=${() => this._goView(i)}
+                        >
+                          ${v?.icon ? html`<ha-icon icon=${v.icon}></ha-icon>` : nothing}
+                          ${v?.title || (v?.icon ? '' : `${this._t('page', 'Page')} ${i + 1}`)}
+                        </button>
+                      `
+                    )}
+                    <button
+                      class="ib"
+                      title=${this._t('add_page', 'Add a page')}
+                      @click=${this._addPage}
+                    >
+                      <ha-icon icon="mdi:plus"></ha-icon>
+                    </button>
+                  </div>
+                  <div class="top-tools">
+                    <span
+                      class="draft ${this._dirty ? 'dirty' : ''}"
+                      title=${
+                        this._dirty
+                          ? this._t('draft_tip', 'Only you see these changes until you publish.')
+                          : this._t('live_tip', 'Studio matches the live dashboard.')
+                      }
+                    >
+                      <i></i>
+                      <span class="wide-only"
+                        >${this._dirty ? this._t('draft', 'Draft') : this._t('live', 'Up to date')}</span
+                      >
+                    </span>
+                    <div
+                      class="seg wide-only"
+                      role="group"
+                      aria-label=${this._t('device', 'Screen size')}
+                    >
+                      ${
+                        this._isFreeSpace() && !this._preview
+                          ? FS_SIZES.map(
+                              b => html`
+                                <button
+                                  class=${(this._fs?.breakpoint ?? 'desktop') === b.id ? 'on' : ''}
+                                  title=${this._t(`fs_${b.id}`, b.label)}
+                                  @click=${() => this._fsCmd({ type: 'breakpoint', breakpoint: b.id })}
+                                >
+                                  <ha-icon icon=${b.icon}></ha-icon>
+                                </button>
+                              `
+                            )
+                          : (['desktop', 'tablet', 'phone'] as Device[]).map(
+                              d => html`
+                                <button
+                                  class=${this._device === d ? 'on' : ''}
+                                  title=${
+                                    d === 'desktop'
+                                      ? this._t('dev_desktop', 'Desktop')
+                                      : d === 'tablet'
+                                        ? this._t('dev_tablet', 'Tablet')
+                                        : this._t('dev_phone', 'Phone')
+                                  }
+                                  @click=${() => {
+                                    this._device = d;
+                                  }}
+                                >
+                                  <ha-icon
+                                    icon=${
+                                      d === 'desktop'
+                                        ? 'mdi:monitor'
+                                        : d === 'tablet'
+                                          ? 'mdi:tablet'
+                                          : 'mdi:cellphone'
+                                    }
+                                  ></ha-icon>
+                                </button>
+                              `
+                            )
+                      }
+                    </div>
+                    <span class="sep wide-only"></span>
+                    <button
+                      class="ib"
+                      title="${this._t('undo', 'Undo')} (Ctrl+Z)"
+                      ?disabled=${!this._history.canUndo}
+                      @click=${this._undo}
+                    >
+                      <ha-icon icon="mdi:undo"></ha-icon>
+                    </button>
+                    <button
+                      class="ib"
+                      title="${this._t('redo', 'Redo')} (Ctrl+Shift+Z)"
+                      ?disabled=${!this._history.canRedo}
+                      @click=${this._redo}
+                    >
+                      <ha-icon icon="mdi:redo"></ha-icon>
+                    </button>
+                    <button
+                      class="ib ${this._preview ? 'on' : ''}"
+                      title=${
+                        this._preview
+                          ? this._t('preview_off', 'Back to editing')
+                          : this._t('preview_on', 'Preview: use the page like it is live')
+                      }
+                      @click=${() => {
+                        this._preview = !this._preview;
+                      }}
+                    >
+                      <ha-icon icon=${this._preview ? 'mdi:pencil' : 'mdi:play'}></ha-icon>
+                    </button>
+                    ${
+                      this._readOnly
+                        ? html`<button class="btn" @click=${this._copyYaml}>
+                            <ha-icon icon="mdi:content-copy"></ha-icon>
+                            <span class="wide-only">${this._t('copy_yaml', 'Copy YAML')}</span>
+                          </button>`
+                        : html`<button
+                            class="btn primary"
+                            ?disabled=${!this._dirty || this._publishing}
+                            @click=${() => this._publish()}
+                          >
+                            <ha-icon
+                              class=${this._publishing ? 'spin' : ''}
+                              icon=${this._publishing ? 'mdi:loading' : 'mdi:rocket-launch'}
+                            ></ha-icon>
+                            ${this._t('publish', 'Publish')}
+                          </button>`
+                    }
+                  </div>
+                `
+              : html`<div style="flex:1"></div>`
+          }
+        </div>
+
+        <div class="body">
+          ${ready ? this._renderBody(views, panelOpen, flyOpen, showScrim) : this._renderLoadState()}
+          ${
+            this._toast
+              ? html`<div class="toast" role="status">
+                  ${this._toast.icon ? html`<ha-icon icon=${this._toast.icon}></ha-icon>` : nothing}
+                  <span>${this._toast.text}</span>
+                  ${
+                    this._toast.action
+                      ? html`<button
+                          @click=${() => {
+                            const run = this._toast?.run;
+                            this._toast = null;
+                            run?.();
+                          }}
+                        >
+                          ${this._toast.action}
+                        </button>`
+                      : nothing
+                  }
+                </div>`
+              : nothing
+          }
+        </div>
+
+        ${
+          ready && !this._preview
+            ? html`<div class="bottom">
+                ${this._railButton('layers', 'mdi:layers-triple', this._t('layers', 'Layers'))}
+                ${this._railButton('add', 'mdi:plus-box', this._t('add', 'Add'))}
+                <button
+                  class="rail-btn ${this._sheet ? 'on' : ''}"
+                  @click=${() => {
+                    this._fly = null;
+                    this._sheet = !this._sheet;
+                  }}
+                >
+                  <ha-icon icon="mdi:tune-variant"></ha-icon>${
+                    this._sel ? this._t('settings', 'Settings') : this._t('page', 'Page')
+                  }
+                </button>
+                ${this._railButton('history', 'mdi:history', this._t('history', 'History'))}
+              </div>`
+            : nothing
+        }
+      </div>
+    `;
+  }
+
+  private _renderLoadState(): TemplateResult {
+    const dash = this._dash;
+    if (!dash) return html``;
+    const href = `/${dash.urlPath ?? 'lovelace'}`;
+    if (this._load === 'loading') {
+      return html`<div class="canvas full">
+        <div class="canvas-msg">
+          <ha-icon class="spin" icon="mdi:loading"></ha-icon>
+          <p>${this._t('opening', 'Opening your dashboard…')}</p>
+        </div>
+      </div>`;
+    }
+    if (this._load === 'generated') {
+      return html`<div class="canvas full">
+        <div class="canvas-msg">
+          <ha-icon icon="mdi:auto-fix"></ha-icon>
+          <h3>${this._t('generated_title', 'Home Assistant builds this dashboard for you')}</h3>
+          <p>
+            ${this._t(
+              'generated_body',
+              'It has no saved layout yet. Open it in Home Assistant, choose Edit and then Take control, and it will be ready for Studio.'
+            )}
+          </p>
+          <a class="btn primary" href=${href} style="text-decoration:none">
+            <ha-icon icon="mdi:open-in-app"></ha-icon
+            >${this._t('open_in_ha', 'Open in Home Assistant')}
+          </a>
+        </div>
+      </div>`;
+    }
+    return html`<div class="canvas full">
+      <div class="canvas-msg">
+        <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
+        <h3>${this._t('error_title', 'This dashboard could not be opened')}</h3>
+        <p>${this._loadError}</p>
+        <button class="btn" @click=${() => this._open(dash)}>
+          <ha-icon icon="mdi:refresh"></ha-icon>${this._t('retry', 'Try again')}
+        </button>
+      </div>
+    </div>`;
+  }
+
+  private _railButton(fly: Fly, icon: string, label: string): TemplateResult {
+    return html`<button
+      class="rail-btn ${this._fly === fly ? 'on' : ''}"
+      @click=${() => {
+        this._fly = this._fly === fly ? null : fly;
+        if (this.layout === 'narrow') this._sheet = false;
+      }}
+    >
+      <ha-icon icon=${icon}></ha-icon>${label}
+    </button>`;
+  }
+
+  private _renderBody(
+    views: Loose[],
+    panelOpen: boolean,
+    flyOpen: boolean,
+    showScrim: boolean
+  ): TemplateResult {
+    const hasViews = views.length > 0;
+    const selCard = this._sel ? getAt(this._draft, this._sel) : null;
+    const below = (r: Rect): boolean => r.top < 46;
+    const slim = (r: Rect): boolean => r.width < 300;
+    return html`
+      ${
+        !this._preview
+          ? html`<div class="rail">
+              ${this._railButton('layers', 'mdi:layers-triple', this._t('layers', 'Layers'))}
+              ${this._railButton('add', 'mdi:plus-box', this._t('add', 'Add'))}
+              ${this._railButton('history', 'mdi:history', this._t('history', 'History'))}
+              <button class="rail-btn" @click=${() => this._openBackground()}>
+                <ha-icon icon="mdi:image-outline"></ha-icon>${this._t('background', 'Background')}
+              </button>
+            </div>`
+          : nothing
+      }
+      <div class="fly ${flyOpen ? '' : 'closed'}" aria-hidden=${flyOpen ? 'false' : 'true'}>
+        <div class="sheet-handle"></div>
+        <div class="fly-inner">${this._fly ? this._renderFly(this._fly) : nothing}</div>
+      </div>
+
+      <div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+        ${
+          this._conflict
+            ? html`<div class="banner">
+                <ha-icon icon="mdi:alert"></ha-icon>
+                <span
+                  >${this._t(
+                    'conflict',
+                    'This dashboard was changed somewhere else after you opened it.'
+                  )}</span
+                >
+                <button class="btn small" @click=${this._reloadRemote}>
+                  ${this._t('conflict_reload', 'Load that version')}
+                </button>
+                <button class="btn small primary" @click=${() => this._publish(true)}>
+                  ${this._t('conflict_overwrite', 'Publish mine anyway')}
+                </button>
+              </div>`
+            : nothing
+        }
+        ${
+          this._fsStale
+            ? html`<div class="banner">
+                <ha-icon icon="mdi:refresh"></ha-icon>
+                <span
+                  >${this._t(
+                    'fs_stale',
+                    'This page is still running the Ultra Card version from before the update, so some Studio tools are missing here. Refresh the browser to finish updating.'
+                  )}</span
+                >
+                <button class="btn small primary" @click=${() => window.location.reload()}>
+                  ${this._t('refresh', 'Refresh')}
+                </button>
+              </div>`
+            : nothing
+        }
+        ${
+          this._readOnly
+            ? html`<div class="banner">
+                <ha-icon icon="mdi:file-code-outline"></ha-icon>
+                <span
+                  >${this._t(
+                    'yaml_banner',
+                    'This dashboard lives in a YAML file, so Studio cannot save it. Edit here, then copy the YAML into your file.'
+                  )}</span
+                >
+              </div>`
+            : nothing
+        }
+        <div
+          class="canvas ${this._device === 'desktop' || this._isFreeSpace() ? 'full' : ''}"
+          @contextmenu=${(e: MouseEvent) => {
+            // Empty space around the page: the page's own menu.
+            if (e.defaultPrevented || this._preview || !hasViews) return;
+            this._openMenu(e, null, this._fsEdit() ? undefined : this._sectionAt(e, []));
+          }}
+        >
+          <div
+            class="canvas-inner"
+            style="position:relative;min-height:100%;${
+              this.layout === 'narrow' && (panelOpen || flyOpen) ? 'padding-bottom:70vh' : ''
+            }"
+          >
+            <div
+              class="frame-wrap"
+              style="--frame-w:${this._isFreeSpace() ? '100%' : DEVICE_WIDTH[this._device]}"
+            >
+              <div class="frame-bg" style=${styleMap(this._bgStyle())}></div>
+              ${
+                hasViews
+                  ? html`<div
+                      id="frame"
+                      class=${this._preview ? '' : 'select'}
+                      @click=${{ handleEvent: this._onCanvasClick, capture: true }}
+                      @pointerdown=${{
+                        handleEvent: (e: PointerEvent) => {
+                          this._onCanvasDown(e);
+                          this._swallow(e);
+                        },
+                        capture: true,
+                      }}
+                      @pointerup=${{ handleEvent: this._swallow, capture: true }}
+                      @mousedown=${{ handleEvent: this._swallow, capture: true }}
+                      @mouseup=${{ handleEvent: this._swallow, capture: true }}
+                      @touchstart=${{ handleEvent: this._swallow, capture: true, passive: true }}
+                      @touchend=${{ handleEvent: this._swallow, capture: true }}
+                      @dblclick=${{ handleEvent: this._swallow, capture: true }}
+                      @contextmenu=${{ handleEvent: this._onCanvasMenu, capture: true }}
+                      @dragstart=${(e: Event) => {
+                        if (!this._fsEdit() && !this._preview) e.preventDefault();
+                      }}
+                      @uc-fs-state=${this._onFsState}
+                      @fs-select-card=${this._onFsSelect}
+                      @fs-interaction-start=${this._onFsSelect}
+                      @ll-edit-card=${this._onLlEdit}
+                      @ll-delete-card=${this._onLlDelete}
+                      @keydown=${{ handleEvent: this._swallow, capture: true }}
+                      @pointermove=${{ handleEvent: this._onCanvasMove, capture: true }}
+                      @pointerleave=${this._onCanvasLeave}
+                    ></div>`
+                  : html`<div class="canvas-msg">
+                      <ha-icon icon="mdi:view-dashboard-outline"></ha-icon>
+                      <h3>${this._t('no_pages', 'This dashboard has no pages yet')}</h3>
+                      <button class="btn primary" @click=${this._addPage}>
+                        <ha-icon icon="mdi:plus"></ha-icon>${this._t('add_page', 'Add a page')}
+                      </button>
+                    </div>`
+              }
+            </div>
+            ${
+              this._drop
+                ? html`<div
+                    class="drop-bar"
+                    style="top:${this._drop.rect.top}px;left:${this._drop.rect.left}px;width:${
+                      this._drop.rect.width
+                    }px;height:${this._drop.rect.height}px"
+                  ></div>`
+                : nothing
+            }
+            ${
+              this._hoverRect
+                ? html`<div
+                    class="ring hover"
+                    style="top:${this._hoverRect.top}px;left:${this._hoverRect.left}px;width:${
+                      this._hoverRect.width
+                    }px;height:${this._hoverRect.height}px"
+                  ></div>`
+                : nothing
+            }
+            ${
+              this._selRect && this._sel && selCard
+                ? html`<div
+                    class="ring sel"
+                    style="top:${this._selRect.top}px;left:${this._selRect.left}px;width:${
+                      this._selRect.width
+                    }px;height:${this._selRect.height}px"
+                  >
+                    ${
+                      below(this._selRect) && slim(this._selRect)
+                        ? nothing
+                        : html`<div
+                            class="ring-label ${slim(this._selRect) ? 'below' : below(this._selRect) ? 'inside' : ''}"
+                          >
+                            ${this._label(selCard)}
+                          </div>`
+                    }
+                    <div class="ring-tools ${below(this._selRect) ? 'below' : ''}">
+                      ${this._cardActions(this._sel)}
+                    </div>
+                  </div>`
+                : nothing
+            }
+          </div>
+        </div>
+      </div>
+
+      ${
+        showScrim
+          ? html`<div
+              class="scrim"
+              style=${this.layout === 'narrow' ? 'background:transparent' : ''}
+              @click=${() => {
+                this._fly = null;
+                if (this.layout === 'narrow') this._sheet = false;
+              }}
+            ></div>`
+          : nothing
+      }
+      ${this._renderMenu()}
+      ${
+        this._ghost
+          ? html`<div class="ghost" style="left:${this._ghost.x}px;top:${this._ghost.y}px">
+              <ha-icon icon="mdi:cursor-move"></ha-icon>${this._ghost.label}
+            </div>`
+          : nothing
+      }
+
+      <div
+        class="panel ${panelOpen ? '' : 'closed'} ${this._dragging ? 'dragging' : ''}"
+        style="--panel-w:${this._panelWidth}px"
+        @pointerdown=${{ handleEvent: this._onPanelGesture, capture: true }}
+        @keydown=${{ handleEvent: this._onPanelGesture, capture: true }}
+      >
+        <div class="grip" @pointerdown=${this._onGripDown}></div>
+        <div class="sheet-handle"></div>
+        ${selCard ? this._renderCardPanel(selCard) : hasViews ? this._renderPagePanel(views) : nothing}
+      </div>
+    `;
+  }
+
+  private _renderMenu(): TemplateResult | typeof nothing {
+    const menu = this._menu;
+    if (!menu) return nothing;
+    const path = menu.path;
+    const run = (fn: () => void) => (): void => {
+      this._menu = null;
+      fn();
+    };
+    const item: MenuItem = (icon, label, fn, opts = {}) =>
+      html`<button
+        class="menu-item ${opts.danger ? 'danger' : ''}"
+        role="menuitem"
+        ?disabled=${!!opts.disabled}
+        @click=${run(fn)}
+      >
+        <ha-icon icon=${icon}></ha-icon><span>${label}</span>
+        ${opts.hint ? html`<kbd>${opts.hint}</kbd>` : nothing}
+      </button>`;
+    const sep = html`<div class="menu-sep"></div>`;
+    return html`
+      <div
+        class="menu-scrim"
+        @click=${() => (this._menu = null)}
+        @contextmenu=${(e: Event) => {
+          e.preventDefault();
+          this._menu = null;
+        }}
+      ></div>
+      <div class="menu" role="menu" style="left:${menu.x}px;top:${menu.y}px">
+        ${
+          path
+            ? this._menuForCard(path, item, sep)
+            : menu.section !== undefined
+              ? this._menuForSection(menu.section, item, sep)
+              : this._menuForPage(item, sep)
+        }
+      </div>
+    `;
+  }
+
+  private _menuForCard(path: ConfigPath, item: MenuItem, sep: TemplateResult): TemplateResult {
+    const at = this._parentList(path);
+    const count = at ? ((getAt(this._draft, at.list) as unknown[]) || []).length : 0;
+    const fs = this._fsEdit() ? this._fs : null;
+    const index = path[path.length - 1] as number;
+    const layer = fs?.layers.find(l => l.index === index);
+    const many = (fs?.count ?? 0) > 1 && !!fs?.selection.includes(index);
+    const cmd = (detail: Record<string, unknown>) => (): void => this._fsCmd({ index, ...detail });
+    return html`
+      ${item('mdi:pencil-outline', this._t('m_edit', 'Edit settings'), () => {
+        this._code = false;
+        this._select(path);
+        if (this.layout === 'narrow') this._sheet = true;
+      })}
+      ${item('mdi:code-braces', this._t('m_code', 'Edit as code'), () => {
+        this._select(path);
+        this._code = true;
+        if (this.layout === 'narrow') this._sheet = true;
+      })}
+      ${sep}
+      ${item('mdi:content-duplicate', this._t('duplicate', 'Duplicate'), () => this._dup(path), { hint: 'Ctrl D', disabled: !at })}
+      ${item('mdi:content-copy', this._t('m_copy', 'Copy'), () => this._copyCard(path))}
+      ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._canPaste() })}
+      ${sep}
+      ${
+        fs
+          ? html`
+              ${item('mdi:arrange-bring-to-front', this._t('z_front', 'Bring to front'), cmd({ type: 'z-order', action: 'front' }))}
+              ${item('mdi:arrange-bring-forward', this._t('z_forward', 'Bring forward'), cmd({ type: 'z-order', action: 'forward' }))}
+              ${item('mdi:arrange-send-backward', this._t('z_backward', 'Send backward'), cmd({ type: 'z-order', action: 'backward' }))}
+              ${item('mdi:arrange-send-to-back', this._t('z_back', 'Send to back'), cmd({ type: 'z-order', action: 'back' }))}
+              ${sep}
+              ${item(
+                layer?.locked ? 'mdi:lock-open-variant-outline' : 'mdi:lock-outline',
+                layer?.locked ? this._t('l_unlock', 'Unlock') : this._t('l_lock', 'Lock in place'),
+                cmd({ type: 'toggle-flag', flag: 'locked' })
+              )}
+              ${item(
+                layer?.hidden ? 'mdi:eye-outline' : 'mdi:eye-off-outline',
+                layer?.hidden
+                  ? this._t('l_show_size', 'Show on this screen size')
+                  : this._t('l_hide', 'Hide on this screen size'),
+                cmd({ type: 'toggle-flag', flag: 'hidden' })
+              )}
+              ${many ? item('mdi:group', this._t('m_group', 'Group these cards'), cmd({ type: 'group', grouped: true })) : nothing}
+              ${layer?.grouped ? item('mdi:ungroup', this._t('m_ungroup', 'Ungroup'), cmd({ type: 'group', grouped: false })) : nothing}
+            `
+          : html`
+              ${item('mdi:arrow-up', this._t('move_up', 'Move earlier'), () => this._moveCard(path, -1), { disabled: !at || at.index === 0 })}
+              ${item('mdi:arrow-down', this._t('move_down', 'Move later'), () => this._moveCard(path, 1), { disabled: !at || at.index >= count - 1 })}
+            `
+      }
+      ${sep}
+      ${item('mdi:delete-outline', this._t('delete', 'Remove'), () => this._deleteCard(path), { hint: 'Del', disabled: !at, danger: true })}
+    `;
+  }
+
+  private _menuForSection(index: number, item: MenuItem, sep: TemplateResult): TemplateResult {
+    const sections = this._draft?.views?.[this._view]?.sections;
+    const count = Array.isArray(sections) ? sections.length : 0;
+    return html`
+      <div class="menu-title">${this._sectionLabel(index)}</div>
+      ${item('mdi:plus', this._t('m_add_here', 'Add a card to this section'), () => {
+        this._addInto = ['views', this._view, 'sections', index, 'cards'];
+        this._fly = 'add';
+      })}
+      ${item(
+        'mdi:content-paste',
+        this._t('m_paste_here', 'Paste here'),
+        () => {
+          if (this._clip)
+            this._insertCard(JSON.parse(JSON.stringify(this._clip)), [
+              'views',
+              this._view,
+              'sections',
+              index,
+              'cards',
+            ]);
+        },
+        { disabled: !this._clip }
+      )}
+      ${sep}
+      ${item('mdi:arrow-left', this._t('sec_earlier', 'Move section earlier'), () => this._moveSection(index, -1), { disabled: index === 0 })}
+      ${item('mdi:arrow-right', this._t('sec_later', 'Move section later'), () => this._moveSection(index, 1), { disabled: index >= count - 1 })}
+      ${sep}
+      ${item('mdi:delete-outline', this._t('sec_delete', 'Remove section'), () => this._deleteSection(index), { danger: true })}
+    `;
+  }
+
+  private _menuForPage(item: MenuItem, sep: TemplateResult): TemplateResult {
+    return html`
+      ${item('mdi:plus', this._t('add_card', 'Add a card'), () => (this._fly = 'add'))}
+      ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._canPaste() })}
+      ${sep}
+      ${item('mdi:image-outline', this._t('m_background', 'Change background'), () => this._openBackground())}
+      ${item('mdi:cog-outline', this._t('page_settings', 'Page settings'), () => {
+        this._select(null);
+        if (this.layout === 'narrow') this._sheet = true;
+      })}
+      ${
+        this._isFreeSpace()
+          ? nothing
+          : item('mdi:cursor-move', this._t('fs_switch', 'Switch this page to FreeSpace'), () =>
+              this._switchToFreeSpace()
+            )
+      }
+      ${sep}
+      ${item('mdi:undo', this._t('undo', 'Undo'), () => this._undo(), { hint: 'Ctrl Z', disabled: !this._history.canUndo })}
+    `;
+  }
+
+  private _canPaste(): boolean {
+    return !!this._clip || (this._fsEdit() && !!this._fs?.canPaste);
+  }
+
+  private _copyCard(path: ConfigPath): void {
+    const card = getAt(this._draft, path);
+    if (!card) return;
+    this._clip = JSON.parse(JSON.stringify(card));
+    const index = path[path.length - 1];
+    // FreeSpace keeps its own clipboard too, so a paste lands beside the original.
+    if (this._fsEdit() && typeof index === 'number') this._fsCmd({ type: 'copy', index });
+    this._showToast({ text: this._t('copied', 'Card copied.') });
+  }
+
+  private _pasteCard(): void {
+    if (this._fsEdit() && this._fs?.canPaste) {
+      this._fsCmd({ type: 'paste' });
+      return;
+    }
+    if (!this._clip) return;
+    this._insertCard(JSON.parse(JSON.stringify(this._clip)));
+  }
+
+  private _cardActions(path: ConfigPath): TemplateResult {
+    const at = this._parentList(path);
+    const count = at ? ((getAt(this._draft, at.list) as unknown[]) || []).length : 0;
+    return html`
+      ${
+        this._fsEdit()
+          ? nothing
+          : html`<button
+                class="ib"
+                title=${this._t('move_up', 'Move earlier')}
+                ?disabled=${!at || at.index === 0}
+                @click=${() => this._moveCard(path, -1)}
+              >
+                <ha-icon icon="mdi:arrow-up"></ha-icon>
+              </button>
+              <button
+                class="ib"
+                title=${this._t('move_down', 'Move later')}
+                ?disabled=${!at || at.index >= count - 1}
+                @click=${() => this._moveCard(path, 1)}
+              >
+                <ha-icon icon="mdi:arrow-down"></ha-icon>
+              </button>`
+      }
+      <button
+        class="ib"
+        title="${this._t('duplicate', 'Duplicate')} (Ctrl+D)"
+        ?disabled=${!at}
+        @click=${() => this._dup(path)}
+      >
+        <ha-icon icon="mdi:content-duplicate"></ha-icon>
+      </button>
+      <button
+        class="ib danger"
+        title="${this._t('delete', 'Remove')} (Del)"
+        ?disabled=${!at}
+        @click=${() => this._deleteCard(path)}
+      >
+        <ha-icon icon="mdi:delete-outline"></ha-icon>
+      </button>
+    `;
+  }
+
+  private _modeSwitch(): TemplateResult {
+    return html`<div class="seg">
+      <button
+        class=${this._code ? '' : 'on'}
+        @click=${() => {
+          this._code = false;
+        }}
+      >
+        <ha-icon icon="mdi:tune-variant"></ha-icon>${this._t('visual', 'Visual')}
+      </button>
+      <button
+        class=${this._code ? 'on' : ''}
+        @click=${() => {
+          this._code = true;
+        }}
+      >
+        <ha-icon icon="mdi:code-braces"></ha-icon>${this._t('code', 'Code')}
+      </button>
+    </div>`;
+  }
+
+  private _renderCode(): TemplateResult {
+    return html`
+      <textarea
+        class="code ${this._codeError ? 'bad' : ''}"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-label=${this._t('code', 'Code')}
+        .value=${this._codeText}
+        @input=${this._onCodeInput}
+      ></textarea>
+      ${this._codeError ? html`<div class="code-err">${this._codeError}</div>` : nothing}
+    `;
+  }
+
+  private _renderCardPanel(card: Loose): TemplateResult {
+    const path = this._sel;
+    if (!path) return html``;
+    const refs = this._refs();
+    const key = pathKey(path);
+    const parents = refs.filter(r => key.startsWith(`${pathKey(r.path)}/`));
+    const view = this._draft.views[this._view];
+    return html`
+      <div class="p-head">
+        <div class="p-icon"><ha-icon icon=${cardIcon(card.type)}></ha-icon></div>
+        <div class="p-titles">
+          <div class="p-name">${this._label(card)}</div>
+          <div class="crumbs">
+            <button @click=${() => this._select(null)}>
+              ${view?.title || `${this._t('page', 'Page')} ${this._view + 1}`}
+            </button>
+            ${parents.map(
+              p =>
+                html`<ha-icon icon="mdi:chevron-right"></ha-icon>
+                  <button @click=${() => this._select(p.path)}>${this._label(p.config)}</button>`
+            )}
+            <ha-icon icon="mdi:chevron-right"></ha-icon>
+            <span>${cardTypeLabel(card.type)}</span>
+          </div>
+        </div>
+        <button class="ib" title=${this._t('close', 'Close')} @click=${() => this._select(null)}>
+          <ha-icon icon="mdi:close"></ha-icon>
+        </button>
+      </div>
+      <div class="p-bar">
+        ${this._modeSwitch()}
+        <div class="p-actions">${this._cardActions(path)}</div>
+      </div>
+      ${this._code ? nothing : this._renderArrange(path)}
+      <div class="p-body ${!this._code && isUltraCardType(card.type) ? 'flush' : ''}">
+        ${
+          this._code
+            ? this._renderCode()
+            : html`
+                ${
+                  this._editor === 'loading'
+                    ? html`<div class="empty">
+                        <ha-icon class="spin" icon="mdi:loading"></ha-icon
+                        >${this._t('loading_settings', 'Loading settings…')}
+                      </div>`
+                    : nothing
+                }
+                ${
+                  this._editor === 'none'
+                    ? html`<div class="p-note">
+                        <ha-icon icon="mdi:information-outline"></ha-icon>
+                        <div>
+                          ${this._t(
+                            'no_form',
+                            'This card has no settings form of its own. Switch to Code to edit it.'
+                          )}
+                        </div>
+                      </div>`
+                    : nothing
+                }
+                <div id="editor-host"></div>
+              `
+        }
+      </div>
+    `;
+  }
+
+  private _renderBackground(view: Loose): TemplateResult {
+    const kind = this._bgKind ?? backgroundKind(view.background);
+    const bg = view.background;
+    const gradient = parseGradient(bg);
+    const data: Record<string, Loose> =
+      kind === 'color'
+        ? {
+            color: hexToRgb(
+              typeof bg === 'string' && backgroundKind(bg) === 'color' ? bg : '#1f2a44'
+            ),
+          }
+        : kind === 'gradient'
+          ? {
+              from: hexToRgb(gradient?.from ?? '#1f2a44'),
+              to: hexToRgb(gradient?.to ?? '#0b1020'),
+              direction: gradient?.direction ?? 'to bottom',
+            }
+          : kind === 'css'
+            ? { css: typeof bg === 'string' ? bg : '' }
+            : kind === 'image' && bg && typeof bg === 'object'
+              ? bg
+              : {};
+    return html`
+      <div class="group-title bg-group">${this._t('background', 'Background')}</div>
+      <div class="bg-kinds" role="radiogroup" aria-label=${this._t('background', 'Background')}>
+        ${BG_KINDS.map(
+          k =>
+            html`<button
+              class="bg-kind ${kind === k.id ? 'on' : ''}"
+              role="radio"
+              aria-checked=${kind === k.id ? 'true' : 'false'}
+              @click=${() => this._pickBgKind(k.id)}
+            >
+              <ha-icon icon=${k.icon}></ha-icon>${this._t(`bg_kind_${k.id}`, k.label)}
+            </button>`
+        )}
+      </div>
+      ${
+        kind === 'none'
+          ? nothing
+          : html`<ha-form
+              .hass=${this.hass}
+              .data=${data}
+              .schema=${this._bgSchema(kind, view)}
+              .computeLabel=${this._bgLabel}
+              @value-changed=${(e: CustomEvent) => {
+                e.stopPropagation();
+                this._setBackground(e.detail.value);
+              }}
+            ></ha-form>`
+      }
+      ${
+        !view.background && this._draft?.background
+          ? html`<div class="hint">
+              ${this._t('bg_inherit', "This page shows the dashboard's own background until you pick one here.")}
+            </div>`
+          : nothing
+      }
+      ${
+        this._isFreeSpace()
+          ? html`<div class="hint">
+              ${this._t(
+                'bg_fs_hint',
+                'A FreeSpace page can also have its own canvas colour, in the canvas tool above the page. This background sits behind it.'
+              )}
+            </div>`
+          : nothing
+      }
+    `;
+  }
+
+  private _pickBgKind(kind: BackgroundKind): void {
+    this._bgKind = kind;
+    const view = this._draft?.views?.[this._view];
+    if (!view) return;
+    // Picking a kind shows something straight away, so the choice is visible.
+    if (kind === 'none') this._setBackground({});
+    else if (kind === 'color' && backgroundKind(view.background) !== 'color')
+      this._setBackground({ color: hexToRgb('#1f2a44') });
+    else if (kind === 'gradient' && backgroundKind(view.background) !== 'gradient')
+      this._setBackground({
+        from: hexToRgb('#1f2a44'),
+        to: hexToRgb('#0b1020'),
+        direction: 'to bottom',
+      });
+  }
+
+  /** Place, size and order of the picked FreeSpace card (FreeSpace's own bar, moved here). */
+  private _renderArrange(path: ConfigPath): TemplateResult | typeof nothing {
+    const fs = this._fsEdit() ? this._fs : null;
+    const index = path[path.length - 1];
+    if (!fs || typeof index !== 'number' || !fs.selection.includes(index)) return nothing;
+    const many = fs.count > 1;
+    const s = !many && fs.sel?.index === index ? fs.sel : null;
+    if (!many && !s) return nothing;
+    const locked = !!s?.locked;
+    const off = !fs.editing;
+    const tool = (
+      icon: string,
+      label: string,
+      detail: Record<string, unknown>,
+      opts: { on?: boolean; disabled?: boolean } = {}
+    ): TemplateResult =>
+      html`<button
+        class="ib ar-btn ${opts.on ? 'on' : ''}"
+        title=${label}
+        aria-label=${label}
+        aria-pressed=${opts.on ? 'true' : 'false'}
+        ?disabled=${off || !!opts.disabled}
+        @click=${() => this._fsCmd({ index, ...detail })}
+      >
+        <ha-icon icon=${icon}></ha-icon>
+      </button>`;
+    const num = (key: string, label: string, value: number, disabled = false): TemplateResult =>
+      html`<label class="ar-num">
+        <span>${label}</span>
+        <input
+          type="number"
+          inputmode="numeric"
+          .value=${String(value)}
+          ?disabled=${off || disabled}
+          @change=${(e: Event) =>
+            this._fsCmd({
+              type: 'set-field',
+              index,
+              key,
+              value: (e.target as HTMLInputElement).value,
+            })}
+        />
+      </label>`;
+    const align = (a: string, icon: string, label: string): TemplateResult =>
+      tool(icon, label, { type: 'align', align: a, target: 'selection' }, { disabled: locked });
+    const size = FS_SIZES.find(b => b.id === fs.breakpoint)?.label ?? '';
+    return html`
+      <div class="arrange ${this._arrangeOpen ? 'open' : ''}">
+        <button
+          class="ar-head"
+          aria-expanded=${this._arrangeOpen ? 'true' : 'false'}
+          @click=${() => (this._arrangeOpen = !this._arrangeOpen)}
+        >
+          <ha-icon icon="mdi:move-resize"></ha-icon>
+          <span class="ar-title"
+            >${
+              many
+                ? `${fs.count} ${this._t('ar_many', 'cards picked')}`
+                : this._t('ar_title', 'Position and size')
+            }</span
+          >
+          <span class="ar-sum">${s ? `${s.w} × ${s.h}` : ''}${size ? ` · ${size}` : ''}</span>
+          <ha-icon class="ar-caret" icon="mdi:chevron-down"></ha-icon>
+        </button>
+        ${
+          !this._arrangeOpen
+            ? nothing
+            : html`<div class="ar-body">
+                ${
+                  !fs.editing
+                    ? html`<div class="hint" style="margin:0 0 8px">
+                        ${this._t(
+                          'ar_follow',
+                          'This screen size follows the Desktop layout. Pick Custom on the page to arrange it on its own.'
+                        )}
+                      </div>`
+                    : nothing
+                }
+                ${
+                  s
+                    ? html`<div class="ar-grid">
+                          ${num('x', this._t('ar_x', 'Left'), s.x, locked)}
+                          ${num('y', this._t('ar_y', 'Top'), s.y, locked)}
+                          ${num('w', this._t('ar_w', 'Width'), s.w, locked)}
+                          ${num('h', this._t('ar_h', 'Height'), s.h, locked || s.auto_h)}
+                          ${num('r', this._t('ar_r', 'Turn °'), s.r, locked)}
+                        </div>
+                        <div class="ar-row">
+                          <span class="ar-label">${this._t('ar_size', 'Size')}</span>
+                          ${tool('mdi:arrow-collapse-vertical', this._t('ar_auto_h', 'Height follows what is in the card'), { type: 'toggle-flag', flag: 'auto_h' }, { on: s.auto_h, disabled: locked })}
+                          ${tool('mdi:aspect-ratio', this._t('ar_ratio', 'Keep the shape when resizing'), { type: 'toggle-flag', flag: 'keep_ratio' }, { on: s.keep_ratio, disabled: locked })}
+                        </div>`
+                    : nothing
+                }
+                <div class="ar-row">
+                  <span class="ar-label"
+                    >${many ? this._t('ar_line_up', 'Line up') : this._t('ar_on_page', 'On the page')}</span
+                  >
+                  ${align('left', 'mdi:align-horizontal-left', this._t('al_left', 'Left'))}
+                  ${align('center', 'mdi:align-horizontal-center', this._t('al_center', 'Center'))}
+                  ${align('right', 'mdi:align-horizontal-right', this._t('al_right', 'Right'))}
+                  ${align('top', 'mdi:align-vertical-top', this._t('al_top', 'Top'))}
+                  ${
+                    many
+                      ? html`${align('middle', 'mdi:align-vertical-center', this._t('al_middle', 'Middle'))}
+                        ${align('bottom', 'mdi:align-vertical-bottom', this._t('al_bottom', 'Bottom'))}`
+                      : nothing
+                  }
+                </div>
+                ${
+                  many && fs.count > 2
+                    ? html`<div class="ar-row">
+                        <span class="ar-label">${this._t('ar_space', 'Space evenly')}</span>
+                        ${tool('mdi:distribute-horizontal-center', this._t('ar_space_h', 'Across'), { type: 'distribute', axis: 'horizontal' })}
+                        ${tool('mdi:distribute-vertical-center', this._t('ar_space_v', 'Down'), { type: 'distribute', axis: 'vertical' })}
+                      </div>`
+                    : nothing
+                }
+                ${
+                  s
+                    ? html`<div class="ar-row">
+                        <span class="ar-label">${this._t('ar_order', 'In front or behind')}</span>
+                        ${tool('mdi:arrange-bring-to-front', this._t('z_front', 'Bring to front'), { type: 'z-order', action: 'front' })}
+                        ${tool('mdi:arrange-bring-forward', this._t('z_forward', 'Bring forward'), { type: 'z-order', action: 'forward' })}
+                        ${tool('mdi:arrange-send-backward', this._t('z_backward', 'Send backward'), { type: 'z-order', action: 'backward' })}
+                        ${tool('mdi:arrange-send-to-back', this._t('z_back', 'Send to back'), { type: 'z-order', action: 'back' })}
+                      </div>`
+                    : nothing
+                }
+                <div class="ar-row ${fs.pinsActive ? '' : 'muted'}">
+                  <span class="ar-label">${this._t('ar_pin', 'On wider screens')}</span>
+                  ${tool('mdi:format-horizontal-align-left', this._t('pin_left', 'Stay on the left'), { type: 'pin', pin: 'left' }, { on: s?.pin === 'left' })}
+                  ${tool('mdi:format-horizontal-align-center', this._t('pin_center', 'Stay in the middle'), { type: 'pin', pin: 'center' }, { on: s?.pin === 'center' })}
+                  ${tool('mdi:format-horizontal-align-right', this._t('pin_right', 'Stay on the right'), { type: 'pin', pin: 'right' }, { on: s?.pin === 'right' })}
+                  ${tool('mdi:arrow-expand-horizontal', this._t('pin_stretch', 'Stretch with the screen'), { type: 'pin', pin: 'stretch' }, { on: s?.pin === 'stretch' })}
+                </div>
+                ${
+                  fs.pinsActive
+                    ? nothing
+                    : html`<div class="hint" style="margin:-2px 0 8px">
+                        ${this._t('ar_pin_off', 'Works when Full width is on (Ultra Card Hub, Home).')}
+                      </div>`
+                }
+                <div class="ar-row">
+                  <span class="ar-label">${this._t('ar_more', 'More')}</span>
+                  ${tool(s?.locked ? 'mdi:lock' : 'mdi:lock-open-variant-outline', s?.locked ? this._t('l_unlock', 'Unlock') : this._t('l_lock', 'Lock in place'), { type: 'toggle-flag', flag: 'locked' }, { on: !!s?.locked })}
+                  ${tool(s?.hidden ? 'mdi:eye-off-outline' : 'mdi:eye-outline', s?.hidden ? this._t('l_show_size', 'Show on this screen size') : this._t('l_hide', 'Hide on this screen size'), { type: 'toggle-flag', flag: 'hidden' }, { on: !!s?.hidden })}
+                  ${many ? tool('mdi:group', this._t('m_group', 'Group these cards'), { type: 'group', grouped: true }) : nothing}
+                  ${fs.grouped ? tool('mdi:ungroup', this._t('m_ungroup', 'Ungroup'), { type: 'group', grouped: false }) : nothing}
+                  ${
+                    fs.breakpoint !== 'desktop'
+                      ? tool('mdi:restore', this._t('ar_reset', 'Put back where Desktop has it'), {
+                          type: 'reset-desktop',
+                        })
+                      : nothing
+                  }
+                </div>
+              </div>`
+        }
+      </div>
+    `;
+  }
+
+  private _renderPagePanel(views: Loose[]): TemplateResult {
+    const view = views[this._view] ?? {};
+    const hasForm = !!customElements.get('ha-form');
+    return html`
+      <div class="p-head">
+        <div class="p-icon"><ha-icon icon=${view.icon || 'mdi:file-outline'}></ha-icon></div>
+        <div class="p-titles">
+          <div class="p-name">${view.title || `${this._t('page', 'Page')} ${this._view + 1}`}</div>
+          <div class="crumbs">
+            <span
+              >${this._t('page_settings', 'Page settings')} ·
+              ${this._t('page_hint', 'click a card to edit it')}</span
+            >
+          </div>
+        </div>
+        ${
+          this.layout === 'narrow'
+            ? html`<button
+                class="ib"
+                title=${this._t('close', 'Close')}
+                @click=${() => {
+                  this._sheet = false;
+                }}
+              >
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>`
+            : nothing
+        }
+      </div>
+      <div class="p-bar">
+        ${this._modeSwitch()}
+        <div class="p-actions">
+          <button
+            class="ib"
+            title=${this._t('page_left', 'Move page left')}
+            ?disabled=${this._view === 0}
+            @click=${() => this._movePage(-1)}
+          >
+            <ha-icon icon="mdi:arrow-left"></ha-icon>
+          </button>
+          <button
+            class="ib"
+            title=${this._t('page_right', 'Move page right')}
+            ?disabled=${this._view >= views.length - 1}
+            @click=${() => this._movePage(1)}
+          >
+            <ha-icon icon="mdi:arrow-right"></ha-icon>
+          </button>
+          <button
+            class="ib"
+            title=${this._t('duplicate', 'Duplicate')}
+            @click=${this._duplicatePage}
+          >
+            <ha-icon icon="mdi:content-duplicate"></ha-icon>
+          </button>
+          <button
+            class="ib danger"
+            title=${this._t('delete_page', 'Remove this page')}
+            ?disabled=${views.length < 2}
+            @click=${this._deletePage}
+          >
+            <ha-icon icon="mdi:delete-outline"></ha-icon>
+          </button>
+        </div>
+      </div>
+      <div class="p-body">
+        ${
+          this._code
+            ? this._renderCode()
+            : hasForm
+              ? html`
+                  <ha-form
+                    .hass=${this.hass}
+                    .data=${view}
+                    .schema=${this._viewSchema(view)}
+                    .computeLabel=${this._viewLabel}
+                    @value-changed=${(e: CustomEvent) => {
+                      e.stopPropagation();
+                      this._setView(e.detail.value);
+                    }}
+                  ></ha-form>
+                  ${this._renderBackground(view)}
+                  <div class="group-title">${this._t('layout', 'Layout')}</div>
+                  <div class="p-note">
+                    <ha-icon icon="mdi:view-dashboard-outline"></ha-icon>
+                    <div>
+                      ${this._t('layout_type', 'This page uses the layout')}:
+                      <b
+                        >${
+                          view.type === FREESPACE_TYPE
+                            ? 'FreeSpace'
+                            : cardTypeLabel(
+                                view.type || (Array.isArray(view.sections) ? 'sections' : 'masonry')
+                              )
+                        }</b
+                      >
+                    </div>
+                  </div>
+                  ${
+                    view.type === FREESPACE_TYPE || view.strategy
+                      ? nothing
+                      : html`<button class="btn wide" @click=${() => this._switchToFreeSpace()}>
+                            <ha-icon icon="mdi:cursor-move"></ha-icon>${this._t(
+                              'fs_switch',
+                              'Switch this page to FreeSpace'
+                            )}
+                          </button>
+                          <div class="hint">
+                            ${this._t(
+                              'fs_switch_hint',
+                              'FreeSpace lets you drag and resize cards anywhere. Every card is kept, and Undo brings the old layout back.'
+                            )}
+                          </div>`
+                  }
+                `
+              : html`<div class="p-note">
+                  <ha-icon icon="mdi:information-outline"></ha-icon>
+                  <div>${this._t('no_page_form', 'Switch to Code to edit this page.')}</div>
+                </div>`
+        }
+      </div>
+    `;
+  }
+
+  private _renderFly(fly: Fly): TemplateResult {
+    const close = html`<button
+      class="ib"
+      title=${this._t('close', 'Close')}
+      @click=${() => {
+        this._fly = null;
+      }}
+    >
+      <ha-icon icon="mdi:close"></ha-icon>
+    </button>`;
+
+    if (fly === 'layers' && this._fsEdit() && this._fs) {
+      const fs = this._fs;
+      const drag = this._layerDrag;
+      return html`
+        <div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>
+        <div class="fly-scroll">
+          <div class="fly-note">
+            ${this._t('layers_fs_hint', 'Top of the list sits in front. Drag a row to change the order.')}
+          </div>
+          ${
+            fs.layers.length === 0
+              ? html`<div class="empty">
+                  <ha-icon icon="mdi:layers-outline"></ha-icon>
+                  ${this._t('layers_empty', 'This page is empty. Add your first card.')}
+                </div>`
+              : fs.layers.map((l, pos) => {
+                  const path: ConfigPath = ['views', this._view, 'cards', l.index];
+                  const tags = [
+                    l.hidden ? this._t('l_hidden', 'Hidden') : '',
+                    l.off ? this._t('l_off', 'Off canvas') : '',
+                    l.grouped ? this._t('l_grouped', 'Grouped') : '',
+                  ].filter(Boolean);
+                  return html`<div
+                    class="layer fs ${fs.selection.includes(l.index) ? 'sel' : ''} ${
+                      l.hidden ? 'faded' : ''
+                    } ${drag?.over === pos && drag.from !== pos ? 'drop' : ''}"
+                    draggable=${fs.editing ? 'true' : 'false'}
+                    @dragstart=${(e: DragEvent) => {
+                      e.dataTransfer?.setData('text/plain', String(l.index));
+                      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                      this._layerDrag = { from: pos, over: pos };
+                    }}
+                    @dragover=${(e: DragEvent) => {
+                      if (!this._layerDrag) return;
+                      e.preventDefault();
+                      if (this._layerDrag.over !== pos)
+                        this._layerDrag = { ...this._layerDrag, over: pos };
+                    }}
+                    @drop=${(e: DragEvent) => {
+                      e.preventDefault();
+                      this._dropLayer();
+                    }}
+                    @dragend=${() => (this._layerDrag = null)}
+                    @click=${(e: MouseEvent) => {
+                      this._fsCmd({
+                        type: 'select',
+                        index: l.index,
+                        additive: e.shiftKey || e.metaKey || e.ctrlKey,
+                      });
+                      this._select(path, false);
+                    }}
+                    @contextmenu=${(e: MouseEvent) => {
+                      this._fsCmd({ type: 'select', index: l.index });
+                      this._select(path, false);
+                      this._openMenu(e, path);
+                    }}
+                  >
+                    <ha-icon class="grip-ic" icon="mdi:drag-vertical"></ha-icon>
+                    <span class="l-text">
+                      <span class="l-name">${l.name}</span>
+                      <span class="l-type">${[l.type, ...tags].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    ${
+                      l.off
+                        ? html`<button
+                            class="ib small"
+                            title=${this._t('l_bring', 'Move onto the canvas')}
+                            @click=${(e: Event) => {
+                              e.stopPropagation();
+                              this._fsCmd({ type: 'bring', index: l.index });
+                            }}
+                          >
+                            <ha-icon icon="mdi:image-filter-center-focus"></ha-icon>
+                          </button>`
+                        : nothing
+                    }
+                    <button
+                      class="ib small ${l.hidden ? 'on' : ''}"
+                      title=${l.hidden ? this._t('l_show', 'Show') : this._t('l_hide', 'Hide on this screen size')}
+                      ?disabled=${!fs.editing}
+                      @click=${(e: Event) => {
+                        e.stopPropagation();
+                        this._fsCmd({ type: 'toggle-hidden', index: l.index });
+                      }}
+                    >
+                      <ha-icon
+                        icon=${l.hidden ? 'mdi:eye-off-outline' : 'mdi:eye-outline'}
+                      ></ha-icon>
+                    </button>
+                    <button
+                      class="ib small ${l.locked ? 'on' : ''}"
+                      title=${l.locked ? this._t('l_unlock', 'Unlock') : this._t('l_lock', 'Lock in place')}
+                      ?disabled=${!fs.editing}
+                      @click=${(e: Event) => {
+                        e.stopPropagation();
+                        this._fsCmd({ type: 'toggle-locked', index: l.index });
+                      }}
+                    >
+                      <ha-icon
+                        icon=${l.locked ? 'mdi:lock' : 'mdi:lock-open-variant-outline'}
+                      ></ha-icon>
+                    </button>
+                  </div>`;
+                })
+          }
+        </div>
+      `;
+    }
+
+    if (fly === 'layers') {
+      const refs = this._refs();
+      let lastSection: number | undefined = -1;
+      return html`
+        <div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>
+        <div class="fly-scroll">
+          ${
+            refs.length === 0
+              ? html`<div class="empty">
+                  <ha-icon icon="mdi:layers-outline"></ha-icon>
+                  ${this._t('layers_empty', 'This page is empty. Add your first card.')}
+                  <div style="margin-top:12px">
+                    <button
+                      class="btn primary small"
+                      @click=${() => {
+                        this._fly = 'add';
+                      }}
+                    >
+                      <ha-icon icon="mdi:plus"></ha-icon>${this._t('add_card', 'Add a card')}
+                    </button>
+                  </div>
+                </div>`
+              : refs.map(ref => {
+                  const sec = ref.section;
+                  const head =
+                    ref.depth === 0 && sec !== lastSection && sec !== undefined
+                      ? html`<div
+                          class="sec-label"
+                          @contextmenu=${(e: MouseEvent) => this._openMenu(e, null, sec)}
+                          @dragover=${(e: DragEvent) => {
+                            if (this._rowDrag) e.preventDefault();
+                          }}
+                          @drop=${(e: DragEvent) => {
+                            e.preventDefault();
+                            const from = this._rowDrag;
+                            this._rowDrag = null;
+                            this._rowDrop = null;
+                            if (from)
+                              this._moveCardTo(
+                                from,
+                                ['views', this._view, 'sections', sec, 'cards'],
+                                0
+                              );
+                          }}
+                        >
+                          ${this._sectionLabel(sec)}
+                        </div>`
+                      : nothing;
+                  const key = pathKey(ref.path);
+                  const movable = typeof ref.path[ref.path.length - 1] === 'number';
+                  if (ref.depth === 0) lastSection = ref.section;
+                  return html`${head}
+                    <button
+                      class="layer ${samePath(ref.path, this._sel) ? 'sel' : ''} ${
+                        samePath(ref.path, this._hover) ? 'hover' : ''
+                      } ${
+                        this._rowDrop?.key === key
+                          ? this._rowDrop.after
+                            ? 'drop-after'
+                            : 'drop-before'
+                          : ''
+                      }"
+                      style="--depth:${ref.depth}"
+                      draggable=${movable ? 'true' : 'false'}
+                      @dragstart=${(e: DragEvent) => {
+                        e.dataTransfer?.setData('text/plain', key);
+                        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                        this._rowDrag = ref.path;
+                      }}
+                      @dragover=${(e: DragEvent) => {
+                        const from = this._rowDrag;
+                        if (!from || !movable || `${key}/`.startsWith(`${pathKey(from)}/`)) return;
+                        e.preventDefault();
+                        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                        const after = e.clientY > r.top + r.height / 2;
+                        if (this._rowDrop?.key !== key || this._rowDrop.after !== after)
+                          this._rowDrop = { key, after };
+                      }}
+                      @drop=${(e: DragEvent) => {
+                        e.preventDefault();
+                        this._dropRow(ref.path, !!this._rowDrop?.after);
+                      }}
+                      @dragend=${() => {
+                        this._rowDrag = null;
+                        this._rowDrop = null;
+                      }}
+                      @click=${() => this._select(ref.path)}
+                      @contextmenu=${(e: MouseEvent) => {
+                        this._select(ref.path);
+                        this._openMenu(e, ref.path);
+                      }}
+                      @pointerenter=${() => {
+                        this._hoverEl = null;
+                        this._hover = ref.path;
+                        this._placeRings();
+                      }}
+                      @pointerleave=${this._onCanvasLeave}
+                    >
+                      <ha-icon icon=${cardIcon(ref.config.type)}></ha-icon>
+                      <span class="l-text">
+                        <span class="l-name">${this._label(ref.config)}</span>
+                        <span class="l-type">${cardTypeLabel(ref.config.type)}</span>
+                      </span>
+                    </button>`;
+                })
+          }
+        </div>
+      `;
+    }
+
+    if (fly === 'add') {
+      const q = this._addQuery.trim().toLowerCase();
+      const types = ADD_TYPES.filter(
+        t => !q || t.label.toLowerCase().includes(q) || t.type.includes(q)
+      );
+      const hasUltra = !!customElements.get('ultra-card');
+      const view = this._draft?.views?.[this._view] ?? {};
+      const usesSections = view.type === 'sections' || Array.isArray(view.sections);
+      const custom = q && !types.length ? q : '';
+      return html`
+        <div class="fly-head"><span>${this._t('add', 'Add')}</span>${close}</div>
+        <label class="search">
+          <ha-icon icon="mdi:magnify"></ha-icon>
+          <input
+            type="search"
+            .value=${this._addQuery}
+            placeholder=${this._t('add_search', 'Search cards')}
+            @input=${(e: Event) => {
+              this._addQuery = (e.target as HTMLInputElement).value;
+            }}
+          />
+        </label>
+        <div class="fly-scroll">
+          <div class="add-grid">
+            ${
+              hasUltra && (!q || 'ultra card'.includes(q))
+                ? html`<button
+                    class="add-tile wide"
+                    @click=${() => this._addCard('custom:ultra-card')}
+                  >
+                    <ha-icon icon="mdi:cards"></ha-icon>Ultra Card
+                  </button>`
+                : nothing
+            }
+            ${types.map(
+              t =>
+                html`<button class="add-tile" @click=${() => this._addCard(t.type)}>
+                  <ha-icon icon=${t.icon}></ha-icon>${t.label}
+                </button>`
+            )}
+            ${
+              custom
+                ? html`<button class="add-tile wide" @click=${() => this._addCard(custom)}>
+                    <ha-icon icon="mdi:card-plus-outline"></ha-icon
+                    >${this._t('add_by_type', 'Add card type')} "${custom}"
+                  </button>`
+                : nothing
+            }
+          </div>
+          ${
+            usesSections && !q
+              ? html`<button class="btn block" @click=${this._addSection}>
+                  <ha-icon icon="mdi:table-column-plus-after"></ha-icon
+                  >${this._t('add_section', 'Add a section')}
+                </button>`
+              : nothing
+          }
+          <div class="empty" style="padding:12px 4px;text-align:left">
+            ${
+              this._sel
+                ? this._t('add_hint_sel', 'New cards go right after the card you have selected.')
+                : this._t(
+                    'add_hint',
+                    'New cards go at the end of the page. Select a card first to add next to it.'
+                  )
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    const fmt = (at: number): string => {
+      try {
+        return new Date(at).toLocaleString(this.hass?.locale?.language, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        });
+      } catch {
+        return new Date(at).toLocaleString();
+      }
+    };
+    return html`
+      <div class="fly-head"><span>${this._t('history', 'History')}</span>${close}</div>
+      <div class="fly-scroll">
+        <div class="hist">
+          <div>
+            ${this._dirty ? this._t('draft', 'Draft') : this._t('live', 'Up to date')}
+            <small>${this._history.steps} ${this._t('undo_steps', 'steps you can undo')}</small>
+          </div>
+          <button class="btn small" ?disabled=${!this._dirty} @click=${this._discardDraft}>
+            ${this._t('discard', 'Discard')}
+          </button>
+        </div>
+        <div class="sec-label">${this._t('restore_points', 'Before each publish')}</div>
+        ${
+          this._restorePoints.length === 0
+            ? html`<div class="empty">
+                <ha-icon icon="mdi:history"></ha-icon>
+                ${this._t(
+                  'restore_empty',
+                  'Each time you publish, Studio keeps the version it replaced here so you can go back.'
+                )}
+              </div>`
+            : this._restorePoints.map(
+                p =>
+                  html`<div class="hist">
+                    <div>${fmt(p.at)}</div>
+                    <button
+                      class="btn small"
+                      @click=${() => {
+                        this._history.push(p.config);
+                        this._applyHistory(p.config);
+                        this._showToast({
+                          icon: 'mdi:history',
+                          text: this._t(
+                            'restored',
+                            'That version is now your draft. Publish to make it live.'
+                          ),
+                          action: this._t('undo', 'Undo'),
+                          run: () => this._undo(),
+                        });
+                      }}
+                    >
+                      ${this._t('restore', 'Restore')}
+                    </button>
+                  </div>`
+              )
+        }
+      </div>
+    `;
+  }
+}
+
+if (!customElements.get('uc-studio')) {
+  customElements.define('uc-studio', UcStudio);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'uc-studio': UcStudio;
+  }
+}

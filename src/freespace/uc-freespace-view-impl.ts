@@ -72,6 +72,7 @@ import { localize } from '../localize/localize';
 import {
   FREESPACE_IMPL_TAG,
   FREESPACE_ITEM_TAG,
+  FREESPACE_LAYOUT_FLAGS,
   FREESPACE_PINS,
   type FreeSpaceAlign,
   type FreeSpaceBackgroundSize,
@@ -728,6 +729,9 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     .tb-group.muted {
       opacity: 0.55;
     }
+    .tb-group[hidden] {
+      display: none;
+    }
     .tb-sep {
       width: 1px;
       height: 22px;
@@ -1176,6 +1180,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this.addEventListener('pointermove', this._onPointerMove);
     this.addEventListener('pointerup', this._onPointerUp);
     this.addEventListener('pointercancel', this._onPointerUp);
+    window.addEventListener('uc-studio-command', this._onStudioCommand as EventListener);
     this.addEventListener('fs-interaction-start', this._onFsStart as EventListener);
     this.addEventListener('fs-select-card', this._onFsSelect as EventListener);
     this.addEventListener('fs-edit-card', this._onFsEdit as EventListener);
@@ -1209,6 +1214,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this.removeEventListener('pointermove', this._onPointerMove);
     this.removeEventListener('pointerup', this._onPointerUp);
     this.removeEventListener('pointercancel', this._onPointerUp);
+    window.removeEventListener('uc-studio-command', this._onStudioCommand as EventListener);
     this.removeEventListener('fs-interaction-start', this._onFsStart as EventListener);
     this.removeEventListener('fs-select-card', this._onFsSelect as EventListener);
     this.removeEventListener('fs-edit-card', this._onFsEdit as EventListener);
@@ -1332,6 +1338,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
+    if (this._hosted()) this._announceToStudio();
     const hand = this._handActive();
     if (hand !== this.hasAttribute('hand')) {
       this.toggleAttribute('hand', hand);
@@ -2170,6 +2177,178 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   }
 
   /** Select a card from the Layers list (Shift/Ctrl/Cmd or Select several add to it). */
+  // ───────── UC Studio: Studio draws the layers, sizes and history itself ─────────
+
+  /** UC Studio hosts this page: its own chrome replaces the duplicated tools here. */
+  private _hosted(): boolean {
+    return !!(this.lovelace as { ucStudio?: unknown } | undefined)?.ucStudio;
+  }
+
+  private _studioState = '';
+
+  /** Tell Studio what its Layers list and size switch should show. */
+  private _announceToStudio(): void {
+    const view = this._viewConfig();
+    const configs = Array.isArray(view.cards) ? view.cards : [];
+    const detail = {
+      editing: this._editingAllowed(),
+      breakpoint: this._activeBreakpoint(),
+      custom: this._isCustom(this._activeBreakpoint()),
+      selection: [...this._selection],
+      count: this._selection.length,
+      sel: this._studioSel(),
+      pinsActive: this._preferFullWidth(),
+      grouped: this._selection.some(i => !!this._layouts[i]?.group),
+      canPaste: (void this._clipTick, !!readClipboard()),
+      layers: layerOrder(this._layouts).flatMap(i => {
+        const l = this._layouts[i];
+        if (!l) return [];
+        const label = cardLabel(configs[i], this.hass?.states);
+        return [
+          {
+            index: i,
+            name: label.name,
+            type: label.type,
+            hidden: !!l.hidden,
+            locked: !!l.locked,
+            grouped: !!l.group,
+            off: this._offCanvas(l),
+          },
+        ];
+      }),
+    };
+    const key = JSON.stringify(detail);
+    if (key === this._studioState) return;
+    this._studioState = key;
+    this.dispatchEvent(new CustomEvent('uc-fs-state', { detail, bubbles: true, composed: true }));
+  }
+
+  /** The one selected card's place and size, for Studio's side panel. */
+  private _studioSel(): Record<string, unknown> | null {
+    const i = this._selection.length === 1 ? this._selected : null;
+    const l = i === null ? undefined : this._layouts[i];
+    if (i === null || !l) return null;
+    return {
+      index: i,
+      x: Math.round(l.x),
+      y: Math.round(l.y),
+      w: Math.round(l.w),
+      h: Math.round(l.h),
+      r: Math.round(l.r),
+      auto_h: !!l.auto_h,
+      keep_ratio: !!l.keep_ratio,
+      locked: !!l.locked,
+      hidden: !!l.hidden,
+      pin: l.pin ?? 'left',
+    };
+  }
+
+  private _onStudioCommand = (ev: Event): void => {
+    if (!this._hosted() || !this.isConnected) return;
+    const d = (ev as CustomEvent).detail as
+      | {
+          type: string;
+          index?: number;
+          additive?: boolean;
+          order?: number[];
+          breakpoint?: FreeSpaceBreakpoint;
+          key?: 'x' | 'y' | 'w' | 'h' | 'r';
+          value?: number | string;
+          flag?: FreeSpaceLayoutFlag;
+          pin?: FreeSpacePin;
+          align?: FreeSpaceAlign;
+          target?: 'selection' | 'canvas';
+          axis?: 'horizontal' | 'vertical';
+          action?: ZOrderAction;
+          grouped?: boolean;
+        }
+      | undefined;
+    if (!d) return;
+    const i = d.index;
+    const multi = this._selection.length > 1;
+    /** The cards a command is for: the whole selection when `i` is part of it. */
+    const targets = (): number[] =>
+      typeof i === 'number'
+        ? this._selection.includes(i)
+          ? [...this._selection]
+          : [i]
+        : [...this._selection];
+    switch (d.type) {
+      case 'set-field':
+        if (typeof i === 'number' && d.key && ['x', 'y', 'w', 'h', 'r'].includes(d.key))
+          this._setField(i, d.key, String(d.value ?? ''));
+        break;
+      case 'toggle-flag':
+        if (d.flag && FREESPACE_LAYOUT_FLAGS.includes(d.flag)) this._toggleFlag(targets(), d.flag);
+        break;
+      case 'pin':
+        if (!d.pin || !FREESPACE_PINS.includes(d.pin) || !this._editingAllowed()) break;
+        if (multi) this._pinSelection(d.pin);
+        else if (typeof i === 'number') this._setPin(i, d.pin);
+        break;
+      case 'align':
+        if (!d.align || !this._editingAllowed()) break;
+        if (multi) {
+          this._alignTarget = d.target === 'canvas' ? 'canvas' : 'selection';
+          this._alignSelection(d.align);
+        } else if (typeof i === 'number') this._align(i, d.align);
+        break;
+      case 'distribute':
+        if (d.axis && this._editingAllowed()) this._distributeSelection(d.axis);
+        break;
+      case 'z-order':
+        if (typeof i === 'number' && d.action && this._editingAllowed())
+          void this._onFsZOrder(
+            new CustomEvent('fs-z-order', { detail: { cardIndex: i, action: d.action } })
+          );
+        break;
+      case 'group':
+        this._setGroupFor(targets(), !!d.grouped);
+        break;
+      case 'duplicate':
+        if (typeof i === 'number') void this._duplicate(this._targets(i));
+        break;
+      case 'copy':
+        if (typeof i === 'number') this._copy(this._targets(i));
+        break;
+      case 'paste':
+        void this._paste();
+        break;
+      case 'reset-desktop':
+        this._resetSelectionToDesktop();
+        break;
+      case 'state':
+        this._studioState = '';
+        this._announceToStudio();
+        break;
+      case 'breakpoint':
+        if (d.breakpoint && FREESPACE_BREAKPOINTS.includes(d.breakpoint)) this._setEditBreakpoint(d.breakpoint);
+        break;
+      case 'select':
+        if (typeof i === 'number')
+          this._selectFromLayers(i, { shiftKey: !!d.additive, ctrlKey: false, metaKey: false } as MouseEvent);
+        break;
+      case 'deselect':
+        this._selection = [];
+        break;
+      case 'toggle-hidden':
+        if (typeof i === 'number') this._toggleFlag([i], 'hidden');
+        break;
+      case 'toggle-locked':
+        if (typeof i === 'number') this._toggleFlag([i], 'locked');
+        break;
+      case 'bring':
+        if (typeof i === 'number') this._bringIntoView(i);
+        break;
+      case 'reorder':
+        if (Array.isArray(d.order) && this._editingAllowed())
+          void this._persistAllLayouts(reorderZ(this._layouts, d.order));
+        break;
+      default:
+        break;
+    }
+  };
+
   private _selectFromLayers(cardIndex: number, ev: MouseEvent): void {
     const additive = ev.shiftKey || ev.ctrlKey || ev.metaKey || this._multiMode;
     if (additive) {
@@ -3161,6 +3340,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
 
   private _historyButtons() {
     void this._historyTick;
+    // In UC Studio, Undo and Redo live in Studio's top bar and cover every edit.
+    if (this._hosted()) return this._viewTools();
     return html`
       <div class="tb-group" aria-label=${this._t('tb_history', 'History')}>
         ${this._tbButton({
@@ -3219,13 +3400,15 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           active: this._canvasOpen,
           onClick: () => (this._canvasOpen = !this._canvasOpen),
         })}
-        ${this._tbButton({
-          icon: mdiLayersOutline,
-          label: this._t('tb_layers', 'Layers'),
-          title: this._t('tb_layers_hint', 'Layers: every card in stacking order'),
-          active: this._layersOpen,
-          onClick: () => this._toggleLayers(),
-        })}
+        ${this._hosted()
+          ? nothing
+          : this._tbButton({
+              icon: mdiLayersOutline,
+              label: this._t('tb_layers', 'Layers'),
+              title: this._t('tb_layers_hint', 'Layers: every card in stacking order'),
+              active: this._layersOpen,
+              onClick: () => this._toggleLayers(),
+            })}
         ${canZoom
           ? html`
               ${this._tbButton({
@@ -3314,7 +3497,12 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       <div class="tb-wrap">
       <div class="toolbar" role="toolbar" aria-label=${this._t('toolbar', 'FreeSpace tools')}>
         ${this._historyButtons()}
-        <div class="tb-group" role="radiogroup" aria-label=${this._t('breakpoints', 'Breakpoints')}>
+        <div
+          class="tb-group"
+          role="radiogroup"
+          aria-label=${this._t('breakpoints', 'Breakpoints')}
+          ?hidden=${this._hosted()}
+        >
           ${FREESPACE_BREAKPOINTS.map(bp => {
             const spec = BREAKPOINT_SPECS[bp];
             return this._tbButton({
@@ -3358,9 +3546,9 @@ export class UltraFreeSpaceViewImpl extends LitElement {
             `
           : nothing}
         ${this._copyFromTools()}
-        ${multi
+        ${multi && !this._hosted()
           ? this._renderMultiTools()
-          : idx !== null && selectedLayout
+          : idx !== null && selectedLayout && !this._hosted()
           ? this._renderSelectionTools(idx, selectedLayout)
           : html`
               <span class="tb-sep"></span>
@@ -3377,7 +3565,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
                       },
                     })
                   : nothing}
-                ${this._editingAllowed()
+                ${this._editingAllowed() && !this._hosted()
                   ? this._tbButton({
                       icon: mdiPlus,
                       label: this._t('add_card', 'Add card'),
@@ -3385,7 +3573,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
                       onClick: () => this._addCard(),
                     })
                   : nothing}
-                ${this._editingAllowed() && (void this._clipTick, readClipboard())
+                ${this._editingAllowed() && !this._hosted() && (void this._clipTick, readClipboard())
                   ? this._tbButton({
                       icon: mdiContentPaste,
                       label: this._t('tb_paste', 'Paste'),
@@ -3395,7 +3583,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
                     })
                   : nothing}
               </div>
-              ${editing
+              ${editing && !this._hosted()
                 ? html`<span class="tb-meta">
                     ${this._multiMode
                       ? this._t('tb_multi_mode_hint', 'Tap cards to add them, or drag on empty space')
@@ -3404,7 +3592,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
                 : nothing}
             `}
       </div>
-      ${this._layersOpen ? this._renderLayers() : nothing}
+      ${this._layersOpen && !this._hosted() ? this._renderLayers() : nothing}
       ${this._canvasOpen ? this._renderCanvasPanel() : nothing}
       </div>
     `;
@@ -3784,7 +3972,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           `
         : nothing}
 
-      ${editMode && editingAllowed
+      ${editMode && editingAllowed && !this._hosted()
         ? html`
             <p class="hint">
               ${this._t(
