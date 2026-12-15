@@ -1056,12 +1056,14 @@ const lgCss = (c: LgModeColors): string =>
   background-color: var(--uc-lg-tint, var(--uc-lg-matte-tint, rgba(${c.tintRgb}, max(${c.tintFloor}, calc(${c.tintAlpha} * var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})))))) !important;
   /* A light halo (or shade) behind type so it reads over busy wallpapers too. */
   text-shadow: ${c.halo};
-  /* Soft sky wash keeps dark ink readable when the page wallpaper is owned by
-     another card (theme galleries). Specular highlights sit on top. */
+  /* A neutral wash keeps ink readable when the page wallpaper is owned by
+     another card (theme galleries). It has no colour of its own: the glass is
+     only tinted by a tint colour or entity (--uc-lg-tint, which also drops the
+     wash via --uc-lg-wash). Specular highlights sit on top. */
   background-image:
     radial-gradient(120% 70% at var(--uc-light-x, 8%) var(--uc-light-y, 0%), rgba(var(--uc-light-rgb, 255, 255, 255), calc(${c.specular} * var(--uc-light-intensity, 1))) 0%, rgba(255, 255, 255, 0) 48%),
     radial-gradient(80% 50% at 96% 100%, rgba(255, 255, 255, ${c.glow}) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(165deg, rgba(${c.wash[0]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 0%, rgba(${c.wash[1]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 48%, rgba(${c.wash[2]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 100%) !important;
+    var(--uc-lg-wash, linear-gradient(165deg, rgba(${c.wash[0]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 0%, rgba(${c.wash[1]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 48%, rgba(${c.wash[2]}, var(--uc-lg-opacity, ${LG_DEFAULTS.opacity / 100})) 100%)) !important;
   /* See-through: a moderate blur keeps the wallpaper's shapes legible through the pane. */
   backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)) !important;
   -webkit-backdrop-filter: var(--uc-lg-backdrop, blur(var(--uc-lg-blur, ${LG_DEFAULTS.blur}px)) saturate(150%)) !important;
@@ -1129,7 +1131,8 @@ const LG_LIGHT: LgModeColors = {
   halo: '0 0 6px rgba(255, 255, 255, 0.45)',
   specular: 0.55,
   glow: 0.28,
-  wash: ['212, 230, 250', '232, 221, 245', '243, 213, 232'],
+  // Neutral: clear glass has no colour of its own (Wayne, Dec 15 2026).
+  wash: ['255, 255, 255', '255, 255, 255', '255, 255, 255'],
   shadow: `${LG_INNER}, ${LG_SHADOW}`,
   rim: 1,
   pane: 'rgba(255, 255, 255, 0.1)',
@@ -1160,7 +1163,7 @@ const LG_DARK: LgModeColors = {
   halo: '0 1px 6px rgba(0, 0, 0, 0.45)',
   specular: 0.22,
   glow: 0.08,
-  wash: ['34, 44, 72', '42, 36, 66', '54, 34, 58'],
+  wash: ['30, 32, 40', '30, 32, 40', '30, 32, 40'],
   shadow: `${LG_DARK_INNER}, ${LG_DARK_SHADOW}`,
   rim: 0.55,
   pane: 'rgba(255, 255, 255, 0.06)',
@@ -1190,7 +1193,7 @@ const LG_WALLPAPER_DARK = [
 export const LIQUID_GLASS_THEME: UcThemeDefinition = {
   id: 'liquid_glass',
   name: 'Liquid Glass',
-  version: 11,
+  version: 12,
   author: 'Ultra Card',
   description:
     'Apple Liquid Glass: clear glass over a pale blue-to-pink wallpaper that bends what is behind it at the edge. Blur, refraction, a rim light that can follow the real sun, capsule controls.',

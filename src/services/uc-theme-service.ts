@@ -537,6 +537,11 @@ export function sanitizeLightConfig(raw: unknown): UcCardLightConfig {
   if (angle !== undefined) out.angle = angle;
   const strength = num(r.tint_strength, 0, 100);
   if (strength !== undefined) out.tint_strength = strength;
+  const tintOpacity = num(r.tint_opacity, 0, 100);
+  if (tintOpacity !== undefined) out.tint_opacity = tintOpacity;
+  if (typeof r.tint_color === 'string' && /^#[0-9a-f]{6}$/i.test(r.tint_color)) {
+    out.tint_color = r.tint_color.toLowerCase();
+  }
   const opacity = num(r.opacity, 10, 100);
   if (opacity !== undefined) out.opacity = opacity;
   const blur = num(r.blur, 0, 40);

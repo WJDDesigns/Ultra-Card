@@ -46,7 +46,8 @@ export const PRINTER_SHARED_STYLES = `
     box-shadow: 0 1px 2px rgba(0,0,0,0.06);
   }
   .uc-printer-root.style-glass {
-    --uc-printer-surface: linear-gradient(160deg, rgba(60,66,84,0.55), rgba(24,26,34,0.55));
+    /* Dark enough that its white text reads over a pale backdrop too. */
+    --uc-printer-surface: linear-gradient(160deg, rgba(52,58,74,0.8), rgba(24,26,34,0.82));
     --uc-printer-surface-2: rgba(255,255,255,0.07);
     --uc-printer-border: rgba(255,255,255,0.16);
     --uc-printer-text: #f6f7fb;
