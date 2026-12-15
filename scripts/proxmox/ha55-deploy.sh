@@ -8,6 +8,13 @@
 #
 # The current files are saved to $UC_HOME/backups/<time>/ first (last 10 kept).
 # The host is fixed on purpose: this never deploys anywhere else.
+#
+# The sidebar page (UC Studio and the Hub) is not served from that folder: Home
+# Assistant loads it from Ultra Card Connect's own www folder. When Connect is
+# installed on .55 the same build's panel is copied there too, with the
+# panel-assets.json Connect reads at startup. Home Assistant has to be
+# restarted once after the panel changes (browsers cache the panel script
+# until Connect hands out a new address for it). UC_DEPLOY_PANEL=0 skips this.
 
 set -euo pipefail
 
@@ -64,3 +71,58 @@ done
 [ "$n" -gt 0 ] && smb "$del" >/dev/null
 
 echo "Deployed ${#WANTED[@]} files to $HOST (removed $n stale), backup in $bak"
+
+# ── Sidebar page into Ultra Card Connect ────────────────────────────────────
+PANEL_DIR="custom_components/ultra_card_pro_cloud/www"
+SYNC="$(dirname "$DIST")/scripts/sync-panel-to-integration.js"
+[ "${UC_DEPLOY_PANEL:-1}" = "1" ] || exit 0
+[ -f "$DIST/ultra-card-panel.js" ] && [ -f "$SYNC" ] || exit 0
+if ! smb "cd $PANEL_DIR; ls ultra-card-panel.js" 2>/dev/null | grep -q 'ultra-card-panel.js'; then
+  echo "Ultra Card Connect is not on $HOST: sidebar page not deployed"
+  exit 0
+fi
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+INTEGRATION_WWW_PATH="$stage" node "$SYNC" >/dev/null
+mapfile -t PANEL_WANTED < <(cd "$stage" && ls -1 | grep -E '^(ultra-card-panel\.js(\.LICENSE\.txt)?|uc-.*\.js(\.LICENSE\.txt)?|panel-assets\.json)$')
+[ "${#PANEL_WANTED[@]}" -gt 1 ] || { echo "Panel staging came out empty" >&2; exit 1; }
+
+mapfile -t PANEL_REMOTE < <(smb "cd $PANEL_DIR; ls" 2>/dev/null |
+  awk '$1 !~ /^\.\.?$/ && NF >= 2 && $2 ~ /^[ADHNRS]+$/ {print $1}')
+
+# Skip the upload (and the restart it would need) when nothing changed.
+old_manifest="$(mktemp)"
+smb "cd $PANEL_DIR; get panel-assets.json $old_manifest" >/dev/null 2>&1 || true
+panel_sha() { grep -o '"ultra-card-panel.js": *"[0-9a-f]*"' "$1" 2>/dev/null | head -1; }
+if [ -n "$(panel_sha "$stage/panel-assets.json")" ] &&
+  [ "$(panel_sha "$stage/panel-assets.json")" = "$(panel_sha "$old_manifest")" ]; then
+  rm -f "$old_manifest"
+  echo "Sidebar page on $HOST is already this build"
+  exit 0
+fi
+rm -f "$old_manifest"
+
+mkdir -p "$bak/connect-www"
+smb "cd $PANEL_DIR; lcd $bak/connect-www; prompt off; mget ultra-card-panel.js*; mget uc-*.js; mget panel-assets.json" >/dev/null 2>&1 || true
+
+cmd="cd $PANEL_DIR; lcd $stage; prompt off"
+for f in "${PANEL_WANTED[@]}"; do cmd="$cmd; put \"$f\""; done
+smb "$cmd" >/dev/null
+
+declare -A pwant=()
+for f in "${PANEL_WANTED[@]}"; do pwant["$f"]=1; done
+del="cd $PANEL_DIR"
+pn=0
+for f in "${PANEL_REMOTE[@]}"; do
+  case "$f" in
+    uc-*.js.gz|ultra-card-panel.js.gz) ;;
+    uc-*.js|uc-*.js.LICENSE.txt) [ -n "${pwant[$f]:-}" ] && continue ;;
+    *) continue ;;
+  esac
+  del="$del; del \"$f\""
+  pn=$((pn + 1))
+done
+[ "$pn" -gt 0 ] && smb "$del" >/dev/null
+
+echo "Sidebar page: ${#PANEL_WANTED[@]} files to Connect on $HOST (removed $pn stale). Restart Home Assistant on $HOST to load it."

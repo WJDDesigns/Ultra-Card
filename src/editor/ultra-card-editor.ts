@@ -83,6 +83,9 @@ const CARD_APPEARANCE_TEMPLATE_KEYS = [
 export class UltraCardEditor extends LitElement {
   @property({ attribute: false }) public hass: HomeAssistant | undefined;
   @property({ attribute: false }) public config!: UltraCardConfig;
+  /** Set by UC Studio: the editor sits in Studio's settings panel, not in HA's dialog. */
+  @property({ type: Boolean }) public studio = false;
+  private _inHaDialog: boolean | undefined;
   @state() private _activeTab: EditorTab = 'layout';
   @state() private _configDebounceTimeout: number | undefined;
   private _localeUnsub: (() => void) | undefined;
@@ -821,7 +824,24 @@ export class UltraCardEditor extends LitElement {
   private _haPreviewOriginalParent: HTMLElement | null = null;
   private _haPreviewOriginalNextSibling: Node | null = null;
 
+  /**
+   * Leave Home Assistant's dialog and open this dashboard page in UC Studio.
+   * A full navigation, so the dialog (and anything not saved in it) is dropped.
+   */
+  private _openInStudio(): void {
+    const [dashboard, view] = window.location.pathname.split('/').filter(Boolean);
+    const params = new URLSearchParams();
+    params.set('studio', !dashboard || dashboard === 'lovelace' ? '_default' : dashboard);
+    if (view) params.set('view', view);
+    window.location.assign(`/ultra-card-hub?${params.toString()}`);
+  }
+
   private _toggleFullScreen(): void {
+    if (this.studio) {
+      // Studio owns the layout: it widens its settings panel instead.
+      this.dispatchEvent(new CustomEvent('uc-studio-expand', { bubbles: true, composed: true }));
+      return;
+    }
     this._isFullScreen = !this._isFullScreen;
 
     if (this._isFullScreen) {
@@ -1024,6 +1044,13 @@ export class UltraCardEditor extends LitElement {
     } else {
       this._restorePreviewToDialog();
     }
+  }
+
+  private _isInHaDialog(): boolean {
+    if (this._inHaDialog === undefined && this.isConnected) {
+      this._inHaDialog = !!this._findContainingHaDialog();
+    }
+    return !!this._inHaDialog;
   }
 
   private _applyFullscreen(): void {
@@ -1367,6 +1394,22 @@ export class UltraCardEditor extends LitElement {
                   @click=${() => this._setActiveTab('settings')}
                 >
                   ${localize('editor.tabs.card_settings', lang, 'Card Settings')}
+                </button>
+              `
+            : ''}
+          ${hubPanelExists && !this.studio && !this._isFullScreen && this._isInHaDialog()
+            ? html`
+                <button
+                  class="open-studio-btn"
+                  @click=${() => this._openInStudio()}
+                  title="${localize(
+                    'editor.tooltips.open_in_studio',
+                    lang,
+                    'Open this dashboard in UC Studio for a full-page editor. Save here first: changes you have not saved stay behind.'
+                  )}"
+                >
+                  <ha-icon icon="mdi:pencil-ruler"></ha-icon>
+                  <span>${localize('editor.open_in_studio', lang, 'Open in Studio')}</span>
                 </button>
               `
             : ''}
@@ -2810,6 +2853,40 @@ export class UltraCardEditor extends LitElement {
         justify-content: center;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         position: relative;
+      }
+
+      .open-studio-btn {
+        flex: 0 0 auto;
+        align-self: center;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 8px;
+        padding: 6px 12px;
+        border: 1px solid rgba(var(--rgb-primary-color, 3, 169, 244), 0.4);
+        border-radius: 999px;
+        background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.08);
+        color: var(--primary-color);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .open-studio-btn:hover {
+        background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.18);
+      }
+
+      .open-studio-btn ha-icon {
+        --mdc-icon-size: 16px;
+      }
+
+      @media (max-width: 600px) {
+        .open-studio-btn span {
+          display: none;
+        }
       }
 
       .fullscreen-exit-btn {

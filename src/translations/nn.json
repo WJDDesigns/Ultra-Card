@@ -9488,7 +9488,8 @@
       "templates": "Templater",
       "about": "Om",
       "docs": "Docs",
-      "themes": "Themes"
+      "themes": "Themes",
+      "studio": "Studio"
     },
     "loading": "Laster…",
     "groups": {

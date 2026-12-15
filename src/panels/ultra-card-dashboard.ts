@@ -26,10 +26,13 @@ void enableEditorLocales();
 
 const SENSOR_ENTITY = 'sensor.ultra_card_pro_cloud_authentication_status';
 const STORAGE_TAB_KEY = 'ultra_card_hub_tab';
+/** Set once Studio has been shown, so it is the landing page the first time. */
+const STUDIO_SEEN_KEY = 'ultra_card_studio_seen';
 
 export type { HubTab } from './ultra-card-dashboard-types';
 
 const TAB_LOADERS: Record<HubTab, () => Promise<unknown>> = {
+  studio: () => import(/* webpackChunkName: "studio" */ '../studio/uc-studio'),
   dashboard: () => import('./tabs/hub-dashboard-tab'),
   account: () => import('./tabs/hub-account-tab'),
   favorites: () => import('./tabs/hub-favorites-tab'),
@@ -42,6 +45,7 @@ const TAB_LOADERS: Record<HubTab, () => Promise<unknown>> = {
 };
 
 const HUB_TABS: HubTabDef[] = [
+  { key: 'studio', labelKey: 'hub.tabs.studio', icon: 'mdi:pencil-ruler' },
   { key: 'dashboard', labelKey: 'hub.groups.home', icon: 'mdi:home' },
   { key: 'favorites', labelKey: 'hub.tabs.favorites', icon: 'mdi:heart' },
   { key: 'presets', labelKey: 'hub.tabs.presets', icon: 'mdi:palette' },
@@ -64,7 +68,9 @@ function normalizeHubTab(tab: string | null): HubTab | null {
 export class UltraCardPanel extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 
-  @state() private _activeTab: HubTab = 'dashboard';
+  @state() private _activeTab: HubTab = 'studio';
+  /** A dashboard is open in Studio: it takes the whole page. */
+  @state() private _studioOpen = false;
   @state() private _pendingDocsSlug = '';
   @state() private _pendingPresetsView: 'browse' | 'mine' | '' = '';
   @state() private _pendingThemesView: 'browse' | 'mine' | '' = '';
@@ -87,7 +93,9 @@ export class UltraCardPanel extends LitElement {
     this._showShortcuts = !this._showShortcuts;
   };
   private _mql: MediaQueryList | undefined;
-  private _onMqlChange = (e: MediaQueryListEvent) => { this._narrow = e.matches; };
+  private _onMqlChange = (e: MediaQueryListEvent) => {
+    this._narrow = e.matches;
+  };
 
   static override styles = [
     panelStyles,
@@ -132,7 +140,9 @@ export class UltraCardPanel extends LitElement {
         white-space: nowrap;
         flex-shrink: 0;
         border-radius: 8px 8px 0 0;
-        transition: color 0.15s ease, background 0.15s ease;
+        transition:
+          color 0.15s ease,
+          background 0.15s ease;
       }
 
       .tab-strip button::after {
@@ -146,7 +156,9 @@ export class UltraCardPanel extends LitElement {
         background: var(--primary-color);
         opacity: 0;
         transform: scaleX(0.6);
-        transition: opacity 0.15s ease, transform 0.2s ease;
+        transition:
+          opacity 0.15s ease,
+          transform 0.2s ease;
       }
 
       .tab-strip button:hover {
@@ -192,6 +204,25 @@ export class UltraCardPanel extends LitElement {
         border-radius: 50%;
         padding: 0;
         margin-left: -8px;
+      }
+
+      /* An open Studio workspace is an app screen: it fills the window and
+         scrolls inside its own panes. */
+      :host([studio-open]) {
+        height: 100vh;
+        height: 100dvh;
+      }
+
+      .studio-full {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .studio-full > uc-studio {
+        flex: 1;
+        min-height: 0;
       }
 
       .hub-header--narrow {
@@ -320,7 +351,14 @@ export class UltraCardPanel extends LitElement {
   private _restoreNavState(): void {
     try {
       const tab = normalizeHubTab(localStorage.getItem(STORAGE_TAB_KEY));
-      if (tab) {
+      const deepLink = new URLSearchParams(window.location.search).has('studio');
+      // Studio is the landing page: the first visit after it arrives opens it
+      // (unless a link asked for the docs or themes), then the last tab sticks.
+      const firstStudioVisit = !localStorage.getItem(STUDIO_SEEN_KEY);
+      if (firstStudioVisit) localStorage.setItem(STUDIO_SEEN_KEY, '1');
+      if (deepLink) {
+        this._activeTab = 'studio';
+      } else if (tab && !(firstStudioVisit && tab === 'dashboard')) {
         this._activeTab = tab;
       }
       const pendingDocs = localStorage.getItem(PENDING_DOCS_SLUG_KEY);
@@ -344,7 +382,11 @@ export class UltraCardPanel extends LitElement {
   private _onNavigateTab(e: CustomEvent<HubNavigateDetail>): void {
     const detail = e.detail;
     if (!detail?.tab) return;
-    const options: { docsSlug?: string; presetsView?: 'browse' | 'mine'; themesView?: 'browse' | 'mine' } = {};
+    const options: {
+      docsSlug?: string;
+      presetsView?: 'browse' | 'mine';
+      themesView?: 'browse' | 'mine';
+    } = {};
     if (detail.slug) options.docsSlug = detail.slug;
     if (detail.presetsView) options.presetsView = detail.presetsView;
     if (detail.themesView) options.themesView = detail.themesView;
@@ -355,7 +397,8 @@ export class UltraCardPanel extends LitElement {
     tab: HubTab,
     options?: { docsSlug?: string; presetsView?: 'browse' | 'mine'; themesView?: 'browse' | 'mine' }
   ): void {
-    this._activeTab = normalizeHubTab(tab) ?? 'dashboard';
+    this._activeTab = normalizeHubTab(tab) ?? 'studio';
+    if (this._activeTab !== 'studio') this._studioOpen = false;
     if (options?.docsSlug) {
       this._pendingDocsSlug = options.docsSlug;
     }
@@ -384,7 +427,9 @@ export class UltraCardPanel extends LitElement {
     await ucPresetsService.refreshWordPressPresets();
     await import('./tabs/hub-presets-tab');
     requestAnimationFrame(() => {
-      const el = this.renderRoot?.querySelector('hub-presets-tab') as { refresh?: () => void } | null;
+      const el = this.renderRoot?.querySelector('hub-presets-tab') as {
+        refresh?: () => void;
+      } | null;
       el?.refresh?.();
     });
   }
@@ -393,9 +438,10 @@ export class UltraCardPanel extends LitElement {
     const slug = this._pendingDocsSlug;
     await import('./tabs/hub-docs-tab');
     requestAnimationFrame(() => {
-      const el = this.renderRoot?.querySelector('hub-docs-tab') as
-        | { reload?: () => void; openSlug?: (s: string) => void }
-        | null;
+      const el = this.renderRoot?.querySelector('hub-docs-tab') as {
+        reload?: () => void;
+        openSlug?: (s: string) => void;
+      } | null;
       if (slug && el?.openSlug) {
         void el.openSlug(slug);
         this._pendingDocsSlug = '';
@@ -409,11 +455,12 @@ export class UltraCardPanel extends LitElement {
     if (changed.has('hass')) {
       this._updateProState();
     }
+    if (changed.has('_studioOpen') || changed.has('_activeTab')) {
+      this.toggleAttribute('studio-open', this._studioOpen && this._activeTab === 'studio');
+    }
     if (changed.has('_activeTab')) {
       // Keep the active tab visible when the strip scrolls horizontally (mobile, deep links).
-      const btn = this.renderRoot?.querySelector<HTMLButtonElement>(
-        `#hub-tab-${this._activeTab}`
-      );
+      const btn = this.renderRoot?.querySelector<HTMLButtonElement>(`#hub-tab-${this._activeTab}`);
       btn?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
   }
@@ -549,6 +596,13 @@ export class UltraCardPanel extends LitElement {
     }
 
     switch (tab) {
+      case 'studio':
+        return html`<uc-studio
+          .hass=${this.hass}
+          @studio-open-changed=${(e: CustomEvent<{ open: boolean }>) => {
+            this._studioOpen = !!e.detail?.open;
+          }}
+        ></uc-studio>`;
       case 'dashboard':
         return html`<hub-dashboard-tab .hass=${this.hass}></hub-dashboard-tab>`;
       case 'account':
@@ -594,27 +648,37 @@ export class UltraCardPanel extends LitElement {
   override render() {
     const lang = this.hass?.locale?.language ?? 'en';
 
+    if (this._studioOpen && this._activeTab === 'studio') {
+      return html`<div class="hub-container">
+        <div class="studio-full">${this._renderTabContent()}</div>
+      </div>`;
+    }
+
     return html`
       <div class="hub-container">
         <header class="hub-header ${this._narrow ? 'hub-header--narrow' : ''}">
-          ${this._narrow
-            ? html`
-                <button
-                  class="mobile-menu-btn"
-                  @click=${this._toggleSidebar}
-                  aria-label="Toggle sidebar"
-                >
-                  <ha-icon icon="mdi:menu"></ha-icon>
-                </button>
-              `
-            : ''}
+          ${
+            this._narrow
+              ? html`
+                  <button
+                    class="mobile-menu-btn"
+                    @click=${this._toggleSidebar}
+                    aria-label="Toggle sidebar"
+                  >
+                    <ha-icon icon="mdi:menu"></ha-icon>
+                  </button>
+                `
+              : ''
+          }
           <div class="hub-brand">
             <div class="hub-brand-mark" aria-hidden="true">
               <ha-icon icon="mdi:cards"></ha-icon>
             </div>
             <div class="hub-brand-text">
-              <h1>Ultra Card</h1>
-              <span class="hub-brand-sub">${localize('hub.subtitle', lang, 'Hub')}</span>
+              <h1>UC Studio</h1>
+              <span class="hub-brand-sub"
+                >${localize('hub.subtitle_studio', lang, 'Ultra Card')}</span
+              >
             </div>
           </div>
           ${this._renderAccountChip()}
@@ -651,35 +715,37 @@ export class UltraCardPanel extends LitElement {
         </div>
       </div>
 
-      ${this._showShortcuts
-        ? html`
-            <div
-              class="shortcuts-backdrop"
-              role="dialog"
-              aria-label="Keyboard shortcuts"
-              @click=${() => {
-                this._showShortcuts = false;
-              }}
-            >
-              <div class="shortcuts-panel" @click=${(e: Event) => e.stopPropagation()}>
-                <h2>Keyboard shortcuts</h2>
-                <ul>
-                  <li><span>Toggle this help</span><kbd>?</kbd></li>
-                  <li><span>Focus docs search (Docs tab)</span><kbd>/</kbd></li>
-                </ul>
-                <button
-                  type="button"
-                  class="close"
-                  @click=${() => {
-                    this._showShortcuts = false;
-                  }}
-                >
-                  Close
-                </button>
+      ${
+        this._showShortcuts
+          ? html`
+              <div
+                class="shortcuts-backdrop"
+                role="dialog"
+                aria-label="Keyboard shortcuts"
+                @click=${() => {
+                  this._showShortcuts = false;
+                }}
+              >
+                <div class="shortcuts-panel" @click=${(e: Event) => e.stopPropagation()}>
+                  <h2>Keyboard shortcuts</h2>
+                  <ul>
+                    <li><span>Toggle this help</span><kbd>?</kbd></li>
+                    <li><span>Focus docs search (Docs tab)</span><kbd>/</kbd></li>
+                  </ul>
+                  <button
+                    type="button"
+                    class="close"
+                    @click=${() => {
+                      this._showShortcuts = false;
+                    }}
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
-            </div>
-          `
-        : nothing}
+            `
+          : nothing
+      }
     `;
   }
 }
