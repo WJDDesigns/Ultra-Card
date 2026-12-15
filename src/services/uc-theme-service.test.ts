@@ -936,6 +936,11 @@ describe('global light and glass settings', () => {
     expect(sanitizeLightConfig({ refraction: 'wobbly', rim: -5, source: 'moon' })).toEqual({
       rim: 0,
     });
+    expect(sanitizeLightConfig({ tint_color: '#7AA7FF', tint_opacity: 140 })).toEqual({
+      tint_color: '#7aa7ff',
+      tint_opacity: 100,
+    });
+    expect(sanitizeLightConfig({ tint_color: 'red; background: url(x)' })).toEqual({});
   });
 });
 

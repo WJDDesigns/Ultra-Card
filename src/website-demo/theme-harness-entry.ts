@@ -193,6 +193,10 @@ function navStage(
     };
     ucThemeService.setDarkMode(dark);
   },
+  /** Global Light & glass settings (Liquid Glass), as Hub > Themes saves them. */
+  setLight(patch: Record<string, unknown>): void {
+    ucThemeService.setGlobalLight(patch as never);
+  },
   /** The page wallpaper a theme brings in the current mode, if any. */
   pageBackground(themeId: string): string | undefined {
     return ucThemeService.pageBackgroundFor(ucThemeService.forMode(ucThemeService.getTheme(themeId) ?? null));
