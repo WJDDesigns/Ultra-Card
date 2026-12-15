@@ -657,6 +657,14 @@ export class UcStudio extends LitElement {
         this.requestUpdate();
       }, 280);
     }
+    // The page keeps the lovelace object it was given until the next rebuild.
+    // Anything on it that saves (FreeSpace does, on every drag) must save on
+    // top of this draft, not on top of the copy from before this change.
+    const live = this._viewEl?.lovelace;
+    if (live && typeof live === 'object') {
+      live.config = next;
+      live.rawConfig = next;
+    }
     this._schedulePersist();
   }
 
@@ -1691,8 +1699,16 @@ export class UcStudio extends LitElement {
       if (k === 'dense_section_placement' && v === false) continue;
       clean[k] = v;
     }
-    if (safeJson(clean) === safeJson(this._draft.views[this._view])) return;
-    this._commit(setAt(this._draft, ['views', this._view], clean), 'soon', `view:${this._view}`);
+    // Only the fields this form owns change. Everything else on the page
+    // (background, cards, layout) stays as the draft has it right now.
+    const current = this._draft.views[this._view] ?? {};
+    const merged: Record<string, Loose> = { ...current };
+    for (const field of this._viewSchema(current) as Array<{ name: string }>) {
+      if (field.name in clean) merged[field.name] = clean[field.name];
+      else delete merged[field.name];
+    }
+    if (safeJson(merged) === safeJson(current)) return;
+    this._commit(setAt(this._draft, ['views', this._view], merged), 'soon', `view:${this._view}`);
   }
 
   private _addPage(): void {
