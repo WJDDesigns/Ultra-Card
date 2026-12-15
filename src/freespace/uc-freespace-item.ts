@@ -379,6 +379,10 @@ export class UcFreeSpaceItem extends LitElement {
     :host([selected]) .frame {
       box-shadow: 0 0 0 2px var(--primary-color);
     }
+    /* The selection border already marks the card, so don't wash it out too. */
+    :host([selected]) .control-overlay {
+      opacity: 0;
+    }
     :host([locked]) .overlay {
       cursor: default;
     }
