@@ -8223,10 +8223,29 @@ export interface FloorplanZone {
   motion_entity?: string | undefined;
   /** Floor this room is on (see FloorplanModule.floors). */
   floor?: string | undefined;
+  /** 3D: this room's own floor finish and colour (empty = the house default). */
+  floor_material?: FloorplanFloorMaterial | undefined;
+  floor_color?: string | undefined;
+  /** 3D: this room's own wall finish and colour (empty = the house default). */
+  wall_material?: FloorplanWallMaterial | undefined;
+  wall_color?: string | undefined;
   tap_action?: ModuleActionConfig | undefined;
   hold_action?: ModuleActionConfig | undefined;
   double_tap_action?: ModuleActionConfig | undefined;
 }
+
+export type FloorplanFloorMaterial =
+  | 'plan'
+  | 'plain'
+  | 'wood'
+  | 'light_wood'
+  | 'dark_wood'
+  | 'herringbone'
+  | 'tile'
+  | 'marble'
+  | 'carpet'
+  | 'concrete';
+export type FloorplanWallMaterial = 'paint' | 'plaster' | 'brick' | 'stone' | 'wood_panel' | 'concrete' | 'glass';
 
 /** Kinds of 3D object that can stand in a Floorplan's 3D view. */
 export type FloorplanObjectKind =
@@ -8330,6 +8349,14 @@ export interface FloorplanModule extends BaseModule {
   wall_opacity?: number | undefined;
   /** 3D: wall colour; empty = soft white. */
   wall_color?: string | undefined;
+  /** 3D: wall finish (default 'paint'). */
+  wall_material?: FloorplanWallMaterial | undefined;
+  /** 3D: floor finish; 'plan' (default) shows the plan picture as the floor. */
+  floor_material?: FloorplanFloorMaterial | undefined;
+  /** 3D: floor colour (tints the finish); empty = the finish's own colour. */
+  floor_color?: string | undefined;
+  /** 3D: how much of the plan picture shows over a floor finish, 0–100 (default 35). */
+  floor_plan_opacity?: number | undefined;
   /** 3D: starting camera. */
   camera?: FloorplanCamera | undefined;
   /** 3D: named camera angles shown as chips under the plan. */

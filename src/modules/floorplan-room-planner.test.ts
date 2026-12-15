@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { render } from 'lit';
 import { UltraFloorplanModule, heatColor, parseCssRgb } from './floorplan-module';
-import { kindForEntity, FP3D_CATALOG, catalogEntry } from './floorplan-3d/fp3d-catalog';
+import {
+  kindForEntity,
+  FP3D_CATALOG,
+  catalogEntry,
+  FLOOR_MATERIALS,
+  WALL_MATERIALS,
+  FINISH_LABELS,
+} from './floorplan-3d/fp3d-catalog';
+import en from '../translations/en.json';
 import { isEntityActive, floorplanEntityIds } from '../services/uc-floorplan-service';
 import { zoomTransform } from './floorplan-2d-zoom';
 import type { FloorplanModule } from '../types';
@@ -27,6 +35,14 @@ const base = (extra: Partial<FloorplanModule> = {}): FloorplanModule =>
   }) as FloorplanModule;
 
 describe('Floorplan room planner', () => {
+  it('every floor and wall finish has a label and an English string', () => {
+    const fp = (en as any).editor.floorplan;
+    for (const k of [...FLOOR_MATERIALS, ...WALL_MATERIALS]) {
+      expect(FINISH_LABELS[k]).toBeTruthy();
+      expect(fp[`mat_${k}`]).toBe(FINISH_LABELS[k]);
+    }
+  });
+
   it('picks a 3D object for common entities', () => {
     expect(kindForEntity('light.living_room')).toBe('floor_lamp');
     expect(kindForEntity('light.kitchen_ceiling')).toBe('ceiling_light');

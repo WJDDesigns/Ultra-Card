@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { fitHouse, Fp3dFit } from './fp3d-fit';
 import { buildObject } from './fp3d-objects';
+import { finishSpec, finishTexture, finishTile, scaleUvs, wallGeometry } from './fp3d-materials';
 import type { FloorplanObjectKind } from '../../types';
 
 export interface Fp3dGestures {
@@ -40,6 +41,11 @@ export interface Fp3dZone {
   opacity: number;
   /** Wall colour; defaults to a soft white. */
   wallColor?: string | undefined;
+  /** This room's own wall finish (else the house finish). */
+  wallMaterial?: string | undefined;
+  /** This room's own floor finish and colour (else the house floor shows through). */
+  floorMaterial?: string | undefined;
+  floorColor?: string | undefined;
   /** Light colour [r,g,b] when the room's light is on, for a room glow. */
   lightRgb?: [number, number, number] | undefined;
   lightLevel?: number | undefined;
@@ -134,6 +140,13 @@ export interface Fp3dScene {
   flyToRooms?: boolean | undefined;
   /** Double-tap on the floor glides back to the start view. */
   doubleTapReset?: boolean | undefined;
+  /** House floor finish ('plan' = the picture), its colour and how much plan shows over it (0..1). */
+  floorMaterial?: string | undefined;
+  floorColor?: string | undefined;
+  floorPlanOpacity?: number | undefined;
+  /** House wall finish and colour. */
+  wallMaterial?: string | undefined;
+  wallColor?: string | undefined;
   /** Darken the floor (0..0.9), e.g. when everything is off. */
   dim: number;
   dark: boolean;
@@ -490,18 +503,66 @@ export class UcFloorplan3d extends LitElement {
     }
     this._three.add(key);
 
-    // Floor: the plan picture.
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: this._texture ? 0xffffff : s.dark ? 0x2a2f3a : 0xeef0f5,
-      map: this._texture,
-      roughness: 0.95,
-      metalness: 0,
-    });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+    // Real-size tiles: world units per metre.
+    const unit = W / Math.max(1, s.houseWidth || 12);
+    const finishMat = (kind: string | undefined, color: string | undefined, fallback?: string) => {
+      const spec = kind ? finishSpec(kind) : undefined;
+      if (!spec || !kind) return null;
+      const tint = color ? cssColor(color, fallback || spec.color) : null;
+      const map = finishTexture(kind, tint);
+      return new THREE.MeshStandardMaterial({
+        color: map ? 0xffffff : tint || new THREE.Color(spec.color),
+        map,
+        roughness: spec.roughness,
+        metalness: spec.metalness ?? 0,
+        envMapIntensity: 0.6,
+      });
+    };
+
+    // Floor: the plan picture, or a finish with the plan faintly over it.
+    const floorKind = s.floorMaterial && s.floorMaterial !== 'plan' ? s.floorMaterial : '';
+    const floorFinish = floorKind ? finishMat(floorKind, s.floorColor) : null;
+    let floor: THREE.Mesh;
+    if (floorFinish) {
+      const geo = new THREE.PlaneGeometry(W, D);
+      const tile = finishTile(floorKind) * unit;
+      scaleUvs(geo, W / tile, D / tile);
+      floor = new THREE.Mesh(geo, floorFinish);
+      const over = Math.max(0, Math.min(1, s.floorPlanOpacity ?? 0.35));
+      if (this._texture && over > 0) {
+        const plan = new THREE.Mesh(
+          new THREE.PlaneGeometry(W, D),
+          new THREE.MeshBasicMaterial({ map: this._texture, transparent: true, opacity: over, depthWrite: false })
+        );
+        plan.rotation.x = -Math.PI / 2;
+        plan.position.y = 0.002;
+        this._root.add(plan);
+      }
+    } else {
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: this._texture ? 0xffffff : s.dark ? 0x2a2f3a : 0xeef0f5,
+        map: this._texture,
+        roughness: 0.95,
+        metalness: 0,
+      });
+      floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+    }
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     this._root.add(floor);
     this._floor = floor;
+    const wallMaterialFor = (kind: string, color: string | undefined) => {
+      const fallback = s.dark && kind === 'paint' ? '#c9cfdb' : undefined;
+      const mat =
+        finishMat(kind, color || fallback, fallback) ||
+        new THREE.MeshStandardMaterial({ color: cssColor(color || '', s.dark ? '#c9cfdb' : '#ffffff'), roughness: 0.8 });
+      const glass = kind === 'glass';
+      const opacity = glass ? Math.min(s.wallOpacity, 0.35) : s.wallOpacity;
+      mat.transparent = opacity < 1;
+      mat.opacity = opacity;
+      return { mat, tile: finishTile(kind) * unit };
+    };
+    const houseWall = () => wallMaterialFor(s.wallMaterial || 'paint', s.wallColor);
     // Slab edge under the floor, so the house reads as a model.
     const slab = new THREE.Mesh(
       new THREE.BoxGeometry(W, W * 0.02, D),
@@ -534,13 +595,26 @@ export class UcFloorplan3d extends LitElement {
         });
       }
       this._zoneMeshes.push({ mesh: fill, zone });
+      // The room's own floor finish, under the fill.
+      if (zone.floorMaterial && zone.floorMaterial !== 'plan') {
+        const mat = finishMat(zone.floorMaterial, zone.floorColor);
+        if (mat) {
+          const geo = new THREE.ShapeGeometry(shape);
+          const tile = finishTile(zone.floorMaterial) * unit;
+          scaleUvs(geo, 1 / tile, 1 / tile);
+          const roomFloor = new THREE.Mesh(geo, mat);
+          roomFloor.rotation.x = -Math.PI / 2;
+          roomFloor.position.y = 0.002;
+          roomFloor.receiveShadow = true;
+          this._root.add(roomFloor);
+        }
+      }
 
-      const wallMat = new THREE.MeshStandardMaterial({
-        color: cssColor(zone.wallColor || '', s.dark ? '#c9cfdb' : '#ffffff'),
-        roughness: 0.8,
-        transparent: s.wallOpacity < 1,
-        opacity: s.wallOpacity,
-      });
+      const ownWall = zone.wallMaterial || zone.wallColor;
+      const { mat: wallMat, tile: wallTile } = ownWall
+        ? wallMaterialFor(zone.wallMaterial || s.wallMaterial || 'paint', zone.wallColor || s.wallColor)
+        : houseWall();
+      const glassWall = (zone.wallMaterial || s.wallMaterial) === 'glass';
       for (let i = 0; s.zoneWalls !== false && i < zone.points.length; i++) {
         const a = zone.points[i];
         const b = zone.points[(i + 1) % zone.points.length];
@@ -548,10 +622,10 @@ export class UcFloorplan3d extends LitElement {
         const ax = toX(a.x), az = toZ(a.y), bx = toX(b.x), bz = toZ(b.y);
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.01) continue;
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(len + wallThick, wallH, wallThick), wallMat);
+        const wall = new THREE.Mesh(wallGeometry(len + wallThick, wallH, wallThick, wallTile), wallMat);
         wall.position.set((ax + bx) / 2, wallH / 2, (az + bz) / 2);
         wall.rotation.y = -Math.atan2(bz - az, bx - ax);
-        wall.castShadow = s.wallOpacity >= 0.5;
+        wall.castShadow = s.wallOpacity >= 0.5 && !glassWall;
         wall.receiveShadow = true;
         this._root.add(wall);
         this._walls.push(wall);
@@ -573,19 +647,15 @@ export class UcFloorplan3d extends LitElement {
           this._segments.push({ ax: toX(a.x), az: toZ(a.y), bx: toX(b.x), bz: toZ(b.y) });
         }
     if (s.walls?.length) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: cssColor(s.zones[0]?.wallColor || '', s.dark ? '#c9cfdb' : '#ffffff'),
-        roughness: 0.8,
-        transparent: s.wallOpacity < 1,
-        opacity: s.wallOpacity,
-      });
+      const { mat, tile: drawnTile } = houseWall();
+      const drawnGlass = s.wallMaterial === 'glass';
       const piece = (ax: number, az: number, bx: number, bz: number, h = wallH, y0 = 0) => {
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.01) return;
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(len + wallThick, h, wallThick), mat);
+        const wall = new THREE.Mesh(wallGeometry(len + wallThick, h, wallThick, drawnTile), mat);
         wall.position.set((ax + bx) / 2, y0 + h / 2, (az + bz) / 2);
         wall.rotation.y = -Math.atan2(bz - az, bx - ax);
-        wall.castShadow = s.wallOpacity >= 0.5;
+        wall.castShadow = s.wallOpacity >= 0.5 && !drawnGlass;
         wall.receiveShadow = true;
         this._root?.add(wall);
         this._walls.push(wall);

@@ -21,7 +21,9 @@ import type {
   FloorplanMarker,
   FloorplanModule,
   FloorplanObject,
+  FloorplanFloorMaterial,
   FloorplanObjectKind,
+  FloorplanWallMaterial,
   FloorplanPerson,
   FloorplanWall,
   FloorplanZone,
@@ -32,7 +34,7 @@ import { localize } from '../localize/localize';
 import { hasProAccess } from '../utils/uc-pro-access';
 import type { Fp3dGestures, Fp3dLight, Fp3dObject, Fp3dScene, Fp3dView, Fp3dZone } from './floorplan-3d/uc-floorplan-3d';
 import { Fp2dZoom, zoomTransform } from './floorplan-2d-zoom';
-import { FP3D_CATALOG, catalogEntry, kindForEntity } from './floorplan-3d/fp3d-catalog';
+import { FINISH_LABELS, FLOOR_MATERIALS, FP3D_CATALOG, WALL_MATERIALS, catalogEntry, kindForEntity } from './floorplan-3d/fp3d-catalog';
 import '../components/ultra-color-picker';
 import { getImageUrl } from '../utils/image-upload';
 import { formatEntityState } from '../utils/number-format';
@@ -1557,6 +1559,121 @@ export class UltraFloorplanModule extends BaseUltraModule {
     `;
   }
 
+  private _finishOptions(kinds: string[], lang: string, inherit = false): Array<{ value: string; label: string }> {
+    const opts = kinds.map(k => ({ value: k, label: t(lang, `mat_${k}`, FINISH_LABELS[k] || k) }));
+    return inherit ? [{ value: '', label: t(lang, 'mat_house', 'Same as the house') }, ...opts] : opts;
+  }
+
+  /** 3D: house floor and wall finish + colour. */
+  private _renderFinishFields(
+    m: FloorplanModule,
+    hass: HomeAssistant,
+    lang: string,
+    set: (u: Partial<FloorplanModule>) => void
+  ): TemplateResult {
+    const floor = m.floor_material || 'plan';
+    return this.renderConditionalFieldsGroup(
+      t(lang, 'finishes', 'Floor and walls'),
+      html`
+        ${this.renderFieldSection(
+          t(lang, 'floor_material', 'Floor'),
+          t(lang, 'floor_material_desc', 'Plan picture shows your image as the floor. Pick a finish to lay wood, tile or carpet instead.'),
+          hass,
+          { floor_material: floor },
+          [this.selectField('floor_material', this._finishOptions(FLOOR_MATERIALS, lang))],
+          (e: CustomEvent) => set({ floor_material: (e.detail.value?.floor_material || 'plan') as FloorplanFloorMaterial })
+        )}
+        ${floor !== 'plan'
+          ? html`
+              ${this.renderColorField(
+                t(lang, 'floor_color', 'Floor color'),
+                t(lang, 'finish_color_desc', 'Empty keeps the finish\'s own color.'),
+                hass,
+                m.floor_color || '',
+                '',
+                (v: string) => set({ floor_color: v || undefined })
+              )}
+              ${this.renderSliderField(
+                t(lang, 'floor_plan_opacity', 'Plan picture on top'),
+                t(lang, 'floor_plan_opacity_desc', 'How much of your plan picture shows over the floor.'),
+                m.floor_plan_opacity ?? 35,
+                35,
+                0,
+                100,
+                5,
+                (v: number) => set({ floor_plan_opacity: v }),
+                '%'
+              )}
+            `
+          : nothing}
+        ${this.renderFieldSection(
+          t(lang, 'wall_material', 'Walls'),
+          '',
+          hass,
+          { wall_material: m.wall_material || 'paint' },
+          [this.selectField('wall_material', this._finishOptions(WALL_MATERIALS, lang))],
+          (e: CustomEvent) => set({ wall_material: (e.detail.value?.wall_material || 'paint') as FloorplanWallMaterial })
+        )}
+        ${this.renderColorField(
+          t(lang, 'wall_color', 'Wall color'),
+          t(lang, 'finish_color_desc', 'Empty keeps the finish\'s own color.'),
+          hass,
+          m.wall_color || '',
+          '',
+          (v: string) => set({ wall_color: v || undefined })
+        )}
+      `
+    );
+  }
+
+  /** 3D: a room's own floor and wall finish. */
+  private _renderZoneFinishFields(
+    zone: FloorplanZone,
+    hass: HomeAssistant,
+    lang: string,
+    patch: (u: Partial<FloorplanZone>) => void
+  ): TemplateResult {
+    const floor = zone.floor_material || '';
+    return html`
+      ${this.renderFieldSection(
+        t(lang, 'room_floor_material', 'Room floor'),
+        '',
+        hass,
+        { floor_material: floor },
+        [this.selectField('floor_material', this._finishOptions(FLOOR_MATERIALS.filter(k => k !== 'plan'), lang, true))],
+        (e: CustomEvent) =>
+          patch({ floor_material: (e.detail.value?.floor_material || undefined) as FloorplanFloorMaterial | undefined })
+      )}
+      ${floor
+        ? this.renderColorField(
+            t(lang, 'floor_color', 'Floor color'),
+            t(lang, 'finish_color_desc', 'Empty keeps the finish\'s own color.'),
+            hass,
+            zone.floor_color || '',
+            '',
+            (v: string) => patch({ floor_color: v || undefined })
+          )
+        : nothing}
+      ${this.renderFieldSection(
+        t(lang, 'room_wall_material', 'Room walls'),
+        '',
+        hass,
+        { wall_material: zone.wall_material || '' },
+        [this.selectField('wall_material', this._finishOptions(WALL_MATERIALS, lang, true))],
+        (e: CustomEvent) =>
+          patch({ wall_material: (e.detail.value?.wall_material || undefined) as FloorplanWallMaterial | undefined })
+      )}
+      ${this.renderColorField(
+        t(lang, 'wall_color', 'Wall color'),
+        t(lang, 'room_wall_color_desc', 'Empty uses the house wall color.'),
+        hass,
+        zone.wall_color || '',
+        '',
+        (v: string) => patch({ wall_color: v || undefined })
+      )}
+    `;
+  }
+
   private _renderZoneRow(
     zone: FloorplanZone,
     index: number,
@@ -1715,6 +1832,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
                 (v: number) => patch({ opacity: v }),
                 '%'
               )}
+              ${m.view === '3d' ? this._renderZoneFinishFields(zone, hass, lang, patch) : nothing}
               <button
                 type="button"
                 class="uc-fp-link-btn"
@@ -1997,6 +2115,7 @@ export class UltraFloorplanModule extends BaseUltraModule {
                 (v: number) => set({ wall_opacity: v }),
                 '%'
               )}
+              ${this._renderFinishFields(m, hass, lang, set)}
               ${this.renderSliderField(
                 t(lang, 'camera_tilt', 'Tilt'),
                 t(lang, 'camera_tilt_desc', '90 looks straight down.'),
@@ -3431,7 +3550,10 @@ export class UltraFloorplanModule extends BaseUltraModule {
         points,
         color: fill.color,
         opacity: fill.opacity,
-        wallColor: m.wall_color || undefined,
+        wallColor: zone.wall_color || undefined,
+        wallMaterial: zone.wall_material || undefined,
+        floorMaterial: zone.floor_material || undefined,
+        floorColor: zone.floor_color || undefined,
         lightRgb: on ? rgbTuple(lightRgb(fill.stateObj)) : undefined,
         motion: fill.motion || undefined,
         lightLevel: on ? lightBrightness(fill.stateObj) : undefined,
@@ -3516,6 +3638,11 @@ export class UltraFloorplanModule extends BaseUltraModule {
       })),
       wallHeight: Math.min(40, Math.max(2, m.wall_height ?? DEFAULT_WALL_HEIGHT)),
       wallOpacity: Math.min(100, Math.max(0, m.wall_opacity ?? DEFAULT_WALL_OPACITY)) / 100,
+      wallMaterial: m.wall_material || undefined,
+      wallColor: m.wall_color || undefined,
+      floorMaterial: m.floor_material || undefined,
+      floorColor: m.floor_color || undefined,
+      floorPlanOpacity: Math.min(100, Math.max(0, m.floor_plan_opacity ?? 35)) / 100,
       view: cameraView(m.camera),
       interactive: m.allow_orbit !== false,
       quality: m.quality_3d || 'auto',
