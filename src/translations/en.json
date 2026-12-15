@@ -7297,7 +7297,9 @@
       "mat_brick": "Brick",
       "mat_stone": "Stone",
       "mat_wood_panel": "Wood panels",
-      "mat_glass": "Glass"
+      "mat_glass": "Glass",
+      "hide_markers_with_objects": "Hide markers that have a 3D object",
+      "hide_markers_with_objects_desc": "When a 3D object uses the same entity as a marker, only the object shows in 3D. The marker still shows in 2D."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",

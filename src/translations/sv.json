@@ -7329,7 +7329,9 @@
       "mat_brick": "Tegel",
       "mat_stone": "Sten",
       "mat_wood_panel": "Träpaneler",
-      "mat_glass": "Glas"
+      "mat_glass": "Glas",
+      "hide_markers_with_objects": "Dölj markörer som har ett 3D-objekt",
+      "hide_markers_with_objects_desc": "När ett 3D-objekt använder samma entitet som en markör visas bara objektet i 3D. Markören syns fortfarande i 2D."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",

@@ -7329,7 +7329,9 @@
       "mat_brick": "Mattoni",
       "mat_stone": "Pietra",
       "mat_wood_panel": "Pannelli in legno",
-      "mat_glass": "Vetro"
+      "mat_glass": "Vetro",
+      "hide_markers_with_objects": "Nascondi i marcatori che hanno un oggetto 3D",
+      "hide_markers_with_objects_desc": "Quando un oggetto 3D usa la stessa entità di un marcatore, in 3D si vede solo l'oggetto. Il marcatore resta visibile in 2D."
     },
     "energy_price": {
       "additive": "Quota fissa per kWh",

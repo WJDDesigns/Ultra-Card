@@ -7329,7 +7329,9 @@
       "mat_brick": "Cegła",
       "mat_stone": "Kamień",
       "mat_wood_panel": "Panele drewniane",
-      "mat_glass": "Szkło"
+      "mat_glass": "Szkło",
+      "hide_markers_with_objects": "Ukryj znaczniki, które mają obiekt 3D",
+      "hide_markers_with_objects_desc": "Gdy obiekt 3D używa tej samej encji co znacznik, w 3D widać tylko obiekt. W 2D znacznik nadal jest widoczny."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",

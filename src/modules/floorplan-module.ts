@@ -2162,6 +2162,19 @@ export class UltraFloorplanModule extends BaseUltraModule {
                 (e: CustomEvent) => set({ auto_zoom: e.detail.value?.auto_zoom === true })
               )}
               ${this.renderFieldSection(
+                t(lang, 'hide_markers_with_objects', 'Hide markers that have a 3D object'),
+                t(
+                  lang,
+                  'hide_markers_with_objects_desc',
+                  'When a 3D object uses the same entity as a marker, only the object shows in 3D. The marker still shows in 2D.'
+                ),
+                hass,
+                { hide_markers_with_objects: m.hide_markers_with_objects !== false },
+                [this.booleanField('hide_markers_with_objects')],
+                (e: CustomEvent) =>
+                  set({ hide_markers_with_objects: e.detail.value?.hide_markers_with_objects === false ? false : undefined })
+              )}
+              ${this.renderFieldSection(
                 t(lang, 'hide_markers_behind_walls', 'Hide markers behind walls'),
                 t(
                   lang,
@@ -3661,6 +3674,14 @@ export class UltraFloorplanModule extends BaseUltraModule {
 
     const ratio = aspectRatioCss(m.aspect_ratio) || '4 / 3';
     const presets = (m.camera_presets || []).filter(p => p && p.name);
+    // A marker whose entity already has a 3D object is hidden, so the icon doesn't float over it.
+    const covered = new Set<string>(
+      m.hide_markers_with_objects === false
+        ? []
+        : this._floorItems(m)
+            .objects.map(o => (o.entity ? this.resolveEntity(o.entity, config) || o.entity : ''))
+            .filter(Boolean)
+    );
     const fly = (e: Event, p: FloorplanCameraPreset | null) => {
       e.stopPropagation();
       const el = (e.currentTarget as HTMLElement)
@@ -3693,7 +3714,9 @@ export class UltraFloorplanModule extends BaseUltraModule {
             this.triggerPreviewUpdate(true);
           }}
         >
-          ${resolvedIds.markers.map(marker => this._renderMarker(marker, m, hass, config, lang, true))}
+          ${resolvedIds.markers
+            .filter(marker => !covered.has(this.resolveEntity(marker.entity, config) || marker.entity || ''))
+            .map(marker => this._renderMarker(marker, m, hass, config, lang, true))}
           ${this._renderPeople(m, hass, resolvedIds.zones, true, lang)}
         </uc-floorplan-3d>
         ${this._renderFloorSwitcher(m, lang)}

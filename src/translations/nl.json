@@ -7329,7 +7329,9 @@
       "mat_brick": "Baksteen",
       "mat_stone": "Steen",
       "mat_wood_panel": "Houten panelen",
-      "mat_glass": "Glas"
+      "mat_glass": "Glas",
+      "hide_markers_with_objects": "Markeringen met een 3D-object verbergen",
+      "hide_markers_with_objects_desc": "Als een 3D-object dezelfde entiteit gebruikt als een markering, toont 3D alleen het object. In 2D blijft de markering zichtbaar."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",

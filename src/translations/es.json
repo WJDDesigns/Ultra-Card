@@ -7329,7 +7329,9 @@
       "mat_brick": "Ladrillo",
       "mat_stone": "Piedra",
       "mat_wood_panel": "Paneles de madera",
-      "mat_glass": "Vidrio"
+      "mat_glass": "Vidrio",
+      "hide_markers_with_objects": "Ocultar marcadores que tienen un objeto 3D",
+      "hide_markers_with_objects_desc": "Cuando un objeto 3D usa la misma entidad que un marcador, en 3D solo se muestra el objeto. El marcador sigue visible en 2D."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",

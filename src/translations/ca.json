@@ -7329,7 +7329,9 @@
       "mat_brick": "Maó",
       "mat_stone": "Pedra",
       "mat_wood_panel": "Plafons de fusta",
-      "mat_glass": "Vidre"
+      "mat_glass": "Vidre",
+      "hide_markers_with_objects": "Amaga els marcadors que tenen un objecte 3D",
+      "hide_markers_with_objects_desc": "Quan un objecte 3D fa servir la mateixa entitat que un marcador, en 3D només es mostra l'objecte. El marcador continua visible en 2D."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",
