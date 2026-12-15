@@ -85,6 +85,8 @@ export class UltraCardEditor extends LitElement {
   @property({ attribute: false }) public config!: UltraCardConfig;
   /** Set by UC Studio: the editor sits in Studio's settings panel, not in HA's dialog. */
   @property({ type: Boolean }) public studio = false;
+  @property({ type: Boolean }) public studioBuilder = false;
+  @property({ attribute: false }) public studioTab = '';
   private _inHaDialog: boolean | undefined;
   @state() private _activeTab: EditorTab = 'layout';
   @state() private _configDebounceTimeout: number | undefined;
@@ -1358,7 +1360,7 @@ export class UltraCardEditor extends LitElement {
     const staleInstalled = staleBuildVersion(this.hass, VERSION);
 
     return html`
-      <div class="card-config ${this._isFullScreen ? 'fullscreen' : ''} ${this._moduleSettingsOpen ? 'module-settings-open' : ''}">
+      <div class="card-config ${this._isFullScreen ? 'fullscreen' : ''} ${this._moduleSettingsOpen ? 'module-settings-open' : ''} ${this.studio ? 'in-studio' : ''}">
         ${staleInstalled && this._updateBannerDismissedFor !== staleInstalled
           ? this._renderUpdateReloadBanner(staleInstalled, lang)
           : ''}
@@ -1428,6 +1430,8 @@ export class UltraCardEditor extends LitElement {
                 .config=${this.config}
                 .isFullScreen=${this._isFullScreen}
                 .studio=${this.studio}
+                .studioBuilder=${this.studioBuilder}
+                .studioTab=${this.studioTab}
                 .cloudUser=${this._cloudUser}
                 @uc-layout-config-local=${this._handleLayoutConfigLocal}
                 @switch-tab=${(e: CustomEvent) => (this._activeTab = e.detail.tab)}
@@ -2832,6 +2836,14 @@ export class UltraCardEditor extends LitElement {
         max-height: 100%;
         min-height: 0;
         overflow: hidden;
+      }
+
+      /* UC Studio's panel is the one scroller, so nothing in here clips or scrolls. */
+      .card-config.in-studio.module-settings-open {
+        display: block;
+        height: auto;
+        max-height: none;
+        overflow: visible;
       }
 
       .card-config.module-settings-open .tab-content {

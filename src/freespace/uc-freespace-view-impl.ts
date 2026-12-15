@@ -144,6 +144,7 @@ import {
   snapLayout,
   snapToEqualGaps,
   snapToGuides,
+  snapResizeToGuides,
   stackOrder,
   visibleLayouts,
   withPin,
@@ -169,6 +170,16 @@ function writeSnapPreference(on: boolean): void {
     window.localStorage?.setItem(SNAP_STORAGE_KEY, on ? 'on' : 'off');
   } catch {
     // Private mode or blocked storage: the toggle still works for this session.
+  }
+}
+
+const SMART_GUIDES_KEY = 'ultra-card:freespace:smart-guides';
+
+function readSmartGuides(): boolean {
+  try {
+    return window.localStorage?.getItem(SMART_GUIDES_KEY) !== 'off';
+  } catch {
+    return true;
   }
 }
 
@@ -313,6 +324,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
   @state() private _alignTarget: 'selection' | 'canvas' = 'selection';
   /** Snap to the view's grid while dragging (toolbar toggle, remembered in this browser). */
   @state() private _snapOn = readSnapPreference();
+  /** Lines that show when a card lines up with another card or the canvas. */
+  @state() private _smartGuides = readSmartGuides();
   /** Spacing to the nearest cards while dragging or resizing one card. */
   @state() private _gaps: SpacingGap[] = [];
   /** Bumped when undo/redo availability changes so the toolbar re-renders. */
@@ -630,8 +643,9 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     .guide-v,
     .guide-h {
       position: absolute;
-      background: var(--primary-color);
-      opacity: 0.7;
+      background: var(--uc-fs-guide-color, #ff3df2);
+      opacity: 0.95;
+      box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.5);
     }
     .guide-v {
       top: 0;
@@ -1512,6 +1526,12 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     this._commitLayouts(this._layouts.map((l, i) => (i === cardIndex ? layout : l)));
   }
 
+  /** The canvas itself is something to line up with: its two edges and its middle. */
+  private _addCanvasGuides(guides: { vertical: number[]; horizontal: number[] }): void {
+    const w = this._artboardWidth;
+    if (w > 0) guides.vertical.push(0, w / 2, w);
+  }
+
   private _grid(): number {
     return this._snapOn ? this._options.grid : 0;
   }
@@ -1600,11 +1620,23 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     // Axes already lined up with another card keep that position over the grid.
     let lockX = false;
     let lockY = false;
-    if (state.mode === 'move') {
+    if (this._smartGuides && state.mode === 'resize' && state.handle) {
+      const self = this._layouts[state.cardIndex];
+      const others = this._layouts.filter(l => l !== self && !l.hidden);
+      const guides = alignmentGuides(others, -1);
+      this._addCanvasGuides(guides);
+      const snapped = snapResizeToGuides(layout, state.handle, guides);
+      layout = snapped.layout;
+      lockX = snapped.activeV.length > 0;
+      lockY = snapped.activeH.length > 0;
+      this._guides = { vertical: snapped.activeV, horizontal: snapped.activeH };
+      this._equalGaps = {};
+    } else if (this._smartGuides && state.mode === 'move') {
       // Other selected cards move with this one, so they are not snap targets.
       const others = this._layouts.filter((_, i) => i === state.cardIndex || !group?.has(i));
       const self = others.indexOf(this._layouts[state.cardIndex]!);
       const guides = alignmentGuides(others, self);
+      this._addCanvasGuides(guides);
       const snapped = snapToGuides(layout, guides);
       layout = snapped.layout;
       lockX = snapped.activeV.length > 0;
@@ -1626,7 +1658,15 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     }
     if (this._grid() > 0 && state.mode !== 'rotate') {
       const g = snapLayout(layout, this._grid());
-      layout = { ...g, x: lockX ? layout.x : g.x, y: lockY ? layout.y : g.y };
+      // An edge that sits on a guide keeps it; the grid only places the free axis.
+      layout =
+        state.mode === 'resize'
+          ? {
+              ...g,
+              ...(lockX ? { x: layout.x, w: layout.w } : {}),
+              ...(lockY ? { y: layout.y, h: layout.h } : {}),
+            }
+          : { ...g, x: lockX ? layout.x : g.x, y: lockY ? layout.y : g.y };
     }
     if (!group) {
       this._commitLayout(state.cardIndex, layout);
@@ -2200,6 +2240,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       pinsActive: this._preferFullWidth(),
       grouped: this._selection.some(i => !!this._layouts[i]?.group),
       canPaste: (void this._clipTick, !!readClipboard()),
+      prefs: { smartGuides: this._smartGuides, snap: this._snapOn, style: this._canvasLook.style },
       layers: layerOrder(this._layouts).flatMap(i => {
         const l = this._layouts[i];
         if (!l) return [];
@@ -2316,6 +2357,12 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       case 'paste':
         void this._paste();
         break;
+      case 'prefs-changed':
+        // Studio's Settings wrote new preferences; pick them up.
+        this._smartGuides = readSmartGuides();
+        this._snapOn = readSnapPreference();
+        this._canvasLook = readCanvasLook();
+        break;
       case 'place-at': {
         // Studio dropped a new card on the canvas: centre it under the pointer.
         const current = typeof i === 'number' ? this._layouts[i] : undefined;
@@ -2323,13 +2370,19 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           typeof d.clientX === 'number' && typeof d.clientY === 'number'
             ? this._artboardPoint(d.clientX, d.clientY)
             : null;
-        if (!current || !pt || typeof i !== 'number' || !this._editingAllowed()) break;
+        if (!current || typeof i !== 'number' || !this._editingAllowed()) break;
+        // A new card is as tall as its content needs, wherever it lands.
         void this._updateCardLayout(
           i,
           clampLayout({
             ...current,
-            x: Math.max(0, Math.round(pt.x - current.w / 2)),
-            y: Math.max(0, Math.round(pt.y - current.h / 2)),
+            auto_h: true,
+            ...(pt
+              ? {
+                  x: Math.max(0, Math.round(pt.x - current.w / 2)),
+                  y: Math.max(0, Math.round(pt.y - 40)),
+                }
+              : {}),
           })
         );
         break;

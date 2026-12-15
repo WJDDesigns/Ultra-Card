@@ -4248,6 +4248,21 @@ export const layoutTabStyles = css`
         animation: ucPanelSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
+      /* UC Studio draws the title and the tab bar itself and scrolls the whole panel. */
+      .module-settings-panel.studio-single {
+        overflow: visible;
+        animation: none;
+        background: none;
+      }
+      .module-settings-panel.studio-single > .panel-header,
+      .module-settings-panel.studio-single > .module-tabs {
+        display: none;
+      }
+      .module-settings-panel.studio-single > .module-tab-content {
+        overflow: visible;
+        padding: 12px 12px 24px;
+      }
+
       .module-settings-panel.is-closing {
         animation: ucPanelSlideOut ${POPUP_CLOSE_ANIMATION_MS}ms ease-in both;
       }

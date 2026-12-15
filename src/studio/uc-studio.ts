@@ -61,7 +61,41 @@ import {
 
 type Layout = 'wide' | 'mid' | 'narrow';
 type Device = 'desktop' | 'tablet' | 'phone';
-type Fly = 'layers' | 'add' | 'history';
+type Fly = 'layers' | 'add' | 'history' | 'settings';
+
+/** Preferences kept in this browser. The canvas ones are shared with FreeSpace. */
+const PREF_KEYS = {
+  smartGuides: 'ultra-card:freespace:smart-guides',
+  snap: 'ultra-card:freespace:snap',
+  canvasLook: 'ultra-card:freespace:canvas-look',
+  hoverOutline: 'uc-studio:pref:hover-outline',
+  selectOnAdd: 'uc-studio:pref:select-on-add',
+} as const;
+
+const readPref = (key: string): boolean => {
+  try {
+    return window.localStorage?.getItem(key) !== 'off';
+  } catch {
+    return true;
+  }
+};
+
+const writePref = (key: string, on: boolean): void => {
+  try {
+    window.localStorage?.setItem(key, on ? 'on' : 'off');
+  } catch {
+    /* blocked storage: the setting holds for this visit */
+  }
+};
+
+const readGridLook = (): 'dots' | 'lines' | 'none' => {
+  try {
+    const style = JSON.parse(window.localStorage?.getItem(PREF_KEYS.canvasLook) || 'null')?.style;
+    return style === 'lines' || style === 'none' ? style : 'dots';
+  } catch {
+    return 'dots';
+  }
+};
 type Rebuild = 'none' | 'soon' | 'now';
 
 interface Rect {
@@ -269,6 +303,10 @@ export class UcStudio extends LitElement {
   @state() private _fly: Fly | null = null;
   @state() private _sheet = false;
   @state() private _code = false;
+  /** The tab open in the right panel. 'main' is the card's own settings. */
+  @state() private _ptab = 'main';
+  /** What the Ultra Card editor says about the selected card: one module, and its tabs. */
+  @state() private _modInfo: { single: boolean; tabs: string[] } = { single: false, tabs: [] };
   @state() private _codeText = '';
   @state() private _codeError = '';
   @state() private _toast: Toast | null = null;
@@ -277,6 +315,13 @@ export class UcStudio extends LitElement {
   @state() private _selRect: Rect | null = null;
   @state() private _hoverRect: Rect | null = null;
   @state() private _addQuery = '';
+  @state() private _prefs = {
+    smartGuides: readPref(PREF_KEYS.smartGuides),
+    snap: readPref(PREF_KEYS.snap),
+    hoverOutline: readPref(PREF_KEYS.hoverOutline),
+    selectOnAdd: readPref(PREF_KEYS.selectOnAdd),
+    grid: readGridLook(),
+  };
   @state() private _addFilter: 'all' | 'free' | 'pro' = 'all';
   @state() private _editor: 'loading' | 'ready' | 'none' = 'loading';
   @state() private _panelWidth = 440;
@@ -1514,7 +1559,7 @@ export class UcStudio extends LitElement {
         const list = defaultInsertList(this._draft, this._view);
         this._insertCard(config, list);
         const cards = getAt(this._draft, list);
-        if (Array.isArray(cards)) this._placeWhenReady(cards.length - 1, clientX, clientY, 0);
+        if (Array.isArray(cards)) this._placeAt = { index: cards.length - 1, clientX, clientY };
       } else if (drop) {
         this._insertCard(config, drop.list, drop.index);
       } else {
@@ -1524,9 +1569,24 @@ export class UcStudio extends LitElement {
   };
 
   /** FreeSpace needs a moment to take the new card in; then put it under the pointer. */
-  private _placeWhenReady(index: number, clientX: number, clientY: number, tries: number): void {
+  private _placeAt: { index: number; clientX: number; clientY: number } | null = null;
+
+  private _placeWhenReady(
+    index: number,
+    clientX: number | undefined,
+    clientY: number | undefined,
+    tries: number
+  ): void {
     if (this._fs?.layers.some(l => l.index === index)) {
-      this._fsCmd({ type: 'place-at', index, clientX, clientY });
+      const at = this._placeAt?.index === index ? this._placeAt : null;
+      this._placeAt = null;
+      if (this._prefs.selectOnAdd) this._fsCmd({ type: 'select', index });
+      this._fsCmd({
+        type: 'place-at',
+        index,
+        clientX: at?.clientX ?? clientX,
+        clientY: at?.clientY ?? clientY,
+      });
       return;
     }
     if (tries > 30) return;
@@ -1611,6 +1671,7 @@ export class UcStudio extends LitElement {
   private _onCanvasMove = (e: PointerEvent): void => {
     if (this._preview || e.pointerType === 'touch' || this._fsEdit() || this._cardDrag?.active)
       return;
+    if (!this._prefs.hoverOutline) return;
     const hit = this._pick(e);
     if (samePath(hit?.path ?? null, this._hover)) return;
     this._hoverEl = hit?.el ?? null;
@@ -1833,7 +1894,10 @@ export class UcStudio extends LitElement {
     const finalIndex = index ?? (getAt(next, list) as unknown[]).length - 1;
     this._commit(next, 'now');
     if (this.layout !== 'wide') this._fly = null;
-    this._select([...list, finalIndex]);
+    if (this._prefs.selectOnAdd) this._select([...list, finalIndex]);
+    // On FreeSpace a new card takes the height its content needs.
+    if (this._fsEdit() && list.length === 3 && list[2] === 'cards')
+      this._placeWhenReady(finalIndex, undefined, undefined, 0);
   }
 
   private _addSection(): void {
@@ -1957,6 +2021,16 @@ export class UcStudio extends LitElement {
       }
       el.lovelace = this._draft;
       el.studio = true;
+      this._modInfo = { single: false, tabs: [] };
+      // Stay on the same tab from card to card (and coming back from Code).
+      if (!['main', 'position'].includes(this._ptab)) el.studioTab = this._ptab;
+      el.addEventListener('uc-studio-module-info', (ev: Event) => {
+        ev.stopPropagation();
+        const d = (ev as CustomEvent).detail || {};
+        this._modInfo = { single: !!d.single, tabs: Array.isArray(d.tabs) ? d.tabs : [] };
+        const known = this._modInfo.single && this._modInfo.tabs.includes(this._ptab);
+        if (!known && !['main', 'position'].includes(this._ptab)) this._ptab = 'main';
+      });
       el.addEventListener('uc-studio-expand', (ev: Event) => {
         ev.stopPropagation();
         // Wide, but the page keeps enough room to stay readable.
@@ -2475,6 +2549,114 @@ export class UcStudio extends LitElement {
     </div>`;
   }
 
+  private _setPref(
+    key: 'smartGuides' | 'snap' | 'hoverOutline' | 'selectOnAdd',
+    on: boolean
+  ): void {
+    writePref(PREF_KEYS[key], on);
+    this._prefs = { ...this._prefs, [key]: on };
+    if (key === 'hoverOutline' && !on) {
+      this._hover = null;
+      this._hoverRect = null;
+    }
+    this._fsCmd({ type: 'prefs-changed' });
+  }
+
+  private _setGridLook(style: 'dots' | 'lines' | 'none'): void {
+    try {
+      const raw = JSON.parse(window.localStorage?.getItem(PREF_KEYS.canvasLook) || 'null') || {};
+      window.localStorage?.setItem(PREF_KEYS.canvasLook, JSON.stringify({ ...raw, style }));
+    } catch {
+      /* blocked storage */
+    }
+    this._prefs = { ...this._prefs, grid: style };
+    this._fsCmd({ type: 'prefs-changed' });
+  }
+
+  private _renderSettings(close: TemplateResult): TemplateResult {
+    const p = this._prefs;
+    const row = (
+      key: 'smartGuides' | 'snap' | 'hoverOutline' | 'selectOnAdd',
+      icon: string,
+      title: string,
+      hint: string
+    ): TemplateResult =>
+      html`<label class="pref">
+        <ha-icon icon=${icon}></ha-icon>
+        <span class="pref-text"><b>${title}</b><small>${hint}</small></span>
+        <ha-switch
+          .checked=${p[key]}
+          @change=${(e: Event) => this._setPref(key, (e.target as HTMLInputElement).checked)}
+        ></ha-switch>
+      </label>`;
+    const looks: Array<['dots' | 'lines' | 'none', string]> = [
+      ['dots', this._t('grid_dots', 'Dots')],
+      ['lines', this._t('grid_lines', 'Lines')],
+      ['none', this._t('grid_none', 'None')],
+    ];
+    return html`
+      <div class="fly-head"><span>${this._t('settings', 'Settings')}</span>${close}</div>
+      <div class="fly-scroll">
+        <div class="add-title">
+          <ha-icon icon="mdi:vector-square"></ha-icon
+          ><span>${this._t('settings_canvas', 'Moving and sizing')}</span>
+        </div>
+        ${row(
+          'smartGuides',
+          'mdi:arrow-collapse-horizontal',
+          this._t('pref_guides', 'Alignment guides'),
+          this._t(
+            'pref_guides_hint',
+            'Lines appear and cards click into place when an edge or centre lines up with another card or the canvas.'
+          )
+        )}
+        ${row(
+          'snap',
+          'mdi:magnet',
+          this._t('pref_snap', 'Snap to grid'),
+          this._t('pref_snap_hint', 'Cards move and resize in grid steps.')
+        )}
+        <div class="pref">
+          <ha-icon icon="mdi:dots-grid"></ha-icon>
+          <span class="pref-text"
+            ><b>${this._t('pref_grid', 'Grid on the canvas')}</b
+            ><small>${this._t('pref_grid_hint', 'What the editing grid looks like.')}</small></span
+          >
+        </div>
+        <div class="add-filter">
+          ${looks.map(
+            ([id, label]) =>
+              html`<button class=${p.grid === id ? 'on' : ''} @click=${() => this._setGridLook(id)}>
+                ${label}
+              </button>`
+          )}
+        </div>
+        <div class="add-title">
+          <ha-icon icon="mdi:tune-variant"></ha-icon
+          ><span>${this._t('settings_studio', 'Studio')}</span>
+        </div>
+        ${row(
+          'hoverOutline',
+          'mdi:select',
+          this._t('pref_hover', 'Outline cards under the pointer'),
+          this._t('pref_hover_hint', 'Shows which card a click will pick.')
+        )}
+        ${row(
+          'selectOnAdd',
+          'mdi:cursor-default-click-outline',
+          this._t('pref_select_add', 'Open settings for new cards'),
+          this._t('pref_select_add_hint', 'A card you add is selected straight away.')
+        )}
+        <div class="empty" style="padding:12px 4px;text-align:left">
+          ${this._t(
+            'settings_note',
+            'These are your preferences in this browser. They do not change the dashboard. Guides, snapping and the grid apply to FreeSpace pages.'
+          )}
+        </div>
+      </div>
+    `;
+  }
+
   private _railButton(fly: Fly, icon: string, label: string): TemplateResult {
     return html`<button
       class="rail-btn ${this._fly === fly ? 'on' : ''}"
@@ -2507,6 +2689,8 @@ export class UcStudio extends LitElement {
               <button class="rail-btn" @click=${() => this._openBackground()}>
                 <ha-icon icon="mdi:image-outline"></ha-icon>${this._t('background', 'Background')}
               </button>
+              <span class="rail-gap"></span>
+              ${this._railButton('settings', 'mdi:cog-outline', this._t('settings', 'Settings'))}
             </div>`
           : nothing
       }
@@ -2922,6 +3106,101 @@ export class UcStudio extends LitElement {
     `;
   }
 
+  private _hasPosition(path: ConfigPath): boolean {
+    const index = path[path.length - 1];
+    return (
+      this._fsEdit() &&
+      !!this._fs &&
+      typeof index === 'number' &&
+      this._fs.selection.includes(index)
+    );
+  }
+
+  /** One tab bar for everything about the selected card. */
+  private _renderPanelTabs(path: ConfigPath): TemplateResult {
+    const info = this._modInfo;
+    const hasPosition = this._hasPosition(path);
+    const names: Record<string, [string, string]> = {
+      general: ['mdi:tune-variant', this._t('tab_content', 'Content')],
+      design: ['mdi:palette-outline', this._t('tab_design', 'Design')],
+      actions: ['mdi:gesture-tap', this._t('tab_actions', 'Actions')],
+      logic: ['mdi:eye-check-outline', this._t('tab_logic', 'Logic')],
+      yaml: ['mdi:code-braces-box', 'YAML'],
+    };
+    const tabs: Array<{ id: string; icon: string; label: string }> = info.single
+      ? info.tabs.filter(t => names[t]).map(t => ({ id: t, icon: names[t][0], label: names[t][1] }))
+      : [{ id: 'main', icon: 'mdi:tune-variant', label: this._t('tab_settings', 'Settings') }];
+    if (hasPosition)
+      tabs.push({
+        id: 'position',
+        icon: 'mdi:vector-arrange-above',
+        label: this._t('tab_position', 'Position'),
+      });
+    const current = this._code
+      ? 'code'
+      : this._ptab === 'position' && hasPosition
+        ? 'position'
+        : info.single
+          ? this._ptab === 'main' || !info.tabs.includes(this._ptab)
+            ? 'general'
+            : this._ptab
+          : 'main';
+    const pick = (id: string): void => {
+      this._code = id === 'code';
+      if (id === 'code') return;
+      this._ptab = id === 'general' ? 'main' : id;
+      if (id === 'position') this._arrangeOpen = true;
+      const el = this._editorEl as Loose;
+      if (el && id !== 'position') el.studioTab = id === 'main' ? 'general' : id;
+    };
+    return html`
+      <div class="p-tabs" role="tablist">
+        ${tabs.map(
+          t =>
+            html`<button
+              role="tab"
+              aria-selected=${current === t.id ? 'true' : 'false'}
+              class=${current === t.id ? 'on' : ''}
+              @click=${() => pick(t.id)}
+            >
+              <ha-icon icon=${t.icon}></ha-icon><span>${t.label}</span>
+            </button>`
+        )}
+        <button
+          role="tab"
+          aria-selected=${current === 'code' ? 'true' : 'false'}
+          class="icon-only ${current === 'code' ? 'on' : ''}"
+          title=${this._t('code', 'Code')}
+          @click=${() => pick('code')}
+        >
+          <ha-icon icon="mdi:code-braces"></ha-icon>
+        </button>
+      </div>
+      <div class="p-bar slim">
+        <span class="p-hint">
+          ${
+            info.single
+              ? html`<button
+                  class="link"
+                  @click=${() => {
+                    const el = this._editorEl as Loose;
+                    if (el) el.studioBuilder = true;
+                    this._ptab = 'main';
+                  }}
+                >
+                  <ha-icon icon="mdi:view-grid-plus-outline"></ha-icon>${this._t(
+                    'combine_modules',
+                    'Combine with more modules'
+                  )}
+                </button>`
+              : nothing
+          }
+        </span>
+        <div class="p-actions">${this._cardActions(path)}</div>
+      </div>
+    `;
+  }
+
   private _modeSwitch(): TemplateResult {
     return html`<div class="seg">
       <button
@@ -2987,12 +3266,12 @@ export class UcStudio extends LitElement {
           <ha-icon icon="mdi:close"></ha-icon>
         </button>
       </div>
-      <div class="p-bar">
-        ${this._modeSwitch()}
-        <div class="p-actions">${this._cardActions(path)}</div>
-      </div>
-      ${this._code ? nothing : this._renderArrange(path)}
-      <div class="p-body ${!this._code && isUltraCardType(card.type) ? 'flush' : ''}">
+      ${this._renderPanelTabs(path)}
+      ${!this._code && this._ptab === 'position' && this._hasPosition(path) ? this._renderArrange(path) : nothing}
+      <div
+        class="p-body ${!this._code && isUltraCardType(card.type) ? 'flush' : ''}"
+        ?hidden=${!this._code && this._ptab === 'position' && this._hasPosition(path)}
+      >
         ${
           this._code
             ? this._renderCode()
@@ -3628,6 +3907,8 @@ export class UcStudio extends LitElement {
         </div>
       `;
     }
+
+    if (fly === 'settings') return this._renderSettings(close);
 
     if (fly === 'add') {
       const q = this._addQuery.trim().toLowerCase();

@@ -836,6 +836,39 @@ export const studioStyles = css`
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   }
 
+  .rail-gap {
+    flex: 1 1 auto;
+  }
+
+  .pref {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    cursor: pointer;
+  }
+
+  .pref > ha-icon {
+    --mdc-icon-size: 20px;
+    color: var(--secondary-text-color);
+    flex: 0 0 auto;
+  }
+
+  .pref-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .pref-text small {
+    color: var(--secondary-text-color);
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
   .add-title {
     display: flex;
     align-items: center;
@@ -1668,6 +1701,99 @@ export const studioStyles = css`
     gap: 8px;
     padding: 8px 12px 8px 16px;
     border-bottom: 1px solid var(--st-border);
+  }
+
+  .p-tabs {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px 8px 0;
+    border-bottom: 1px solid var(--st-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .p-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .p-tabs button {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    flex: 1 1 0;
+    min-width: 56px;
+    padding: 6px 4px 8px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      color 0.18s ease,
+      background 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  .p-tabs button ha-icon {
+    --mdc-icon-size: 20px;
+  }
+
+  .p-tabs button:hover {
+    background: rgba(var(--st-rgb), 0.06);
+    color: var(--primary-text-color);
+  }
+
+  .p-tabs button.on {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+  }
+
+  .p-tabs button.icon-only {
+    flex: 0 0 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .p-bar.slim {
+    padding: 4px 8px 4px 12px;
+    min-height: 40px;
+  }
+
+  .p-hint {
+    min-width: 0;
+  }
+
+  .p-hint .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .p-hint .link:hover {
+    color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.06);
+  }
+
+  .p-hint .link ha-icon {
+    --mdc-icon-size: 16px;
+  }
+
+  .p-body[hidden] {
+    display: none;
   }
 
   .p-actions {

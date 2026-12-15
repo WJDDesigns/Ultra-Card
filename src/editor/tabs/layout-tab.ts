@@ -185,11 +185,16 @@ export class LayoutTab extends LitElement {
   @property({ type: Boolean }) public isFullScreen = false;
   /** Set by UC Studio: a card that holds one module shows that module's settings, not the builder. */
   @property({ type: Boolean }) public studio = false;
-  @state() private _studioBuilder = false;
+  /** Set by Studio when the person asks for the row and column builder. */
+  @property({ type: Boolean }) public studioBuilder = false;
+  /** Which settings tab Studio's own tab bar has picked. */
+  @property({ attribute: false }) public studioTab = '';
+  private _studioInfoKey = '';
+  private _studioTabApplied = '';
 
   /** In Studio, a card with exactly one module is treated as that module. */
   private _studioSingle(): boolean {
-    if (!this.studio || this._studioBuilder) return false;
+    if (!this.studio || this.studioBuilder) return false;
     const rows = this.config?.layout?.rows;
     return (
       Array.isArray(rows) &&
@@ -17996,7 +18001,7 @@ export class LayoutTab extends LitElement {
     const lang = this.hass?.locale?.language || 'en';
     return html`
       <div
-        class="module-settings-panel ${this._isClosingModuleSettings ? 'is-closing' : ''}"
+        class="module-settings-panel ${this._isClosingModuleSettings ? 'is-closing' : ''} ${this._studioSingle() ? 'studio-single' : ''}"
         @uc-open-template-cheatsheet=${(e: CustomEvent) => {
           e.stopPropagation();
           const panel = e.currentTarget as HTMLElement;
@@ -18021,24 +18026,6 @@ export class LayoutTab extends LitElement {
           }
           <h3 class="panel-title">${this._getModuleSettingsTitle(module, lang)}</h3>
           <div class="header-actions">
-            ${
-              this._studioSingle()
-                ? html`<button
-                    class="action-button"
-                    @click=${() => {
-                      this._studioBuilder = true;
-                      this._closeModuleSettings();
-                    }}
-                    title="${localize(
-                      'editor.layout.studio_open_builder',
-                      lang,
-                      'Combine more modules in this card (rows and columns)'
-                    )}"
-                  >
-                    <ha-icon icon="mdi:view-grid-plus-outline"></ha-icon>
-                  </button>`
-                : ''
-            }
             <button
               class="action-button duplicate-button"
               style=${this._studioSingle() ? 'display:none' : ''}
@@ -20407,6 +20394,41 @@ export class LayoutTab extends LitElement {
     // UC Studio: a card that is one module opens straight on that module's settings.
     if (this._studioSingle() && !this._showModuleSettings && !this._isClosingModuleSettings) {
       this._openModuleSettings(0, 0, 0);
+    }
+    if (this.studio) {
+      const single = this._studioSingle();
+      if (changedProperties.has('studioBuilder') && this.studioBuilder && this._showModuleSettings) {
+        this._closeModuleSettings();
+      }
+      if (single && this._showModuleSettings && this.studioTab !== this._studioTabApplied) {
+        this._studioTabApplied = this.studioTab;
+        if (this.studioTab && this._activeModuleTab !== this.studioTab) {
+          this._activeModuleTab = this.studioTab;
+        }
+      }
+      // Tell Studio which tabs this module has, so it can draw one tab bar for the whole panel.
+      const module = single ? this.config.layout?.rows[0]?.columns[0]?.modules[0] : undefined;
+      const handler = module ? getModuleRegistry().getModule(module.type) : undefined;
+      const tabs = !module
+        ? []
+        : [
+            'general',
+            'design',
+            ...(handler && typeof handler.renderActionsTab === 'function' ? ['actions'] : []),
+            'logic',
+            ...(module.type === 'external_card' ? ['yaml'] : []),
+          ];
+      const key = `${single}|${tabs.join(',')}|${single ? this._activeModuleTab : ''}`;
+      if (key !== this._studioInfoKey) {
+        this._studioInfoKey = key;
+        this.dispatchEvent(
+          new CustomEvent('uc-studio-module-info', {
+            bubbles: true,
+            composed: true,
+            detail: { single, tabs, active: single ? this._activeModuleTab : '' },
+          })
+        );
+      }
     }
     super.updated(changedProperties);
 
