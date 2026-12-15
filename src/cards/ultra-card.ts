@@ -1569,6 +1569,38 @@ export class UltraCard extends LitElement {
     };
   }
 
+  /**
+   * A new card that holds one module of the given type with its default settings.
+   * UC Studio's Add list calls this so a module can be dropped on a page directly.
+   */
+  public static async getStubConfigForModule(
+    type: string,
+    hass?: HomeAssistant
+  ): Promise<UltraCardConfig> {
+    const registry = getModuleRegistry();
+    const id = `${type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    let module: CardModule | null;
+    try {
+      await registry.ensureModuleLoaded(type);
+      module = registry.createDefaultModule(type, id, hass);
+    } catch {
+      module = null;
+    }
+    return {
+      type: 'custom:ultra-card',
+      _config_version: 2,
+      card_padding: 16,
+      layout: {
+        rows: [
+          {
+            id: 'row1',
+            columns: [{ id: 'col1', modules: [module ?? ({ id, type } as CardModule)] }],
+          },
+        ],
+      },
+    };
+  }
+
   /** Compact branded hero shown only in HA's card picker grid. */
   private _renderPickerShowcase(): TemplateResult {
     const chips = [

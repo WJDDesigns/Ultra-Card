@@ -2261,6 +2261,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           axis?: 'horizontal' | 'vertical';
           action?: ZOrderAction;
           grouped?: boolean;
+          clientX?: number;
+          clientY?: number;
         }
       | undefined;
     if (!d) return;
@@ -2314,6 +2316,24 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       case 'paste':
         void this._paste();
         break;
+      case 'place-at': {
+        // Studio dropped a new card on the canvas: centre it under the pointer.
+        const current = typeof i === 'number' ? this._layouts[i] : undefined;
+        const pt =
+          typeof d.clientX === 'number' && typeof d.clientY === 'number'
+            ? this._artboardPoint(d.clientX, d.clientY)
+            : null;
+        if (!current || !pt || typeof i !== 'number' || !this._editingAllowed()) break;
+        void this._updateCardLayout(
+          i,
+          clampLayout({
+            ...current,
+            x: Math.max(0, Math.round(pt.x - current.w / 2)),
+            y: Math.max(0, Math.round(pt.y - current.h / 2)),
+          })
+        );
+        break;
+      }
       case 'reset-desktop':
         this._resetSelectionToDesktop();
         break;

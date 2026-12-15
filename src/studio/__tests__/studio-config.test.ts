@@ -19,6 +19,7 @@ import {
   sectionName,
   setAt,
   ultraCardName,
+  groupModulesForAdd,
 } from '../studio-config';
 
 const dashboard = () => ({
@@ -285,5 +286,35 @@ describe('ultraCardName', () => {
     };
     expect(ultraCardName(card)).toBe('Outside Air Quality');
     expect(ultraCardName({ type: 'custom:ultra-card', layout: { rows: [] } })).toBe('');
+  });
+});
+
+describe('groupModulesForAdd', () => {
+  const cats = [
+    { id: 'data', label: 'Data', icon: 'i', order: 2 },
+    { id: 'layout', label: 'Layout', icon: 'i', order: 1 },
+    { id: 'media', label: 'Media', icon: 'i', order: 3 },
+  ];
+  const mods = [
+    { type: 'graphs', title: 'Graphs', icon: 'g', category: 'data', tags: ['charts'] },
+    { type: 'climate', title: 'Climate', icon: 'c', category: 'data', tags: ['pro'] },
+    { type: 'bar', title: 'Bar', icon: 'b', category: 'data', tags: [] },
+    { type: 'tabs', title: 'Tabs', icon: 't', category: 'layout', tags: [] },
+    { type: 'pagebreak', title: 'Page Break', icon: 'p', category: 'layout', tags: [] },
+  ];
+
+  it('groups by category in order, free first then Pro, and leaves out child-only modules', () => {
+    const out = groupModulesForAdd(mods, cats);
+    expect(out.map(s => s.id)).toEqual(['layout', 'data']);
+    expect(out[0].free.map(m => m.type)).toEqual(['tabs']);
+    expect(out[1].free.map(m => m.type)).toEqual(['bar', 'graphs']);
+    expect(out[1].pro.map(m => m.type)).toEqual(['climate']);
+    expect(out[1].pro[0].pro).toBe(true);
+  });
+
+  it('filters by title, tag or section name', () => {
+    expect(groupModulesForAdd(mods, cats, 'chart')[0].free.map(m => m.type)).toEqual(['graphs']);
+    expect(groupModulesForAdd(mods, cats, 'layout')[0].free.map(m => m.type)).toEqual(['tabs']);
+    expect(groupModulesForAdd(mods, cats, 'zzz')).toEqual([]);
   });
 });

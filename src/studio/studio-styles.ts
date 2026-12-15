@@ -799,6 +799,101 @@ export const studioStyles = css`
     transform: scale(0.96);
   }
 
+  .add-tile {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+
+  .add-filter {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 10px;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(127, 127, 127, 0.12);
+  }
+
+  .add-filter button {
+    flex: 1;
+    padding: 6px 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+
+  .add-filter button.on {
+    background: var(--st-surface);
+    color: var(--primary-text-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  }
+
+  .add-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+  }
+
+  .add-title ha-icon {
+    --mdc-icon-size: 16px;
+  }
+
+  .add-title .add-count {
+    margin-left: auto;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+
+  .add-tile.free,
+  .add-tile.pro {
+    position: relative;
+    padding-top: 22px;
+    text-align: center;
+    touch-action: none;
+  }
+
+  .add-tag {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+    background: rgba(127, 127, 127, 0.16);
+  }
+
+  .add-tag.pro {
+    color: #fff;
+    background: linear-gradient(135deg, #7c4dff, #e040fb);
+  }
+
+  .add-tag ha-icon,
+  .add-tile .add-tag ha-icon {
+    --mdc-icon-size: 10px;
+    color: inherit;
+  }
+
   .add-tile.wide {
     grid-column: 1 / -1;
     flex-direction: row;

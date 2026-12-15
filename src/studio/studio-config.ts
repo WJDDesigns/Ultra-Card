@@ -426,3 +426,76 @@ export class StudioHistory<T> {
     this.present = present;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Ultra Card modules in the Add list                                  */
+/* ------------------------------------------------------------------ */
+
+export interface AddModuleItem {
+  type: string;
+  title: string;
+  icon: string;
+  pro: boolean;
+}
+
+export interface AddModuleSection {
+  id: string;
+  label: string;
+  icon: string;
+  free: AddModuleItem[];
+  pro: AddModuleItem[];
+}
+
+interface ModuleMetaLike {
+  type: string;
+  title: string;
+  description?: string;
+  icon: string;
+  category: string;
+  tags?: string[];
+}
+
+/** Modules that only make sense inside another module, so they are not offered as a card. */
+export const ADD_MODULE_SKIP = new Set(['pagebreak']);
+
+/**
+ * Every Ultra Card module, grouped into its category with free ones first and
+ * Pro ones after. `query` filters by title, type, tag or category name.
+ */
+export function groupModulesForAdd(
+  manifests: ModuleMetaLike[],
+  categories: Array<{ id: string; label: string; icon: string; order: number }>,
+  query = ''
+): AddModuleSection[] {
+  const q = query.trim().toLowerCase();
+  const byTitle = (a: AddModuleItem, b: AddModuleItem): number => a.title.localeCompare(b.title);
+  return [...categories]
+    .sort((a, b) => a.order - b.order)
+    .map(cat => {
+      const catHit = !!q && cat.label.toLowerCase().includes(q);
+      const items = manifests
+        .filter(m => m.category === cat.id && !ADD_MODULE_SKIP.has(m.type))
+        .filter(
+          m =>
+            !q ||
+            catHit ||
+            m.title.toLowerCase().includes(q) ||
+            m.type.toLowerCase().includes(q) ||
+            (m.tags || []).some(t => t.toLowerCase().includes(q))
+        )
+        .map(m => ({
+          type: m.type,
+          title: m.title,
+          icon: m.icon,
+          pro: (m.tags || []).includes('pro'),
+        }));
+      return {
+        id: cat.id,
+        label: cat.label,
+        icon: cat.icon,
+        free: items.filter(i => !i.pro).sort(byTitle),
+        pro: items.filter(i => i.pro).sort(byTitle),
+      };
+    })
+    .filter(s => s.free.length + s.pro.length > 0);
+}

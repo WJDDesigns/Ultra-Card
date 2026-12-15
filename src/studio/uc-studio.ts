@@ -12,6 +12,8 @@ import yaml from 'js-yaml';
 import type { HomeAssistant } from '../ha/types';
 import { localize, onLocaleLoaded } from '../localize/localize';
 import { studioStyles } from './studio-styles';
+import { ucCloudAuthService } from '../services/uc-cloud-auth-service';
+import { CORE_MANIFESTS, MODULE_CATEGORIES } from '../modules/module-manifest-data';
 import { styleMap } from 'lit/directives/style-map.js';
 import {
   cardLabel as fsCardLabel,
@@ -43,6 +45,8 @@ import {
   rgbToHex,
   sectionName,
   type BackgroundKind,
+  groupModulesForAdd,
+  type AddModuleItem,
 } from './studio-config';
 import {
   createCardEditor,
@@ -240,6 +244,15 @@ export class UcStudio extends LitElement {
     slots: Array<{ path: ConfigPath; el: HTMLElement }>;
   } | null = null;
   private _rowDrag: ConfigPath | null = null;
+  /** A tile being dragged out of the Add list. */
+  private _addDrag: {
+    make: () => Promise<Record<string, Loose>>;
+    label: string;
+    x: number;
+    y: number;
+    active: boolean;
+    slots: Array<{ path: ConfigPath; el: HTMLElement }>;
+  } | null = null;
   private _skipClick = false;
   /** media-source wallpapers, resolved to a real address. */
   @state() private _bgResolved: Record<string, string> = {};
@@ -264,6 +277,7 @@ export class UcStudio extends LitElement {
   @state() private _selRect: Rect | null = null;
   @state() private _hoverRect: Rect | null = null;
   @state() private _addQuery = '';
+  @state() private _addFilter: 'all' | 'free' | 'pro' = 'all';
   @state() private _editor: 'loading' | 'ready' | 'none' = 'loading';
   @state() private _panelWidth = 440;
   @state() private _dragging = false;
@@ -660,10 +674,17 @@ export class UcStudio extends LitElement {
     // The page keeps the lovelace object it was given until the next rebuild.
     // Anything on it that saves (FreeSpace does, on every drag) must save on
     // top of this draft, not on top of the copy from before this change.
+    // It gets a copy, never `next` itself: HA rebuilds the page only when the new
+    // lovelace object carries a different config object than the old one, so
+    // handing over `next` here would make the coming rebuild look like no change.
     const live = this._viewEl?.lovelace;
-    if (live && typeof live === 'object') {
-      live.config = next;
-      live.rawConfig = next;
+    if (rebuild !== 'now' && live && typeof live === 'object') {
+      const copy = {
+        ...next,
+        views: Array.isArray(next.views) ? next.views.map((v: Loose) => ({ ...v })) : next.views,
+      };
+      live.config = copy;
+      live.rawConfig = copy;
     }
     this._schedulePersist();
   }
@@ -1347,8 +1368,14 @@ export class UcStudio extends LitElement {
   };
 
   /** The gap the pointer is nearest to, as a place in a card list plus the bar to draw. */
-  private _dropAt(x: number, y: number): DropTarget | null {
-    const drag = this._cardDrag;
+  private _dropAt(
+    x: number,
+    y: number,
+    drag: {
+      slots: Array<{ path: ConfigPath; el: HTMLElement }>;
+      path: ConfigPath | null;
+    } | null = this._cardDrag
+  ): DropTarget | null {
     const inner = this.renderRoot.querySelector('.canvas-inner');
     if (!drag || !inner) return null;
     const base = inner.getBoundingClientRect();
@@ -1415,6 +1442,95 @@ export class UcStudio extends LitElement {
     if (moved.config === draft) return;
     this._commit(moved.config, 'now');
     this._select(moved.path);
+  }
+
+  // ───────────────────────── drag out of the Add list ─────────────────────────
+
+  private _onAddDown(
+    e: PointerEvent,
+    label: string,
+    make: () => Promise<Record<string, Loose>>
+  ): void {
+    if (e.button !== 0 || e.pointerType === 'touch' || !this._draft) return;
+    this._addDrag = {
+      make,
+      label,
+      x: e.clientX,
+      y: e.clientY,
+      active: false,
+      slots: this._fsEdit() ? [] : this._dragSlots(),
+    };
+    window.addEventListener('pointermove', this._onAddMove, true);
+    window.addEventListener('pointerup', this._onAddEnd, true);
+    window.addEventListener('pointercancel', this._onAddCancel, true);
+  }
+
+  private _overCanvas(x: number, y: number): boolean {
+    const c = this.renderRoot.querySelector('.canvas')?.getBoundingClientRect();
+    return !!c && x >= c.left && x <= c.right && y >= c.top && y <= c.bottom;
+  }
+
+  private _onAddMove = (e: PointerEvent): void => {
+    const drag = this._addDrag;
+    if (!drag) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.active = true;
+    }
+    e.preventDefault();
+    const box = this.getBoundingClientRect();
+    this._ghost = { x: e.clientX - box.left, y: e.clientY - box.top, label: drag.label };
+    this._drop =
+      !this._fsEdit() && this._overCanvas(e.clientX, e.clientY)
+        ? this._dropAt(e.clientX, e.clientY, { slots: drag.slots, path: null })
+        : null;
+  };
+
+  private _stopAddDrag(): void {
+    window.removeEventListener('pointermove', this._onAddMove, true);
+    window.removeEventListener('pointerup', this._onAddEnd, true);
+    window.removeEventListener('pointercancel', this._onAddCancel, true);
+    this._addDrag = null;
+    this._drop = null;
+    this._ghost = null;
+  }
+
+  private _onAddCancel = (): void => this._stopAddDrag();
+
+  private _onAddEnd = (e: PointerEvent): void => {
+    const drag = this._addDrag;
+    const drop = this._drop;
+    this._stopAddDrag();
+    if (!drag?.active) return;
+    // The click that follows the drag must not add the card a second time.
+    this._skipClick = true;
+    window.setTimeout(() => (this._skipClick = false), 0);
+    if (!this._overCanvas(e.clientX, e.clientY)) return;
+    const { clientX, clientY } = e;
+    void drag.make().then(config => {
+      if (!this._draft) return;
+      if (this._fsEdit()) {
+        this._addInto = null;
+        const list = defaultInsertList(this._draft, this._view);
+        this._insertCard(config, list);
+        const cards = getAt(this._draft, list);
+        if (Array.isArray(cards)) this._placeWhenReady(cards.length - 1, clientX, clientY, 0);
+      } else if (drop) {
+        this._insertCard(config, drop.list, drop.index);
+      } else {
+        this._insertCard(config);
+      }
+    });
+  };
+
+  /** FreeSpace needs a moment to take the new card in; then put it under the pointer. */
+  private _placeWhenReady(index: number, clientX: number, clientY: number, tries: number): void {
+    if (this._fs?.layers.some(l => l.index === index)) {
+      this._fsCmd({ type: 'place-at', index, clientX, clientY });
+      return;
+    }
+    if (tries > 30) return;
+    window.setTimeout(() => this._placeWhenReady(index, clientX, clientY, tries + 1), 80);
   }
 
   private _dropRow(target: ConfigPath, after: boolean): void {
@@ -1647,8 +1763,44 @@ export class UcStudio extends LitElement {
 
   private _addInto: ConfigPath | null = null;
 
+  /** A new Ultra Card that holds one module, built by the card itself so it gets real defaults. */
+  private async _moduleCardConfig(type: string): Promise<Record<string, Loose>> {
+    await stubCardConfig(this.hass, 'custom:ultra-card');
+    const cls = customElements.get('ultra-card') as Loose;
+    try {
+      if (cls?.getStubConfigForModule) return await cls.getStubConfigForModule(type, this.hass);
+    } catch {
+      /* fall through */
+    }
+    const id = `${type}-${Date.now().toString(36)}`;
+    return {
+      type: 'custom:ultra-card',
+      _config_version: 2,
+      card_padding: 16,
+      layout: { rows: [{ id: 'row1', columns: [{ id: 'col1', modules: [{ id, type }] }] }] },
+    };
+  }
+
+  private async _addModule(type: string): Promise<void> {
+    if (!this._draft || this._skipClick) return;
+    const into = this._addInto;
+    this._addInto = null;
+    const config = await this._moduleCardConfig(type);
+    if (into && getAt(this._draft, into.slice(0, -1))) this._insertCard(config, into);
+    else this._insertCard(config);
+  }
+
+  private _hasPro(): boolean {
+    try {
+      const u = ucCloudAuthService.checkIntegrationAuth(this.hass);
+      return u?.subscription?.tier === 'pro' && u?.subscription?.status === 'active';
+    } catch {
+      return false;
+    }
+  }
+
   private async _addCard(type: string): Promise<void> {
-    if (!this._draft) return;
+    if (!this._draft || this._skipClick) return;
     const into = this._addInto;
     this._addInto = null;
     const config = await stubCardConfig(this.hass, type);
@@ -1656,11 +1808,11 @@ export class UcStudio extends LitElement {
     else this._insertCard(config);
   }
 
-  private _insertCard(config: Record<string, Loose>, into?: ConfigPath): void {
+  private _insertCard(config: Record<string, Loose>, into?: ConfigPath, intoIndex?: number): void {
     if (!this._draft) return;
     let draft = this._draft;
     let list: ConfigPath;
-    let index: number | undefined;
+    let index: number | undefined = into ? intoIndex : undefined;
     const at = this._sel && !into ? this._parentList(this._sel) : null;
     if (into) {
       list = into;
@@ -3479,13 +3631,46 @@ export class UcStudio extends LitElement {
 
     if (fly === 'add') {
       const q = this._addQuery.trim().toLowerCase();
-      const types = ADD_TYPES.filter(
-        t => !q || t.label.toLowerCase().includes(q) || t.type.includes(q)
-      );
+      const types =
+        this._addFilter === 'pro'
+          ? []
+          : ADD_TYPES.filter(t => !q || t.label.toLowerCase().includes(q) || t.type.includes(q));
       const hasUltra = !!customElements.get('ultra-card');
       const view = this._draft?.views?.[this._view] ?? {};
       const usesSections = view.type === 'sections' || Array.isArray(view.sections);
-      const custom = q && !types.length ? q : '';
+      const filter = this._addFilter;
+      const sections = (hasUltra ? groupModulesForAdd(CORE_MANIFESTS, MODULE_CATEGORIES, q) : [])
+        .map(sec => ({
+          ...sec,
+          free: filter === 'pro' ? [] : sec.free,
+          pro: filter === 'free' ? [] : sec.pro,
+        }))
+        .filter(sec => sec.free.length + sec.pro.length > 0);
+      const hasPro = this._hasPro();
+      const custom = q && !types.length && !sections.length ? q : '';
+      const moduleTile = (m: AddModuleItem): TemplateResult =>
+        html`<button
+          class="add-tile ${m.pro ? 'pro' : 'free'}"
+          title=${
+            m.pro && !hasPro
+              ? this._t('add_pro_hint', 'Needs Ultra Card Pro to show on your dashboard')
+              : m.title
+          }
+          @pointerdown=${(e: PointerEvent) =>
+            this._onAddDown(e, m.title, () => this._moduleCardConfig(m.type))}
+          @click=${() => this._addModule(m.type)}
+        >
+          <span class="add-tag ${m.pro ? 'pro' : 'free'}"
+            >${
+              m.pro
+                ? html`${
+                    hasPro ? nothing : html`<ha-icon icon="mdi:lock"></ha-icon>`
+                  }${this._t('tag_pro', 'Pro')}`
+                : this._t('tag_free', 'Free')
+            }</span
+          >
+          <ha-icon icon=${m.icon}></ha-icon>${m.title}
+        </button>`;
       return html`
         <div class="fly-head"><span>${this._t('add', 'Add')}</span>${close}</div>
         <label class="search">
@@ -3499,21 +3684,68 @@ export class UcStudio extends LitElement {
             }}
           />
         </label>
+        ${
+          hasUltra
+            ? html`<div class="add-filter" role="tablist">
+                ${(['all', 'free', 'pro'] as const).map(
+                  f =>
+                    html`<button
+                      role="tab"
+                      aria-selected=${filter === f}
+                      class=${filter === f ? 'on' : ''}
+                      @click=${() => (this._addFilter = f)}
+                    >
+                      ${this._t(`add_filter_${f}`, f === 'all' ? 'All' : f === 'free' ? 'Free' : 'Pro')}
+                    </button>`
+                )}
+              </div>`
+            : nothing
+        }
         <div class="fly-scroll">
           <div class="add-grid">
             ${
-              hasUltra && (!q || 'ultra card'.includes(q))
+              hasUltra && filter !== 'pro' && (!q || 'ultra card'.includes(q))
                 ? html`<button
                     class="add-tile wide"
+                    @pointerdown=${(e: PointerEvent) =>
+                      this._onAddDown(e, 'Ultra Card', () =>
+                        stubCardConfig(this.hass, 'custom:ultra-card')
+                      )}
                     @click=${() => this._addCard('custom:ultra-card')}
                   >
                     <ha-icon icon="mdi:cards"></ha-icon>Ultra Card
                   </button>`
                 : nothing
             }
+          </div>
+          ${sections.map(
+            sec => html`
+              <div class="add-title">
+                <ha-icon icon=${sec.icon}></ha-icon>
+                <span>Ultra Card · ${this._t(`cat_${sec.id}`, sec.label)}</span>
+                <span class="add-count">${sec.free.length + sec.pro.length}</span>
+              </div>
+              <div class="add-grid">${[...sec.free, ...sec.pro].map(moduleTile)}</div>
+            `
+          )}
+          ${
+            types.length
+              ? html`<div class="add-title">
+                  <ha-icon icon="mdi:home-assistant"></ha-icon>
+                  <span>${this._t('add_ha_cards', 'Home Assistant cards')}</span>
+                  <span class="add-count">${types.length}</span>
+                </div>`
+              : nothing
+          }
+          <div class="add-grid">
             ${types.map(
               t =>
-                html`<button class="add-tile" @click=${() => this._addCard(t.type)}>
+                html`<button
+                  class="add-tile"
+                  @pointerdown=${(e: PointerEvent) =>
+                    this._onAddDown(e, t.label, () => stubCardConfig(this.hass, t.type))}
+                  @click=${() => this._addCard(t.type)}
+                >
                   <ha-icon icon=${t.icon}></ha-icon>${t.label}
                 </button>`
             )}
@@ -3537,10 +3769,13 @@ export class UcStudio extends LitElement {
           <div class="empty" style="padding:12px 4px;text-align:left">
             ${
               this._sel
-                ? this._t('add_hint_sel', 'New cards go right after the card you have selected.')
+                ? this._t(
+                    'add_hint_sel',
+                    'Click to add right after the card you have selected, or drag a tile onto the page.'
+                  )
                 : this._t(
                     'add_hint',
-                    'New cards go at the end of the page. Select a card first to add next to it.'
+                    'Click a tile to add it at the end of the page, or drag it to where you want it.'
                   )
             }
           </div>
