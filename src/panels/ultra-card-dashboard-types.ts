@@ -1,6 +1,5 @@
 /** Shared Hub tab types (avoids circular imports). */
 export type HubTab =
-  | 'studio'
   | 'dashboard'
   | 'account'
   | 'favorites'

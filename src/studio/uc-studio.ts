@@ -12,6 +12,8 @@ import yaml from 'js-yaml';
 import type { HomeAssistant } from '../ha/types';
 import { localize, onLocaleLoaded } from '../localize/localize';
 import { studioStyles } from './studio-styles';
+import { styleMap } from 'lit/directives/style-map.js';
+import { flattenSectionsToCards } from '../freespace/uc-freespace-config';
 import {
   StudioHistory,
   cardIcon,
@@ -65,6 +67,7 @@ interface Toast {
 }
 
 const DEVICE_WIDTH: Record<Device, string> = { desktop: '100%', tablet: '834px', phone: '390px' };
+const FREESPACE_TYPE = 'custom:ultra-freespace-view';
 const OPEN_KEY = 'uc-studio:open';
 const PANEL_W_KEY = 'uc-studio:panel-width';
 const draftKey = (urlPath: string | null): string => `uc-studio:draft:${urlPath ?? '_default'}`;
@@ -136,6 +139,13 @@ export class UcStudio extends LitElement {
   @state() private _draft: Loose = null;
   @state() private _published: Loose = null;
   @state() private _view = 0;
+  /** Right-click menu: where it opens and what it acts on. */
+  @state() private _menu: { x: number; y: number; path: ConfigPath | null } | null = null;
+  /** media-source wallpapers, resolved to a real address. */
+  @state() private _bgResolved: Record<string, string> = {};
+  private _bgPending = new Set<string>();
+  private _fsEditFor: boolean | undefined;
+  @state() private _clip: Record<string, Loose> | null = null;
   @state() private _sel: ConfigPath | null = null;
   @state() private _hover: ConfigPath | null = null;
   @state() private _device: Device = 'desktop';
@@ -731,12 +741,78 @@ export class UcStudio extends LitElement {
 
   // ───────────────────────── canvas ─────────────────────────
 
+  /** The open page is a FreeSpace page (cards placed freely). */
+  private _isFreeSpace(): boolean {
+    return this._draft?.views?.[this._view]?.type === FREESPACE_TYPE;
+  }
+
+  /** FreeSpace's own drag, resize and layout tools run the canvas. */
+  private _fsEdit(): boolean {
+    return this._isFreeSpace() && !this._preview;
+  }
+
+  /** Turn the open page into a FreeSpace page, keeping every card. */
+  private _switchToFreeSpace(): void {
+    const view = this._draft?.views?.[this._view];
+    if (!view || this._isFreeSpace()) return;
+    const flat = flattenSectionsToCards(view) as Record<string, Loose>;
+    for (const key of ['max_columns', 'dense_section_placement', 'top_margin', 'badges', 'header'])
+      delete flat[key];
+    flat.type = FREESPACE_TYPE;
+    this._sel = null;
+    this._commit(setAt(this._draft, ['views', this._view], flat), 'now');
+    this._showToast({
+      text: this._t('fs_switched', 'This page is now a FreeSpace page. Drag cards anywhere.'),
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  /** The page wallpaper, as Home Assistant would paint it behind the cards. */
+  private _bgStyle(): Record<string, string> {
+    const view = this._draft?.views?.[this._view] ?? {};
+    const bg = view.background ?? this._draft?.background;
+    const resolve = (src: string): string | null => {
+      if (!src.startsWith('media-source://')) return src;
+      const hit = this._bgResolved[src];
+      if (hit) return hit;
+      if (!this._bgPending.has(src)) {
+        this._bgPending.add(src);
+        this.hass
+          .callWS<{ url: string }>({ type: 'media_source/resolve_media', media_content_id: src })
+          .then(r => {
+            if (r?.url) this._bgResolved = { ...this._bgResolved, [src]: r.url };
+          })
+          .catch(() => undefined);
+      }
+      return null;
+    };
+    if (typeof bg === 'string' && bg) {
+      const value = resolve(bg);
+      if (!value) return {};
+      return {
+        background: value.startsWith('media-source') ? '' : value.replace(/\bfixed\b/g, ''),
+      };
+    }
+    if (bg && typeof bg === 'object' && bg.image) {
+      const raw = typeof bg.image === 'object' ? bg.image.media_content_id : bg.image;
+      const url = typeof raw === 'string' ? resolve(raw) : null;
+      if (!url) return {};
+      const out: Record<string, string> = {
+        background: `${bg.alignment ?? 'center'} / ${bg.size ?? 'cover'} ${bg.repeat ?? 'no-repeat'} url('${String(url).replace(/'/g, '%27')}')`,
+      };
+      if (bg.opacity) out.opacity = `${Number(bg.opacity) / 100}`;
+      return out;
+    }
+    return {};
+  }
+
   private _makeLovelace(): Loose {
     const noop = (): void => undefined;
     return {
       config: this._draft,
       rawConfig: this._draft,
-      editMode: false,
+      editMode: this._fsEdit(),
       urlPath: this._dash?.urlPath ?? null,
       mode: this._dash?.mode ?? 'storage',
       locale: this.hass?.locale,
@@ -789,6 +865,11 @@ export class UcStudio extends LitElement {
     }
     if (view.narrow !== narrow) view.narrow = narrow;
 
+    const fsEdit = this._fsEdit();
+    if (this._fsEditFor !== fsEdit) {
+      this._fsEditFor = fsEdit;
+      this._lovelaceFor = undefined;
+    }
     if (this._lovelaceFor !== this._draft && this._lovelaceFor === undefined) {
       // A structural change (or the first render): hand the whole draft over.
       this._lovelaceFor = this._draft;
@@ -849,9 +930,15 @@ export class UcStudio extends LitElement {
 
   private _onCanvasClick = (e: Event): void => {
     if (this._preview) return;
-    e.preventDefault();
-    e.stopPropagation();
+    this._menu = null;
+    const fs = this._fsEdit();
+    if (!fs) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     const hit = this._pick(e);
+    // On a FreeSpace page a click on the empty canvas or its tools is FreeSpace's.
+    if (fs && !hit) return;
     if (!hit) {
       this._select(null);
       return;
@@ -863,12 +950,58 @@ export class UcStudio extends LitElement {
 
   /** In select mode the page must not react: no toggles, no more-info. */
   private _swallow = (e: Event): void => {
-    if (this._preview) return;
+    if (this._preview || this._fsEdit()) return;
     e.stopPropagation();
   };
 
+  /** Right-click on the canvas: Studio's menu for the card under the pointer. */
+  private _onCanvasMenu = (e: MouseEvent): void => {
+    // FreeSpace pages bring their own card menu (order, group, lock…).
+    if (this._preview || this._fsEdit()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const hit = this._pick(e);
+    if (hit) {
+      this._selEl = hit.el;
+      this._select(hit.path, false);
+    }
+    this._openMenu(e, hit?.path ?? null);
+  };
+
+  private _openMenu(e: MouseEvent, path: ConfigPath | null): void {
+    e.preventDefault();
+    const box = this.getBoundingClientRect();
+    const x = Math.max(8, Math.min(e.clientX - box.left, box.width - 236));
+    const y = Math.max(8, Math.min(e.clientY - box.top, box.height - (path ? 330 : 190)));
+    this._menu = { x, y, path };
+  }
+
+  /** FreeSpace asks to edit or remove a card: Studio does it. */
+  private _onLlEdit = (e: Event): void => {
+    e.stopPropagation();
+    const path = (e as CustomEvent).detail?.path;
+    if (!Array.isArray(path) || path.length < 2) return;
+    this._select(['views', path[0] as number, 'cards', path[1] as number]);
+    if (this.layout === 'narrow') this._sheet = true;
+  };
+
+  /** A card picked on a FreeSpace page: the side panel follows it. */
+  private _onFsSelect = (e: Event): void => {
+    const index = (e as CustomEvent).detail?.cardIndex;
+    if (typeof index !== 'number' || !this._fsEdit()) return;
+    const path: ConfigPath = ['views', this._view, 'cards', index];
+    if (!samePath(path, this._sel)) this._select(path, false);
+  };
+
+  private _onLlDelete = (e: Event): void => {
+    e.stopPropagation();
+    const path = (e as CustomEvent).detail?.path;
+    if (!Array.isArray(path) || path.length < 2) return;
+    this._deleteCard(['views', path[0] as number, 'cards', path[1] as number]);
+  };
+
   private _onCanvasMove = (e: PointerEvent): void => {
-    if (this._preview || e.pointerType === 'touch') return;
+    if (this._preview || e.pointerType === 'touch' || this._fsEdit()) return;
     const hit = this._pick(e);
     if (samePath(hit?.path ?? null, this._hover)) return;
     this._hoverEl = hit?.el ?? null;
@@ -929,7 +1062,7 @@ export class UcStudio extends LitElement {
     if (!inner) return;
     const base = inner.getBoundingClientRect();
     let sel: Rect | null = null;
-    if (this._sel && !this._preview) {
+    if (this._sel && !this._preview && !this._fsEdit()) {
       if (!this._selEl?.isConnected || !samePath(this._pathOfElement(this._selEl), this._sel)) {
         this._selEl = this._elementForPath(this._sel);
       }
@@ -1021,7 +1154,11 @@ export class UcStudio extends LitElement {
 
   private async _addCard(type: string): Promise<void> {
     if (!this._draft) return;
-    const config = await stubCardConfig(this.hass, type);
+    this._insertCard(await stubCardConfig(this.hass, type));
+  }
+
+  private _insertCard(config: Record<string, Loose>): void {
+    if (!this._draft) return;
     let draft = this._draft;
     let list: ConfigPath;
     let index: number | undefined;
@@ -1164,11 +1301,7 @@ export class UcStudio extends LitElement {
         if (!next || !this._sel || key !== this._editorKey) return;
         // Some forms announce their defaults the moment they open. Nobody
         // touched anything yet, so that is not an edit and makes no draft.
-        if (
-          Date.now() - this._editorMountedAt < 1500 &&
-          this._lastPanelGesture < this._editorMountedAt
-        )
-          return;
+        if (this._lastPanelGesture < this._editorMountedAt) return;
         this._setCard(this._sel, next, 'editor');
       });
       this._editorEl = el;
@@ -1324,6 +1457,12 @@ export class UcStudio extends LitElement {
       return;
     }
     if (typing) return;
+    if (e.key === 'Escape' && this._menu) {
+      this._menu = null;
+      return;
+    }
+    // FreeSpace has its own shortcuts while the pointer is working its canvas.
+    if (this._fsEdit() && this._containerEl && path.includes(this._containerEl)) return;
     const key = e.key.toLowerCase();
     if (mod && key === 'z') {
       e.preventDefault();
@@ -1654,7 +1793,7 @@ export class UcStudio extends LitElement {
               </div>`
             : nothing
         }
-        <div class="canvas ${this._device === 'desktop' && this._preview ? 'full' : ''}">
+        <div class="canvas ${this._device === 'desktop' ? 'full' : ''}">
           <div
             class="canvas-inner"
             style="position:relative;min-height:100%;${
@@ -1662,6 +1801,7 @@ export class UcStudio extends LitElement {
             }"
           >
             <div class="frame-wrap" style="--frame-w:${DEVICE_WIDTH[this._device]}">
+              <div class="frame-bg" style=${styleMap(this._bgStyle())}></div>
               ${
                 hasViews
                   ? html`<div
@@ -1675,7 +1815,11 @@ export class UcStudio extends LitElement {
                       @touchstart=${{ handleEvent: this._swallow, capture: true, passive: true }}
                       @touchend=${{ handleEvent: this._swallow, capture: true }}
                       @dblclick=${{ handleEvent: this._swallow, capture: true }}
-                      @contextmenu=${{ handleEvent: this._swallow, capture: true }}
+                      @contextmenu=${{ handleEvent: this._onCanvasMenu, capture: true }}
+                      @fs-select-card=${this._onFsSelect}
+                      @fs-interaction-start=${this._onFsSelect}
+                      @ll-edit-card=${this._onLlEdit}
+                      @ll-delete-card=${this._onLlDelete}
                       @keydown=${{ handleEvent: this._swallow, capture: true }}
                       @pointermove=${{ handleEvent: this._onCanvasMove, capture: true }}
                       @pointerleave=${this._onCanvasLeave}
@@ -1738,6 +1882,7 @@ export class UcStudio extends LitElement {
             ></div>`
           : nothing
       }
+      ${this._renderMenu()}
 
       <div
         class="panel ${panelOpen ? '' : 'closed'} ${this._dragging ? 'dragging' : ''}"
@@ -1750,6 +1895,102 @@ export class UcStudio extends LitElement {
         ${selCard ? this._renderCardPanel(selCard) : hasViews ? this._renderPagePanel(views) : nothing}
       </div>
     `;
+  }
+
+  private _renderMenu(): TemplateResult | typeof nothing {
+    const menu = this._menu;
+    if (!menu) return nothing;
+    const path = menu.path;
+    const at = path ? this._parentList(path) : null;
+    const count = at ? ((getAt(this._draft, at.list) as unknown[]) || []).length : 0;
+    const run = (fn: () => void) => (): void => {
+      this._menu = null;
+      fn();
+    };
+    const item = (
+      icon: string,
+      label: string,
+      fn: () => void,
+      opts: { hint?: string; disabled?: boolean; danger?: boolean } = {}
+    ): TemplateResult =>
+      html`<button
+        class="menu-item ${opts.danger ? 'danger' : ''}"
+        role="menuitem"
+        ?disabled=${!!opts.disabled}
+        @click=${run(fn)}
+      >
+        <ha-icon icon=${icon}></ha-icon><span>${label}</span>
+        ${opts.hint ? html`<kbd>${opts.hint}</kbd>` : nothing}
+      </button>`;
+    const sep = html`<div class="menu-sep"></div>`;
+    return html`
+      <div
+        class="menu-scrim"
+        @click=${() => (this._menu = null)}
+        @contextmenu=${(e: Event) => {
+          e.preventDefault();
+          this._menu = null;
+        }}
+      ></div>
+      <div class="menu" role="menu" style="left:${menu.x}px;top:${menu.y}px">
+        ${
+          path
+            ? html`
+                ${item('mdi:pencil-outline', this._t('m_edit', 'Edit settings'), () => {
+                  this._code = false;
+                  this._select(path);
+                  if (this.layout === 'narrow') this._sheet = true;
+                })}
+                ${item('mdi:code-braces', this._t('m_code', 'Edit as code'), () => {
+                  this._select(path);
+                  this._code = true;
+                  if (this.layout === 'narrow') this._sheet = true;
+                })}
+                ${sep}
+                ${item('mdi:content-duplicate', this._t('duplicate', 'Duplicate'), () => this._duplicateCard(path), { hint: 'Ctrl D', disabled: !at })}
+                ${item('mdi:content-copy', this._t('m_copy', 'Copy'), () => this._copyCard(path))}
+                ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._clip })}
+                ${sep}
+                ${item('mdi:arrow-up', this._t('move_up', 'Move earlier'), () => this._moveCard(path, -1), { disabled: !at || at.index === 0 })}
+                ${item('mdi:arrow-down', this._t('move_down', 'Move later'), () => this._moveCard(path, 1), { disabled: !at || at.index >= count - 1 })}
+                ${sep}
+                ${item('mdi:delete-outline', this._t('delete', 'Remove'), () => this._deleteCard(path), { hint: 'Del', disabled: !at, danger: true })}
+              `
+            : html`
+                ${item('mdi:plus', this._t('add_card', 'Add a card'), () => (this._fly = 'add'))}
+                ${item('mdi:content-paste', this._t('m_paste', 'Paste'), () => this._pasteCard(), { disabled: !this._clip })}
+                ${sep}
+                ${item('mdi:cog-outline', this._t('page_settings', 'Page settings'), () => {
+                  this._select(null);
+                  if (this.layout === 'narrow') this._sheet = true;
+                })}
+                ${
+                  this._isFreeSpace()
+                    ? nothing
+                    : item(
+                        'mdi:cursor-move',
+                        this._t('fs_switch', 'Switch this page to FreeSpace'),
+                        () => this._switchToFreeSpace()
+                      )
+                }
+                ${sep}
+                ${item('mdi:undo', this._t('undo', 'Undo'), () => this._undo(), { hint: 'Ctrl Z', disabled: !this._history.canUndo })}
+              `
+        }
+      </div>
+    `;
+  }
+
+  private _copyCard(path: ConfigPath): void {
+    const card = getAt(this._draft, path);
+    if (!card) return;
+    this._clip = JSON.parse(JSON.stringify(card));
+    this._showToast({ text: this._t('copied', 'Card copied.') });
+  }
+
+  private _pasteCard(): void {
+    if (!this._clip) return;
+    this._insertCard(JSON.parse(JSON.stringify(this._clip)));
   }
 
   private _cardActions(path: ConfigPath): TemplateResult {
@@ -1984,6 +2225,22 @@ export class UcStudio extends LitElement {
                       >
                     </div>
                   </div>
+                  ${
+                    view.type === FREESPACE_TYPE || view.strategy
+                      ? nothing
+                      : html`<button class="btn wide" @click=${() => this._switchToFreeSpace()}>
+                            <ha-icon icon="mdi:cursor-move"></ha-icon>${this._t(
+                              'fs_switch',
+                              'Switch this page to FreeSpace'
+                            )}
+                          </button>
+                          <div class="hint">
+                            ${this._t(
+                              'fs_switch_hint',
+                              'FreeSpace lets you drag and resize cards anywhere. Every card is kept, and Undo brings the old layout back.'
+                            )}
+                          </div>`
+                  }
                 `
               : html`<div class="p-note">
                   <ha-icon icon="mdi:information-outline"></ha-icon>
@@ -2042,6 +2299,10 @@ export class UcStudio extends LitElement {
                       }"
                       style="--depth:${ref.depth}"
                       @click=${() => this._select(ref.path)}
+                      @contextmenu=${(e: MouseEvent) => {
+                        this._select(ref.path);
+                        this._openMenu(e, ref.path);
+                      }}
                       @pointerenter=${() => {
                         this._hoverEl = null;
                         this._hover = ref.path;

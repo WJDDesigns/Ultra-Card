@@ -833,7 +833,7 @@ export class UltraCardEditor extends LitElement {
     const params = new URLSearchParams();
     params.set('studio', !dashboard || dashboard === 'lovelace' ? '_default' : dashboard);
     if (view) params.set('view', view);
-    window.location.assign(`/ultra-card-hub?${params.toString()}`);
+    window.location.assign(`/uc-studio?${params.toString()}`);
   }
 
   private _toggleFullScreen(): void {
@@ -1397,7 +1397,7 @@ export class UltraCardEditor extends LitElement {
                 </button>
               `
             : ''}
-          ${hubPanelExists && !this.studio && !this._isFullScreen && this._isInHaDialog()
+          ${!!(this.hass as any).panels?.['uc-studio'] && !this.studio && !this._isFullScreen && this._isInHaDialog()
             ? html`
                 <button
                   class="open-studio-btn"

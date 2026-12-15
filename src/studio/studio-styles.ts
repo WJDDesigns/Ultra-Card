@@ -845,8 +845,131 @@ export const studioStyles = css`
       0 18px 50px rgba(0, 0, 0, 0.18);
   }
 
+  .canvas {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .canvas-inner {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .canvas-inner > .frame-wrap {
+    flex: 1 0 auto;
+  }
+
+  .frame-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
   #frame {
+    position: relative;
+    z-index: 1;
     min-height: 240px;
+  }
+
+  .menu-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+  }
+
+  .menu {
+    position: absolute;
+    z-index: 41;
+    width: 228px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--st-surface);
+    border: 1px solid var(--st-border);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    transform-origin: top left;
+    animation: st-pop 0.14s var(--st-ease) both;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .menu-item span {
+    flex: 1;
+  }
+
+  .menu-item ha-icon {
+    --mdc-icon-size: 17px;
+    color: var(--secondary-text-color);
+  }
+
+  .menu-item kbd {
+    font: inherit;
+    font-size: 11px;
+    color: var(--secondary-text-color);
+  }
+
+  .menu-item:hover:not(:disabled),
+  .menu-item:focus-visible {
+    background: rgba(var(--st-rgb), 0.12);
+    outline: none;
+  }
+
+  .menu-item:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .menu-item.danger,
+  .menu-item.danger ha-icon {
+    color: var(--error-color, #db4437);
+  }
+
+  .menu-sep {
+    height: 1px;
+    margin: 5px 8px;
+    background: var(--st-border);
+  }
+
+  @keyframes st-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  .btn.wide {
+    width: 100%;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .hint {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--secondary-text-color);
+  }
+
+  @media (pointer: coarse) {
+    .menu-item {
+      min-height: 44px;
+    }
   }
 
   #frame.select * {
