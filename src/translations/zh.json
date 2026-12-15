@@ -7297,7 +7297,9 @@
       "mat_brick": "砖墙",
       "mat_stone": "石材",
       "mat_wood_panel": "木饰面板",
-      "mat_glass": "玻璃"
+      "mat_glass": "玻璃",
+      "hide_markers_with_objects": "隐藏已有 3D 对象的标记",
+      "hide_markers_with_objects_desc": "当 3D 对象与标记使用相同实体时，3D 中只显示该对象。2D 中仍显示标记。"
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",

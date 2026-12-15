@@ -7329,7 +7329,9 @@
       "mat_brick": "Murstein",
       "mat_stone": "Stein",
       "mat_wood_panel": "Trepaneler",
-      "mat_glass": "Glass"
+      "mat_glass": "Glass",
+      "hide_markers_with_objects": "Skjul markører som har et 3D-objekt",
+      "hide_markers_with_objects_desc": "Når et 3D-objekt bruker samme entitet som en markør, vises bare objektet i 3D. Markøren vises fortsatt i 2D."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",

@@ -7329,7 +7329,9 @@
       "mat_brick": "Cihla",
       "mat_stone": "Kámen",
       "mat_wood_panel": "Dřevěné obklady",
-      "mat_glass": "Sklo"
+      "mat_glass": "Sklo",
+      "hide_markers_with_objects": "Skrýt značky, které mají 3D objekt",
+      "hide_markers_with_objects_desc": "Když 3D objekt používá stejnou entitu jako značka, ve 3D se zobrazí jen objekt. Ve 2D značka zůstane."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",

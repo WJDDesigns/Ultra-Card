@@ -7329,7 +7329,9 @@
       "mat_brick": "Ziegel",
       "mat_stone": "Stein",
       "mat_wood_panel": "Holzpaneele",
-      "mat_glass": "Glas"
+      "mat_glass": "Glas",
+      "hide_markers_with_objects": "Markierungen mit 3D-Objekt ausblenden",
+      "hide_markers_with_objects_desc": "Wenn ein 3D-Objekt dieselbe Entität wie eine Markierung nutzt, wird in 3D nur das Objekt angezeigt. In 2D bleibt die Markierung sichtbar."
     },
     "energy_price": {
       "additive": "Pauschalgebühr pro kWh",

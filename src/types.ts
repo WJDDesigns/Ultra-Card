@@ -8365,6 +8365,8 @@ export interface FloorplanModule extends BaseModule {
   allow_orbit?: boolean | undefined;
   /** 3D: hide markers that a wall covers from the current angle (default false). */
   hide_markers_behind_walls?: boolean | undefined;
+  /** 3D: hide a marker when a 3D object uses the same entity (default true). */
+  hide_markers_with_objects?: boolean | undefined;
   /** 3D: zoom out while turning so the edges are never cut off (default false). */
   auto_zoom?: boolean | undefined;
   /** 3D: render quality. Auto lowers it on phones. */

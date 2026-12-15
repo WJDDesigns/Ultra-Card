@@ -7329,7 +7329,9 @@
       "mat_brick": "Brique",
       "mat_stone": "Pierre",
       "mat_wood_panel": "Lambris",
-      "mat_glass": "Verre"
+      "mat_glass": "Verre",
+      "hide_markers_with_objects": "Masquer les marqueurs qui ont un objet 3D",
+      "hide_markers_with_objects_desc": "Quand un objet 3D utilise la même entité qu'un marqueur, seul l'objet s'affiche en 3D. Le marqueur reste visible en 2D."
     },
     "energy_price": {
       "additive": "Fixed fee per kWh",
