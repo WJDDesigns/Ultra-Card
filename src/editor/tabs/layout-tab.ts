@@ -189,8 +189,19 @@ export class LayoutTab extends LitElement {
   @property({ type: Boolean }) public studioBuilder = false;
   /** Which settings tab Studio's own tab bar has picked. */
   @property({ attribute: false }) public studioTab = '';
+  /** Studio's Layers picked a child of this container card (-1: the container itself). */
+  @property({ type: Number }) public studioChild = -1;
   private _studioInfoKey = '';
   private _studioTabApplied = '';
+
+  /** The child Studio picked, when this card is one container that really has it. */
+  private _studioChildModule(): CardModule | undefined {
+    if (this.studioChild < 0 || !this._studioSingle()) return undefined;
+    const parent = this.config?.layout?.rows[0]?.columns[0]?.modules[0] as
+      | { modules?: CardModule[] }
+      | undefined;
+    return Array.isArray(parent?.modules) ? parent.modules[this.studioChild] : undefined;
+  }
 
   /** In Studio, a card with exactly one module is treated as that module. */
   private _studioSingle(): boolean {
@@ -18402,7 +18413,7 @@ export class LayoutTab extends LitElement {
     const lang = this.hass?.locale?.language || 'en';
     return html`
       <div
-        class="module-settings-panel ${this._isClosingLayoutChildSettings ? 'is-closing' : ''}"
+        class="module-settings-panel ${this._isClosingLayoutChildSettings ? 'is-closing' : ''} ${this._studioSingle() ? 'studio-single' : ''}"
         @uc-open-template-cheatsheet=${(e: CustomEvent) => {
           e.stopPropagation();
           const panel = e.currentTarget as HTMLElement;
@@ -20393,22 +20404,44 @@ export class LayoutTab extends LitElement {
   }
   protected override updated(changedProperties: Map<string, any>): void {
     // UC Studio: a card that is one module opens straight on that module's settings.
-    if (this._studioSingle() && !this._showModuleSettings && !this._isClosingModuleSettings) {
-      this._openModuleSettings(0, 0, 0);
+    const studioChild = this._studioChildModule();
+    if (studioChild) {
+      // A child picked in Studio's Layers: show that child's settings.
+      if (
+        !this._showLayoutChildSettings ||
+        this._selectedLayoutChild?.childIndex !== this.studioChild ||
+        this._showModuleSettings
+      ) {
+        this._showModuleSettings = false;
+        this._selectedModule = null;
+        this._openLayoutChildSettings(0, 0, 0, this.studioChild);
+      }
+    } else if (this._studioSingle()) {
+      if (this._showLayoutChildSettings) {
+        this._showLayoutChildSettings = false;
+        this._selectedLayoutChild = null;
+      }
+      if (!this._showModuleSettings && !this._isClosingModuleSettings) this._openModuleSettings(0, 0, 0);
     }
     if (this.studio) {
       const single = this._studioSingle();
       if (changedProperties.has('studioBuilder') && this.studioBuilder && this._showModuleSettings) {
         this._closeModuleSettings();
       }
-      if (single && this._showModuleSettings && this.studioTab !== this._studioTabApplied) {
+      if (
+        single &&
+        (this._showModuleSettings || this._showLayoutChildSettings) &&
+        this.studioTab !== this._studioTabApplied
+      ) {
         this._studioTabApplied = this.studioTab;
         if (this.studioTab && this._activeModuleTab !== this.studioTab) {
           this._activeModuleTab = this.studioTab;
         }
       }
       // Tell Studio which tabs this module has, so it can draw one tab bar for the whole panel.
-      const module = single ? this.config.layout?.rows[0]?.columns[0]?.modules[0] : undefined;
+      const module = single
+        ? (studioChild ?? this.config.layout?.rows[0]?.columns[0]?.modules[0])
+        : undefined;
       const handler = module ? getModuleRegistry().getModule(module.type) : undefined;
       const tabs = !module
         ? []
@@ -20417,10 +20450,10 @@ export class LayoutTab extends LitElement {
             'design',
             ...(handler && typeof handler.renderActionsTab === 'function' ? ['actions'] : []),
             'logic',
-            'layout',
+            ...(studioChild ? [] : ['layout']),
             ...(module.type === 'external_card' ? ['yaml'] : []),
           ];
-      const key = `${single}|${tabs.join(',')}|${single ? this._activeModuleTab : ''}`;
+      const key = `${single}|${tabs.join(',')}|${single ? this._activeModuleTab : ''}|${studioChild ? this.studioChild : ''}`;
       if (key !== this._studioInfoKey) {
         this._studioInfoKey = key;
         this.dispatchEvent(

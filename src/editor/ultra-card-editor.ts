@@ -87,6 +87,7 @@ export class UltraCardEditor extends LitElement {
   @property({ type: Boolean, reflect: true }) public studio = false;
   @property({ type: Boolean }) public studioBuilder = false;
   @property({ attribute: false }) public studioTab = '';
+  @property({ type: Number }) public studioChild = -1;
   private _inHaDialog: boolean | undefined;
   @state() private _activeTab: EditorTab = 'layout';
   @state() private _configDebounceTimeout: number | undefined;
@@ -1432,6 +1433,7 @@ export class UltraCardEditor extends LitElement {
                 .studio=${this.studio}
                 .studioBuilder=${this.studioBuilder}
                 .studioTab=${this.studioTab}
+                .studioChild=${this.studioChild}
                 .cloudUser=${this._cloudUser}
                 @uc-layout-config-local=${this._handleLayoutConfigLocal}
                 @switch-tab=${(e: CustomEvent) => (this._activeTab = e.detail.tab)}

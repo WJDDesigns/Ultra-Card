@@ -1018,6 +1018,53 @@ export const studioStyles = css`
   .layer.fs.drop {
     border-top-color: var(--primary-color);
   }
+  .layer.fs {
+    padding-left: calc(2px + var(--depth, 0) * 18px);
+  }
+  .layer.fs.drop-in {
+    background: rgba(var(--st-rgb), 0.14);
+    box-shadow: inset 0 0 0 2px var(--primary-color);
+  }
+  .layer.fs.group .l-name {
+    font-weight: 600;
+  }
+  .layer.fs.child {
+    min-height: 34px;
+  }
+  .layer.fs .kind-ic {
+    --mdc-icon-size: 18px;
+    opacity: 0.8;
+    flex: none;
+  }
+  .layer.fs .caret {
+    opacity: 0.8;
+    flex: none;
+  }
+  .l-rename {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    font-weight: 600;
+    color: var(--primary-text-color);
+    background: var(--card-background-color, #fff);
+    border: 1px solid var(--primary-color);
+    border-radius: 6px;
+    padding: 2px 6px;
+    outline: none;
+  }
+  .layer-empty {
+    padding: 6px 8px 8px calc(30px + var(--depth, 0) * 18px);
+    font-size: 12px;
+    color: var(--secondary-text-color);
+  }
+  .p-bar[hidden] {
+    display: none;
+  }
+  .layers-group {
+    margin: 0 0 8px;
+    width: 100%;
+    justify-content: center;
+  }
 
   .layer.fs.faded .l-text {
     opacity: 0.5;

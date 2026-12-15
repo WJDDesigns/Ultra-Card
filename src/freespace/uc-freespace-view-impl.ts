@@ -1706,6 +1706,27 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     const layout = this._layouts[state.cardIndex] ?? state.current;
     this._commitLayout(state.cardIndex, layout);
     await this._persistLayout(state.cardIndex, layout);
+    if (state.mode === 'move' && this._hosted()) this._announceDropOn(state.cardIndex, layout);
+  }
+
+  /** Studio: a card was let go on top of another one (it may want to go inside it). */
+  private _announceDropOn(index: number, layout: FreeSpaceCardLayout): void {
+    const cx = layout.x + layout.w / 2;
+    const cy = layout.y + layout.h / 2;
+    const under = [...layerOrder(this._layouts)].find(i => {
+      const o = this._layouts[i];
+      return (
+        i !== index && !!o && !o.hidden && cx >= o.x && cx <= o.x + o.w && cy >= o.y && cy <= o.y + o.h
+      );
+    });
+    if (under === undefined) return;
+    this.dispatchEvent(
+      new CustomEvent('uc-fs-drop-on', {
+        detail: { index, target: under },
+        bubbles: true,
+        composed: true,
+      })
+    );
   }
 
   // ---------------------------------------------------------------- marquee
@@ -2253,6 +2274,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
             hidden: !!l.hidden,
             locked: !!l.locked,
             grouped: !!l.group,
+            group: l.group || '',
             off: this._offCanvas(l),
           },
         ];
@@ -2302,6 +2324,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           axis?: 'horizontal' | 'vertical';
           action?: ZOrderAction;
           grouped?: boolean;
+          indices?: number[];
+          group?: string | null;
           clientX?: number;
           clientY?: number;
         }
@@ -2310,8 +2334,13 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     const i = d.index;
     const multi = this._selection.length > 1;
     /** The cards a command is for: the whole selection when `i` is part of it. */
+    const listed = Array.isArray(d.indices)
+      ? d.indices.filter(n => Number.isInteger(n) && !!this._layouts[n])
+      : null;
     const targets = (): number[] =>
-      typeof i === 'number'
+      listed
+        ? listed
+        : typeof i === 'number'
         ? this._selection.includes(i)
           ? [...this._selection]
           : [i]
@@ -2348,8 +2377,19 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       case 'group':
         this._setGroupFor(targets(), !!d.grouped);
         break;
+      case 'group-set':
+        // Studio's Layers: put these cards in a named group, or take them out (null).
+        if (listed?.length && this._editingAllowed()) {
+          const name = typeof d.group === 'string' && d.group.trim() ? d.group.trim().slice(0, 40) : null;
+          void this._persistAllLayouts(setGroup(this._layouts, listed, name));
+        }
+        break;
+      case 'select-set':
+        if (listed) this._selection = listed;
+        break;
       case 'duplicate':
-        if (typeof i === 'number') void this._duplicate(this._targets(i));
+        if (listed?.length) void this._duplicate(listed);
+        else if (typeof i === 'number') void this._duplicate(this._targets(i));
         break;
       case 'copy':
         if (typeof i === 'number') this._copy(this._targets(i));

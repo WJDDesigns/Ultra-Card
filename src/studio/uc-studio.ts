@@ -47,6 +47,16 @@ import {
   type BackgroundKind,
   groupModulesForAdd,
   type AddModuleItem,
+  containerChildren,
+  containerModule,
+  groupLabel,
+  moduleAsCard,
+  moveCardIntoContainer,
+  moveChildToContainer,
+  removeIndices,
+  reorderChild,
+  takeChildOut,
+  uniqueGroupName,
 } from './studio-config';
 import {
   createCardEditor,
@@ -128,8 +138,14 @@ interface FsLayer {
   hidden: boolean;
   locked: boolean;
   grouped: boolean;
+  group?: string;
   off: boolean;
 }
+/** Where a row dragged in Layers would land. */
+type LayerDrop =
+  | { kind: 'card'; index: number; inside: boolean }
+  | { kind: 'group'; id: string }
+  | { kind: 'child'; card: number; child: number };
 /** What a FreeSpace page tells Studio about itself (event `uc-fs-state`). */
 interface FsState {
   editing: boolean;
@@ -261,6 +277,8 @@ export class UcStudio extends LitElement {
     y: number;
     path: ConfigPath | null;
     section?: number;
+    /** A group row in Layers. */
+    group?: string;
     /** Where the pointer was, in window coordinates. */
     cx?: number;
     cy?: number;
@@ -297,7 +315,14 @@ export class UcStudio extends LitElement {
   private _fsEditFor: boolean | undefined;
   /** Live layers, size and selection of the open FreeSpace page. */
   @state() private _fs: FsState | null = null;
-  @state() private _layerDrag: { from: number; over: number } | null = null;
+  @state() private _layerDrag: { card: number; child?: number; drop: LayerDrop | null } | null =
+    null;
+  /** Folded rows in Layers: `g:<group>` and `c:<card index>`. */
+  @state() private _folded = new Set<string>();
+  /** The group whose name is being typed. */
+  @state() private _renaming: string | null = null;
+  /** The child picked inside the selected container card. */
+  @state() private _childSel: number | null = null;
   @state() private _clip: Record<string, Loose> | null = null;
   @state() private _sel: ConfigPath | null = null;
   @state() private _hover: ConfigPath | null = null;
@@ -1007,16 +1032,192 @@ export class UcStudio extends LitElement {
     }, 6000);
   }
 
+  /** Container cards on this page that card `index` could go into. */
+  private _containersFor(index: number): Array<{ index: number; name: string }> {
+    const cards = (getAt(this._draft, this._cardsPath()) as Loose[]) || [];
+    return cards
+      .flatMap((c, i) =>
+        i !== index && containerModule(c) ? [{ index: i, name: this._label(c) }] : []
+      )
+      .slice(0, 6);
+  }
+
+  private _cardsPath(): ConfigPath {
+    return ['views', this._view, 'cards'];
+  }
+
+  private _groupIndices(id: string): number[] {
+    return (this._fs?.layers ?? []).filter(l => l.group === id).map(l => l.index);
+  }
+
+  private _toggleFold(key: string): void {
+    const next = new Set(this._folded);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this._folded = next;
+  }
+
   private _dropLayer(): void {
     const drag = this._layerDrag;
     this._layerDrag = null;
-    if (!drag || !this._fs || drag.from === drag.over) return;
-    const order = this._fs.layers.map(l => l.index);
-    const [moved] = order.splice(drag.from, 1);
-    if (moved === undefined) return;
-    order.splice(drag.over, 0, moved);
+    const fs = this._fs;
+    const drop = drag?.drop;
+    if (!drag || !fs || !drop) return;
+    const list = this._cardsPath();
+    const cards = (getAt(this._draft, list) as Loose[]) || [];
+    if (drag.child !== undefined) {
+      // A child of a container is being moved.
+      if (drop.kind === 'child' && drop.card === drag.card) {
+        this._commit(
+          reorderChild(this._draft, [...list, drag.card], drag.child, drop.child),
+          'now'
+        );
+        this._pickChild(drag.card, drop.child);
+      } else {
+        const to = drop.kind === 'child' ? drop.card : drop.kind === 'card' ? drop.index : -1;
+        if (to >= 0 && to !== drag.card && containerModule(cards[to])) {
+          const next = moveChildToContainer(this._draft, list, drag.card, drag.child, to);
+          if (next) {
+            this._commit(next, 'now');
+            this._pickChild(to, containerChildren(getAt(next, [...list, to])).length - 1);
+          }
+        } else if (to !== drag.card) this._childOut(drag.card, drag.child);
+      }
+      return;
+    }
+    const from = drag.card;
+    if (drop.kind === 'group') {
+      this._fsCmd({ type: 'group-set', indices: [from], group: drop.id });
+      return;
+    }
+    const target = drop.kind === 'child' ? drop.card : drop.index;
+    if (target === from) return;
+    if (drop.kind === 'child' || drop.inside) {
+      this._putInside(from, target);
+      return;
+    }
+    const order = fs.layers.map(l => l.index);
+    const at = order.indexOf(from);
+    const to = order.indexOf(target);
+    if (at < 0 || to < 0) return;
+    order.splice(at, 1);
+    order.splice(to, 0, from);
     this._fsCmd({ type: 'reorder', order });
+    // Dropped next to a grouped card: join its group. Next to a loose one: leave the group.
+    const mine = fs.layers.find(l => l.index === from)?.group || '';
+    const theirs = fs.layers.find(l => l.index === target)?.group || '';
+    if (mine !== theirs) this._fsCmd({ type: 'group-set', indices: [from], group: theirs || null });
   }
+
+  /** Move card `from` inside the container card `to` (both on this page). */
+  private _putInside(from: number, to: number): void {
+    const list = this._cardsPath();
+    const cards = (getAt(this._draft, list) as Loose[]) || [];
+    const name = this._label(cards[from]);
+    const into = this._label(cards[to]);
+    const moved = moveCardIntoContainer(this._draft, list, from, to);
+    if (!moved) return;
+    this._commit(moved.config, 'now');
+    const count = containerChildren(getAt(moved.config, [...list, moved.container])).length;
+    this._pickChild(moved.container, count - 1);
+    this._showToast({
+      icon: 'mdi:subdirectory-arrow-right',
+      text: `${name} ${this._t('now_inside', 'is now inside')} ${into}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  /** Take a child out of its container and make it a card of its own again. */
+  private _childOut(card: number, child: number): void {
+    const list = this._cardsPath();
+    const taken = takeChildOut(this._draft, [...list, card], child);
+    if (!taken) return;
+    const next = insertAt(taken.config, list, moduleAsCard(taken.module));
+    const index = (getAt(next, list) as unknown[]).length - 1;
+    this._commit(next, 'now');
+    this._childSel = null;
+    this._select([...list, index]);
+    if (this._fsEdit()) this._placeWhenReady(index, undefined, undefined, 0);
+  }
+
+  private _deleteChild(card: number, child: number): void {
+    const taken = takeChildOut(this._draft, [...this._cardsPath(), card], child);
+    if (!taken) return;
+    this._commit(taken.config, 'now');
+    this._pickChild(card, null);
+    this._showToast({
+      icon: 'mdi:delete',
+      text: `${this._t('deleted', 'Removed')} ${this._moduleLabel(taken.module)}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  /** Select a container card and, inside it, one child (null: the container itself). */
+  private _pickChild(card: number, child: number | null): void {
+    const path = [...this._cardsPath(), card];
+    if (this._fsEdit()) this._fsCmd({ type: 'select', index: card });
+    this._select(path, false);
+    this._childSel = child;
+    this._code = false;
+    if (child !== null && this._ptab === 'layout') this._ptab = 'main';
+    const el = this._editorEl as Loose;
+    if (el) {
+      el.studioChild = child ?? -1;
+      if (child !== null) el.studioBuilder = false;
+    }
+  }
+
+  private _moduleLabel(module: Loose): string {
+    if (!module) return '';
+    const own = module.name || module.title || module.module_name;
+    if (typeof own === 'string' && own.trim()) return own.trim();
+    if (module.type === 'external_card')
+      return cardTypeLabel(module.card_config?.type ?? module.card_type);
+    return CORE_MANIFESTS.find(m => m.type === module.type)?.title ?? String(module.type ?? '');
+  }
+
+  private _moduleIcon(module: Loose): string {
+    if (module?.type === 'accordion') return 'mdi:view-agenda-outline';
+    return CORE_MANIFESTS.find(m => m.type === module?.type)?.icon ?? 'mdi:puzzle-outline';
+  }
+
+  private _deleteGroup(id: string): void {
+    const indices = this._groupIndices(id);
+    if (!indices.length) return;
+    this._commit(removeIndices(this._draft, this._cardsPath(), indices), 'now');
+    this._sel = null;
+    this._showToast({
+      icon: 'mdi:delete',
+      text: `${this._t('deleted', 'Removed')} ${groupLabel(id, this._t('group', 'Group'))}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  private _renameGroup(id: string, wanted: string): void {
+    this._renaming = null;
+    const groups = (this._fs?.layers ?? []).map(l => l.group || '');
+    const name = uniqueGroupName(wanted, groups, id);
+    if (!wanted.trim() || name === id) return;
+    if (this._folded.has(`g:${id}`)) this._toggleFold(`g:${id}`);
+    this._fsCmd({ type: 'group-set', indices: this._groupIndices(id), group: name });
+  }
+
+  /** A card was let go on top of another one on the canvas. */
+  private _onFsDropOn = (e: Event): void => {
+    e.stopPropagation();
+    const d = (e as CustomEvent).detail as { index: number; target: number };
+    const cards = (getAt(this._draft, this._cardsPath()) as Loose[]) || [];
+    if (!d || !cards[d.index] || !containerModule(cards[d.target])) return;
+    this._showToast({
+      icon: 'mdi:subdirectory-arrow-right',
+      text: `${this._t('put_q', 'Put')} ${this._label(cards[d.index])} ${this._t('inside', 'inside')} ${this._label(cards[d.target])}?`,
+      action: this._t('put_inside', 'Put inside'),
+      run: () => this._putInside(d.index, d.target),
+    });
+  };
 
   private _setBackground(value: Record<string, Loose>): void {
     const view = this._draft?.views?.[this._view];
@@ -1374,6 +1575,20 @@ export class UcStudio extends LitElement {
     this._menu = section === undefined ? at : { ...at, section };
   }
 
+  private _openGroupMenu(e: MouseEvent, group: string): void {
+    e.preventDefault();
+    e.stopPropagation();
+    const box = this.getBoundingClientRect();
+    this._menu = {
+      x: Math.max(8, Math.min(e.clientX - box.left, box.width - 246)),
+      y: Math.max(8, Math.min(e.clientY - box.top, box.height - 280)),
+      path: null,
+      group,
+      cx: e.clientX,
+      cy: e.clientY,
+    };
+  }
+
   // ───────────────────────── drag to reorder ─────────────────────────
 
   /** Cards that can be dragged to a new spot: the ones placed straight on the page or in a section. */
@@ -1709,7 +1924,10 @@ export class UcStudio extends LitElement {
   };
 
   private _select(path: ConfigPath | null, reveal = true): void {
-    if (!samePath(path, this._sel)) this._selEl = reveal ? null : this._selEl;
+    if (!samePath(path, this._sel)) {
+      this._selEl = reveal ? null : this._selEl;
+      this._childSel = null;
+    }
     this._sel = path;
     this._hover = null;
     this._hoverRect = null;
@@ -2047,12 +2265,14 @@ export class UcStudio extends LitElement {
       this._modInfo = { single: false, tabs: [] };
       // Stay on the same tab from card to card (and coming back from Code).
       if (!['main', 'layout'].includes(this._ptab)) el.studioTab = this._ptab;
+      el.studioChild = this._childSel ?? -1;
       el.addEventListener('uc-studio-module-info', (ev: Event) => {
         ev.stopPropagation();
         const d = (ev as CustomEvent).detail || {};
         this._modInfo = { single: !!d.single, tabs: Array.isArray(d.tabs) ? d.tabs : [] };
         const known = this._modInfo.single && this._modInfo.tabs.includes(this._ptab);
         if (!known && !['main', 'layout'].includes(this._ptab)) this._ptab = 'main';
+        if (this._childSel !== null && this._ptab === 'layout') this._ptab = 'main';
       });
       el.addEventListener('uc-studio-expand', (ev: Event) => {
         ev.stopPropagation();
@@ -2814,6 +3034,7 @@ export class UcStudio extends LitElement {
                         if (!this._fsEdit() && !this._preview) e.preventDefault();
                       }}
                       @uc-fs-state=${this._onFsState}
+                      @uc-fs-drop-on=${this._onFsDropOn}
                       @fs-select-card=${this._onFsSelect}
                       @fs-interaction-start=${this._onFsSelect}
                       @ll-edit-card=${this._onLlEdit}
@@ -2912,6 +3133,322 @@ export class UcStudio extends LitElement {
     `;
   }
 
+  // ───────────────────────── layers tree (FreeSpace) ─────────────────────────
+
+  /** Layers as a tree: groups hold cards, container cards hold their children. */
+  private _renderFsTree(fs: FsState): TemplateResult[] {
+    const seen = new Set<string>();
+    const rows: TemplateResult[] = [];
+    for (const l of fs.layers) {
+      const g = l.group || '';
+      if (!g) {
+        rows.push(...this._fsCardRows(fs, l, 0));
+        continue;
+      }
+      if (seen.has(g)) continue;
+      seen.add(g);
+      const members = fs.layers.filter(m => m.group === g);
+      rows.push(this._fsGroupRow(fs, g, members));
+      if (!this._folded.has(`g:${g}`))
+        for (const m of members) rows.push(...this._fsCardRows(fs, m, 1));
+    }
+    return rows;
+  }
+
+  private _fsGroupRow(fs: FsState, id: string, members: FsLayer[]): TemplateResult {
+    const indices = members.map(m => m.index);
+    const folded = this._folded.has(`g:${id}`);
+    const drop = this._layerDrag?.drop;
+    const allSel = indices.length > 0 && indices.every(i => fs.selection.includes(i));
+    const allHidden = members.every(m => m.hidden);
+    const allLocked = members.every(m => m.locked);
+    const pick = (): void => {
+      const last = indices[indices.length - 1];
+      this._fsCmd({ type: 'select-set', indices });
+      if (last !== undefined) this._select([...this._cardsPath(), last], false);
+    };
+    return html`<div
+      class="layer fs group ${allSel ? 'sel' : ''} ${drop?.kind === 'group' && drop.id === id ? 'drop-in' : ''}"
+      @click=${pick}
+      @contextmenu=${(e: MouseEvent) => {
+        pick();
+        this._openGroupMenu(e, id);
+      }}
+      @dragover=${(e: DragEvent) => {
+        const drag = this._layerDrag;
+        if (!drag || drag.child !== undefined) return;
+        e.preventDefault();
+        if (!(drag.drop?.kind === 'group' && drag.drop.id === id))
+          this._layerDrag = { ...drag, drop: { kind: 'group', id } };
+      }}
+      @drop=${(e: DragEvent) => {
+        e.preventDefault();
+        this._dropLayer();
+      }}
+    >
+      <button
+        class="ib small caret"
+        title=${folded ? this._t('expand', 'Expand') : this._t('collapse', 'Collapse')}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._toggleFold(`g:${id}`);
+        }}
+      >
+        <ha-icon icon=${folded ? 'mdi:chevron-right' : 'mdi:chevron-down'}></ha-icon>
+      </button>
+      <ha-icon class="kind-ic" icon="mdi:group"></ha-icon>
+      <span class="l-text">
+        ${
+          this._renaming === id
+            ? html`<input
+                class="l-rename"
+                .value=${groupLabel(id, this._t('group', 'Group'))}
+                @click=${(e: Event) => e.stopPropagation()}
+                @keydown=${(e: KeyboardEvent) => {
+                  e.stopPropagation();
+                  if (e.key === 'Enter')
+                    this._renameGroup(id, (e.target as HTMLInputElement).value);
+                  if (e.key === 'Escape') this._renaming = null;
+                }}
+                @blur=${(e: Event) => {
+                  if (this._renaming === id)
+                    this._renameGroup(id, (e.target as HTMLInputElement).value);
+                }}
+              />`
+            : html`<span
+                class="l-name"
+                @dblclick=${(e: Event) => {
+                  e.stopPropagation();
+                  if (fs.editing) this._renaming = id;
+                }}
+                >${groupLabel(id, this._t('group', 'Group'))}</span
+              >`
+        }
+        <span class="l-type">${members.length} ${this._t('cards_word', 'cards')}</span>
+      </span>
+      <button
+        class="ib small ${allHidden ? 'on' : ''}"
+        title=${allHidden ? this._t('g_show', 'Show all on this screen size') : this._t('g_hide', 'Hide all on this screen size')}
+        ?disabled=${!fs.editing}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._fsCmd({ type: 'toggle-flag', flag: 'hidden', indices });
+        }}
+      >
+        <ha-icon icon=${allHidden ? 'mdi:eye-off-outline' : 'mdi:eye-outline'}></ha-icon>
+      </button>
+      <button
+        class="ib small ${allLocked ? 'on' : ''}"
+        title=${allLocked ? this._t('g_unlock', 'Unlock all') : this._t('g_lock', 'Lock all in place')}
+        ?disabled=${!fs.editing}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._fsCmd({ type: 'toggle-flag', flag: 'locked', indices });
+        }}
+      >
+        <ha-icon icon=${allLocked ? 'mdi:lock' : 'mdi:lock-open-variant-outline'}></ha-icon>
+      </button>
+      <button
+        class="ib small"
+        title=${this._t('more', 'More')}
+        @click=${(e: MouseEvent) => this._openGroupMenu(e, id)}
+      >
+        <ha-icon icon="mdi:dots-vertical"></ha-icon>
+      </button>
+    </div>`;
+  }
+
+  private _fsCardRows(fs: FsState, l: FsLayer, depth: number): TemplateResult[] {
+    const path: ConfigPath = [...this._cardsPath(), l.index];
+    const card = getAt(this._draft, path);
+    const box = containerModule(card);
+    const children = box ? containerChildren(card) : [];
+    const folded = this._folded.has(`c:${l.index}`);
+    const drag = this._layerDrag;
+    const drop = drag?.drop;
+    const over = drop?.kind === 'card' && drop.index === l.index;
+    const selected = fs.selection.includes(l.index);
+    const tags = [
+      l.hidden ? this._t('l_hidden', 'Hidden') : '',
+      l.off ? this._t('l_off', 'Off canvas') : '',
+      box ? `${children.length} ${this._t('inside_word', 'inside')}` : '',
+    ].filter(Boolean);
+    const row = html`<div
+      class="layer fs ${selected && (this._childSel === null || !samePath(path, this._sel)) ? 'sel' : ''} ${
+        l.hidden ? 'faded' : ''
+      } ${over && drop.inside ? 'drop-in' : over && drag?.card !== l.index ? 'drop' : ''}"
+      style="--depth:${depth}"
+      draggable=${fs.editing ? 'true' : 'false'}
+      @dragstart=${(e: DragEvent) => {
+        e.dataTransfer?.setData('text/plain', String(l.index));
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+        this._layerDrag = { card: l.index, drop: null };
+      }}
+      @dragover=${(e: DragEvent) => {
+        const d = this._layerDrag;
+        if (!d) return;
+        e.preventDefault();
+        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const middle = e.clientY > r.top + r.height * 0.3 && e.clientY < r.bottom - r.height * 0.2;
+        const inside = !!box && d.card !== l.index && (d.child !== undefined || middle);
+        const now = d.drop;
+        if (!(now?.kind === 'card' && now.index === l.index && now.inside === inside))
+          this._layerDrag = { ...d, drop: { kind: 'card', index: l.index, inside } };
+      }}
+      @drop=${(e: DragEvent) => {
+        e.preventDefault();
+        this._dropLayer();
+      }}
+      @dragend=${() => (this._layerDrag = null)}
+      @click=${(e: MouseEvent) => {
+        this._fsCmd({
+          type: 'select',
+          index: l.index,
+          additive: e.shiftKey || e.metaKey || e.ctrlKey,
+        });
+        this._select(path, false);
+        this._childSel = null;
+        const el = this._editorEl as Loose;
+        if (el) el.studioChild = -1;
+      }}
+      @contextmenu=${(e: MouseEvent) => {
+        if (!selected) this._fsCmd({ type: 'select', index: l.index });
+        this._select(path, false);
+        this._openMenu(e, path);
+      }}
+    >
+      ${
+        box
+          ? html`<button
+              class="ib small caret"
+              title=${folded ? this._t('expand', 'Expand') : this._t('collapse', 'Collapse')}
+              @click=${(e: Event) => {
+                e.stopPropagation();
+                this._toggleFold(`c:${l.index}`);
+              }}
+            >
+              <ha-icon icon=${folded ? 'mdi:chevron-right' : 'mdi:chevron-down'}></ha-icon>
+            </button>`
+          : html`<ha-icon class="grip-ic" icon="mdi:drag-vertical"></ha-icon>`
+      }
+      ${box ? html`<ha-icon class="kind-ic" icon=${this._moduleIcon(box)}></ha-icon>` : nothing}
+      <span class="l-text">
+        <span class="l-name">${l.name}</span>
+        <span class="l-type">${[l.type, ...tags].filter(Boolean).join(' · ')}</span>
+      </span>
+      ${
+        l.off
+          ? html`<button
+              class="ib small"
+              title=${this._t('l_bring', 'Move onto the canvas')}
+              @click=${(e: Event) => {
+                e.stopPropagation();
+                this._fsCmd({ type: 'bring', index: l.index });
+              }}
+            >
+              <ha-icon icon="mdi:image-filter-center-focus"></ha-icon>
+            </button>`
+          : nothing
+      }
+      <button
+        class="ib small ${l.hidden ? 'on' : ''}"
+        title=${l.hidden ? this._t('l_show', 'Show') : this._t('l_hide', 'Hide on this screen size')}
+        ?disabled=${!fs.editing}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._fsCmd({ type: 'toggle-hidden', index: l.index });
+        }}
+      >
+        <ha-icon icon=${l.hidden ? 'mdi:eye-off-outline' : 'mdi:eye-outline'}></ha-icon>
+      </button>
+      <button
+        class="ib small ${l.locked ? 'on' : ''}"
+        title=${l.locked ? this._t('l_unlock', 'Unlock') : this._t('l_lock', 'Lock in place')}
+        ?disabled=${!fs.editing}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._fsCmd({ type: 'toggle-locked', index: l.index });
+        }}
+      >
+        <ha-icon icon=${l.locked ? 'mdi:lock' : 'mdi:lock-open-variant-outline'}></ha-icon>
+      </button>
+    </div>`;
+    if (!box || folded) return [row];
+    if (!children.length)
+      return [
+        row,
+        html`<div class="layer-empty" style="--depth:${depth + 1}">
+          ${this._t('container_empty', 'Empty. Drag a card onto the row above to put it inside.')}
+        </div>`,
+      ];
+    return [row, ...children.map((m, ci) => this._fsChildRow(fs, l.index, m, ci, depth + 1))];
+  }
+
+  private _fsChildRow(
+    fs: FsState,
+    card: number,
+    module: Loose,
+    child: number,
+    depth: number
+  ): TemplateResult {
+    const drag = this._layerDrag;
+    const drop = drag?.drop;
+    const over = drop?.kind === 'child' && drop.card === card && drop.child === child;
+    const path = [...this._cardsPath(), card];
+    const selected = this._childSel === child && samePath(path, this._sel);
+    const mine = drag?.child !== undefined && drag.card === card;
+    return html`<div
+      class="layer fs child ${selected ? 'sel' : ''} ${over ? (mine ? 'drop' : 'drop-in') : ''}"
+      style="--depth:${depth}"
+      draggable=${fs.editing ? 'true' : 'false'}
+      @dragstart=${(e: DragEvent) => {
+        e.dataTransfer?.setData('text/plain', `${card}:${child}`);
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+        this._layerDrag = { card, child, drop: null };
+      }}
+      @dragover=${(e: DragEvent) => {
+        const d = this._layerDrag;
+        if (!d || (d.child === undefined && d.card === card)) return;
+        e.preventDefault();
+        if (!over) this._layerDrag = { ...d, drop: { kind: 'child', card, child } };
+      }}
+      @drop=${(e: DragEvent) => {
+        e.preventDefault();
+        this._dropLayer();
+      }}
+      @dragend=${() => (this._layerDrag = null)}
+      @click=${() => this._pickChild(card, child)}
+    >
+      <ha-icon class="grip-ic" icon="mdi:drag-vertical"></ha-icon>
+      <ha-icon class="kind-ic" icon=${this._moduleIcon(module)}></ha-icon>
+      <span class="l-text">
+        <span class="l-name">${this._moduleLabel(module)}</span>
+      </span>
+      <button
+        class="ib small"
+        title=${this._t('child_out', 'Take out: make it a card of its own')}
+        ?disabled=${!fs.editing}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._childOut(card, child);
+        }}
+      >
+        <ha-icon icon="mdi:arrow-top-left"></ha-icon>
+      </button>
+      <button
+        class="ib small"
+        title=${this._t('delete', 'Remove')}
+        ?disabled=${!fs.editing}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._deleteChild(card, child);
+        }}
+      >
+        <ha-icon icon="mdi:delete-outline"></ha-icon>
+      </button>
+    </div>`;
+  }
+
   private _renderMenu(): TemplateResult | typeof nothing {
     const menu = this._menu;
     if (!menu) return nothing;
@@ -2942,13 +3479,46 @@ export class UcStudio extends LitElement {
       ></div>
       <div class="menu" role="menu" style="left:${menu.x}px;top:${menu.y}px">
         ${
-          path
-            ? this._menuForCard(path, item, sep)
-            : menu.section !== undefined
-              ? this._menuForSection(menu.section, item, sep)
-              : this._menuForPage(item, sep)
+          menu.group
+            ? this._menuForGroup(menu.group, item, sep)
+            : path
+              ? this._menuForCard(path, item, sep)
+              : menu.section !== undefined
+                ? this._menuForSection(menu.section, item, sep)
+                : this._menuForPage(item, sep)
         }
       </div>
+    `;
+  }
+
+  private _menuForGroup(id: string, item: MenuItem, sep: TemplateResult): TemplateResult {
+    const indices = this._groupIndices(id);
+    const members = (this._fs?.layers ?? []).filter(l => l.group === id);
+    const allHidden = members.length > 0 && members.every(l => l.hidden);
+    const allLocked = members.length > 0 && members.every(l => l.locked);
+    const last = indices[indices.length - 1];
+    return html`
+      ${item('mdi:rename-outline', this._t('g_rename', 'Rename group'), () => (this._renaming = id))}
+      ${item('mdi:content-duplicate', this._t('g_duplicate', 'Duplicate group'), () => this._fsCmd({ type: 'duplicate', indices }))}
+      ${sep}
+      ${item('mdi:arrange-bring-to-front', this._t('z_front', 'Bring to front'), () => this._fsCmd({ type: 'z-order', index: last, action: 'front' }))}
+      ${item('mdi:arrange-send-to-back', this._t('z_back', 'Send to back'), () => this._fsCmd({ type: 'z-order', index: last, action: 'back' }))}
+      ${sep}
+      ${item(
+        allLocked ? 'mdi:lock-open-variant-outline' : 'mdi:lock-outline',
+        allLocked ? this._t('g_unlock', 'Unlock all') : this._t('g_lock', 'Lock all in place'),
+        () => this._fsCmd({ type: 'toggle-flag', flag: 'locked', indices })
+      )}
+      ${item(
+        allHidden ? 'mdi:eye-outline' : 'mdi:eye-off-outline',
+        allHidden
+          ? this._t('g_show', 'Show all on this screen size')
+          : this._t('g_hide', 'Hide all on this screen size'),
+        () => this._fsCmd({ type: 'toggle-flag', flag: 'hidden', indices })
+      )}
+      ${item('mdi:ungroup', this._t('m_ungroup', 'Ungroup'), () => this._fsCmd({ type: 'group-set', indices, group: null }))}
+      ${sep}
+      ${item('mdi:delete-outline', this._t('g_delete', 'Remove group and its cards'), () => this._deleteGroup(id), { danger: true })}
     `;
   }
 
@@ -2998,6 +3568,14 @@ export class UcStudio extends LitElement {
               )}
               ${many ? item('mdi:group', this._t('m_group', 'Group these cards'), cmd({ type: 'group', grouped: true })) : nothing}
               ${layer?.grouped ? item('mdi:ungroup', this._t('m_ungroup', 'Ungroup'), cmd({ type: 'group', grouped: false })) : nothing}
+              ${layer?.group ? item('mdi:arrow-top-left', this._t('m_leave_group', 'Take out of the group'), () => this._fsCmd({ type: 'group-set', indices: [index], group: null })) : nothing}
+              ${this._containersFor(index).map(c =>
+                item(
+                  'mdi:subdirectory-arrow-right',
+                  `${this._t('m_put_in', 'Put inside')} ${c.name}`,
+                  () => this._putInside(index, c.index)
+                )
+              )}
             `
           : html`
               ${item('mdi:arrow-up', this._t('move_up', 'Move earlier'), () => this._moveCard(path, -1), { disabled: !at || at.index === 0 })}
@@ -3196,7 +3774,8 @@ export class UcStudio extends LitElement {
           <ha-icon icon="mdi:code-braces"></ha-icon>
         </button>
       </div>
-      <div class="p-bar slim">
+      ${this._childSel !== null ? this._childBar(path) : nothing}
+      <div class="p-bar slim" ?hidden=${this._childSel !== null}>
         <span class="p-hint">
           ${
             info.single
@@ -3219,6 +3798,36 @@ export class UcStudio extends LitElement {
         <div class="p-actions">${this._cardActions(path)}</div>
       </div>
     `;
+  }
+
+  /** The bar under the tabs while a child of a container is being edited. */
+  private _childBar(path: ConfigPath): TemplateResult {
+    const card = path[path.length - 1] as number;
+    const child = this._childSel ?? 0;
+    return html`<div class="p-bar slim">
+      <span class="p-hint">
+        <button class="link" @click=${() => this._pickChild(card, null)}>
+          <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t('back_to', 'Back to')}
+          ${this._label(getAt(this._draft, path))}
+        </button>
+      </span>
+      <div class="p-actions">
+        <button
+          class="ib"
+          title=${this._t('child_out', 'Take out: make it a card of its own')}
+          @click=${() => this._childOut(card, child)}
+        >
+          <ha-icon icon="mdi:arrow-top-left"></ha-icon>
+        </button>
+        <button
+          class="ib"
+          title=${this._t('delete', 'Remove')}
+          @click=${() => this._deleteChild(card, child)}
+        >
+          <ha-icon icon="mdi:delete-outline"></ha-icon>
+        </button>
+      </div>
+    </div>`;
   }
 
   private _modeSwitch(): TemplateResult {
@@ -3264,11 +3873,15 @@ export class UcStudio extends LitElement {
     const key = pathKey(path);
     const parents = refs.filter(r => key.startsWith(`${pathKey(r.path)}/`));
     const view = this._draft.views[this._view];
+    const child = this._childSel !== null ? containerChildren(card)[this._childSel] : undefined;
+    const cardIndex = path[path.length - 1] as number;
     return html`
       <div class="p-head">
-        <div class="p-icon"><ha-icon icon=${cardIcon(card.type)}></ha-icon></div>
+        <div class="p-icon">
+          <ha-icon icon=${child ? this._moduleIcon(child) : cardIcon(card.type)}></ha-icon>
+        </div>
         <div class="p-titles">
-          <div class="p-name">${this._label(card)}</div>
+          <div class="p-name">${child ? this._moduleLabel(child) : this._label(card)}</div>
           <div class="crumbs">
             <button @click=${() => this._select(null)}>
               ${view?.title || `${this._t('page', 'Page')} ${this._view + 1}`}
@@ -3279,7 +3892,13 @@ export class UcStudio extends LitElement {
                   <button @click=${() => this._select(p.path)}>${this._label(p.config)}</button>`
             )}
             <ha-icon icon="mdi:chevron-right"></ha-icon>
-            <span>${cardTypeLabel(card.type)}</span>
+            ${
+              child
+                ? html`<button @click=${() => this._pickChild(cardIndex, null)}>
+                    ${this._label(card)}
+                  </button>`
+                : html`<span>${cardTypeLabel(card.type)}</span>`
+            }
           </div>
         </div>
         <button class="ib" title=${this._t('close', 'Close')} @click=${() => this._select(null)}>
@@ -3711,108 +4330,35 @@ export class UcStudio extends LitElement {
 
     if (fly === 'layers' && this._fsEdit() && this._fs) {
       const fs = this._fs;
-      const drag = this._layerDrag;
       return html`
         <div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>
         <div class="fly-scroll">
           <div class="fly-note">
-            ${this._t('layers_fs_hint', 'Top of the list sits in front. Drag a row to change the order.')}
+            ${this._t(
+              'layers_fs_hint2',
+              'Top of the list sits in front. Drag a row to reorder it, onto a group to join it, or onto a container to put it inside.'
+            )}
           </div>
+          ${
+            fs.selection.length > 1
+              ? html`<button
+                  class="btn small layers-group"
+                  ?disabled=${!fs.editing}
+                  @click=${() => this._fsCmd({ type: 'group', grouped: true })}
+                >
+                  <ha-icon icon="mdi:group"></ha-icon>
+                  ${this._t('group_sel', 'Group')} ${fs.selection.length}
+                  ${this._t('cards_word', 'cards')}
+                </button>`
+              : nothing
+          }
           ${
             fs.layers.length === 0
               ? html`<div class="empty">
                   <ha-icon icon="mdi:layers-outline"></ha-icon>
                   ${this._t('layers_empty', 'This page is empty. Add your first card.')}
                 </div>`
-              : fs.layers.map((l, pos) => {
-                  const path: ConfigPath = ['views', this._view, 'cards', l.index];
-                  const tags = [
-                    l.hidden ? this._t('l_hidden', 'Hidden') : '',
-                    l.off ? this._t('l_off', 'Off canvas') : '',
-                    l.grouped ? this._t('l_grouped', 'Grouped') : '',
-                  ].filter(Boolean);
-                  return html`<div
-                    class="layer fs ${fs.selection.includes(l.index) ? 'sel' : ''} ${
-                      l.hidden ? 'faded' : ''
-                    } ${drag?.over === pos && drag.from !== pos ? 'drop' : ''}"
-                    draggable=${fs.editing ? 'true' : 'false'}
-                    @dragstart=${(e: DragEvent) => {
-                      e.dataTransfer?.setData('text/plain', String(l.index));
-                      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-                      this._layerDrag = { from: pos, over: pos };
-                    }}
-                    @dragover=${(e: DragEvent) => {
-                      if (!this._layerDrag) return;
-                      e.preventDefault();
-                      if (this._layerDrag.over !== pos)
-                        this._layerDrag = { ...this._layerDrag, over: pos };
-                    }}
-                    @drop=${(e: DragEvent) => {
-                      e.preventDefault();
-                      this._dropLayer();
-                    }}
-                    @dragend=${() => (this._layerDrag = null)}
-                    @click=${(e: MouseEvent) => {
-                      this._fsCmd({
-                        type: 'select',
-                        index: l.index,
-                        additive: e.shiftKey || e.metaKey || e.ctrlKey,
-                      });
-                      this._select(path, false);
-                    }}
-                    @contextmenu=${(e: MouseEvent) => {
-                      this._fsCmd({ type: 'select', index: l.index });
-                      this._select(path, false);
-                      this._openMenu(e, path);
-                    }}
-                  >
-                    <ha-icon class="grip-ic" icon="mdi:drag-vertical"></ha-icon>
-                    <span class="l-text">
-                      <span class="l-name">${l.name}</span>
-                      <span class="l-type">${[l.type, ...tags].filter(Boolean).join(' · ')}</span>
-                    </span>
-                    ${
-                      l.off
-                        ? html`<button
-                            class="ib small"
-                            title=${this._t('l_bring', 'Move onto the canvas')}
-                            @click=${(e: Event) => {
-                              e.stopPropagation();
-                              this._fsCmd({ type: 'bring', index: l.index });
-                            }}
-                          >
-                            <ha-icon icon="mdi:image-filter-center-focus"></ha-icon>
-                          </button>`
-                        : nothing
-                    }
-                    <button
-                      class="ib small ${l.hidden ? 'on' : ''}"
-                      title=${l.hidden ? this._t('l_show', 'Show') : this._t('l_hide', 'Hide on this screen size')}
-                      ?disabled=${!fs.editing}
-                      @click=${(e: Event) => {
-                        e.stopPropagation();
-                        this._fsCmd({ type: 'toggle-hidden', index: l.index });
-                      }}
-                    >
-                      <ha-icon
-                        icon=${l.hidden ? 'mdi:eye-off-outline' : 'mdi:eye-outline'}
-                      ></ha-icon>
-                    </button>
-                    <button
-                      class="ib small ${l.locked ? 'on' : ''}"
-                      title=${l.locked ? this._t('l_unlock', 'Unlock') : this._t('l_lock', 'Lock in place')}
-                      ?disabled=${!fs.editing}
-                      @click=${(e: Event) => {
-                        e.stopPropagation();
-                        this._fsCmd({ type: 'toggle-locked', index: l.index });
-                      }}
-                    >
-                      <ha-icon
-                        icon=${l.locked ? 'mdi:lock' : 'mdi:lock-open-variant-outline'}
-                      ></ha-icon>
-                    </button>
-                  </div>`;
-                })
+              : this._renderFsTree(fs)
           }
         </div>
       `;

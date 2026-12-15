@@ -499,3 +499,201 @@ export function groupModulesForAdd(
     })
     .filter(s => s.free.length + s.pro.length > 0);
 }
+
+/* ── Groups and containers (Layers tree) ─────────────────────────────── */
+
+/** Ultra Card modules that hold other modules in a plain `modules` list. */
+export const CONTAINER_MODULE_TYPES = new Set([
+  'horizontal',
+  'vertical',
+  'stack',
+  'accordion',
+  'popup',
+  'drawer',
+  'slider',
+  'grid_layout',
+  'scroll_row',
+  'state_switcher',
+]);
+
+/** What a group is called in Layers: its own name, or "Group 3" for an automatic id. */
+export function groupLabel(id: string, word = 'Group'): string {
+  const auto = /^g(\d+)$/.exec(id);
+  return auto ? `${word} ${auto[1]}` : id;
+}
+
+/** A group name no other group on the page uses yet. */
+export function uniqueGroupName(wanted: string, used: Iterable<string>, self?: string): string {
+  const taken = new Set([...used].filter(g => g && g !== self));
+  const base = wanted.trim().slice(0, 40) || 'Group';
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base} ${n}`)) n++;
+  return `${base} ${n}`;
+}
+
+/** The only module of an Ultra Card that is exactly one row, one column, one module. */
+export function singleModule(card: Loose): Loose | null {
+  if (!card || !isUltraCardType(card.type)) return null;
+  const rows = card.layout?.rows;
+  if (!Array.isArray(rows) || rows.length !== 1) return null;
+  const cols = rows[0]?.columns;
+  if (!Array.isArray(cols) || cols.length !== 1) return null;
+  const mods = cols[0]?.modules;
+  return Array.isArray(mods) && mods.length === 1 && mods[0] ? mods[0] : null;
+}
+
+/** The container module of a card that is one container (Accordion, Carousel, a layout…). */
+export function containerModule(card: Loose): Loose | null {
+  const m = singleModule(card);
+  return m && typeof m.type === 'string' && CONTAINER_MODULE_TYPES.has(m.type) ? m : null;
+}
+
+/** Children of a container card, in order. */
+export function containerChildren(card: Loose): Loose[] {
+  const m = containerModule(card);
+  return m && Array.isArray(m.modules) ? m.modules : [];
+}
+
+const newModuleId = (type: string): string =>
+  `${type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+/** A card turned into modules, so it can live inside a container. */
+export function cardAsModules(card: Loose): Loose[] {
+  if (!card) return [];
+  if (isUltraCardType(card.type)) {
+    const out: Loose[] = [];
+    for (const row of card.layout?.rows ?? [])
+      for (const col of row?.columns ?? []) for (const m of col?.modules ?? []) if (m) out.push(m);
+    return out;
+  }
+  const { view_layout: _v, grid_options: _g, layout_options: _l, ...config } = card;
+  return [
+    {
+      id: newModuleId('external_card'),
+      type: 'external_card',
+      card_type: String(card.type ?? '').startsWith('custom:')
+        ? String(card.type).slice(7)
+        : `hui-${String(card.type ?? '')}-card`,
+      card_config: config,
+    },
+  ];
+}
+
+/** A module turned back into a card of its own. */
+export function moduleAsCard(module: Loose): Record<string, Loose> {
+  if (
+    module?.type === 'external_card' &&
+    module.card_config &&
+    typeof module.card_config === 'object'
+  ) {
+    return { ...module.card_config };
+  }
+  return {
+    type: 'custom:ultra-card',
+    _config_version: 2,
+    card_padding: 16,
+    layout: { rows: [{ id: 'row1', columns: [{ id: 'col1', modules: [module] }] }] },
+  };
+}
+
+const CONTAINER_PATH: ConfigPath = ['layout', 'rows', 0, 'columns', 0, 'modules', 0, 'modules'];
+
+function setChildren(config: Loose, cardPath: ConfigPath, children: Loose[]): Loose {
+  return setAt(config, [...cardPath, ...CONTAINER_PATH], children);
+}
+
+/** Give modules fresh ids where they would clash with ones already in the container. */
+function withFreeIds(incoming: Loose[], existing: Loose[]): Loose[] {
+  const used = new Set(existing.map(m => m?.id).filter(Boolean));
+  return incoming.map(m => {
+    if (!m || !used.has(m.id)) {
+      if (m?.id) used.add(m.id);
+      return m;
+    }
+    const id = newModuleId(String(m.type ?? 'module'));
+    used.add(id);
+    return { ...m, id };
+  });
+}
+
+/**
+ * Move the card at `from` into the container card at `to` (both in the list at
+ * `listPath`). Returns the new config and where the container ended up, or null
+ * when `to` is not a container.
+ */
+export function moveCardIntoContainer(
+  config: Loose,
+  listPath: ConfigPath,
+  from: number,
+  to: number
+): { config: Loose; container: number; added: number } | null {
+  const list = getAt(config, listPath);
+  if (!Array.isArray(list) || from === to || !list[from] || !containerModule(list[to])) return null;
+  const existing = containerChildren(list[to]);
+  const incoming = withFreeIds(cardAsModules(list[from]), existing);
+  if (!incoming.length) return null;
+  let next = setChildren(config, [...listPath, to], [...existing, ...incoming]);
+  next = removeAt(next, [...listPath, from]);
+  return { config: next, container: from < to ? to - 1 : to, added: incoming.length };
+}
+
+/** Take child `child` out of the container card at `cardPath`. */
+export function takeChildOut(
+  config: Loose,
+  cardPath: ConfigPath,
+  child: number
+): { config: Loose; module: Loose } | null {
+  const children = containerChildren(getAt(config, cardPath));
+  const module = children[child];
+  if (!module) return null;
+  return {
+    config: setChildren(
+      config,
+      cardPath,
+      children.filter((_, i) => i !== child)
+    ),
+    module,
+  };
+}
+
+/** Change the order of a container's children. */
+export function reorderChild(config: Loose, cardPath: ConfigPath, from: number, to: number): Loose {
+  const children = [...containerChildren(getAt(config, cardPath))];
+  if (from === to || !children[from] || to < 0 || to >= children.length) return config;
+  const [moved] = children.splice(from, 1);
+  children.splice(to, 0, moved);
+  return setChildren(config, cardPath, children);
+}
+
+/** Move a child from one container card to another (same list). */
+export function moveChildToContainer(
+  config: Loose,
+  listPath: ConfigPath,
+  fromCard: number,
+  child: number,
+  toCard: number
+): Loose | null {
+  const list = getAt(config, listPath);
+  if (!Array.isArray(list) || fromCard === toCard || !containerModule(list[toCard])) return null;
+  const taken = takeChildOut(config, [...listPath, fromCard], child);
+  if (!taken) return null;
+  const existing = containerChildren(list[toCard]);
+  return setChildren(
+    taken.config,
+    [...listPath, toCard],
+    [...existing, ...withFreeIds([taken.module], existing)]
+  );
+}
+
+/** Remove several items of one list at once. */
+export function removeIndices(config: Loose, listPath: ConfigPath, indices: number[]): Loose {
+  const list = getAt(config, listPath);
+  if (!Array.isArray(list)) return config;
+  const drop = new Set(indices);
+  return setAt(
+    config,
+    listPath,
+    list.filter((_, i) => !drop.has(i))
+  );
+}
