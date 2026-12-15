@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**42.3% translated** — 3,755 of 8,863 entries. **5,108 still in English.**
+**43.2% translated** — 3,888 of 8,997 entries. **5,109 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,108)
+## Still in English (5,109)
 
 Biggest sections first. Click a section to open it.
 
@@ -1861,7 +1861,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Floorplan (editor)</strong> — 114 left</summary>
+<summary><strong>Floorplan (editor)</strong> — 115 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -1979,6 +1979,7 @@ Biggest sections first. Click a section to open it.
 | Add markers in the General tab | `editor.floorplan.preview_hint` |
 | Not found | `editor.floorplan.entity_missing` |
 | 3D (Pro) | `editor.floorplan.view_3d` |
+| Sofa | `editor.floorplan.obj_sofa` |
 
 </details>
 

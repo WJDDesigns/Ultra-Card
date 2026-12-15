@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**92.1% translated** — 8,167 of 8,863 entries. **696 still in English.**
+**92.2% translated** — 8,300 of 8,997 entries. **697 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (696)
+## Still in English (697)
 
 Biggest sections first. Click a section to open it.
 
@@ -823,6 +823,18 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Floorplan (editor)</strong> — 4 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Badge | `editor.floorplan.style_badge` |
+| Zoom | `editor.floorplan.camera_zoom` |
+| 3D (Pro) | `editor.floorplan.view_3d` |
+| TV | `editor.floorplan.obj_tv` |
+
+</details>
+
+<details>
 <summary><strong>Image (editor)</strong> — 4 left</summary>
 
 | English text | Key |
@@ -888,17 +900,6 @@ Biggest sections first. Click a section to open it.
 | Layout | `editor.boiler.layout` |
 | Standard | `editor.boiler.layout_standard` |
 | Standby | `editor.boiler.state_idle` |
-
-</details>
-
-<details>
-<summary><strong>Floorplan (editor)</strong> — 3 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Badge | `editor.floorplan.style_badge` |
-| Zoom | `editor.floorplan.camera_zoom` |
-| 3D (Pro) | `editor.floorplan.view_3d` |
 
 </details>
 

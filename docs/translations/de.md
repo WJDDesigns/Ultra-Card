@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**94.6% translated** — 8,392 of 8,863 entries. **471 still in English.**
+**94.7% translated** — 8,523 of 8,997 entries. **474 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (471)
+## Still in English (474)
 
 Biggest sections first. Click a section to open it.
 
@@ -267,6 +267,24 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Floorplan (editor)</strong> — 10 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Name | `editor.floorplan.name` |
+| Label position | `editor.floorplan.label_position` |
+| Badge | `editor.floorplan.style_badge` |
+| Polygon | `editor.floorplan.shape_polygon` |
+| Auto | `editor.floorplan.ratio_auto` |
+| Zoom | `editor.floorplan.camera_zoom` |
+| 3D (Pro) | `editor.floorplan.view_3d` |
+| Person | `editor.floorplan.person` |
+| Sofa | `editor.floorplan.obj_sofa` |
+| Block | `editor.floorplan.obj_box` |
+
+</details>
+
+<details>
 <summary><strong>Laundry tracker (editor)</strong> — 10 left</summary>
 
 | English text | Key |
@@ -413,21 +431,6 @@ Biggest sections first. Click a section to open it.
 | Mobile Offset | `editor.navigation.mobile_offset` |
 | Docked | `editor.navigation.mode_docked` |
 | Position | `editor.navigation.position` |
-
-</details>
-
-<details>
-<summary><strong>Floorplan (editor)</strong> — 7 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Name | `editor.floorplan.name` |
-| Label position | `editor.floorplan.label_position` |
-| Badge | `editor.floorplan.style_badge` |
-| Polygon | `editor.floorplan.shape_polygon` |
-| Auto | `editor.floorplan.ratio_auto` |
-| Zoom | `editor.floorplan.camera_zoom` |
-| 3D (Pro) | `editor.floorplan.view_3d` |
 
 </details>
 
