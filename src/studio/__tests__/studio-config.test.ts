@@ -18,6 +18,7 @@ import {
   rgbToHex,
   sectionName,
   setAt,
+  ultraCardName,
 } from '../studio-config';
 
 const dashboard = () => ({
@@ -271,5 +272,18 @@ describe('page backgrounds', () => {
     expect(sectionName({ title: 'Lights' })).toBe('Lights');
     expect(sectionName({ cards: [{ type: 'heading', heading: 'Climate' }] })).toBe('Climate');
     expect(sectionName({ cards: [] })).toBe('');
+  });
+});
+
+describe('ultraCardName', () => {
+  it('uses what the modules are called', () => {
+    const card = {
+      type: 'custom:ultra-card',
+      layout: {
+        rows: [{ columns: [{ modules: [{ type: 'gauge', name: 'Outside Air Quality' }] }] }],
+      },
+    };
+    expect(ultraCardName(card)).toBe('Outside Air Quality');
+    expect(ultraCardName({ type: 'custom:ultra-card', layout: { rows: [] } })).toBe('');
   });
 });

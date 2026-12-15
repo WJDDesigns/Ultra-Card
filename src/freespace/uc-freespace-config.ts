@@ -6,6 +6,7 @@ import {
   ARTBOARD_PADDING,
   DEFAULT_CARD_H,
   DEFAULT_CARD_W,
+  MIN_CARD_H,
   DEFAULT_FREESPACE_OPTIONS,
   FREESPACE_LAYOUT_FLAGS,
   FREESPACE_PINS,
@@ -728,6 +729,32 @@ export function cardLabel(
 }
 
 /**
+ * FreeSpace cards are at least MIN_CARD_H tall. A shorter one (a heading)
+ * grows, so everything below it in the same column moves down by the
+ * difference instead of ending up underneath it.
+ */
+export function makeRoomForMinHeight<T extends { x: number; y: number; w: number; h: number }>(
+  boxes: Array<T | null>
+): Array<T | null> {
+  const out = boxes.map(b => (b ? { ...b } : null));
+  const order = out
+    .map((b, i) => ({ b, i }))
+    .filter((e): e is { b: T; i: number } => !!e.b)
+    .sort((p, q) => p.b.y - q.b.y);
+  for (const { b } of order) {
+    const grow = MIN_CARD_H - b.h;
+    if (grow <= 0) continue;
+    const bottom = b.y + b.h;
+    for (const { b: o } of order) {
+      if (o === b || o.y < bottom - 1) continue;
+      if (o.x < b.x + b.w - 1 && o.x + o.w > b.x + 1) o.y += grow;
+    }
+    b.h = MIN_CARD_H;
+  }
+  return out;
+}
+
+/**
  * Flatten sections[].cards into a flat cards[] for FreeSpace import.
  * Removes `sections` and assigns default desktop layouts.
  */
@@ -747,10 +774,11 @@ export function flattenSectionsToCards(
   }
   let existing: Array<FreeSpaceCardLayout | null> | undefined;
   if (measured?.some(Boolean)) {
-    const bottom = Math.max(0, ...measured.map(m => (m ? m.y + m.h : 0)));
+    const boxes = makeRoomForMinHeight(measured);
+    const bottom = Math.max(0, ...boxes.map(m => (m ? m.y + m.h : 0)));
     let spare = 0;
     existing = existingCards.map((_, i) => {
-      const m = measured[i];
+      const m = boxes[i];
       if (m && m.w > 0 && m.h > 0)
         return clampLayout({
           x: Math.round(m.x),

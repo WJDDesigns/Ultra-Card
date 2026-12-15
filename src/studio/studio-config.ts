@@ -141,6 +141,34 @@ export function moveTo<T>(
   return { config: done, path: landed };
 }
 
+/**
+ * A name for an Ultra Card taken from what its modules are called
+ * ("Outside Air Quality"), so four gauges are not all listed as "Gauge".
+ */
+export function ultraCardName(card: Loose): string {
+  for (const key of ['card_name', 'name', 'title']) {
+    const v = card?.[key];
+    if (typeof v === 'string' && v.trim() && !v.includes('{{')) return v.trim();
+  }
+  const names: string[] = [];
+  const visit = (mod: Loose, depth: number): void => {
+    if (!mod || typeof mod !== 'object' || depth > 4 || names.length >= 2) return;
+    for (const key of ['name', 'title', 'module_name']) {
+      const v = mod[key];
+      if (typeof v === 'string' && v.trim() && !v.includes('{{') && v.length <= 40) {
+        if (!names.includes(v.trim())) names.push(v.trim());
+        break;
+      }
+    }
+    if (Array.isArray(mod.modules)) mod.modules.forEach((m: Loose) => visit(m, depth + 1));
+  };
+  const rows = Array.isArray(card?.layout?.rows) ? card.layout.rows : [];
+  for (const row of rows)
+    for (const col of Array.isArray(row?.columns) ? row.columns : [])
+      for (const mod of Array.isArray(col?.modules) ? col.modules : []) visit(mod, 0);
+  return names.join(', ');
+}
+
 /** A section's name: its title, else its first heading, else nothing. */
 export function sectionName(section: Loose): string {
   if (!section || typeof section !== 'object') return '';

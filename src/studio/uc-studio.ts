@@ -36,6 +36,7 @@ import {
   type Loose,
   type StudioCardRef,
   backgroundKind,
+  ultraCardName,
   hexToRgb,
   moveTo,
   parseGradient,
@@ -224,6 +225,9 @@ export class UcStudio extends LitElement {
     section?: number;
   } | null = null;
   @state() private _arrangeOpen = true;
+  @state() private _fsStale = false;
+  private _fsWatch: number | undefined;
+  private _fsWatchFor = '';
   @state() private _bgKind: BackgroundKind | null = null;
   @state() private _drop: DropTarget | null = null;
   @state() private _ghost: { x: number; y: number; label: string } | null = null;
@@ -366,6 +370,11 @@ export class UcStudio extends LitElement {
     ) {
       requestAnimationFrame(() => this._placeRings());
     }
+    const watch = `${this._dash?.urlPath}|${this._view}|${this._fsEdit()}|${this._load}`;
+    if (watch !== this._fsWatchFor) {
+      this._fsWatchFor = watch;
+      this._watchFreeSpace();
+    }
     if (changed.has('_view') || changed.has('_draft') || changed.has('layout')) {
       if (changed.has('_view'))
         this.renderRoot
@@ -382,7 +391,8 @@ export class UcStudio extends LitElement {
   /** A card's name for people: its own title, else the entity's name, else its type. */
   private _label(card: Record<string, Loose> | undefined | null): string {
     if (!card) return '';
-    if (isUltraCardType(card.type)) return fsCardLabel(card, this.hass?.states).name;
+    if (isUltraCardType(card.type))
+      return ultraCardName(card) || fsCardLabel(card, this.hass?.states).name;
     const label = cardLabel(card);
     if (typeof card.entity === 'string' && label === card.entity) {
       const name = this.hass?.states?.[card.entity]?.attributes?.friendly_name;
@@ -662,6 +672,7 @@ export class UcStudio extends LitElement {
 
   private _applyHistory(config: Loose): void {
     this._bgKind = null;
+    this._toast = null;
     this._draft = config;
     this._lastCommitKey = '';
     this._lovelaceFor = undefined;
@@ -866,8 +877,39 @@ export class UcStudio extends LitElement {
 
   private _onFsState = (e: Event): void => {
     e.stopPropagation();
-    this._fs = (e as CustomEvent).detail as FsState;
+    const before = this._fs;
+    const next = (e as CustomEvent).detail as FsState;
+    this._fs = next;
+    this._fsStale = false;
+    if (!this._fsEdit() || !before) return;
+    // The panel follows what is picked on the page, also when nothing is.
+    const last = next.selection[next.selection.length - 1];
+    const mine = this._sel?.length === 4 && this._sel[2] === 'cards' ? this._sel[3] : undefined;
+    if (last === undefined) {
+      if (before.selection.length && mine !== undefined) this._select(null, false);
+    } else if (
+      !next.selection.includes(mine as number) &&
+      before.selection.join() !== next.selection.join()
+    ) {
+      this._select(['views', this._view, 'cards', last], false);
+    }
   };
+
+  /** A FreeSpace page that never reports in is running card code from before this Studio. */
+  private _watchFreeSpace(): void {
+    window.clearTimeout(this._fsWatch);
+    this._fsStale = false;
+    if (!this._fsEdit()) return;
+    const view = this._view;
+    this._fsWatch = window.setTimeout(() => {
+      if (this._view === view && this._fsEdit() && !this._fs && this._viewEl?.isConnected) {
+        this._fsCmd({ type: 'state' });
+        window.setTimeout(() => {
+          if (this._view === view && this._fsEdit() && !this._fs) this._fsStale = true;
+        }, 1500);
+      }
+    }, 6000);
+  }
 
   private _dropLayer(): void {
     const drag = this._layerDrag;
@@ -1192,9 +1234,39 @@ export class UcStudio extends LitElement {
       this._openMenu(e, hit.path);
       return;
     }
-    const section = nodes.find(n => n.localName === 'hui-section') as Loose;
-    this._openMenu(e, null, typeof section?.index === 'number' ? section.index : undefined);
+    this._openMenu(e, null, this._sectionAt(e, nodes));
   };
+
+  /** Which section a point on a Sections page belongs to (its column, even below its last card). */
+  private _sectionAt(e: MouseEvent, nodes: HTMLElement[]): number | undefined {
+    const sections = this._draft?.views?.[this._view]?.sections;
+    if (!Array.isArray(sections) || !sections.length) return undefined;
+    const indexOf = (el: Loose, all: HTMLElement[]): number => {
+      if (typeof el?.index === 'number') return el.index;
+      const byConfig = sections.indexOf(el?.config);
+      return byConfig >= 0 ? byConfig : all.indexOf(el);
+    };
+    const all: HTMLElement[] = [];
+    const walk = (root: Loose): void => {
+      for (const el of root?.querySelectorAll?.('*') ?? []) {
+        if (el.localName === 'hui-section') all.push(el);
+        else if (el.shadowRoot) walk(el.shadowRoot);
+      }
+    };
+    walk(this._containerEl?.shadowRoot ?? this._containerEl);
+    walk(this._containerEl);
+    const list = [...new Set(all)];
+    const hit = nodes.find(n => n.localName === 'hui-section');
+    const el =
+      hit ??
+      list.find(s => {
+        const r = s.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top;
+      });
+    if (!el) return undefined;
+    const index = indexOf(el, list);
+    return index >= 0 && index < sections.length ? index : undefined;
+  }
 
   private _openMenu(e: MouseEvent, path: ConfigPath | null, section?: number): void {
     e.preventDefault();
@@ -2296,6 +2368,22 @@ export class UcStudio extends LitElement {
             : nothing
         }
         ${
+          this._fsStale
+            ? html`<div class="banner">
+                <ha-icon icon="mdi:refresh"></ha-icon>
+                <span
+                  >${this._t(
+                    'fs_stale',
+                    'This page is still running the Ultra Card version from before the update, so some Studio tools are missing here. Refresh the browser to finish updating.'
+                  )}</span
+                >
+                <button class="btn small primary" @click=${() => window.location.reload()}>
+                  ${this._t('refresh', 'Refresh')}
+                </button>
+              </div>`
+            : nothing
+        }
+        ${
           this._readOnly
             ? html`<div class="banner">
                 <ha-icon icon="mdi:file-code-outline"></ha-icon>
@@ -2313,7 +2401,7 @@ export class UcStudio extends LitElement {
           @contextmenu=${(e: MouseEvent) => {
             // Empty space around the page: the page's own menu.
             if (e.defaultPrevented || this._preview || !hasViews) return;
-            this._openMenu(e, null);
+            this._openMenu(e, null, this._fsEdit() ? undefined : this._sectionAt(e, []));
           }}
         >
           <div

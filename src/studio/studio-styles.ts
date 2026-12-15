@@ -545,7 +545,7 @@ export const studioStyles = css`
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    width: 60px;
+    width: 68px;
     flex-shrink: 0;
     padding: 10px 0;
     background: var(--st-surface);
@@ -559,7 +559,7 @@ export const studioStyles = css`
     align-items: center;
     justify-content: center;
     gap: 2px;
-    width: 50px;
+    width: 62px;
     height: 50px;
     padding: 0;
     border: none;
