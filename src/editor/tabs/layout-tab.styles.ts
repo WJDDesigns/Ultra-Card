@@ -4249,6 +4249,17 @@ export const layoutTabStyles = css`
       }
 
       /* UC Studio draws the title and the tab bar itself and scrolls the whole panel. */
+      :host([studio]) {
+        height: auto;
+      }
+      :host([studio]) .layout-builder:not(.fullscreen).module-settings-open {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+      .module-settings-panel.studio-single {
+        flex: none;
+      }
       .module-settings-panel.studio-single {
         overflow: visible;
         animation: none;

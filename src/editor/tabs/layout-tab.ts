@@ -184,7 +184,7 @@ export class LayoutTab extends LitElement {
   @property({ attribute: false }) public cloudUser: any | null | undefined;
   @property({ type: Boolean }) public isFullScreen = false;
   /** Set by UC Studio: a card that holds one module shows that module's settings, not the builder. */
-  @property({ type: Boolean }) public studio = false;
+  @property({ type: Boolean, reflect: true }) public studio = false;
   /** Set by Studio when the person asks for the row and column builder. */
   @property({ type: Boolean }) public studioBuilder = false;
   /** Which settings tab Studio's own tab bar has picked. */
@@ -18153,7 +18153,7 @@ export class LayoutTab extends LitElement {
               : ''
           }
           ${this._activeModuleTab === 'logic' ? this._renderModuleLogicTab(module) : ''}
-          ${this._activeModuleTab === 'design' ? this._renderDesignTab(module) : ''}
+          ${this._activeModuleTab === 'design' || (this._activeModuleTab === 'layout' && this._studioSingle()) ? this._renderDesignTab(module) : ''}
         </div>
         <uc-template-cheatsheet pane></uc-template-cheatsheet>
       </div>
@@ -20368,6 +20368,7 @@ export class LayoutTab extends LitElement {
     return html`
       <ultra-global-design-tab
         .hass=${this.hass}
+        .sectionGroup=${this._studioSingle() ? (this._activeModuleTab === 'layout' ? 'layout' : 'look') : ''}
         .designProperties=${designProperties}
         .responsiveDesign=${(module as any).design}
         .hoverDesign=${(module as any).design}
@@ -20416,6 +20417,7 @@ export class LayoutTab extends LitElement {
             'design',
             ...(handler && typeof handler.renderActionsTab === 'function' ? ['actions'] : []),
             'logic',
+            'layout',
             ...(module.type === 'external_card' ? ['yaml'] : []),
           ];
       const key = `${single}|${tabs.join(',')}|${single ? this._activeModuleTab : ''}`;

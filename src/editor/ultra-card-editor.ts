@@ -84,7 +84,7 @@ export class UltraCardEditor extends LitElement {
   @property({ attribute: false }) public hass: HomeAssistant | undefined;
   @property({ attribute: false }) public config!: UltraCardConfig;
   /** Set by UC Studio: the editor sits in Studio's settings panel, not in HA's dialog. */
-  @property({ type: Boolean }) public studio = false;
+  @property({ type: Boolean, reflect: true }) public studio = false;
   @property({ type: Boolean }) public studioBuilder = false;
   @property({ attribute: false }) public studioTab = '';
   private _inHaDialog: boolean | undefined;
@@ -2839,6 +2839,18 @@ export class UltraCardEditor extends LitElement {
       }
 
       /* UC Studio's panel is the one scroller, so nothing in here clips or scrolls. */
+      :host([studio][data-settings-open]) {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .card-config.in-studio.module-settings-open .tab-content {
+        display: block;
+        flex: none;
+        overflow: visible;
+      }
+
       .card-config.in-studio.module-settings-open {
         display: block;
         height: auto;

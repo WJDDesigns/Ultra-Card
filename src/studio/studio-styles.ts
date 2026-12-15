@@ -1079,6 +1079,9 @@ export const studioStyles = css`
     position: absolute;
     z-index: 41;
     width: 228px;
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+    box-sizing: border-box;
     padding: 6px;
     border-radius: 14px;
     background: var(--st-surface);

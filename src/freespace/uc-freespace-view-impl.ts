@@ -4119,6 +4119,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
                     .selected=${this._selection.includes(i)}
                     .stacked=${stacked}
                     .scale=${this._scale}
+                    .hosted=${this._hosted()}
                     .language=${this._lang()}
                     @focus=${() => {
                       if (!this._selection.includes(i)) this._selected = i;

@@ -261,6 +261,9 @@ export class UcStudio extends LitElement {
     y: number;
     path: ConfigPath | null;
     section?: number;
+    /** Where the pointer was, in window coordinates. */
+    cx?: number;
+    cy?: number;
   } | null = null;
   @state() private _arrangeOpen = true;
   @state() private _fsStale = false;
@@ -416,7 +419,26 @@ export class UcStudio extends LitElement {
     }
   }
 
+  /** Measure the open menu and pull it back inside Studio if any side sticks out. */
+  private _keepMenuOnScreen(): void {
+    const menu = this._menu;
+    const el = this.renderRoot.querySelector('.menu') as HTMLElement | null;
+    if (!menu || !el) return;
+    // Where the menu really is on screen. Its top-left corner is right even mid pop-in
+    // animation; its size is not, so that comes from offsetWidth/Height.
+    const r = el.getBoundingClientRect();
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const margin = 8;
+    const wantX = Math.max(margin, Math.min(menu.cx ?? r.left, window.innerWidth - w - margin));
+    const wantY = Math.max(margin, Math.min(menu.cy ?? r.top, window.innerHeight - h - margin));
+    const dx = Math.round(wantX - r.left);
+    const dy = Math.round(wantY - r.top);
+    if (dx || dy) this._menu = { ...menu, x: menu.x + dx, y: menu.y + dy };
+  }
+
   protected override updated(changed: PropertyValues): void {
+    if (changed.has('_menu') && this._menu) this._keepMenuOnScreen();
     if (this._dash && this._load === 'ready') {
       this._syncView(changed.has('hass'));
       void this._syncEditor(changed.has('hass'));
@@ -1348,7 +1370,8 @@ export class UcStudio extends LitElement {
     const tall = path ? (this._fsEdit() ? 520 : 330) : section !== undefined ? 250 : 230;
     const x = Math.max(8, Math.min(e.clientX - box.left, box.width - 246));
     const y = Math.max(8, Math.min(e.clientY - box.top, box.height - tall));
-    this._menu = section === undefined ? { x, y, path } : { x, y, path, section };
+    const at = { x, y, path, cx: e.clientX, cy: e.clientY };
+    this._menu = section === undefined ? at : { ...at, section };
   }
 
   // ───────────────────────── drag to reorder ─────────────────────────
@@ -2023,13 +2046,13 @@ export class UcStudio extends LitElement {
       el.studio = true;
       this._modInfo = { single: false, tabs: [] };
       // Stay on the same tab from card to card (and coming back from Code).
-      if (!['main', 'position'].includes(this._ptab)) el.studioTab = this._ptab;
+      if (!['main', 'layout'].includes(this._ptab)) el.studioTab = this._ptab;
       el.addEventListener('uc-studio-module-info', (ev: Event) => {
         ev.stopPropagation();
         const d = (ev as CustomEvent).detail || {};
         this._modInfo = { single: !!d.single, tabs: Array.isArray(d.tabs) ? d.tabs : [] };
         const known = this._modInfo.single && this._modInfo.tabs.includes(this._ptab);
-        if (!known && !['main', 'position'].includes(this._ptab)) this._ptab = 'main';
+        if (!known && !['main', 'layout'].includes(this._ptab)) this._ptab = 'main';
       });
       el.addEventListener('uc-studio-expand', (ev: Event) => {
         ev.stopPropagation();
@@ -3126,20 +3149,17 @@ export class UcStudio extends LitElement {
       actions: ['mdi:gesture-tap', this._t('tab_actions', 'Actions')],
       logic: ['mdi:eye-check-outline', this._t('tab_logic', 'Logic')],
       yaml: ['mdi:code-braces-box', 'YAML'],
+      layout: ['mdi:vector-arrange-above', this._t('tab_layout', 'Layout')],
     };
     const tabs: Array<{ id: string; icon: string; label: string }> = info.single
       ? info.tabs.filter(t => names[t]).map(t => ({ id: t, icon: names[t][0], label: names[t][1] }))
       : [{ id: 'main', icon: 'mdi:tune-variant', label: this._t('tab_settings', 'Settings') }];
-    if (hasPosition)
-      tabs.push({
-        id: 'position',
-        icon: 'mdi:vector-arrange-above',
-        label: this._t('tab_position', 'Position'),
-      });
+    if (hasPosition && !info.single)
+      tabs.push({ id: 'layout', icon: names.layout[0], label: names.layout[1] });
     const current = this._code
       ? 'code'
-      : this._ptab === 'position' && hasPosition
-        ? 'position'
+      : this._ptab === 'layout' && (hasPosition || info.single)
+        ? 'layout'
         : info.single
           ? this._ptab === 'main' || !info.tabs.includes(this._ptab)
             ? 'general'
@@ -3149,9 +3169,9 @@ export class UcStudio extends LitElement {
       this._code = id === 'code';
       if (id === 'code') return;
       this._ptab = id === 'general' ? 'main' : id;
-      if (id === 'position') this._arrangeOpen = true;
+      if (id === 'layout') this._arrangeOpen = true;
       const el = this._editorEl as Loose;
-      if (el && id !== 'position') el.studioTab = id === 'main' ? 'general' : id;
+      if (el) el.studioTab = id === 'main' ? 'general' : id;
     };
     return html`
       <div class="p-tabs" role="tablist">
@@ -3267,11 +3287,8 @@ export class UcStudio extends LitElement {
         </button>
       </div>
       ${this._renderPanelTabs(path)}
-      ${!this._code && this._ptab === 'position' && this._hasPosition(path) ? this._renderArrange(path) : nothing}
-      <div
-        class="p-body ${!this._code && isUltraCardType(card.type) ? 'flush' : ''}"
-        ?hidden=${!this._code && this._ptab === 'position' && this._hasPosition(path)}
-      >
+      <div class="p-body ${!this._code && isUltraCardType(card.type) ? 'flush' : ''}">
+        ${!this._code && this._ptab === 'layout' && this._hasPosition(path) ? this._renderArrange(path) : nothing}
         ${
           this._code
             ? this._renderCode()
@@ -3297,7 +3314,10 @@ export class UcStudio extends LitElement {
                       </div>`
                     : nothing
                 }
-                <div id="editor-host"></div>
+                <div
+                  id="editor-host"
+                  ?hidden=${this._ptab === 'layout' && !this._modInfo.single && this._hasPosition(path)}
+                ></div>
               `
         }
       </div>
