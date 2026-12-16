@@ -271,7 +271,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Ustawienia wstępne",
+      "toolbar_more": "Więcej"
     },
     "about": {
       "developed_by": "Opracowane przez",
@@ -4323,6 +4325,10 @@
       "sun_entity": "Encja słońca (domyślnie sun.sun)",
       "tint_entity": "Zabarw szkło kolorem encji (opcjonalnie)",
       "tint_strength": "Siła zabarwienia",
+      "tint_color": "Kolor zabarwienia",
+      "tint_opacity": "Krycie zabarwienia",
+      "tint_none": "Bez zabarwienia",
+      "tint_desc": "Szkło jest domyślnie przezroczyste. Dodaj własny kolor albo pozwól encji je zabarwić, gdy jest włączona.",
       "title": "Światło i szkło",
       "weather_entity": "Pogoda (przyciemnia światło przy zachmurzeniu)",
       "global_note": "Światło, krycie szkła, rozmycie i zabarwienie są wspólne dla wszystkich kart. Zmień je w Hubie, w sekcji Motywy.",
@@ -5294,12 +5300,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Edytuj moduł i wybierz swoje urządzenie (opcjonalnie)",
+      "step_preview_breakpoints": "Podgląd na telefonie i komputerze",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Edytuj pierwszy moduł",
+      "action_preview_breakpoints": "Podgląd na telefonie",
       "action_preset": "Start from a Preset"
     },
     "health": {
@@ -6757,7 +6763,8 @@
         "ultra_modules": "Moduły Ultra Card",
         "third_party_cards": "Karty firm trzecich",
         "community_presets": "Społeczność",
-        "my_favorites": "Moje ulubione"
+        "my_favorites": "Moje ulubione",
+        "preset_library": "Biblioteka ustawień wstępnych"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Zainstaluj niestandardowe karty przez Marketplace",
@@ -6807,7 +6814,8 @@
         "module_type": "Typ modułu",
         "layout_containers": "Kontenery układu",
         "collapse_category": "Zwiń",
-        "expand_category": "Rozwiń"
+        "expand_category": "Rozwiń",
+        "search_all_modules": "Szukaj we wszystkich modułach..."
       },
       "presets_selector_tab": {
         "reload": "Przeładuj",
@@ -6832,7 +6840,10 @@
         "name": "Nazwa",
         "sort_by": "Sortuj według:",
         "clear_search_2": "Wyczyść wyszukiwanie",
-        "search_presets": "Szukaj szablonów..."
+        "search_presets": "Szukaj szablonów...",
+        "source_all": "Wszystkie",
+        "source_built_in": "Wbudowane",
+        "source_community": "Społeczność"
       },
       "entity_replace_dialog": {
         "replace_all": "Zamień wszystko",

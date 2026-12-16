@@ -271,7 +271,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Předvolby",
+      "toolbar_more": "Více"
     },
     "about": {
       "developed_by": "Vyvinuto",
@@ -4323,6 +4325,10 @@
       "sun_entity": "Entita slunce (výchozí sun.sun)",
       "tint_entity": "Tónovat sklo barvou entity (volitelné)",
       "tint_strength": "Síla tónování",
+      "tint_color": "Barva tónování",
+      "tint_opacity": "Krytí tónování",
+      "tint_none": "Bez tónování",
+      "tint_desc": "Sklo je ve výchozím stavu čiré. Přidejte vlastní barvu nebo ho nechte zabarvit entitou, když je zapnutá.",
       "title": "Světlo a sklo",
       "weather_entity": "Počasí (ztlumí světlo, když je zataženo)",
       "global_note": "Světlo, krytí skla, rozostření a tónování sdílejí všechny karty. Změňte je v Hubu v části Motivy.",
@@ -5294,12 +5300,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Upravte modul a vyberte své zařízení (volitelné)",
+      "step_preview_breakpoints": "Náhled na telefonu a počítači",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Upravit první modul",
+      "action_preview_breakpoints": "Náhled na telefonu",
       "action_preset": "Start from a Preset"
     },
     "health": {
@@ -6757,7 +6763,8 @@
         "ultra_modules": "Moduly Ultra Card",
         "third_party_cards": "Karty třetích stran",
         "community_presets": "Komunita",
-        "my_favorites": "Moje oblíbené"
+        "my_favorites": "Moje oblíbené",
+        "preset_library": "Knihovna předvoleb"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Nainstalujte vlastní karty přes Marketplace",
@@ -6807,7 +6814,8 @@
         "module_type": "Typ modulu",
         "layout_containers": "Kontejnery rozvržení",
         "collapse_category": "Sbalit",
-        "expand_category": "Rozbalit"
+        "expand_category": "Rozbalit",
+        "search_all_modules": "Hledat ve všech modulech..."
       },
       "presets_selector_tab": {
         "reload": "Znovu načíst",
@@ -6832,7 +6840,10 @@
         "name": "Název",
         "sort_by": "Seřadit podle:",
         "clear_search_2": "Vymazat hledání",
-        "search_presets": "Hledat předvolby..."
+        "search_presets": "Hledat předvolby...",
+        "source_all": "Vše",
+        "source_built_in": "Vestavěné",
+        "source_community": "Komunita"
       },
       "entity_replace_dialog": {
         "replace_all": "Nahradit vše",

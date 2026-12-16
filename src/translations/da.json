@@ -271,7 +271,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Forudindstillinger",
+      "toolbar_more": "Mere"
     },
     "about": {
       "developed_by": "Udviklet af",
@@ -4323,6 +4325,10 @@
       "sun_entity": "Sol-entitet (standard sun.sun)",
       "tint_entity": "Farv glasset med en entitets farve (valgfrit)",
       "tint_strength": "Farvestyrke",
+      "tint_color": "Tonefarve",
+      "tint_opacity": "Toneopacitet",
+      "tint_none": "Ingen toning",
+      "tint_desc": "Glasset er klart som standard. Tilføj din egen farve, eller lad en entitet farve det, mens den er tændt.",
       "title": "Lys og glas",
       "weather_entity": "Vejr (dæmper lyset, når det er overskyet)",
       "global_note": "Lys, glasgennemsigtighed, sløring og farve deles af alle kort. Skift dem i Hubben under Temaer.",
@@ -5294,12 +5300,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Rediger et modul og vælg din enhed (valgfrit)",
+      "step_preview_breakpoints": "Forhåndsvis på telefon og computer",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Rediger første modul",
+      "action_preview_breakpoints": "Forhåndsvis på telefon",
       "action_preset": "Start from a Preset"
     },
     "health": {
@@ -6757,7 +6763,8 @@
         "ultra_modules": "Ultra Card-moduler",
         "third_party_cards": "Kort fra tredjeparter",
         "community_presets": "Fællesskab",
-        "my_favorites": "Mine favoritter"
+        "my_favorites": "Mine favoritter",
+        "preset_library": "Bibliotek med forudindstillinger"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Installer brugerdefinerede kort via Marketplace",
@@ -6807,7 +6814,8 @@
         "module_type": "Modultype",
         "layout_containers": "Layoutcontainere",
         "collapse_category": "Skjul",
-        "expand_category": "Udvid"
+        "expand_category": "Udvid",
+        "search_all_modules": "Søg i alle moduler..."
       },
       "presets_selector_tab": {
         "reload": "Genindlæs",
@@ -6832,7 +6840,10 @@
         "name": "Navn",
         "sort_by": "Sortér efter:",
         "clear_search_2": "Ryd søgning",
-        "search_presets": "Søg i forudindstillinger..."
+        "search_presets": "Søg i forudindstillinger...",
+        "source_all": "Alle",
+        "source_built_in": "Indbyggede",
+        "source_community": "Fællesskab"
       },
       "entity_replace_dialog": {
         "replace_all": "Erstat alle",

@@ -78,6 +78,9 @@ export const LG_DEFAULTS = {
   rim: 100,
 } as const;
 
+/** Strength of a hand-picked glass tint colour when no opacity is set. */
+export const LG_TINT_OPACITY_DEFAULT = 30;
+
 /** Bezel bend (px swing) per level; 'normal' is the theme's own look. */
 const LEVELS: Record<Exclude<LgRefraction, 'off'>, { card: number; pane: number }> = {
   soft: { card: 20, pane: 10 },

@@ -26,56 +26,6 @@ export class UltraTextModuleSettings extends UltraTextModule {
     return html`
       ${this.injectUcFormStyles()}
       <div class="module-general-settings">
-        <!-- Module-Wide Size Controls -->
-        <div
-          class="settings-section"
-          style="background: var(--secondary-background-color); border-radius: 8px; padding: 16px; margin-bottom: 32px;"
-        >
-          <div
-            class="section-title"
-            style="font-size: 18px; font-weight: 700; text-transform: uppercase; color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)); margin-bottom: 8px; letter-spacing: 0.5px;"
-          >
-            SIZE CONTROLS
-          </div>
-          <div
-            style="font-size: 13px; color: var(--secondary-text-color); margin-bottom: 16px; opacity: 0.8; line-height: 1.4;"
-          >
-            Control the default sizes for this module. Design tab overrides these settings.
-          </div>
-
-          <!-- Text Size Control -->
-          ${this.renderSliderField(
-            localize('editor.text.text_size', lang, 'Text Size'),
-            'Default size for text content',
-            textModule.text_size ?? 16,
-            16,
-            10,
-            48,
-            1,
-            (v: number) => {
-              updateModule({ text_size: v });
-            },
-            'px'
-          )}
-
-          <!-- Icon Size Control (only shown when icon is configured) -->
-          ${textModule.icon && textModule.icon.trim() !== ''
-            ? this.renderSliderField(
-                localize('editor.text.icon_size', lang, 'Icon Size'),
-                'Size of the icon',
-                textModule.icon_size ?? 24,
-                24,
-                12,
-                64,
-                1,
-                (v: number) => {
-                  updateModule({ icon_size: v });
-                },
-                'px'
-              )
-            : ''}
-        </div>
-
         <!-- Content Configuration -->
         <div
           class="settings-section"
@@ -366,6 +316,56 @@ export class UltraTextModuleSettings extends UltraTextModule {
                   </div>
                 </div>
               `
+            : ''}
+        </div>
+
+        <!-- Module-Wide Size Controls -->
+        <div
+          class="settings-section"
+          style="background: var(--secondary-background-color); border-radius: 8px; padding: 16px; margin-bottom: 32px;"
+        >
+          <div
+            class="section-title"
+            style="font-size: 18px; font-weight: 700; text-transform: uppercase; color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)); margin-bottom: 8px; letter-spacing: 0.5px;"
+          >
+            SIZE CONTROLS
+          </div>
+          <div
+            style="font-size: 13px; color: var(--secondary-text-color); margin-bottom: 16px; opacity: 0.8; line-height: 1.4;"
+          >
+            Control the default sizes for this module. Design tab overrides these settings.
+          </div>
+
+          <!-- Text Size Control -->
+          ${this.renderSliderField(
+            localize('editor.text.text_size', lang, 'Text Size'),
+            'Default size for text content',
+            textModule.text_size ?? 16,
+            16,
+            10,
+            48,
+            1,
+            (v: number) => {
+              updateModule({ text_size: v });
+            },
+            'px'
+          )}
+
+          <!-- Icon Size Control (only shown when icon is configured) -->
+          ${textModule.icon && textModule.icon.trim() !== ''
+            ? this.renderSliderField(
+                localize('editor.text.icon_size', lang, 'Icon Size'),
+                'Size of the icon',
+                textModule.icon_size ?? 24,
+                24,
+                12,
+                64,
+                1,
+                (v: number) => {
+                  updateModule({ icon_size: v });
+                },
+                'px'
+              )
             : ''}
         </div>
 

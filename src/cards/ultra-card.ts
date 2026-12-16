@@ -39,6 +39,7 @@ import { UcMaxWaitDebounce } from '../utils/uc-max-wait-debounce';
 import { collectRuntimeEntityIds } from '../utils/uc-runtime-entity-ids';
 import { logicService } from '../services/logic-service';
 import { entityOwnColor, hasStateColors, resolveStateColorsInConfig } from '../utils/uc-state-color';
+import { LG_TINT_OPACITY_DEFAULT } from '../themes/uc-liquid-glass-filter';
 import { ucLightSourceService } from '../services/uc-light-source-service';
 import { TemplateService } from '../services/template-service';
 import { configValidationService } from '../services/config-validation-service';
@@ -4339,6 +4340,7 @@ export class UltraCard extends LitElement {
       }
       if (this._ucTintKey) {
         this.style.removeProperty('--uc-lg-tint');
+        this.style.removeProperty('--uc-lg-wash');
         this._ucTintKey = '';
       }
       return;
@@ -4350,6 +4352,7 @@ export class UltraCard extends LitElement {
       }
       if (this._ucTintKey) {
         this.style.removeProperty('--uc-lg-tint');
+        this.style.removeProperty('--uc-lg-wash');
         this._ucTintKey = '';
       }
       return;
@@ -4374,19 +4377,32 @@ export class UltraCard extends LitElement {
       ucLightSourceService.register(this, settings, pro);
     }
 
+    // The glass is clear unless asked: the entity's colour while it is on,
+    // else the tint colour set by hand, else no tint at all.
     let tint = '';
+    const frost = 'var(--uc-lg-matte-tint, rgba(var(--rgb-card-background-color, 255, 255, 255), 0.62))';
     if (l.tint_entity) {
       const st = this.hass?.states?.[l.tint_entity];
       const off = !st || ['off', 'unavailable', 'unknown', 'closed', 'idle', 'standby'].includes(st.state);
       const color = off ? null : entityOwnColor(st);
       if (color) {
         const pct = Math.max(0, Math.min(100, l.tint_strength ?? 35));
-        tint = `color-mix(in srgb, ${color} ${pct}%, var(--uc-lg-matte-tint, rgba(255, 255, 255, 0.62)))`;
+        tint = `color-mix(in srgb, ${color} ${pct}%, ${frost})`;
       }
     }
+    if (!tint && l.tint_color) {
+      const pct = Math.max(0, Math.min(100, l.tint_opacity ?? LG_TINT_OPACITY_DEFAULT));
+      if (pct > 0) tint = `color-mix(in srgb, ${l.tint_color} ${pct}%, ${frost})`;
+    }
     if (tint !== this._ucTintKey) {
-      if (tint) this.style.setProperty('--uc-lg-tint', tint);
-      else this.style.removeProperty('--uc-lg-tint');
+      if (tint) {
+        this.style.setProperty('--uc-lg-tint', tint);
+        // The neutral wash would dilute the tint; the tint already frosts.
+        this.style.setProperty('--uc-lg-wash', 'linear-gradient(transparent, transparent)');
+      } else {
+        this.style.removeProperty('--uc-lg-tint');
+        this.style.removeProperty('--uc-lg-wash');
+      }
       this._ucTintKey = tint;
     }
   }
