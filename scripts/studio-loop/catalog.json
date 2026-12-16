@@ -1,5 +1,5 @@
 {
-  "next": 26,
+  "next": 27,
   "items": [
     {
       "id": "SL-001",
@@ -529,10 +529,12 @@
       "devices": [
         "all"
       ],
-      "status": "idea",
+      "status": "fixed",
       "source": "agent",
       "round_found": 1,
-      "detail": ""
+      "detail": "",
+      "fix": "Code view uses HA's own code editor (YAML colours, entity/icon completion), loaded via the stack card editor; plain box stays as fallback",
+      "round_fixed": 1
     },
     {
       "id": "SL-024",
@@ -543,10 +545,12 @@
       "devices": [
         "all"
       ],
-      "status": "idea",
+      "status": "fixed",
       "source": "agent",
       "round_found": 1,
-      "detail": ""
+      "detail": "",
+      "fix": "Publish opens a What changed list (studio-diff.ts) with Undo per item; tested in studio-diff.test.ts",
+      "round_fixed": 1
     },
     {
       "id": "SL-025",
@@ -559,10 +563,28 @@
         "tablet",
         "tablet-portrait"
       ],
-      "status": "idea",
+      "status": "fixed",
       "source": "agent",
       "round_found": 1,
-      "detail": ""
+      "detail": "",
+      "fix": "Holding a finger still on a card for 0.5 s opens the card menu",
+      "round_fixed": 1
+    },
+    {
+      "id": "SL-026",
+      "title": "Phone app: Studio taller than the screen, whole page scrolls and the top bar slides away (Wayne, iPhone Companion)",
+      "type": "bug",
+      "severity": "high",
+      "area": "studio",
+      "devices": [
+        "all"
+      ],
+      "status": "fixed",
+      "source": "agent",
+      "round_found": 1,
+      "detail": "",
+      "fix": "Studio panel measures the room left under HA's top inset and fits it exactly; page scroll removed",
+      "round_fixed": 1
     }
   ],
   "rounds": [

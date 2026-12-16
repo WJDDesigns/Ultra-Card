@@ -25,8 +25,10 @@ class UcStudioPanel extends LitElement {
       display: flex;
       flex-direction: column;
       height: 100vh;
-      height: 100dvh;
+      height: var(--uc-studio-fit, 100dvh);
       box-sizing: border-box;
+      overflow: hidden;
+      overscroll-behavior: none;
       background: var(--primary-background-color);
       color: var(--primary-text-color);
     }
@@ -102,8 +104,46 @@ class UcStudioPanel extends LitElement {
     }
   `;
 
+  /**
+   * Fit exactly into what the screen shows. 100dvh is the whole window, but the
+   * Companion app on a phone puts HA below the status bar (safe area), so a
+   * 100dvh page is taller than the room left and the whole page scrolls: the
+   * top bar slides away to reach the bottom bar. Measure the real room instead.
+   */
+  private _fitFrame = 0;
+  private _fit = (): void => {
+    cancelAnimationFrame(this._fitFrame);
+    this._fitFrame = requestAnimationFrame(() => {
+      if (!this.isConnected) return;
+      const view = window.visualViewport?.height || window.innerHeight;
+      const top = this.getBoundingClientRect().top + (window.scrollY || 0);
+      let room = Math.max(320, Math.round(view - Math.max(0, top)));
+      this.style.setProperty('--uc-studio-fit', `${room}px`);
+      // Whatever still makes the page scroll (padding below us) comes off too.
+      const doc = document.scrollingElement || document.documentElement;
+      const extra = doc.scrollHeight - Math.round(view);
+      if (extra > 0 && extra < room / 2) {
+        room -= extra;
+        this.style.setProperty('--uc-studio-fit', `${room}px`);
+      }
+      if (window.scrollY) window.scrollTo(0, 0);
+    });
+  };
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.removeEventListener('resize', this._fit);
+    window.visualViewport?.removeEventListener('resize', this._fit);
+    window.removeEventListener('orientationchange', this._fit);
+  }
+
   override connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener('resize', this._fit);
+    window.visualViewport?.addEventListener('resize', this._fit);
+    window.addEventListener('orientationchange', this._fit);
+    this._fit();
+    window.setTimeout(this._fit, 400);
     if (this._ready) return;
     import(/* webpackChunkName: "studio" */ '../studio/uc-studio')
       .then(() => {
@@ -153,6 +193,7 @@ class UcStudioPanel extends LitElement {
                 .hass=${this.hass}
                 @studio-open-changed=${(e: CustomEvent<{ open: boolean }>) => {
                   this._open = !!e.detail?.open;
+                  this._fit();
                 }}
               ></uc-studio>`
             : html`<div class="note" aria-busy=${this._failed ? 'false' : 'true'}>

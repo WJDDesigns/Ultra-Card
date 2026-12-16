@@ -2085,6 +2085,21 @@ export const studioStyles = css`
     overflow: auto;
   }
 
+  .code-box {
+    min-height: 320px;
+    border: 1px solid var(--st-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--code-editor-background-color, var(--st-surface-2));
+  }
+
+  .code-box ha-code-editor {
+    display: block;
+    --code-mirror-max-height: none;
+    font-size: 13px;
+  }
+
+  .code-box.bad,
   .code.bad {
     border-color: var(--error-color, #f44336);
   }
@@ -2138,6 +2153,108 @@ export const studioStyles = css`
     background: rgba(0, 0, 0, 0.4);
     z-index: 8;
     animation: st-fade 0.2s ease both;
+  }
+
+  /* "What changed" before publishing */
+  .review-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 30;
+    animation: st-fade 0.2s ease both;
+  }
+
+  .review {
+    position: absolute;
+    z-index: 31;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(460px, calc(100% - 24px));
+    max-height: min(560px, calc(100% - 24px));
+    display: flex;
+    flex-direction: column;
+    background: var(--st-surface, var(--card-background-color));
+    color: var(--primary-text-color);
+    border: 1px solid var(--st-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    animation: st-fade 0.18s ease both;
+  }
+
+  .review-head {
+    padding: 18px 20px 10px;
+  }
+
+  .review-title {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .review-sub,
+  .review-where {
+    font-size: 12.5px;
+    color: var(--secondary-text-color);
+    margin-top: 2px;
+  }
+
+  .review-list {
+    overflow: auto;
+    padding: 0 12px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .review-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .review-row + .review-row {
+    border-top: 1px solid var(--st-border);
+  }
+
+  .review-row > ha-icon {
+    --mdc-icon-size: 20px;
+    color: var(--secondary-text-color);
+    flex: none;
+  }
+
+  .review-row.added > ha-icon {
+    color: var(--success-color, #43a047);
+  }
+
+  .review-row.removed > ha-icon {
+    color: var(--error-color, #f44336);
+  }
+
+  .review-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .review-row .btn {
+    flex: none;
+    min-height: 36px;
+  }
+
+  .review-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px 16px;
+  }
+
+  @media (pointer: coarse) {
+    .review-row .btn,
+    .review-foot .btn {
+      min-height: 44px;
+    }
   }
 
   .bottom {
