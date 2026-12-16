@@ -224,7 +224,7 @@ export const JOURNEYS = [
       const d = ctx.q('.menu .menu-item:has-text("Duplicate")').first();
       if (await d.isVisible().catch(() => false)) await ctx.press(d);
       await ctx.step('publish', async () => {
-        const p = ctx.q('.btn.primary:has-text("Publish")');
+        const p = ctx.q('.top .btn.primary:has-text("Publish")').first();
         ctx.expect(await p.isEnabled(), 'Publish is disabled after a change');
         await ctx.press(p);
         await ctx.page.waitForTimeout(1500);
@@ -232,7 +232,7 @@ export const JOURNEYS = [
       });
       await ctx.step('put back', async () => {
         await ctx.press(ctx.q('.top button[title^="Undo"]'));
-        const p = ctx.q('.btn.primary:has-text("Publish")');
+        const p = ctx.q('.top .btn.primary:has-text("Publish")').first();
         if (await p.isEnabled()) await ctx.press(p);
         await ctx.page.waitForTimeout(1000);
       });

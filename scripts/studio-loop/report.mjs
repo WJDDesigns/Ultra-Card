@@ -33,19 +33,20 @@ const DEV_LABEL = { desktop: 'Desktop', laptop: 'Laptop', tablet: 'Tablet', 'tab
 function roundsChart() {
   if (!rounds.length) return '<p class="muted">No rounds yet.</p>';
   const W = 640;
-  const H = 260;
+  const H = 200;
   const L = 36;
   const B = 34;
   const T = 14;
   const max = Math.max(1, ...rounds.flatMap(r => [r.found, r.fixed, r.open]));
-  const step = Math.pow(10, Math.floor(Math.log10(max)));
-  const top = Math.ceil(max / step) * step;
+  const raw = max / 4;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  const tickStep = [1, 2, 5, 10].map(m => m * mag).find(v => v >= raw) || mag * 10;
+  const top = Math.max(tickStep, Math.ceil(max / tickStep) * tickStep);
   const y = v => T + (H - T - B) * (1 - v / top);
   const slot = (W - L - 8) / rounds.length;
   const bw = Math.min(26, slot / 3.4);
   let g = '';
-  for (let k = 0; k <= 4; k++) {
-    const v = Math.round((top * k) / 4);
+  for (let v = 0; v <= top + 1e-9; v += tickStep) {
     g += `<line x1="${L}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 6}" y="${y(v) + 4}" class="tick" text-anchor="end">${v}</text>`;
   }
   const pts = [];
@@ -122,6 +123,7 @@ const order = (p, q) => ({ open: 0, idea: 1, fixed: 2, wontfix: 3 })[p.status] -
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UC Studio polish loop</title>
+<meta name="claude:search" content="Progress dashboard for the UC Studio polish loop. Shows issues found, fixed and still open per round as bar charts, split by kind, screen size and part of the editor, plus a filterable catalog of every finding and feature idea. Like a QA burndown report.">
 <style>
 .viz-root{color-scheme:light;--surface-1:#fff;--surface-2:#f6f6f6;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--axis:#bdbdbd;
 --series-1:#257de0;--series-2:#f47230;--series-3:#00a37f;--good:#0a7d1f;--warn:#b26b00;--bad:#c62828;}
@@ -135,7 +137,7 @@ h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:0 0 10px}
 .tile,.box{background:var(--surface-1);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .tile b{display:block;font-size:28px;line-height:1.1}.tile span{color:var(--text-secondary);font-size:13px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.box{margin-bottom:12px}svg{width:100%;height:auto;display:block}
+.box{margin-bottom:12px}svg{width:100%;height:auto;display:block;max-height:320px}
 .grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--axis);stroke-width:1}
 .tick,.lab{fill:var(--text-secondary);font-size:12px}.lab{fill:var(--text-primary)}
 .s1{fill:var(--series-1)}.s2{fill:var(--series-2)}.s3{background:var(--series-3)}

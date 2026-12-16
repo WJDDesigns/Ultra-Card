@@ -545,7 +545,7 @@ export const studioStyles = css`
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    width: 68px;
+    width: 72px;
     flex-shrink: 0;
     padding: 10px 0;
     background: var(--st-surface);
@@ -559,14 +559,15 @@ export const studioStyles = css`
     align-items: center;
     justify-content: center;
     gap: 2px;
-    width: 62px;
+    width: 66px;
     height: 50px;
     padding: 0;
     border: none;
     border-radius: 12px;
     background: none;
     color: var(--secondary-text-color);
-    font-size: 10px;
+    font-size: 11px;
+    letter-spacing: -0.01em;
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -908,7 +909,7 @@ export const studioStyles = css`
     gap: 2px;
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;

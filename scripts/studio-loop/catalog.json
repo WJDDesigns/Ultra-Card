@@ -1,0 +1,626 @@
+{
+  "next": 26,
+  "items": [
+    {
+      "id": "SL-001",
+      "title": "an icon-only control with no name or tooltip (module settings)",
+      "type": "a11y",
+      "severity": "medium",
+      "area": "module settings",
+      "devices": [
+        "desktop",
+        "laptop",
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "no-label",
+      "key": "no-label|module settings",
+      "round_found": 1,
+      "detail": "3 place(s), e.g. div.input > ha-textfield > label.mdc-text-field.mdc-text-field--no-label > input.mdc-text-field__input · div.settings-section > div.field-container > div.gap-control-container > input.gap-input · ha-selector > ha-selector-boolean > ha-formfield > ha-switch",
+      "shot": "desktop/open-01.jpg",
+      "places": [
+        "open/load",
+        "page-settings/background Colour",
+        "page-settings/background Gradient",
+        "page-settings/background Picture",
+        "page-settings/background None",
+        "rail/open Layers"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-002",
+      "title": "text under 10.5px in Studio chrome (side rail)",
+      "type": "ui",
+      "severity": "low",
+      "area": "side rail",
+      "devices": [
+        "desktop",
+        "laptop",
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "fixed",
+      "source": "auto",
+      "check": "tiny-text",
+      "key": "tiny-text|side rail",
+      "round_found": 1,
+      "detail": "6 place(s), e.g. Layers · Add · History · Background · Settings · Page",
+      "shot": "desktop/open-01.jpg",
+      "places": [
+        "open/load",
+        "select-card/pick card",
+        "select-card/tab Content",
+        "select-card/tab Design",
+        "select-card/tab Actions",
+        "select-card/tab Logic"
+      ],
+      "round_seen": 1,
+      "round_fixed": 1,
+      "fix": "Rail labels 10px to 11px, rail 4px wider so 'Background' still fits",
+      "lesson": "tiny-text check (lessons.cjs)"
+    },
+    {
+      "id": "SL-003",
+      "title": "a visible control that something else sits on top of",
+      "type": "bug",
+      "severity": "medium",
+      "area": "module settings",
+      "devices": [
+        "desktop",
+        "laptop",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "covered-control",
+      "key": "covered-control|ha-selector > ha-selector-boolean > ha-formfield > ha-switch|",
+      "round_found": 1,
+      "detail": "covered by div.field-description",
+      "shot": "desktop/select-card-04.jpg",
+      "places": [
+        "select-card/tab Actions"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-004",
+      "title": "text under 10.5px in Studio chrome (add list)",
+      "type": "ui",
+      "severity": "medium",
+      "area": "add list",
+      "devices": [
+        "desktop",
+        "laptop",
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "fixed",
+      "source": "auto",
+      "check": "tiny-text",
+      "key": "tiny-text|add list",
+      "round_found": 1,
+      "detail": "2 place(s), e.g. Free · Pro",
+      "shot": "desktop/rail-03.jpg",
+      "places": [
+        "rail/open Add",
+        "add-module/open Add",
+        "add-module/search Text",
+        "add-module/add Text",
+        "add-module/undo"
+      ],
+      "round_seen": 1,
+      "fix": "Free/Pro tags raised from 9px to 10px (bold capitals; kept as a badge)",
+      "lesson": "tiny-text check; 10px badge allowed in ignore.json with reason",
+      "round_fixed": 1
+    },
+    {
+      "id": "SL-005",
+      "title": "FreeSpace page: the floating tool bar sits on top of the first row of cards, so they can't be clicked once the canvas scrolls",
+      "type": "bug",
+      "severity": "high",
+      "area": "canvas",
+      "devices": [
+        "desktop",
+        "laptop"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "step-failed",
+      "key": "step-failed|freespace|pick card",
+      "round_found": 1,
+      "detail": "Desktop and laptop. Cards also show at 55% size, small to work with.",
+      "shot": "desktop/freespace-01.jpg",
+      "places": [
+        "freespace/pick card"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-006",
+      "title": "FreeSpace page: arrow keys don't nudge the picked card (follows from the card not being picked)",
+      "type": "bug",
+      "severity": "high",
+      "area": "canvas",
+      "devices": [
+        "desktop",
+        "laptop"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "step-failed",
+      "key": "step-failed|freespace|nudge with arrow key",
+      "round_found": 1,
+      "detail": "arrow key did not move the card",
+      "shot": "desktop/freespace-03.jpg",
+      "places": [
+        "freespace/nudge with arrow key"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-007",
+      "title": "an icon-only control with no name or tooltip (studio)",
+      "type": "a11y",
+      "severity": "medium",
+      "area": "studio",
+      "devices": [
+        "desktop",
+        "laptop",
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "no-label",
+      "key": "no-label|studio",
+      "round_found": 1,
+      "detail": "1 place(s), e.g. [icon ?]",
+      "shot": "desktop/publish-02.jpg",
+      "places": [
+        "publish/put back"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-008",
+      "title": "the page or a side panel scrolls sideways: Builder Card Settings Row 1 1 Column Col",
+      "type": "ui",
+      "severity": "medium",
+      "area": "right panel",
+      "devices": [
+        "laptop",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "sideways-scroll",
+      "key": "sideways-scroll|div.ws > div.body > div.panel > div.p-body.flush|Builder Card Settings Row 1 1 Column Col",
+      "round_found": 1,
+      "detail": "content is 344px in a 339px box",
+      "shot": "laptop/select-card-05.jpg",
+      "places": [
+        "select-card/tab Logic"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-009",
+      "title": "a control too small to hit with a finger on touch screens (top bar)",
+      "type": "ux",
+      "severity": "low",
+      "area": "top bar",
+      "devices": [
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "small-target",
+      "key": "small-target|top bar",
+      "round_found": 1,
+      "detail": "7 place(s), e.g. Home · Classic · Free · Desktop · Tablet · Phone",
+      "shot": "tablet/open-01.jpg",
+      "places": [
+        "open/load",
+        "select-card/pick card",
+        "select-card/tab Content",
+        "select-card/tab Design",
+        "select-card/tab Actions",
+        "select-card/tab Logic"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-010",
+      "title": "a control too small to hit with a finger on touch screens (right panel header)",
+      "type": "ux",
+      "severity": "high",
+      "area": "right panel header",
+      "devices": [
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "small-target",
+      "key": "small-target|right panel header",
+      "round_found": 1,
+      "detail": "5 place(s), e.g. Visual · Code · Home · Free · Combine with more modules",
+      "shot": "tablet/open-01.jpg",
+      "places": [
+        "open/load",
+        "page-settings/background Colour",
+        "page-settings/background Gradient",
+        "page-settings/background Picture",
+        "page-settings/background None",
+        "rail/open Layers"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-011",
+      "title": "a control too small to hit with a finger on touch screens (canvas)",
+      "type": "ux",
+      "severity": "low",
+      "area": "canvas",
+      "devices": [
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "small-target",
+      "key": "small-target|canvas",
+      "round_found": 1,
+      "detail": "4 place(s), e.g. Move earlier · Move later · Duplicate (Ctrl+D) · Remove (Del)",
+      "shot": "tablet/select-card-01.jpg",
+      "places": [
+        "select-card/pick card",
+        "select-card/tab Content",
+        "select-card/tab Design",
+        "select-card/tab Actions",
+        "select-card/tab Logic",
+        "select-card/tab Layout"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-012",
+      "title": "a control too small to hit with a finger on touch screens (module settings)",
+      "type": "ux",
+      "severity": "high",
+      "area": "module settings",
+      "devices": [
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "small-target",
+      "key": "small-target|module settings",
+      "round_found": 1,
+      "detail": "Section headings in module settings are now 44px tall on touch screens; remaining: HA switches, number boxes and reset buttons in module settings",
+      "shot": "tablet/select-card-01.jpg",
+      "places": [
+        "select-card/pick card",
+        "select-card/tab Content",
+        "add-module/add Text",
+        "card-menu/open menu",
+        "card-menu/duplicate",
+        "freespace/pick card"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-013",
+      "title": "a control too small to hit with a finger on touch screens (studio)",
+      "type": "ux",
+      "severity": "high",
+      "area": "studio",
+      "devices": [
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "small-target",
+      "key": "small-target|studio",
+      "round_found": 1,
+      "detail": "3 place(s), e.g. Manage themes and the global default in  · Template Cheatsheet · [icon ?]",
+      "shot": "tablet/select-card-07.jpg",
+      "places": [
+        "select-card/tab Card",
+        "publish/put back"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-014",
+      "title": "a control too small to hit with a finger on touch screens (add list)",
+      "type": "ux",
+      "severity": "high",
+      "area": "add list",
+      "devices": [
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "small-target",
+      "key": "small-target|add list",
+      "round_found": 1,
+      "detail": "6 place(s), e.g. All · Free · Pro · Dots · Lines · None",
+      "shot": "tablet/rail-03.jpg",
+      "places": [
+        "rail/open Add",
+        "add-module/open Add",
+        "add-module/search Text",
+        "rail/open Settings"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-015",
+      "title": "Publish warned 'changed somewhere else' with no other change (tablet portrait, after visiting other pages)",
+      "type": "bug",
+      "severity": "high",
+      "area": "studio",
+      "devices": [
+        "tablet"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "step-failed",
+      "key": "step-failed|publish|publish",
+      "round_found": 1,
+      "detail": "Seen in the first full run, not in the verify run: intermittent. Next round: dedicated journey (switch pages, then publish) to pin it down.",
+      "shot": "tablet/publish-01.jpg",
+      "places": [
+        "publish/publish"
+      ],
+      "round_seen": 1,
+      "round_fixed": 1,
+      "fix": "no longer found by the checks"
+    },
+    {
+      "id": "SL-016",
+      "title": "a user task could not be done (button missing, nothing happened): Change something and publish it: put back",
+      "type": "bug",
+      "severity": "high",
+      "area": "studio",
+      "devices": [
+        "tablet"
+      ],
+      "status": "wontfix",
+      "source": "auto",
+      "check": "step-failed",
+      "key": "step-failed|publish|put back",
+      "round_found": 1,
+      "detail": "Test script problem (two Publish buttons matched), fixed in the journey",
+      "shot": "tablet/publish-02.jpg",
+      "places": [
+        "publish/put back"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-017",
+      "title": "a menu, flyout, sheet or message that opens partly outside the window",
+      "type": "ui",
+      "severity": "high",
+      "area": "module settings",
+      "devices": [
+        "phone"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "off-screen",
+      "key": "off-screen|div.tab-content > ultra-layout-tab > div.layout-builder.module-settings-open > div.sr-only|",
+      "round_found": 1,
+      "detail": "sticks out of the window by 69px",
+      "shot": "phone/freespace-02.jpg",
+      "places": [
+        "freespace/Layout tab"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-018",
+      "title": "a visible control that something else sits on top of: Content",
+      "type": "bug",
+      "severity": "medium",
+      "area": "top bar",
+      "devices": [
+        "phone"
+      ],
+      "status": "open",
+      "source": "auto",
+      "check": "covered-control",
+      "key": "covered-control|ha-form-expandable > ha-expansion-panel > div.top > div|Content",
+      "round_found": 1,
+      "detail": "covered by span",
+      "shot": "phone/publish-02.jpg",
+      "places": [
+        "publish/put back"
+      ],
+      "round_seen": 1
+    },
+    {
+      "id": "SL-019",
+      "title": "Selection toolbar sits on top of the card above the selected one",
+      "type": "ui",
+      "severity": "medium",
+      "area": "canvas",
+      "devices": [
+        "all"
+      ],
+      "status": "open",
+      "source": "agent",
+      "round_found": 1,
+      "detail": "On Sections pages the arrows/duplicate/delete bar and the name tag cover the card or heading above (e.g. 'Welcome ho|me').",
+      "shot": "tablet-portrait/publish-01.jpg"
+    },
+    {
+      "id": "SL-020",
+      "title": "FreeSpace page said 'Install Ultra Card Connect' while Connect was installed but not added",
+      "type": "ux",
+      "severity": "medium",
+      "area": "canvas",
+      "devices": [
+        "all"
+      ],
+      "status": "fixed",
+      "source": "agent",
+      "round_found": 1,
+      "detail": "Studio itself comes from Connect, so the message contradicted itself.",
+      "round_fixed": 1,
+      "fix": "Message now says Connect is installed but not added, with an Add Ultra Card Connect link (no account needed)",
+      "lesson": "Rig adds Connect without an account (rig/add_connect.py); freespace journey runs with it"
+    },
+    {
+      "id": "SL-021",
+      "title": "Phone: page settings sheet ends early, text cut off, empty band above the bottom bar",
+      "type": "ui",
+      "severity": "medium",
+      "area": "right panel",
+      "devices": [
+        "phone"
+      ],
+      "status": "open",
+      "source": "agent",
+      "round_found": 1,
+      "detail": "",
+      "shot": "phone/page-settings-01.jpg"
+    },
+    {
+      "id": "SL-022",
+      "title": "Code view is a plain grey text box (no colours, no line numbers, no error marks)",
+      "type": "ux",
+      "severity": "low",
+      "area": "right panel",
+      "devices": [
+        "all"
+      ],
+      "status": "open",
+      "source": "agent",
+      "round_found": 1,
+      "detail": ""
+    },
+    {
+      "id": "SL-023",
+      "title": "Idea: use Home Assistant's code editor in Code view, with errors shown on the line",
+      "type": "ux",
+      "severity": "medium",
+      "area": "right panel",
+      "devices": [
+        "all"
+      ],
+      "status": "idea",
+      "source": "agent",
+      "round_found": 1,
+      "detail": ""
+    },
+    {
+      "id": "SL-024",
+      "title": "Idea: 'What changed' list before Publish (cards added, moved, edited) with one-click undo per item",
+      "type": "ux",
+      "severity": "medium",
+      "area": "top bar",
+      "devices": [
+        "all"
+      ],
+      "status": "idea",
+      "source": "agent",
+      "round_found": 1,
+      "detail": ""
+    },
+    {
+      "id": "SL-025",
+      "title": "Idea: long-press a card on touch screens to open its menu (same as right-click)",
+      "type": "ux",
+      "severity": "medium",
+      "area": "canvas",
+      "devices": [
+        "phone",
+        "tablet",
+        "tablet-portrait"
+      ],
+      "status": "idea",
+      "source": "agent",
+      "round_found": 1,
+      "detail": ""
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "date": "2026-12-16",
+      "note": "First round: built the loop, 5 screen sizes, 11 user tasks",
+      "found": 21,
+      "fixed": 3,
+      "open": 18,
+      "regressions": 0,
+      "ideas": 3,
+      "lessons": 19,
+      "openByType": {
+        "a11y": 2,
+        "bug": 5,
+        "ui": 4,
+        "ux": 7
+      },
+      "openByDevice": {
+        "desktop": 5,
+        "laptop": 6,
+        "phone": 10,
+        "tablet": 11,
+        "tablet-portrait": 10,
+        "all": 2
+      },
+      "foundByType": {
+        "a11y": 2,
+        "ui": 6,
+        "bug": 5,
+        "ux": 8
+      }
+    }
+  ],
+  "last_run": {
+    "round": 1,
+    "at": "2026-12-16T02:41:30.386Z",
+    "devices": [
+      "desktop",
+      "laptop",
+      "tablet",
+      "tablet-portrait",
+      "phone"
+    ],
+    "journeys": [
+      "open",
+      "select-card",
+      "page-settings",
+      "rail",
+      "add-module",
+      "card-menu",
+      "pages",
+      "freespace",
+      "preview",
+      "code",
+      "publish"
+    ],
+    "findings": 152
+  }
+}

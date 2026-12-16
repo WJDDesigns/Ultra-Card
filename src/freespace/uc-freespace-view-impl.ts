@@ -690,6 +690,11 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       position: relative;
       z-index: 2;
     }
+    .hint a {
+      color: var(--primary-color);
+      font-weight: 600;
+      margin-left: 4px;
+    }
     .fab {
       position: fixed;
       right: calc(16px + env(safe-area-inset-right));
@@ -4055,10 +4060,19 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       ${editMode && !this._connectInstalled
         ? html`
             <p class="hint">
-              ${this._t(
-                'requires_connect',
-                'Install Ultra Card Connect to arrange FreeSpace cards.'
-              )}
+              ${
+                // Connect's sidebar pages exist as soon as it is installed; the
+                // integration itself still has to be added before cards can move.
+                this.hass?.panels?.['uc-studio'] || this.hass?.panels?.['ultra-card-hub']
+                  ? html`${this._t(
+                        'connect_not_added',
+                        'Ultra Card Connect is installed but not added yet. Add it to arrange FreeSpace cards (no account needed).'
+                      )}
+                      <a href="/config/integrations/dashboard/add?domain=ultra_card_pro_cloud"
+                        >${this._t('connect_add', 'Add Ultra Card Connect')}</a
+                      >`
+                  : this._t('requires_connect', 'Install Ultra Card Connect to arrange FreeSpace cards.')
+              }
             </p>
           `
         : nothing}

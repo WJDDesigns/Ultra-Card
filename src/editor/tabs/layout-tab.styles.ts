@@ -5408,6 +5408,12 @@ export const layoutTabStyles = css`
         outline: 2px solid var(--primary-color);
         outline-offset: 4px;
       }
+      /* Fingers need a taller row to open a section (Studio loop SL: small-target). */
+      @media (pointer: coarse) {
+        .settings-section[data-uc-collapsible] > [data-uc-sec-head] {
+          min-height: 44px;
+        }
+      }
       .settings-section[data-uc-collapsed] > [data-uc-sec-head] {
         margin-bottom: 0 !important;
       }

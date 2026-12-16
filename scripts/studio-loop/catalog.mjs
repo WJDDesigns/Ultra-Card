@@ -79,7 +79,7 @@ function sync(file, round) {
         title: GROUPED.has(f.check) ? `${meta.what} (${f.label})` : `${meta.what}${f.label ? `: ${f.label}` : ''}`,
         type: meta.type,
         severity: f.severity,
-        area: areaOf(key),
+        area: GROUPED.has(f.check) ? f.label : areaOf(key),
         devices: [],
         status: 'open',
         source: 'auto',

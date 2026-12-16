@@ -115,7 +115,7 @@ async function runJourney(browser, base, tokens, devName, journey, outDir, findi
       await page.waitForTimeout(2500);
     },
     async press(loc) {
-      await loc.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
+      if (!(await loc.isVisible().catch(() => false))) await loc.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
       if (dev.touch) await loc.tap({ timeout: 4000 });
       else await loc.click({ timeout: 4000 });
       await page.waitForTimeout(350);
