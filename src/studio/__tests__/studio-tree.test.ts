@@ -15,6 +15,8 @@ import {
   ultraCardsAmong,
   sharedCardValue,
   patchUltraCards,
+  soloCard,
+  withSoloModule,
 } from '../studio-config';
 
 const uc = (...modules: any[]) => ({
@@ -238,5 +240,65 @@ describe('look for many cards', () => {
     expect(next.views[0].cards[1]).toBe(cfg.views[0].cards[1]);
     expect(cfg.views[0].cards[2].card_background).toBe('#111111');
     expect(patchUltraCards(next, list, [0, 2], { card_border_radius: 20 })).toBe(next);
+  });
+});
+
+describe('editing a module at any depth', () => {
+  const deep = { id: 'd', type: 'text', text: 'hi' };
+  const card = {
+    type: 'custom:ultra-card',
+    card_padding: 4,
+    layout: {
+      rows: [
+        {
+          id: 'r',
+          columns: [
+            {
+              id: 'c',
+              modules: [
+                {
+                  id: 'a',
+                  type: 'accordion',
+                  modules: [
+                    {
+                      id: 't',
+                      type: 'tabs',
+                      sections: [
+                        { id: 's1', modules: [] },
+                        { id: 's2', modules: [{ id: 'h', type: 'horizontal', modules: [deep] }] },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+  const rel = ['modules', 0, 'sections', 1, 'modules', 0, 'modules', 0];
+
+  it('hands out a card with only that module and takes the edit back', () => {
+    const solo = soloCard(card, rel)!;
+    expect(solo.layout.rows[0].columns[0].modules).toEqual([deep]);
+    expect(solo.card_padding).toBe(4);
+    const edited = {
+      ...solo,
+      layout: { rows: [{ id: 'r', columns: [{ id: 'c', modules: [{ ...deep, text: 'bye' }] }] }] },
+    };
+    const next = withSoloModule(card, rel, edited)!;
+    const got =
+      next.layout.rows[0].columns[0].modules[0].modules[0].sections[1].modules[0].modules[0];
+    expect(got.text).toBe('bye');
+    expect(deep.text).toBe('hi');
+    expect(next.layout.rows[0].columns[0].modules[0].modules[0].sections[0]).toBe(
+      card.layout.rows[0].columns[0].modules[0].modules[0].sections[0]
+    );
+  });
+
+  it('gives nothing when the module is not there', () => {
+    expect(soloCard(card, ['modules', 5])).toBeNull();
+    expect(withSoloModule(card, ['modules', 5], card)).toBeNull();
   });
 });

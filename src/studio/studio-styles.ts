@@ -1019,7 +1019,7 @@ export const studioStyles = css`
     border-top-color: var(--primary-color);
   }
   .layer.fs {
-    padding-left: calc(2px + var(--depth, 0) * 18px);
+    padding-left: calc(2px + var(--depth, 0) * 12px);
   }
   .layer.fs.drop-in {
     background: rgba(var(--st-rgb), 0.14);
@@ -1030,6 +1030,14 @@ export const studioStyles = css`
   }
   .layer.fs.child {
     min-height: 34px;
+  }
+  /* Deep rows keep their room for the name: the row's buttons come on hover or when picked. */
+  .layer.fs.child .ib.small:not(.caret) {
+    display: none;
+  }
+  .layer.fs.child:hover .ib.small:not(.caret),
+  .layer.fs.child.sel .ib.small:not(.caret) {
+    display: inline-flex;
   }
   .layer.fs .kind-ic {
     --mdc-icon-size: 18px;
@@ -1053,7 +1061,7 @@ export const studioStyles = css`
     outline: none;
   }
   .layer-empty {
-    padding: 6px 8px 8px calc(30px + var(--depth, 0) * 18px);
+    padding: 6px 8px 8px calc(30px + var(--depth, 0) * 12px);
     font-size: 12px;
     color: var(--secondary-text-color);
   }
@@ -1162,7 +1170,7 @@ export const studioStyles = css`
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 8px 4px calc(10px + var(--depth, 0) * 18px);
+    padding: 6px 8px 4px calc(10px + var(--depth, 0) * 12px);
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -1856,11 +1864,17 @@ export const studioStyles = css`
     min-width: 0;
     font-size: 12px;
     color: var(--secondary-text-color);
-    overflow: hidden;
+    overflow-x: auto;
+    scrollbar-width: none;
     white-space: nowrap;
   }
 
+  .crumbs::-webkit-scrollbar {
+    display: none;
+  }
+
   .crumbs button {
+    flex: none;
     padding: 0 2px;
     border: none;
     border-radius: 4px;

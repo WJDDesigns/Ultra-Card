@@ -55,6 +55,8 @@ import {
   moduleAt,
   moduleSlots,
   firstSlot,
+  soloCard,
+  withSoloModule,
   CARD_ROOT,
   ultraCardsAmong,
   GROUP_LOOK_KEYS,
@@ -1409,7 +1411,11 @@ export class UcStudio extends LitElement {
     const list = this._cardsPath();
     const cards = (getAt(this._draft, list) as Loose[]) || [];
     const name = this._label(cards[from]);
-    const into = this._label(cards[to]);
+    const owner = slot ? slot.slice(0, slot.lastIndexOf('modules')) : [];
+    const ownerMod = owner[owner.length - 2] === 'sections' ? owner.slice(0, -2) : owner;
+    const into =
+      (ownerMod.length ? this._moduleLabel(moduleAt(cards[to], ownerMod)) : '') ||
+      this._label(cards[to]);
     let moved = moveCardIntoContainer(this._draft, list, from, to, slot);
     if (!moved) return;
     if (at !== undefined) {
@@ -1461,17 +1467,6 @@ export class UcStudio extends LitElement {
     });
   }
 
-  /** How the card editor is told which child to show ('' when it cannot show that one). */
-  private _childKey(rel: ConfigPath | null): string {
-    if (!rel) return '';
-    const shape = rel.map(k => (typeof k === 'number' ? '#' : k)).join('/');
-    const nums = rel.filter(k => typeof k === 'number');
-    if (shape === 'modules/#') return `m:${nums[0]}`;
-    if (shape === 'modules/#/modules/#') return `m:${nums[0]}:${nums[1]}`;
-    if (shape === 'sections/#/modules/#') return `t:${nums[0]}:${nums[1]}`;
-    return '';
-  }
-
   /** Select a container card and, inside it, one module (null: the container itself). */
   private _pickChild(card: number, rel: ConfigPath | null): void {
     const path = [...this._cardsPath(), card];
@@ -1482,10 +1477,9 @@ export class UcStudio extends LitElement {
     const wasCard = this._ptab === 'card';
     if (rel !== null && (this._ptab === 'layout' || wasCard)) this._ptab = 'main';
     const el = this._editorEl as Loose;
-    if (el) {
-      if (rel !== null && wasCard) el.studioTab = 'general';
-      el.studioChild = this._childKey(rel);
-      if (rel !== null) el.studioBuilder = false;
+    if (el && rel !== null) {
+      if (wasCard) el.studioTab = 'general';
+      el.studioBuilder = false;
     }
   }
 
@@ -2690,7 +2684,16 @@ export class UcStudio extends LitElement {
 
   private async _syncEditor(hassChanged: boolean): Promise<void> {
     const host = this.renderRoot.querySelector('#editor-host');
-    const card = this._sel ? getAt(this._draft, this._sel) : null;
+    const real = this._sel ? getAt(this._draft, this._sel) : null;
+    // A module inside a container (at any depth) is edited as if it were a card
+    // of its own: the form gets a stand-in card holding just that module.
+    const child = this._childSel;
+    const card = real && child ? soloCard(real, child) : real;
+    if (real && child && !card) {
+      // It is gone (undo, a delete somewhere else): back to the container.
+      this._childSel = null;
+      return;
+    }
     if (!host || !card || this._code) {
       if (!host && this._editorEl) {
         this._editorEl.remove();
@@ -2701,7 +2704,7 @@ export class UcStudio extends LitElement {
     }
     const sel = this._sel;
     if (!sel) return;
-    const key = `${pathKey(sel)}|${card.type}`;
+    const key = `${pathKey(sel)}|${card.type}|${child ? child.join('.') : ''}`;
     if (key !== this._editorKey) {
       this._editorKey = key;
       const token = ++this._editorToken;
@@ -2720,7 +2723,6 @@ export class UcStudio extends LitElement {
       this._modInfo = { single: false, tabs: [] };
       // Stay on the same tab from card to card (and coming back from Code).
       if (!['main', 'layout'].includes(this._ptab)) el.studioTab = this._ptab;
-      el.studioChild = this._childKey(this._childSel);
       el.addEventListener('uc-studio-module-info', (ev: Event) => {
         ev.stopPropagation();
         const d = (ev as CustomEvent).detail || {};
@@ -2748,6 +2750,12 @@ export class UcStudio extends LitElement {
         // Some forms announce their defaults the moment they open. Nobody
         // touched anything yet, so that is not an edit and makes no draft.
         if (this._lastPanelGesture < this._editorMountedAt) return;
+        if (child) {
+          const now = getAt(this._draft, this._sel);
+          const merged = now ? withSoloModule(now, child, next) : null;
+          if (merged) this._setCard(this._sel, merged, 'editor');
+          return;
+        }
         this._setCard(this._sel, next, 'editor');
       });
       this._editorEl = el;
@@ -4373,7 +4381,9 @@ export class UcStudio extends LitElement {
       card: ['mdi:card-outline', this._t('tab_card', 'Card')],
     };
     const tabs: Array<{ id: string; icon: string; label: string }> = info.single
-      ? info.tabs.filter(t => names[t]).map(t => ({ id: t, icon: names[t][0], label: names[t][1] }))
+      ? info.tabs
+          .filter(t => names[t] && !(t === 'layout' && this._childSel !== null))
+          .map(t => ({ id: t, icon: names[t][0], label: names[t][1] }))
       : [{ id: 'main', icon: 'mdi:tune-variant', label: this._t('tab_settings', 'Settings') }];
     if (hasPosition && !info.single)
       tabs.push({ id: 'layout', icon: names.layout[0], label: names.layout[1] });
@@ -4451,57 +4461,43 @@ export class UcStudio extends LitElement {
     `;
   }
 
+  /** The modules a child sits inside, outermost first (the card's own module is not listed). */
+  private _childParents(rel: ConfigPath): ConfigPath[] {
+    const out: ConfigPath[] = [];
+    for (let i = 1; i < rel.length - 1; i++)
+      if (rel[i - 1] === 'modules' && typeof rel[i] === 'number') out.push(rel.slice(0, i + 1));
+    return out;
+  }
+
   /** The bar under the tabs while a child of a container is being edited. */
   private _childBar(path: ConfigPath): TemplateResult {
     const card = path[path.length - 1] as number;
     const child = this._childSel ?? [];
-    const deep = !this._childKey(this._childSel);
-    return html`${
-        deep
-          ? html`<div class="p-note deep">
-              <ha-icon icon="mdi:information-outline"></ha-icon>
-              <div>
-                ${this._t(
-                  'deep_child',
-                  'This one sits several levels deep, so the settings below are its container. Use the builder to edit it.'
-                )}
-                <button
-                  class="link"
-                  @click=${() => {
-                    const el = this._editorEl as Loose;
-                    if (el) el.studioBuilder = true;
-                  }}
-                >
-                  ${this._t('open_builder', 'Open the builder')}
-                </button>
-              </div>
-            </div>`
-          : nothing
-      }
-      <div class="p-bar slim">
-        <span class="p-hint">
-          <button class="link" @click=${() => this._pickChild(card, null)}>
-            <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t('back_to', 'Back to')}
-            ${this._label(getAt(this._draft, path))}
-          </button>
-        </span>
-        <div class="p-actions">
-          <button
-            class="ib"
-            title=${this._t('child_out', 'Take out: make it a card of its own')}
-            @click=${() => this._childOut(card, child)}
-          >
-            <ha-icon icon="mdi:arrow-top-left"></ha-icon>
-          </button>
-          <button
-            class="ib"
-            title=${this._t('delete', 'Remove')}
-            @click=${() => this._deleteChild(card, child)}
-          >
-            <ha-icon icon="mdi:delete-outline"></ha-icon>
-          </button>
-        </div>
-      </div>`;
+    const up = this._childParents(child).pop() ?? null;
+    return html` <div class="p-bar slim">
+      <span class="p-hint">
+        <button class="link" @click=${() => this._pickChild(card, up)}>
+          <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t('back_to', 'Back to')}
+          ${up ? this._moduleLabel(moduleAt(getAt(this._draft, path), up)) : this._label(getAt(this._draft, path))}
+        </button>
+      </span>
+      <div class="p-actions">
+        <button
+          class="ib"
+          title=${this._t('child_out', 'Take out: make it a card of its own')}
+          @click=${() => this._childOut(card, child)}
+        >
+          <ha-icon icon="mdi:arrow-top-left"></ha-icon>
+        </button>
+        <button
+          class="ib"
+          title=${this._t('delete', 'Remove')}
+          @click=${() => this._deleteChild(card, child)}
+        >
+          <ha-icon icon="mdi:delete-outline"></ha-icon>
+        </button>
+      </div>
+    </div>`;
   }
 
   private _modeSwitch(): TemplateResult {
@@ -4573,8 +4569,15 @@ export class UcStudio extends LitElement {
             ${
               child
                 ? html`<button @click=${() => this._pickChild(cardIndex, null)}>
-                    ${this._label(card)}
-                  </button>`
+                      ${this._label(card)}
+                    </button>
+                    ${this._childParents(this._childSel ?? []).map(
+                      rel =>
+                        html`<ha-icon icon="mdi:chevron-right"></ha-icon>
+                          <button @click=${() => this._pickChild(cardIndex, rel)}>
+                            ${this._moduleLabel(moduleAt(card, rel))}
+                          </button>`
+                    )}`
                 : html`<span>${cardTypeLabel(card.type)}</span>`
             }
           </div>

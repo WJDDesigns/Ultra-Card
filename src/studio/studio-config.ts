@@ -833,3 +833,29 @@ export function patchUltraCards(
   }
   return next;
 }
+
+/**
+ * A stand-in card that holds only the module at `rel` of `card`, so the card's
+ * own settings form can edit a module however deep it sits. Null when there is
+ * no module there.
+ */
+export function soloCard(card: Loose, rel: ConfigPath): Loose | null {
+  const module = moduleAt(card, rel);
+  const row = card?.layout?.rows?.[0];
+  const column = row?.columns?.[0];
+  if (!module || !row || !column) return null;
+  return {
+    ...card,
+    layout: {
+      ...card.layout,
+      rows: [{ ...row, columns: [{ ...column, modules: [module] }] }],
+    },
+  };
+}
+
+/** Put the module a stand-in card (see `soloCard`) now holds back at `rel` of the real card. */
+export function withSoloModule(card: Loose, rel: ConfigPath, solo: Loose): Loose | null {
+  const module = solo?.layout?.rows?.[0]?.columns?.[0]?.modules?.[0];
+  if (!module || !moduleAt(card, rel)) return null;
+  return setAt(card, [...CARD_ROOT, ...rel], module);
+}
