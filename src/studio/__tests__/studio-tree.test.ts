@@ -302,3 +302,90 @@ describe('editing a module at any depth', () => {
     expect(withSoloModule(card, ['modules', 5], card)).toBeNull();
   });
 });
+
+describe('cards that hold several modules', () => {
+  const many = {
+    type: 'custom:ultra-card',
+    layout: {
+      rows: [
+        {
+          id: 'r1',
+          columns: [
+            {
+              id: 'c1',
+              modules: [
+                { id: 't', type: 'text', text: 'Hi' },
+                { id: 'h', type: 'horizontal', modules: [{ id: 'i', type: 'icon' }] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+
+  it('lists each module with a path from the card', async () => {
+    const { cardModules, moduleAt } = await import('../studio-config');
+    const mods = cardModules(many);
+    expect(mods.map(m => m.module.id)).toEqual(['t', 'h']);
+    expect(mods[1].rel).toEqual(['layout', 'rows', 0, 'columns', 0, 'modules', 1]);
+    expect(moduleAt(many, [...mods[1].rel, 'modules', 0])?.id).toBe('i');
+    const one = { ...many, layout: { rows: [{ columns: [{ modules: [{ type: 'text' }] }] }] } };
+    expect(cardModules(one)).toEqual([]);
+  });
+
+  it('edits and removes one module without touching the others', async () => {
+    const { cardModules, soloCard, withSoloModule, takeChildOut } =
+      await import('../studio-config');
+    const rel = cardModules(many)[0].rel;
+    const solo = soloCard(many, rel);
+    expect(solo.layout.rows[0].columns[0].modules).toHaveLength(1);
+    solo.layout.rows[0].columns[0].modules = [{ id: 't', type: 'text', text: 'Changed' }];
+    const back = withSoloModule(many, rel, solo);
+    expect(back.layout.rows[0].columns[0].modules[0].text).toBe('Changed');
+    expect(back.layout.rows[0].columns[0].modules[1].id).toBe('h');
+    const deep = [...cardModules(many)[1].rel, 'modules', 0];
+    const taken = takeChildOut({ views: [{ cards: [many] }] }, ['views', 0, 'cards', 0], deep);
+    expect(taken?.module.id).toBe('i');
+    expect(taken?.config.views[0].cards[0].layout.rows[0].columns[0].modules[1].modules).toEqual(
+      []
+    );
+  });
+});
+
+describe('moving modules of a card that holds several', () => {
+  const card = () => ({
+    type: 'custom:ultra-card',
+    layout: {
+      rows: [
+        {
+          columns: [
+            {
+              modules: [
+                { id: 'a', type: 'text' },
+                { id: 'b', type: 'icon' },
+                { id: 'box', type: 'horizontal', modules: [] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  });
+  const top = ['layout', 'rows', 0, 'columns', 0, 'modules'];
+
+  it('reorders in the column and moves one into a layout of the same card', async () => {
+    const { moveModule } = await import('../studio-config');
+    const config = { views: [{ cards: [card()] }] };
+    const list = ['views', 0, 'cards'];
+    const re = moveModule(config, list, 0, [...top, 0], 0, top, 2);
+    expect(
+      re?.config.views[0].cards[0].layout.rows[0].columns[0].modules.map((m: any) => m.id)
+    ).toEqual(['b', 'a', 'box']);
+    const into = moveModule(config, list, 0, [...top, 0], 0, [...top, 2, 'modules']);
+    const mods = into?.config.views[0].cards[0].layout.rows[0].columns[0].modules;
+    expect(mods.map((m: any) => m.id)).toEqual(['b', 'box']);
+    expect(mods[1].modules.map((m: any) => m.id)).toEqual(['a']);
+    expect(into?.child).toEqual([...top, 1, 'modules', 0]);
+  });
+});

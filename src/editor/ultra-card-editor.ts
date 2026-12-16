@@ -2876,6 +2876,48 @@ export class UltraCardEditor extends LitElement {
         display: none;
       }
 
+      /* In Studio the card settings read as calm groups: small grey headings and hairlines, no coloured bars or boxes. */
+      .card-config.in-studio.studio-card .settings-header {
+        display: none;
+      }
+      .card-config.in-studio.studio-card .settings-container {
+        padding: 0 14px 16px;
+        gap: 0;
+      }
+      .card-config.in-studio.studio-card .cs-accordion {
+        border: 0;
+        border-bottom: 1px solid var(--divider-color);
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        margin: 0;
+        overflow: visible;
+      }
+      .card-config.in-studio.studio-card .cs-accordion-header,
+      .card-config.in-studio.studio-card .cs-accordion-header.expanded {
+        min-height: 48px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: var(--secondary-text-color);
+      }
+      .card-config.in-studio.studio-card .cs-accordion-header > ha-icon:first-child {
+        display: none;
+      }
+      .card-config.in-studio.studio-card .cs-accordion-title {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--secondary-text-color);
+      }
+      .card-config.in-studio.studio-card .cs-accordion-content {
+        padding: 4px 0 16px;
+        border: 0;
+        background: none;
+      }
+
       .card-config.in-studio.studio-card,
       .card-config.in-studio.studio-card .tab-content {
         display: block;

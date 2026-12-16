@@ -572,8 +572,55 @@ export function containerModule(card: Loose): Loose | null {
   return m && moduleSlots(m).length ? m : null;
 }
 
+/**
+ * A module path that starts at the card itself (`['layout','rows',r,'columns',c,'modules',m,…]`)
+ * instead of at the card's one module. Cards that hold several modules use these.
+ */
+export const isCardPath = (rel: ConfigPath): boolean => rel[0] === 'layout';
+
+/** `rel` as a path from the card, whichever way it was written. */
+export const fromCard = (rel: ConfigPath): ConfigPath =>
+  isCardPath(rel) ? rel : [...CARD_ROOT, ...rel];
+const fromCardPath = fromCard;
+
+/** One module of a card that holds several, with where it sits. */
+export interface CardModuleRef {
+  rel: ConfigPath;
+  module: Loose;
+  row: number;
+  column: number;
+}
+
+/**
+ * The modules placed straight in the rows and columns of an Ultra Card that is
+ * NOT a one-module card (those are edited as the card itself). Empty otherwise.
+ */
+export function cardModules(card: Loose): CardModuleRef[] {
+  if (!card || !isUltraCardType(card.type) || singleModule(card)) return [];
+  const out: CardModuleRef[] = [];
+  const rows = Array.isArray(card.layout?.rows) ? card.layout.rows : [];
+  rows.forEach((r: Loose, row: number) => {
+    const cols = Array.isArray(r?.columns) ? r.columns : [];
+    cols.forEach((c: Loose, column: number) => {
+      const mods = Array.isArray(c?.modules) ? c.modules : [];
+      mods.forEach((module: Loose, m: number) => {
+        if (module)
+          out.push({
+            rel: ['layout', 'rows', row, 'columns', column, 'modules', m],
+            module,
+            row,
+            column,
+          });
+      });
+    });
+  });
+  return out;
+}
+
 /** The module at `rel` (a path from the card's one module; `[]` is that module itself). */
 export function moduleAt(card: Loose, rel: ConfigPath): Loose | null {
+  if (isCardPath(rel))
+    return card && isUltraCardType(card.type) ? (getAt(card, rel) ?? null) : null;
   const root = singleModule(card);
   if (!root) return null;
   return rel.length ? (getAt(root, rel) ?? null) : root;
@@ -673,10 +720,13 @@ export function addToSlot(
   modules: Loose[],
   index?: number
 ): Loose {
-  const full = [...cardPath, ...CARD_ROOT, ...slot];
+  const full = [...cardPath, ...fromCard(slot)];
   const current = getAt(config, full);
   const list: Loose[] = Array.isArray(current) ? [...current] : [];
-  const fresh = withFreeIds(modules, idsIn(singleModule(getAt(config, cardPath))));
+  const host = getAt(config, cardPath);
+  const used = idsIn(singleModule(host));
+  for (const m of cardModules(host)) idsIn(m.module, used);
+  const fresh = withFreeIds(modules, used);
   const at = index === undefined || index < 0 || index > list.length ? list.length : index;
   list.splice(at, 0, ...fresh);
   return setAt(config, full, list);
@@ -723,7 +773,7 @@ export function takeChildOut(
   if (!rel.length) return null;
   const module = moduleAt(getAt(config, cardPath), rel);
   if (!module) return null;
-  return { config: removeAt(config, [...cardPath, ...CARD_ROOT, ...rel]), module };
+  return { config: removeAt(config, [...cardPath, ...fromCard(rel)]), module };
 }
 
 /**
@@ -743,13 +793,17 @@ export function moveModule(
   const list = getAt(config, listPath);
   if (!Array.isArray(list) || !rel.length) return null;
   const module = moduleAt(list[fromCard], rel);
-  if (!module || !containerModule(list[toCard])) return null;
+  const fits = isCardPath(slot)
+    ? isUltraCardType(list[toCard]?.type)
+    : !!containerModule(list[toCard]);
+  if (!module || !fits) return null;
   const same = fromCard === toCard;
   if (same && samePathPrefix(rel, slot)) return null;
+  if (same && isCardPath(rel) !== isCardPath(slot)) return null;
   const fromList = rel.slice(0, -1);
   const fromIndex = rel[rel.length - 1] as number;
   const sameList = same && fromList.length === slot.length && samePathPrefix(fromList, slot);
-  const target = getAt(singleModule(list[toCard]), slot);
+  const target = getAt(list[toCard], fromCardPath(slot));
   const size = Array.isArray(target) ? target.length : 0;
   let at = index === undefined || index < 0 || index > size ? size : index;
   let dest = slot;
@@ -764,7 +818,7 @@ export function moveModule(
       dest[fromList.length] = key - 1;
     }
   }
-  const removed = removeAt(config, [...listPath, fromCard, ...CARD_ROOT, ...rel]);
+  const removed = removeAt(config, [...listPath, fromCard, ...fromCardPath(rel)]);
   const next = addToSlot(removed, [...listPath, toCard], dest, [module], at);
   return { config: next, child: [...dest, at] };
 }
@@ -857,5 +911,5 @@ export function soloCard(card: Loose, rel: ConfigPath): Loose | null {
 export function withSoloModule(card: Loose, rel: ConfigPath, solo: Loose): Loose | null {
   const module = solo?.layout?.rows?.[0]?.columns?.[0]?.modules?.[0];
   if (!module || !moduleAt(card, rel)) return null;
-  return setAt(card, [...CARD_ROOT, ...rel], module);
+  return setAt(card, fromCard(rel), module);
 }

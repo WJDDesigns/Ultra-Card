@@ -625,6 +625,85 @@ export const studioStyles = css`
     flex: 1;
   }
 
+  .dock {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-bottom: 1px solid var(--st-border);
+  }
+  .dock-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px 0 8px;
+    border: 0;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+  }
+  .dock-head:hover {
+    color: var(--primary-text-color);
+  }
+  .dock-head ha-icon {
+    --mdc-icon-size: 18px;
+  }
+  .dock-head span:first-of-type {
+    flex: 1;
+  }
+  .dock-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: var(--st-surface-2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-align: center;
+  }
+  .dock-body {
+    max-height: var(--layers-h, 32vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dock-body .fly-scroll {
+    flex: none;
+    overflow: visible;
+    padding: 0 8px 6px;
+  }
+  .dock-body .fly-note {
+    display: none;
+  }
+  .dock-size {
+    height: 8px;
+    margin-top: -2px;
+    cursor: row-resize;
+    touch-action: none;
+    position: relative;
+  }
+  .dock-size::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 32px;
+    height: 3px;
+    margin-left: -16px;
+    border-radius: 2px;
+    background: var(--st-border);
+    transition: background 0.15s ease;
+  }
+  .dock-size:hover::after {
+    background: var(--primary-color);
+  }
+
   .fly-head {
     display: flex;
     align-items: center;
@@ -1029,6 +1108,118 @@ export const studioStyles = css`
   .layer.fs.group .l-name {
     font-weight: 600;
   }
+  .mod-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px 16px;
+  }
+  .mod-intro {
+    font-size: 13px;
+    color: var(--secondary-text-color);
+    margin-bottom: 4px;
+  }
+  .mod-place {
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+  }
+  .mod-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: calc(var(--depth, 0) * 14px);
+  }
+  .mod-open {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    border: 1px solid var(--st-border);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .mod-open:hover,
+  .mod-open:focus-visible {
+    background: var(--st-hover, rgba(127, 127, 127, 0.12));
+    border-color: var(--primary-color);
+    outline: none;
+  }
+  .mod-open ha-icon {
+    --mdc-icon-size: 20px;
+    color: var(--secondary-text-color);
+    flex-shrink: 0;
+  }
+  .mod-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mod-add {
+    min-height: 48px;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px dashed var(--st-border);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .mod-add:hover,
+  .mod-add:focus-visible {
+    border-color: var(--primary-color);
+    background: var(--st-hover, rgba(127, 127, 127, 0.12));
+    outline: none;
+  }
+  .add-target {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 12px 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--st-surface-2);
+    font-size: 13px;
+    color: var(--secondary-text-color);
+  }
+  .add-target span {
+    flex: 1;
+    min-width: 0;
+  }
+  .add-target b {
+    color: var(--primary-text-color);
+    font-weight: 600;
+  }
+  .mod-builder {
+    margin-top: 10px;
+    align-self: flex-start;
+  }
+  .mod-back {
+    margin: 10px 14px 0;
+  }
+
   .layer.fs.child {
     min-height: 34px;
   }
@@ -1973,7 +2164,9 @@ export const studioStyles = css`
     min-width: 0;
   }
 
-  .p-hint .link {
+  .p-hint .link,
+  .mod-builder,
+  .mod-back {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -2020,6 +2213,10 @@ export const studioStyles = css`
   #editor-host {
     display: block;
     min-height: 40px;
+  }
+
+  #editor-host[hidden] {
+    display: none;
   }
 
   .p-note {

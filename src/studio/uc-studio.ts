@@ -58,6 +58,7 @@ import {
   soloCard,
   withSoloModule,
   CARD_ROOT,
+  cardModules,
   ultraCardsAmong,
   GROUP_LOOK_KEYS,
   sharedCardValue,
@@ -348,6 +349,26 @@ export class UcStudio extends LitElement {
   private _inFly = false;
   /** The child picked inside the selected container card. */
   @state() private _childSel: ConfigPath | null = null;
+  /** The old row and column builder, asked for by name on a card with several modules. */
+  @state() private _oldBuilder = false;
+  /** Layers lives at the top of the right sidebar (not on phones): open or folded, and how tall. */
+  @state() private _layersOpen = (() => {
+    try {
+      return localStorage.getItem('uc-studio:layers-open') !== '0';
+    } catch {
+      return true;
+    }
+  })();
+  @state() private _layersH: number | null = (() => {
+    try {
+      const v = Number(localStorage.getItem('uc-studio:layers-h'));
+      return v > 0 ? v : null;
+    } catch {
+      return null;
+    }
+  })();
+  /** The card the next pick in Add goes into, as one more module (null: a card of its own). */
+  @state() private _addToCard: number | null = null;
   @state() private _clip: Record<string, Loose> | null = null;
   @state() private _sel: ConfigPath | null = null;
   @state() private _hover: ConfigPath | null = null;
@@ -442,8 +463,7 @@ export class UcStudio extends LitElement {
       this._tight = w >= 1180 && w < 1400;
       if (next !== this.layout) {
         this.layout = next;
-        if (next !== 'wide' && this._fly === 'layers') this._fly = null;
-        if (next === 'wide' && !this._fly) this._fly = 'layers';
+        if (next !== 'narrow' && this._fly === 'layers') this._fly = null;
       }
       this._placeRings();
     });
@@ -482,6 +502,11 @@ export class UcStudio extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues): void {
+    // Away from phones Layers is part of the right sidebar, never a flyout.
+    if (this._fly === 'layers' && this.layout !== 'narrow') {
+      this._fly = null;
+      this._layersOpen = true;
+    }
     if (changed.has('hass') && this.hass && !this._booted) {
       this._booted = true;
       void this._boot();
@@ -619,7 +644,7 @@ export class UcStudio extends LitElement {
     this._preview = false;
     this._code = false;
     this._conflict = false;
-    this._fly = this.layout === 'wide' ? 'layers' : null;
+    this._fly = null;
     this._sheet = false;
     this._fire(true);
     try {
@@ -1486,6 +1511,7 @@ export class UcStudio extends LitElement {
     if (this._fsEdit()) this._fsCmd({ type: 'select', index: card });
     this._select(path, false);
     this._childSel = rel;
+    this._oldBuilder = false;
     this._code = false;
     const wasCard = this._ptab === 'card';
     if (rel !== null && (this._ptab === 'layout' || wasCard)) this._ptab = 'main';
@@ -2489,6 +2515,8 @@ export class UcStudio extends LitElement {
     if (!samePath(path, this._sel)) {
       this._selEl = reveal ? null : this._selEl;
       this._childSel = null;
+      this._oldBuilder = false;
+      this._addToCard = null;
       if (this._ptab === 'card') this._ptab = 'main';
     }
     this._sel = path;
@@ -2664,8 +2692,41 @@ export class UcStudio extends LitElement {
     const into = this._addInto;
     this._addInto = null;
     const config = await this._moduleCardConfig(type);
+    if (this._addIntoCard(config)) return;
     if (into && getAt(this._draft, into.slice(0, -1))) this._insertCard(config, into);
     else this._insertCard(config);
+  }
+
+  /** Add what was just picked to the card named by `_addToCard`, as one more module. */
+  private _addIntoCard(config: Loose): boolean {
+    const index = this._addToCard;
+    this._addToCard = null;
+    if (index === null || !this._draft) return false;
+    const path = [...this._cardsPath(), index];
+    const card = getAt(this._draft, path);
+    const modules = cardAsModules(config);
+    const rows = card?.layout?.rows;
+    if (!card || !isUltraCardType(card.type) || !Array.isArray(rows) || !rows.length || !modules.length)
+      return false;
+    const row = rows.length - 1;
+    const cols = rows[row]?.columns;
+    if (!Array.isArray(cols) || !cols.length) return false;
+    const column = cols.length - 1;
+    const listPath: ConfigPath = ['layout', 'rows', row, 'columns', column, 'modules'];
+    const before = Array.isArray(getAt(card, listPath)) ? (getAt(card, listPath) as unknown[]).length : 0;
+    let next = this._draft;
+    if (!Array.isArray(getAt(card, listPath))) next = setAt(next, [...path, ...listPath], []);
+    modules.forEach((m, i) => (next = insertAt(next, [...path, ...listPath], m, before + i)));
+    this._commit(next, 'now');
+    if (this.layout !== 'wide') this._fly = null;
+    this._pickChild(index, [...listPath, before]);
+    this._showToast({
+      icon: 'mdi:plus',
+      text: `${this._moduleLabel(modules[0])} ${this._t('added_to_card', 'added to the card')}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+    return true;
   }
 
   private _hasPro(): boolean {
@@ -2682,6 +2743,7 @@ export class UcStudio extends LitElement {
     const into = this._addInto;
     this._addInto = null;
     const config = await stubCardConfig(this.hass, type);
+    if (this._addIntoCard(config)) return;
     if (into && getAt(this._draft, into.slice(0, -1))) this._insertCard(config, into);
     else this._insertCard(config);
   }
@@ -2855,7 +2917,10 @@ export class UcStudio extends LitElement {
         const d = (ev as CustomEvent).detail || {};
         this._modInfo = { single: !!d.single, tabs: Array.isArray(d.tabs) ? d.tabs : [] };
         const known = this._modInfo.single && this._modInfo.tabs.includes(this._ptab);
-        const card = this._ptab === 'card' && this._modInfo.single && this._childSel === null;
+        const card =
+          this._ptab === 'card' &&
+          this._childSel === null &&
+          (this._modInfo.single || this._manyModules(getAt(this._draft, sel)));
         if (!known && !card && !['main', 'layout'].includes(this._ptab)) this._ptab = 'main';
         if (this._childSel !== null && this._ptab === 'layout') this._ptab = 'main';
       });
@@ -3520,7 +3585,83 @@ export class UcStudio extends LitElement {
     `;
   }
 
+  private _setLayersOpen(open: boolean): void {
+    this._layersOpen = open;
+    try {
+      localStorage.setItem('uc-studio:layers-open', open ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** Layers at the top of the right sidebar: a heading that folds it, the tree, and a bar to size it. */
+  private _renderDockLayers(): TemplateResult {
+    const open = this._layersOpen;
+    const count = this._fsEdit() && this._fs ? this._fs.layers.length : this._refs().length;
+    return html`<div
+      class="dock ${open ? '' : 'folded'}"
+      style=${this._layersH ? `--layers-h:${this._layersH}px` : ''}
+      @pointerenter=${() => (this._inFly = true)}
+      @pointerleave=${() => (this._inFly = false)}
+    >
+      <button
+        class="dock-head"
+        aria-expanded=${open ? 'true' : 'false'}
+        @click=${() => this._setLayersOpen(!open)}
+      >
+        <ha-icon icon=${open ? 'mdi:chevron-down' : 'mdi:chevron-right'}></ha-icon>
+        <span>${this._t('layers', 'Layers')}</span>
+        <span class="dock-count">${count}</span>
+      </button>
+      ${
+        open
+          ? html`<div class="dock-body">${this._renderFly('layers', true)}</div>
+              <div
+                class="dock-size"
+                role="separator"
+                aria-orientation="horizontal"
+                title=${this._t('layers_resize', 'Drag to make Layers taller or shorter')}
+                @pointerdown=${this._onDockSizeDown}
+              ></div>`
+          : nothing
+      }
+    </div>`;
+  }
+
+  private _onDockSizeDown = (e: PointerEvent): void => {
+    e.preventDefault();
+    const body = (e.currentTarget as HTMLElement).previousElementSibling as HTMLElement | null;
+    const panel = (e.currentTarget as HTMLElement).closest('.panel') as HTMLElement | null;
+    if (!body || !panel) return;
+    const startY = e.clientY;
+    const startH = body.getBoundingClientRect().height;
+    const max = Math.max(160, panel.getBoundingClientRect().height - 260);
+    const move = (ev: PointerEvent): void => {
+      this._layersH = Math.round(Math.max(72, Math.min(max, startH + ev.clientY - startY)));
+    };
+    const up = (): void => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      try {
+        if (this._layersH) localStorage.setItem('uc-studio:layers-h', String(this._layersH));
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+  };
+
   private _railButton(fly: Fly, icon: string, label: string): TemplateResult {
+    if (fly === 'layers' && this.layout !== 'narrow')
+      return html`<button
+        class="rail-btn ${this._layersOpen ? 'on' : ''}"
+        @click=${() => this._setLayersOpen(!this._layersOpen)}
+      >
+        <ha-icon icon=${icon}></ha-icon>${label}
+      </button>`;
     return html`<button
       class="rail-btn ${this._fly === fly ? 'on' : ''}"
       @click=${() => {
@@ -3772,6 +3913,7 @@ export class UcStudio extends LitElement {
       >
         <div class="grip" @pointerdown=${this._onGripDown}></div>
         ${this._renderSheetHandle('panel')}
+        ${this.layout !== 'narrow' && hasViews ? this._renderDockLayers() : nothing}
         ${selCard ? this._renderCardPanel(selCard) : hasViews ? this._renderPagePanel(views) : nothing}
       </div>
     `;
@@ -3907,6 +4049,8 @@ export class UcStudio extends LitElement {
     const path: ConfigPath = [...this._cardsPath(), l.index];
     const card = getAt(this._draft, path);
     const box = containerModule(card);
+    // A card with several modules lists them too, so each can be picked from Layers.
+    const many = box ? [] : cardModules(card);
     const folded = this._folded.has(`c:${l.index}`);
     const drag = this._layerDrag;
     const drop = drag?.drop;
@@ -3916,6 +4060,7 @@ export class UcStudio extends LitElement {
       l.hidden ? this._t('l_hidden', 'Hidden') : '',
       l.off ? this._t('l_off', 'Off canvas') : '',
       box ? `${countInside(box)} ${this._t('inside_word', 'inside')}` : '',
+      many.length ? `${many.length} ${this._t('modules_word', 'modules')}` : '',
     ].filter(Boolean);
     const row = html`<div
       class="layer fs ${selected && (this._childSel === null || !samePath(path, this._sel)) ? 'sel' : ''} ${
@@ -3960,7 +4105,7 @@ export class UcStudio extends LitElement {
       }}
     >
       ${
-        box
+        box || many.length
           ? html`<button
               class="ib small caret"
               title=${folded ? this._t('expand', 'Expand') : this._t('collapse', 'Collapse')}
@@ -4015,7 +4160,19 @@ export class UcStudio extends LitElement {
         <ha-icon icon=${l.locked ? 'mdi:lock' : 'mdi:lock-open-variant-outline'}></ha-icon>
       </button>
     </div>`;
-    if (!box || folded) return [row];
+    if (folded) return [row];
+    if (many.length)
+      return [
+        row,
+        ...many.flatMap(m => [
+          this._fsChildRow(fs, l.index, m.module, m.rel, depth + 1),
+          ...(moduleSlots(m.module).length &&
+          !this._folded.has(`m:${l.index}:${m.rel.join('.')}`)
+            ? this._fsInsideRows(fs, l.index, m.module, m.rel, depth + 2)
+            : []),
+        ]),
+      ];
+    if (!box) return [row];
     return [row, ...this._fsInsideRows(fs, l.index, box, [], depth + 1)];
   }
 
@@ -4644,6 +4801,7 @@ export class UcStudio extends LitElement {
   /** One tab bar for everything about the selected card. */
   private _renderPanelTabs(path: ConfigPath): TemplateResult {
     const info = this._modInfo;
+    const many = this._childSel === null && this._manyModules(getAt(this._draft, path));
     const hasPosition = this._hasPosition(path);
     const names: Record<string, [string, string]> = {
       general: ['mdi:tune-variant', this._t('tab_content', 'Content')],
@@ -4658,11 +4816,13 @@ export class UcStudio extends LitElement {
       ? info.tabs
           .filter(t => names[t] && !(t === 'layout' && this._childSel !== null))
           .map(t => ({ id: t, icon: names[t][0], label: names[t][1] }))
-      : [{ id: 'main', icon: 'mdi:tune-variant', label: this._t('tab_settings', 'Settings') }];
+      : many
+        ? [{ id: 'main', icon: 'mdi:view-list-outline', label: this._t('tab_modules', 'Modules') }]
+        : [{ id: 'main', icon: 'mdi:tune-variant', label: this._t('tab_settings', 'Settings') }];
     if (hasPosition && !info.single)
       tabs.push({ id: 'layout', icon: names.layout[0], label: names.layout[1] });
     // The card around a single module (its padding, background, border) gets a tab too.
-    const cardTab = info.single && this._childSel === null;
+    const cardTab = (info.single || many) && this._childSel === null;
     if (cardTab) tabs.push({ id: 'card', icon: names.card[0], label: names.card[1] });
     const current = this._code
       ? 'code'
@@ -4714,17 +4874,14 @@ export class UcStudio extends LitElement {
               ? html`<button
                   class="link"
                   @click=${() => {
-                    const el = this._editorEl as Loose;
-                    if (el) {
-                      el.studioBuilder = true;
-                      el.studioTab = 'general';
-                    }
-                    this._ptab = 'main';
+                    this._addToCard = path[path.length - 1] as number;
+                    this._fly = 'add';
+                    if (this.layout === 'narrow') this._sheet = false;
                   }}
                 >
                   <ha-icon icon="mdi:view-grid-plus-outline"></ha-icon>${this._t(
                     'combine_modules',
-                    'Combine with more modules'
+                    'Add another module to this card'
                   )}
                 </button>`
               : nothing
@@ -4733,6 +4890,84 @@ export class UcStudio extends LitElement {
         <div class="p-actions">${this._cardActions(path)}</div>
       </div>
     `;
+  }
+
+  /** An Ultra Card that holds several modules (so it has no single settings form). */
+  private _manyModules(card: Loose): boolean {
+    return cardModules(card).length > 0;
+  }
+
+  /** What is inside a card with several modules: tap one to open its settings. */
+  private _renderModuleList(card: Loose, cardIndex: number): TemplateResult {
+    const mods = cardModules(card);
+    const places = new Set(mods.map(m => `${m.row}:${m.column}`));
+    const rows = new Set(mods.map(m => m.row));
+    let last = '';
+    const inside = (module: Loose, rel: ConfigPath, depth: number): TemplateResult[] =>
+      moduleSlots(module).flatMap(slot => {
+        const list = getAt(module, slot.path);
+        return (Array.isArray(list) ? list : []).flatMap((child: Loose, i: number) =>
+          child ? row(child, [...rel, ...slot.path, i], depth) : []
+        );
+      });
+    const row = (module: Loose, rel: ConfigPath, depth: number): TemplateResult[] => [
+      html`<div class="mod-row" style="--depth:${depth}">
+        <button class="mod-open" @click=${() => this._pickChild(cardIndex, rel)}>
+          <ha-icon icon=${this._moduleIcon(module)}></ha-icon>
+          <span class="mod-name">${this._moduleLabel(module)}</span>
+          <ha-icon class="mod-go" icon="mdi:chevron-right"></ha-icon>
+        </button>
+        <button
+          class="ib small"
+          title=${this._t('delete', 'Remove')}
+          @click=${() => this._deleteChild(cardIndex, rel)}
+        >
+          <ha-icon icon="mdi:delete-outline"></ha-icon>
+        </button>
+      </div>`,
+      ...inside(module, rel, depth + 1),
+    ];
+    return html`<div class="mod-list">
+      <div class="mod-intro">
+        ${this._t('modules_intro', 'This card holds several modules. Tap one to change it.')}
+      </div>
+      ${mods.map(m => {
+        const place = `${m.row}:${m.column}`;
+        const head =
+          places.size > 1 && place !== last
+            ? html`<div class="mod-place">
+                ${rows.size > 1 ? `${this._t('row', 'Row')} ${m.row + 1} · ` : ''}${this._t(
+                  'column',
+                  'Column'
+                )}
+                ${m.column + 1}
+              </div>`
+            : nothing;
+        last = place;
+        return html`${head}${row(m.module, m.rel, 0)}`;
+      })}
+      <button
+        class="mod-add"
+        @click=${() => {
+          this._addToCard = cardIndex;
+          this._fly = 'add';
+          if (this.layout === 'narrow') this._sheet = false;
+        }}
+      >
+        <ha-icon icon="mdi:plus"></ha-icon>${this._t('add_module_here', 'Add a module to this card')}
+      </button>
+      <button
+        class="link mod-builder"
+        @click=${() => {
+          this._oldBuilder = true;
+        }}
+      >
+        <ha-icon icon="mdi:view-grid-plus-outline"></ha-icon>${this._t(
+          'open_builder',
+          'Arrange rows and columns'
+        )}
+      </button>
+    </div>`;
   }
 
   /** The modules a child sits inside, outermost first (the card's own module is not listed). */
@@ -4841,6 +5076,12 @@ export class UcStudio extends LitElement {
       this._childSel !== null ? (moduleAt(card, this._childSel) ?? undefined) : undefined;
     const cardIndex = path[path.length - 1] as number;
     const fsMany = this._fsEdit() ? this._fs : null;
+    const listModules =
+      !this._code &&
+      !this._oldBuilder &&
+      this._childSel === null &&
+      this._ptab === 'main' &&
+      this._manyModules(card);
     if (fsMany && fsMany.selection.length > 1 && fsMany.selection.includes(cardIndex))
       return this._renderManyPanel(path, fsMany);
     return html`
@@ -4908,9 +5149,24 @@ export class UcStudio extends LitElement {
                       </div>`
                     : nothing
                 }
+                ${
+                  listModules
+                    ? this._renderModuleList(card, cardIndex)
+                    : this._oldBuilder && this._childSel === null && this._manyModules(card)
+                      ? html`<button class="link mod-back" @click=${() => (this._oldBuilder = false)}>
+                          <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t(
+                            'back_to_modules',
+                            'Back to the module list'
+                          )}
+                        </button>`
+                      : nothing
+                }
                 <div
                   id="editor-host"
-                  ?hidden=${this._ptab === 'layout' && !this._modInfo.single && this._hasPosition(path)}
+                  ?hidden=${
+                    listModules ||
+                    (this._ptab === 'layout' && !this._modInfo.single && this._hasPosition(path))
+                  }
                 ></div>
               `
         }
@@ -5292,7 +5548,7 @@ export class UcStudio extends LitElement {
     `;
   }
 
-  private _renderFly(fly: Fly): TemplateResult {
+  private _renderFly(fly: Fly, bare = false): TemplateResult {
     const close = html`<button
       class="ib"
       title=${this._t('close', 'Close')}
@@ -5306,7 +5562,7 @@ export class UcStudio extends LitElement {
     if (fly === 'layers' && this._fsEdit() && this._fs) {
       const fs = this._fs;
       return html`
-        <div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>
+        ${bare ? nothing : html`<div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>`}
         <div class="fly-scroll">
           <div class="fly-note">
             ${this._t(
@@ -5343,7 +5599,7 @@ export class UcStudio extends LitElement {
       const refs = this._refs();
       let lastSection: number | undefined = -1;
       return html`
-        <div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>
+        ${bare ? nothing : html`<div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>`}
         <div class="fly-scroll">
           ${
             refs.length === 0
@@ -5495,6 +5751,24 @@ export class UcStudio extends LitElement {
         </button>`;
       return html`
         <div class="fly-head"><span>${this._t('add', 'Add')}</span>${close}</div>
+        ${
+          this._addToCard !== null
+            ? html`<div class="add-target">
+                <ha-icon icon="mdi:subdirectory-arrow-right"></ha-icon>
+                <span>
+                  ${this._t('adding_to', 'Your pick goes into')}
+                  <b>${this._label(getAt(this._draft, [...this._cardsPath(), this._addToCard]))}</b>
+                </span>
+                <button
+                  class="ib small"
+                  title=${this._t('add_as_card', 'Add as its own card instead')}
+                  @click=${() => (this._addToCard = null)}
+                >
+                  <ha-icon icon="mdi:close"></ha-icon>
+                </button>
+              </div>`
+            : nothing
+        }
         <label class="search">
           <ha-icon icon="mdi:magnify"></ha-icon>
           <input
