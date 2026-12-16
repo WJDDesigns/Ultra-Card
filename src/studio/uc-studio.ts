@@ -357,6 +357,12 @@ export class UcStudio extends LitElement {
   @state() private _roomy = false;
   @state() private _fly: Fly | null = null;
   @state() private _sheet = false;
+  /** Phone drawer height in px, set by dragging its handle (null = default). */
+  @state() private _sheetH: number | null = (() => {
+    const v = Number(localStorage.getItem('uc-studio:sheet-h'));
+    return v > 0 ? v : null;
+  })();
+  @state() private _sheetDrag = false;
   @state() private _code = false;
   /** The tab open in the right panel. 'main' is the card's own settings. */
   @state() private _ptab = 'main';
@@ -1982,6 +1988,71 @@ export class UcStudio extends LitElement {
     window.removeEventListener('pointercancel', this._cancelLongPress, true);
   };
 
+  /** Tallest a phone drawer may get: up to just under the top bar. */
+  private _sheetMax(): number {
+    const host = this.getBoundingClientRect();
+    const top = (this.renderRoot as ShadowRoot).querySelector('.top')?.getBoundingClientRect();
+    const bottom = (this.renderRoot as ShadowRoot).querySelector('.bottom')?.getBoundingClientRect();
+    const below = bottom && bottom.height ? host.bottom - bottom.top : 0;
+    return Math.max(200, host.height - (top ? top.bottom - host.top : 0) - below - 8);
+  }
+
+  private _renderSheetHandle(which: 'fly' | 'panel'): TemplateResult {
+    return html`<div
+      class="sheet-handle"
+      role="separator"
+      aria-orientation="horizontal"
+      aria-label=${this._t('sheet_resize', 'Drag to resize')}
+      @pointerdown=${(e: PointerEvent) => this._onSheetDown(e, which)}
+    ></div>`;
+  }
+
+  private _onSheetDown(e: PointerEvent, which: 'fly' | 'panel'): void {
+    if (this.layout !== 'narrow' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const sheet = (e.currentTarget as HTMLElement).parentElement;
+    if (!sheet) return;
+    const start = sheet.getBoundingClientRect();
+    const startY = e.clientY;
+    const max = this._sheetMax();
+    let moved = false;
+    let h = start.height;
+    this._sheetDrag = true;
+    const move = (ev: PointerEvent): void => {
+      const dy = ev.clientY - startY;
+      if (Math.abs(dy) > 4) moved = true;
+      h = Math.max(80, Math.min(max, start.height - dy));
+      this._sheetH = Math.round(h);
+    };
+    const up = (): void => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      this._sheetDrag = false;
+      if (!moved) {
+        // A tap on the handle switches between full height and the usual height.
+        this._sheetH = start.height >= max - 4 ? null : Math.round(max);
+      } else if (h < 150) {
+        // Pulled down past the bottom: close it, keep the last useful height.
+        this._sheetH = Math.round(start.height);
+        if (which === 'fly') this._fly = null;
+        else this._sheet = false;
+      } else if (h > max - 48) {
+        this._sheetH = Math.round(max);
+      }
+      try {
+        if (this._sheetH) localStorage.setItem('uc-studio:sheet-h', String(this._sheetH));
+        else localStorage.removeItem('uc-studio:sheet-h');
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+  }
+
   private _onCanvasDown = (e: PointerEvent): void => {
     this._startLongPress(e);
     if (this._preview || this._fsEdit() || e.button !== 0 || e.pointerType === 'touch') return;
@@ -3487,12 +3558,13 @@ export class UcStudio extends LitElement {
           : nothing
       }
       <div
-        class="fly ${flyOpen ? '' : 'closed'}"
+        class="fly ${flyOpen ? '' : 'closed'} ${this._sheetDrag ? 'sheet-drag' : ''}"
+        style=${this._sheetH ? `--sheet-h:${this._sheetH}px` : ''}
         aria-hidden=${flyOpen ? 'false' : 'true'}
         @pointerenter=${() => (this._inFly = true)}
         @pointerleave=${() => (this._inFly = false)}
       >
-        <div class="sheet-handle"></div>
+        ${this._renderSheetHandle('fly')}
         <div class="fly-inner">${this._fly ? this._renderFly(this._fly) : nothing}</div>
       </div>
 
@@ -3693,13 +3765,13 @@ export class UcStudio extends LitElement {
       }
 
       <div
-        class="panel ${panelOpen ? '' : 'closed'} ${this._dragging ? 'dragging' : ''}"
-        style="--panel-w:${this._panelUser ? this._panelWidth : Math.min(this._panelWidth, this.layout === 'mid' ? 340 : this._tight ? 372 : this._panelWidth)}px"
+        class="panel ${panelOpen ? '' : 'closed'} ${this._dragging ? 'dragging' : ''} ${this._sheetDrag ? 'sheet-drag' : ''}"
+        style="--panel-w:${this._panelUser ? this._panelWidth : Math.min(this._panelWidth, this.layout === 'mid' ? 340 : this._tight ? 372 : this._panelWidth)}px;${this._sheetH ? `--sheet-h:${this._sheetH}px` : ''}"
         @pointerdown=${{ handleEvent: this._onPanelGesture, capture: true }}
         @keydown=${{ handleEvent: this._onPanelGesture, capture: true }}
       >
         <div class="grip" @pointerdown=${this._onGripDown}></div>
-        <div class="sheet-handle"></div>
+        ${this._renderSheetHandle('panel')}
         ${selCard ? this._renderCardPanel(selCard) : hasViews ? this._renderPagePanel(views) : nothing}
       </div>
     `;

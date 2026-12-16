@@ -2378,7 +2378,8 @@ export const studioStyles = css`
     top: auto;
     width: 100%;
     max-width: none;
-    height: min(72%, 640px);
+    height: var(--sheet-h, min(72%, 640px));
+    max-height: 100%;
     border: none;
     border-radius: 20px 20px 0 0;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.28);
@@ -2388,7 +2389,12 @@ export const studioStyles = css`
   }
 
   :host([layout='narrow']) .panel {
-    height: min(64%, 620px);
+    height: var(--sheet-h, min(64%, 620px));
+  }
+
+  :host([layout='narrow']) .sheet-drag {
+    transition: none !important;
+    user-select: none;
   }
 
   :host([layout='narrow']) .fly.closed,
@@ -2407,13 +2413,27 @@ export const studioStyles = css`
   }
 
   :host([layout='narrow']) .sheet-handle {
-    display: block;
-    width: 40px;
-    height: 4px;
-    margin: 8px auto 0;
-    border-radius: 2px;
-    background: var(--st-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 24px;
     flex-shrink: 0;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  :host([layout='narrow']) .sheet-handle::before {
+    content: '';
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--secondary-text-color);
+    opacity: 0.45;
+  }
+
+  :host([layout='narrow']) .sheet-drag .sheet-handle::before {
+    opacity: 0.8;
   }
 
   :host([layout='narrow']) .bottom {
