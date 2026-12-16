@@ -15,7 +15,7 @@ import { ucThemeService } from '../services/uc-theme-service';
 import { fixedLight, ucLightSourceService } from '../services/uc-light-source-service';
 import { metallicPreviewStyle } from '../themes/builtin-themes';
 import { hasProAccess } from '../utils/uc-pro-access';
-import { LG_DEFAULTS, lgRefractionUrls, type LgRefraction } from '../themes/uc-liquid-glass-filter';
+import { LG_DEFAULTS, LG_TINT_OPACITY_DEFAULT, lgRefractionUrls, type LgRefraction } from '../themes/uc-liquid-glass-filter';
 import { LG_RIM, LG_RIM_MASK, LG_WALLPAPER_BOX } from '../themes/builtin-themes';
 
 type Light = UcCardLightConfig;
@@ -300,6 +300,29 @@ export class UcLightSettings extends LitElement {
     ha-entity-picker {
       display: block;
     }
+    .tint-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tint-row input[type='color'] {
+      width: 44px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
+      border-radius: 8px;
+      background: none;
+      cursor: pointer;
+    }
+    .tint-row .clear {
+      font: inherit;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
+      background: transparent;
+      color: var(--primary-text-color);
+      cursor: pointer;
+    }
   `;
 
   override connectedCallback(): void {
@@ -322,7 +345,7 @@ export class UcLightSettings extends LitElement {
 
   /** A slider: previews while dragging, saves on release. Default values are stored as "unset". */
   private _slider(
-    key: 'opacity' | 'blur' | 'rim' | 'angle' | 'tint_strength',
+    key: 'opacity' | 'blur' | 'rim' | 'angle' | 'tint_strength' | 'tint_opacity',
     label: string,
     value: number,
     min: number,
@@ -379,15 +402,18 @@ export class UcLightSettings extends LitElement {
       : dark
         ? `rgba(18, 20, 28, ${Math.max(0.25, 0.9 * opacity).toFixed(3)})`
         : `rgba(255, 255, 255, ${Math.max(0.22, 0.62 * opacity).toFixed(3)})`;
-    const w = dark ? ['34, 44, 72', '42, 36, 66', '54, 34, 58'] : ['212, 230, 250', '232, 221, 245', '243, 213, 232'];
-    const wash = `linear-gradient(165deg, rgba(${w[0]}, ${opacity}) 0%, rgba(${w[1]}, ${opacity}) 48%, rgba(${w[2]}, ${opacity}) 100%)`;
+    // Clear glass: a neutral wash, no colour unless a tint colour is set.
+    const w = dark ? '30, 32, 40' : '255, 255, 255';
+    const tintPct = l.tint_color ? (l.tint_opacity ?? LG_TINT_OPACITY_DEFAULT) : 0;
+    const tinted = !matte && tintPct > 0;
+    const wash = tinted ? 'linear-gradient(transparent, transparent)' : `linear-gradient(rgba(${w}, ${opacity}), rgba(${w}, ${opacity}))`;
     const spec = `radial-gradient(120% 70% at 8% 0%, rgba(255, 255, 255, ${((dark ? 0.22 : 0.55) * rim).toFixed(3)}) 0%, rgba(255, 255, 255, 0) 48%)`;
     return [
       `--uc-light-angle: ${angle}deg`,
       `--uc-light-intensity: ${dark ? rim * 0.55 : rim}`,
       `--lg-rim: ${LG_RIM}`,
       `--lg-rim-mask: ${LG_RIM_MASK}`,
-      `background-color: ${bg}`,
+      `background-color: ${tinted ? `color-mix(in srgb, ${l.tint_color} ${tintPct}%, rgba(${dark ? '28, 30, 40' : '255, 255, 255'}, 0.62))` : bg}`,
       `background-image: ${matte ? 'none' : `${spec}, ${wash}`}`,
       `backdrop-filter: ${filter}`,
       `-webkit-backdrop-filter: ${filter}`,
@@ -574,10 +600,29 @@ export class UcLightSettings extends LitElement {
             ? nothing
             : html`          <section class="group">
             <div class="group-head"><ha-icon icon="mdi:palette-outline"></ha-icon>${t('group_tint', 'Tint (optional)')}</div>
+            <div class="desc">${t('tint_desc', 'The glass is clear by default. Add a colour of your own, or let an entity colour it while it is on.')}</div>
+            <div class="tint-row">
+              <span>${t('tint_color', 'Tint colour')}</span>
+              <input
+                type="color"
+                aria-label=${t('tint_color', 'Tint colour')}
+                .value=${l.tint_color || '#7aa7ff'}
+                @input=${(e: Event) => (this._draft = { ...this._draft, tint_color: (e.target as HTMLInputElement).value })}
+                @change=${(e: Event) => this._set({ tint_color: (e.target as HTMLInputElement).value })}
+              />
+              ${l.tint_color
+                ? html`<button class="clear" @click=${() => this._set({ tint_color: undefined, tint_opacity: undefined })}>
+                    ${t('tint_none', 'No tint')}
+                  </button>`
+                : html`<span class="val">${t('tint_none', 'No tint')}</span>`}
+            </div>
+            ${l.tint_color
+              ? this._slider('tint_opacity', t('tint_opacity', 'Tint opacity'), l.tint_opacity ?? LG_TINT_OPACITY_DEFAULT, 5, 90, 5, '%', LG_TINT_OPACITY_DEFAULT)
+              : nothing}
             <ha-entity-picker
               .hass=${this.hass}
               .value=${l.tint_entity || ''}
-              .label=${t('tint_entity', 'Tint the glass with an entity colour')}
+              .label=${t('tint_entity', 'Tint with an entity colour (overrides the colour while on)')}
               allow-custom-entity
               @value-changed=${(e: CustomEvent) => this._set({ tint_entity: e.detail.value || undefined })}
             ></ha-entity-picker>

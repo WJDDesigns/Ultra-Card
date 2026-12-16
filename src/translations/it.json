@@ -352,7 +352,9 @@
       "tabs_no_sections": "Nessuna sezione. Apri le impostazioni per aggiungere sezioni.",
       "tabs_open_settings": "Apri le impostazioni per gestire le sezioni delle schede",
       "width_percent": "Percentuale larghezza",
-      "width_percent_desc": "Imposta la larghezza della riga come percentuale della larghezza della scheda (0-100%)."
+      "width_percent_desc": "Imposta la larghezza della riga come percentuale della larghezza della scheda (0-100%).",
+      "toolbar_presets": "Preset",
+      "toolbar_more": "Altro"
     },
     "layout_logic": {
       "display_title": "Mostra questo elemento",
@@ -4323,6 +4325,10 @@
       "sun_entity": "Entità sole (predefinita sun.sun)",
       "tint_entity": "Colora il vetro con il colore di un'entità (facoltativo)",
       "tint_strength": "Intensità della tinta",
+      "tint_color": "Colore della tinta",
+      "tint_opacity": "Opacità della tinta",
+      "tint_none": "Nessuna tinta",
+      "tint_desc": "Il vetro è trasparente per impostazione predefinita. Aggiungi un tuo colore o lascia che un'entità lo colori mentre è accesa.",
       "title": "Luce e vetro",
       "weather_entity": "Meteo (attenua la luce quando è nuvoloso)",
       "global_note": "Luce, opacità del vetro, sfocatura e tinta sono condivise da tutte le schede. Modificale nell'Hub, in Temi.",
@@ -5294,12 +5300,12 @@
       "dismiss": "Non mostrare più",
       "step_add_row": "Aggiungi una riga",
       "step_add_module": "Aggiungi un modulo",
-      "step_pick_entity": "Scegli un'entità (opzionale)",
-      "step_preview_breakpoints": "Anteprima dei breakpoint",
+      "step_pick_entity": "Modifica un modulo e scegli il tuo dispositivo (facoltativo)",
+      "step_preview_breakpoints": "Anteprima su telefono e desktop",
       "action_add_row": "Aggiungi riga",
       "action_add_module": "Aggiungi modulo",
-      "action_pick_entity": "Apri impostazioni modulo",
-      "action_preview_breakpoints": "Prova l'anteprima dei breakpoint",
+      "action_pick_entity": "Modifica il primo modulo",
+      "action_preview_breakpoints": "Anteprima su telefono",
       "action_preset": "Parti da un'impostazione predefinita"
     },
     "health": {
@@ -6757,7 +6763,8 @@
         "ultra_modules": "Moduli Ultra Card",
         "third_party_cards": "Card di terze parti",
         "community_presets": "Community",
-        "my_favorites": "I miei preferiti"
+        "my_favorites": "I miei preferiti",
+        "preset_library": "Libreria preset"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Installa schede personalizzate tramite Marketplace",
@@ -6807,7 +6814,8 @@
         "module_type": "Tipo di modulo",
         "layout_containers": "Contenitori di layout",
         "collapse_category": "Comprimi",
-        "expand_category": "Espandi"
+        "expand_category": "Espandi",
+        "search_all_modules": "Cerca in tutti i moduli..."
       },
       "presets_selector_tab": {
         "reload": "Ricarica",
@@ -6832,7 +6840,10 @@
         "name": "Nome",
         "sort_by": "Ordina per:",
         "clear_search_2": "Cancella ricerca",
-        "search_presets": "Cerca preset..."
+        "search_presets": "Cerca preset...",
+        "source_all": "Tutti",
+        "source_built_in": "Integrati",
+        "source_community": "Community"
       },
       "entity_replace_dialog": {
         "replace_all": "Sostituisci tutto",

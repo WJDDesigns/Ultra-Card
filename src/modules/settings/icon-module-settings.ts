@@ -45,8 +45,8 @@ export class UltraIconModuleSettings extends UltraIconModule {
         ${this.getStyles()}
       </style>
       <div class="module-general-settings icon-module-general-settings">
-        <!-- Module-Wide Size Controls -->
-        <div class="settings-section" style="margin-bottom: 32px;">
+        <!-- Module-Wide Size Controls (starts folded: the icons below are what people come here for) -->
+        <div class="settings-section" data-uc-start-collapsed style="margin-bottom: 32px;">
           <div class="section-title">SIZE CONTROLS</div>
           <div class="section-description" style="margin-bottom: 16px;">
             Control the default text and icon sizes for this module. Design tab overrides these

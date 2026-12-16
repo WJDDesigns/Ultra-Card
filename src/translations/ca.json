@@ -873,7 +873,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Predefinits",
+      "toolbar_more": "Més"
     },
     "entity_mapper": {
       "title": "Assigna les entitats",
@@ -4323,6 +4325,10 @@
       "sun_entity": "Entitat del sol (per defecte sun.sun)",
       "tint_entity": "Tenyir el vidre amb el color d'una entitat (opcional)",
       "tint_strength": "Intensitat del tint",
+      "tint_color": "Color del tint",
+      "tint_opacity": "Opacitat del tint",
+      "tint_none": "Sense tint",
+      "tint_desc": "El vidre és transparent per defecte. Afegiu el vostre propi color o deixeu que una entitat el pinti mentre estigui encesa.",
       "title": "Llum i vidre",
       "weather_entity": "Temps (atenua la llum quan està ennuvolat)",
       "global_note": "La llum, l'opacitat del vidre, el desenfocament i el tint són compartits per totes les targetes. Canvieu-los al Hub, a Temes.",
@@ -5294,12 +5300,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Edita un mòdul i tria el teu dispositiu (opcional)",
+      "step_preview_breakpoints": "Previsualitza al mòbil i a l'escriptori",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Edita el primer mòdul",
+      "action_preview_breakpoints": "Previsualitza al mòbil",
       "action_preset": "Start from a Preset"
     },
     "health": {
@@ -6757,7 +6763,8 @@
         "ultra_modules": "Mòduls d’Ultra Card",
         "third_party_cards": "Targetes de tercers",
         "community_presets": "Comunitat",
-        "my_favorites": "Els meus preferits"
+        "my_favorites": "Els meus preferits",
+        "preset_library": "Biblioteca de predefinits"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Instal·la targetes personalitzades mitjançant Marketplace",
@@ -6807,7 +6814,8 @@
         "module_type": "Tipus de mòdul",
         "layout_containers": "Contenidors de disseny",
         "collapse_category": "Redueix",
-        "expand_category": "Expandeix"
+        "expand_category": "Expandeix",
+        "search_all_modules": "Cerca tots els mòduls..."
       },
       "presets_selector_tab": {
         "reload": "Torna a carregar",
@@ -6832,7 +6840,10 @@
         "name": "Nom",
         "sort_by": "Ordena per:",
         "clear_search_2": "Esborra la cerca",
-        "search_presets": "Cerca predefinits..."
+        "search_presets": "Cerca predefinits...",
+        "source_all": "Tots",
+        "source_built_in": "Integrats",
+        "source_community": "Comunitat"
       },
       "entity_replace_dialog": {
         "replace_all": "Substitueix-ho tot",

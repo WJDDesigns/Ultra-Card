@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**43.2% translated** — 3,890 of 8,999 entries. **5,109 still in English.**
+**43.3% translated** — 3,905 of 9,010 entries. **5,105 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,109)
+## Still in English (5,105)
 
 Biggest sections first. Click a section to open it.
 
@@ -5615,26 +5615,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Onboarding (editor)</strong> — 12 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Getting Started | `editor.onboarding.title` |
-| Follow these steps to build your first Ultra Card layout. | `editor.onboarding.subtitle` |
-| Don't show again | `editor.onboarding.dismiss` |
-| Add a row | `editor.onboarding.step_add_row` |
-| Add a module | `editor.onboarding.step_add_module` |
-| Pick an entity (optional) | `editor.onboarding.step_pick_entity` |
-| Preview breakpoints | `editor.onboarding.step_preview_breakpoints` |
-| Add Row | `editor.onboarding.action_add_row` |
-| Add Module | `editor.onboarding.action_add_module` |
-| Open Module Settings | `editor.onboarding.action_pick_entity` |
-| Try Breakpoint Preview | `editor.onboarding.action_preview_breakpoints` |
-| Start from a Preset | `editor.onboarding.action_preset` |
-
-</details>
-
-<details>
 <summary><strong>Ultra Card Hub</strong> — 12 left</summary>
 
 | English text | Key |
@@ -5669,6 +5649,22 @@ Biggest sections first. Click a section to open it.
 | Customize colors, fonts, and spacing for the calendar display. | `editor.calendar.styling_desc` |
 | View Configuration | `editor.calendar.view_config` |
 | Configure the calendar view layout and date range. | `editor.calendar.view_config_desc` |
+
+</details>
+
+<details>
+<summary><strong>Onboarding (editor)</strong> — 8 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Getting Started | `editor.onboarding.title` |
+| Follow these steps to build your first Ultra Card layout. | `editor.onboarding.subtitle` |
+| Don't show again | `editor.onboarding.dismiss` |
+| Add a row | `editor.onboarding.step_add_row` |
+| Add a module | `editor.onboarding.step_add_module` |
+| Add Row | `editor.onboarding.action_add_row` |
+| Add Module | `editor.onboarding.action_add_module` |
+| Start from a Preset | `editor.onboarding.action_preset` |
 
 </details>
 

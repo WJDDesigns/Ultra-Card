@@ -270,8 +270,11 @@ export class UltraLightModule extends BaseUltraModule {
       presets: [
         {
           id: this.generateId('preset'),
-          name: 'My Preset',
-          action: 'turn_on' as const,
+          // A new Light Control starts as a plain on/off button for one light
+          // (named after it once a light is picked); scenes with colours and
+          // effects are opt-in via the Color toggles below or extra presets.
+          name: 'Light',
+          action: 'toggle' as const,
           entities: [],
           brightness: 255,
           rgb_color: [255, 255, 255],
@@ -290,8 +293,8 @@ export class UltraLightModule extends BaseUltraModule {
           button_style: 'theme',
           show_label: true,
           border_radius: 8,
-          enable_color: true, // Enable color by default
-          enable_color_temp: true, // Enable color temperature by default
+          enable_color: false, // Keep the light's own colour unless the user opts in
+          enable_color_temp: false,
         } as LightPreset,
       ],
       layout: 'buttons', // buttons, grid

@@ -4,6 +4,7 @@ import { safeGetItem, safeSetItem, safeRemoveItem } from '../utils/safe-storage'
 export const LEGACY_EDITOR_SEEN_KEY = 'ultra-card-editor-seen';
 
 /** Persisted onboarding state (JSON). */
+export const ONBOARDING_CHANGED_EVENT = 'uc-editor-onboarding-changed';
 export const ONBOARDING_STORAGE_KEY = 'ultra-card-editor-onboarding-v1';
 
 export type OnboardingStepId =
@@ -120,6 +121,11 @@ class UcEditorOnboardingService {
   private _persist(state: OnboardingState): void {
     this._cache = state;
     safeSetItem(ONBOARDING_STORAGE_KEY, JSON.stringify(state));
+    // Let other editor parts (e.g. the Connect note that waits for the tour)
+    // refresh when the tour moves on or is closed.
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(ONBOARDING_CHANGED_EVENT));
+    }
   }
 
   private _persistDismissedLegacy(): void {

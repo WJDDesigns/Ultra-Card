@@ -1940,6 +1940,7 @@ export const layoutTabStyles = css`
 
       /* ── Builder toolbar ───────────────────────────────── */
       .builder-toolbar {
+        position: relative;
         margin-bottom: 12px;
         padding: 4px 6px;
         background: var(--secondary-background-color, rgba(0, 0, 0, 0.06));
@@ -2049,6 +2050,74 @@ export const layoutTabStyles = css`
         .tb-btn span {
           display: none;
         }
+      }
+
+      /* Labelled toolbar buttons (Presets, More) keep their words even when the
+         pane is narrow: they are the ones a new user needs to recognise. */
+      .tb-btn .tb-label {
+        display: inline !important;
+      }
+
+      .tb-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 6px;
+        z-index: 20;
+        min-width: 220px;
+        max-width: min(320px, calc(100% - 12px));
+        padding: 6px;
+        background: var(--card-background-color, #fff);
+        color: var(--primary-text-color);
+        border: 1px solid var(--divider-color, rgba(128, 128, 128, 0.25));
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .tb-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 36px;
+        padding: 6px 10px;
+        background: transparent;
+        color: inherit;
+        border: none;
+        border-radius: 6px;
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .tb-menu-item ha-icon {
+        --mdc-icon-size: 18px;
+        flex-shrink: 0;
+        color: var(--secondary-text-color);
+      }
+
+      .tb-menu-item:hover:not(:disabled),
+      .tb-menu-item:focus-visible {
+        background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.12);
+        outline: none;
+      }
+
+      .tb-menu-item:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .tb-menu-item.highlight ha-icon {
+        color: var(--success-color, #4caf50);
+      }
+
+      .tb-menu-sep {
+        height: 1px;
+        margin: 4px 6px;
+        background: var(--divider-color, rgba(128, 128, 128, 0.25));
       }
 
       @keyframes pulse-glow {
