@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**42.6% translated** — 3,843 of 9,003 entries. **5,160 still in English.**
+**42.7% translated** — 3,852 of 9,010 entries. **5,158 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,160)
+## Still in English (5,158)
 
 Biggest sections first. Click a section to open it.
 
@@ -3747,7 +3747,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Layout (editor)</strong> — 48 left</summary>
+<summary><strong>Layout (editor)</strong> — 49 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -3799,6 +3799,7 @@ Biggest sections first. Click a section to open it.
 | Open settings to manage tabs sections | `editor.layout.tabs_open_settings` |
 | Width Percentage | `editor.layout.width_percent` |
 | Set the row width as a percentage of the card width (0-100%). | `editor.layout.width_percent_desc` |
+| Presets | `editor.layout.toolbar_presets` |
 
 </details>
 
@@ -5607,26 +5608,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Onboarding (editor)</strong> — 12 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Getting Started | `editor.onboarding.title` |
-| Follow these steps to build your first Ultra Card layout. | `editor.onboarding.subtitle` |
-| Don't show again | `editor.onboarding.dismiss` |
-| Add a row | `editor.onboarding.step_add_row` |
-| Add a module | `editor.onboarding.step_add_module` |
-| Pick an entity (optional) | `editor.onboarding.step_pick_entity` |
-| Preview breakpoints | `editor.onboarding.step_preview_breakpoints` |
-| Add Row | `editor.onboarding.action_add_row` |
-| Add Module | `editor.onboarding.action_add_module` |
-| Open Module Settings | `editor.onboarding.action_pick_entity` |
-| Try Breakpoint Preview | `editor.onboarding.action_preview_breakpoints` |
-| Start from a Preset | `editor.onboarding.action_preset` |
-
-</details>
-
-<details>
 <summary><strong>Ultra Card Hub</strong> — 12 left</summary>
 
 | English text | Key |
@@ -5703,6 +5684,23 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Ui (editor)</strong> — 9 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Modules | `editor.ui.module_selector_shell.modules` |
+| Community | `editor.ui.module_selector_shell.community_presets` |
+| Community | `editor.ui.presets_selector_tab.source_community` |
+| Sydney | `editor.ui.snapshot_settings_dialog.sydney` |
+| Shanghai | `editor.ui.snapshot_settings_dialog.shanghai` |
+| Pacific Time (PT) | `editor.ui.snapshot_settings_dialog.pacific_time_pt` |
+| Mountain Time (MT) | `editor.ui.snapshot_settings_dialog.mountain_time_mt` |
+| Central Time (CT) | `editor.ui.snapshot_settings_dialog.central_time_ct` |
+| Eastern Time (ET) | `editor.ui.snapshot_settings_dialog.eastern_time_et` |
+
+</details>
+
+<details>
 <summary><strong>Button (editor)</strong> — 8 left</summary>
 
 | English text | Key |
@@ -5719,6 +5717,22 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Onboarding (editor)</strong> — 8 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Getting Started | `editor.onboarding.title` |
+| Follow these steps to build your first Ultra Card layout. | `editor.onboarding.subtitle` |
+| Don't show again | `editor.onboarding.dismiss` |
+| Add a row | `editor.onboarding.step_add_row` |
+| Add a module | `editor.onboarding.step_add_module` |
+| Add Row | `editor.onboarding.action_add_row` |
+| Add Module | `editor.onboarding.action_add_module` |
+| Start from a Preset | `editor.onboarding.action_preset` |
+
+</details>
+
+<details>
 <summary><strong>Toggle (editor)</strong> — 8 left</summary>
 
 | English text | Key |
@@ -5731,22 +5745,6 @@ Biggest sections first. Click a section to open it.
 | Select Entity | `editor.toggle.quick_setup_entity` |
 | Choose an entity, then click "Create Toggle Points" below to auto-generate points based on the entity type | `editor.toggle.quick_setup_entity_desc` |
 | This will replace all existing toggle points with auto-generated ones based on the entity type. | `editor.toggle.quick_setup_warning` |
-
-</details>
-
-<details>
-<summary><strong>Ui (editor)</strong> — 8 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Modules | `editor.ui.module_selector_shell.modules` |
-| Community | `editor.ui.module_selector_shell.community_presets` |
-| Sydney | `editor.ui.snapshot_settings_dialog.sydney` |
-| Shanghai | `editor.ui.snapshot_settings_dialog.shanghai` |
-| Pacific Time (PT) | `editor.ui.snapshot_settings_dialog.pacific_time_pt` |
-| Mountain Time (MT) | `editor.ui.snapshot_settings_dialog.mountain_time_mt` |
-| Central Time (CT) | `editor.ui.snapshot_settings_dialog.central_time_ct` |
-| Eastern Time (ET) | `editor.ui.snapshot_settings_dialog.eastern_time_et` |
 
 </details>
 

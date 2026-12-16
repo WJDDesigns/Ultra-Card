@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**94.7% translated** — 8,529 of 9,003 entries. **474 still in English.**
+**94.7% translated** — 8,535 of 9,010 entries. **475 still in English.**
 
 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜
 
@@ -19,7 +19,7 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (474)
+## Still in English (475)
 
 Biggest sections first. Click a section to open it.
 
@@ -161,7 +161,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Ui (editor)</strong> — 14 left</summary>
+<summary><strong>Ui (editor)</strong> — 15 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -171,6 +171,7 @@ Biggest sections first. Click a section to open it.
 | Standard | `editor.ui.modules_selector_tab.standard` |
 | Version | `editor.ui.presets_selector_tab.version` |
 | Name | `editor.ui.presets_selector_tab.name` |
+| Community | `editor.ui.presets_selector_tab.source_community` |
 | Sydney | `editor.ui.snapshot_settings_dialog.sydney` |
 | Shanghai | `editor.ui.snapshot_settings_dialog.shanghai` |
 | Berlin | `editor.ui.snapshot_settings_dialog.berlin` |
