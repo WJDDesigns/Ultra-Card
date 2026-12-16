@@ -16,7 +16,10 @@ describe('diffDashboards', () => {
 
   it('reports a changed card and undoes only it', () => {
     const pub = dash([a, b]);
-    const draft = dash([{ ...a, name: 'x' }, { ...b, name: 'y' }]);
+    const draft = dash([
+      { ...a, name: 'x' },
+      { ...b, name: 'y' },
+    ]);
     const list = diffDashboards(pub, draft);
     expect(list.map(c => c.kind)).toEqual(['changed', 'changed']);
     const next = list[0].revert(draft);

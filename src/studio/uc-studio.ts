@@ -4210,8 +4210,7 @@ export class UcStudio extends LitElement {
           : c.what === 'page'
             ? this._t('chg_page_settings', 'Page settings changed')
             : this._t('chg_section_settings', '{name}: settings changed').replace('{name}', name);
-    else
-      text = this._t(`chg_${c.kind}`, `{name} ${c.kind}`).replace('{name}', name);
+    else text = this._t(`chg_${c.kind}`, `{name} ${c.kind}`).replace('{name}', name);
     return { icon, text, where: c.what === 'page' ? '' : where };
   }
 
@@ -4245,20 +4244,24 @@ export class UcStudio extends LitElement {
         <div class="review-head">
           <div class="review-title">${this._t('review_title', 'What changed')}</div>
           <div class="review-sub">
-            ${count === 1
-              ? this._t('review_one', '1 change will go live.')
-              : this._t('review_many', '{n} changes will go live.').replace('{n}', String(count))}
+            ${
+              count === 1
+                ? this._t('review_one', '1 change will go live.')
+                : this._t('review_many', '{n} changes will go live.').replace('{n}', String(count))
+            }
           </div>
         </div>
         <div class="review-list">
-          ${count
-            ? nothing
-            : html`<div class="review-row">
-                <ha-icon icon="mdi:check"></ha-icon>
-                <div class="review-text">
-                  ${this._t('review_same', 'Same as the live version.')}
-                </div>
-              </div>`}
+          ${
+            count
+              ? nothing
+              : html`<div class="review-row">
+                  <ha-icon icon="mdi:check"></ha-icon>
+                  <div class="review-text">
+                    ${this._t('review_same', 'Same as the live version.')}
+                  </div>
+                </div>`
+          }
           ${changes.map(c => {
             const t = this._changeText(c);
             return html`<div class="review-row ${c.kind}">
