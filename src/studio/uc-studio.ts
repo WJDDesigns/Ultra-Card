@@ -69,8 +69,10 @@ import {
   takeChildOut,
   uniqueGroupName,
 } from './studio-config';
+import { diffDashboards, type StudioChange } from './studio-diff';
 import {
   createCardEditor,
+  ensureCodeEditor,
   ensureLovelaceLoaded,
   listDashboards,
   loadDashboardConfig,
@@ -282,6 +284,8 @@ export class UcStudio extends LitElement {
   @state() private _loadError = '';
   @state() private _draft: Loose = null;
   @state() private _published: Loose = null;
+  /** The "What changed" list before publishing is open. */
+  @state() private _review = false;
   @state() private _view = 0;
   /** Right-click menu: where it opens and what it acts on. */
   @state() private _menu: {
@@ -360,6 +364,8 @@ export class UcStudio extends LitElement {
   @state() private _modInfo: { single: boolean; tabs: string[] } = { single: false, tabs: [] };
   @state() private _codeText = '';
   @state() private _codeError = '';
+  /** HA's own code editor is loaded (else the plain box is used). */
+  @state() private _haCode = !!customElements.get('ha-code-editor');
   @state() private _toast: Toast | null = null;
   @state() private _publishing = false;
   @state() private _conflict = false;
@@ -457,6 +463,7 @@ export class UcStudio extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._cancelLongPress();
     this._localeUnsub?.();
     this._resizeObs?.disconnect();
     window.removeEventListener('keydown', this._onKeydown, true);
@@ -1816,6 +1823,7 @@ export class UcStudio extends LitElement {
   /** Right-click on the canvas: Studio's menu for the card under the pointer. */
   private _onCanvasMenu = (e: MouseEvent): void => {
     if (this._preview) return;
+    this._cancelLongPress();
     const nodes = e.composedPath().filter((n): n is HTMLElement => n instanceof HTMLElement);
     if (this._fsEdit()) {
       // One menu everywhere: Studio's, also on a FreeSpace page. FreeSpace's
@@ -1927,7 +1935,55 @@ export class UcStudio extends LitElement {
     return out;
   }
 
+  /** Touch: holding a finger still on a card opens the same menu as a right-click. */
+  private _press: { timer: number; x: number; y: number; id: number } | null = null;
+
+  private _startLongPress(e: PointerEvent): void {
+    this._cancelLongPress();
+    if (this._preview || e.pointerType !== 'touch' || !e.isPrimary) return;
+    const nodes = e.composedPath();
+    const x = e.clientX;
+    const y = e.clientY;
+    const timer = window.setTimeout(() => {
+      this._press = null;
+      const fake = {
+        composedPath: () => nodes,
+        clientX: x,
+        clientY: y,
+        target: nodes[0] ?? null,
+        preventDefault: () => undefined,
+        stopPropagation: () => undefined,
+      } as unknown as MouseEvent;
+      this._onCanvasMenu(fake);
+      if (this._menu) {
+        navigator.vibrate?.(10);
+        // The finger lifts after the menu opens: that lift must not select or toggle anything.
+        this._skipClick = true;
+        window.setTimeout(() => (this._skipClick = false), 700);
+      }
+    }, 520);
+    this._press = { timer, x, y, id: e.pointerId };
+    window.addEventListener('pointermove', this._onPressMove, true);
+    window.addEventListener('pointerup', this._cancelLongPress, true);
+    window.addEventListener('pointercancel', this._cancelLongPress, true);
+  }
+
+  private _onPressMove = (e: PointerEvent): void => {
+    const p = this._press;
+    if (!p || e.pointerId !== p.id) return;
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) this._cancelLongPress();
+  };
+
+  private _cancelLongPress = (): void => {
+    if (this._press) window.clearTimeout(this._press.timer);
+    this._press = null;
+    window.removeEventListener('pointermove', this._onPressMove, true);
+    window.removeEventListener('pointerup', this._cancelLongPress, true);
+    window.removeEventListener('pointercancel', this._cancelLongPress, true);
+  };
+
   private _onCanvasDown = (e: PointerEvent): void => {
+    this._startLongPress(e);
     if (this._preview || this._fsEdit() || e.button !== 0 || e.pointerType === 'touch') return;
     const slots = this._dragSlots();
     const nodes = e.composedPath();
@@ -2796,7 +2852,13 @@ export class UcStudio extends LitElement {
   }
 
   private _onCodeInput = (e: Event): void => {
-    const text = (e.target as HTMLTextAreaElement).value;
+    const detail = (e as CustomEvent).detail;
+    e.stopPropagation();
+    const text =
+      detail && typeof detail.value === 'string'
+        ? detail.value
+        : (e.target as HTMLTextAreaElement).value;
+    if (typeof text !== 'string' || text === this._codeText) return;
     this._codeText = text;
     let parsed: Loose;
     try {
@@ -2954,6 +3016,10 @@ export class UcStudio extends LitElement {
     if (mod && e.key.toLowerCase() === 's') {
       e.preventDefault();
       void this._publish();
+      return;
+    }
+    if (e.key === 'Escape' && this._review) {
+      this._review = false;
       return;
     }
     if (typing) return;
@@ -3169,7 +3235,7 @@ export class UcStudio extends LitElement {
                         : html`<button
                             class="btn primary"
                             ?disabled=${!this._dirty || this._publishing}
-                            @click=${() => this._publish()}
+                            @click=${() => (this._review = true)}
                           >
                             <ha-icon
                               class=${this._publishing ? 'spin' : ''}
@@ -3617,7 +3683,7 @@ export class UcStudio extends LitElement {
             ></div>`
           : nothing
       }
-      ${this._renderMenu()}
+      ${this._renderMenu()} ${this._renderReview()}
       ${
         this._ghost
           ? html`<div class="ghost" style="left:${this._ghost.x}px;top:${this._ghost.y}px">
@@ -4099,6 +4165,139 @@ export class UcStudio extends LitElement {
     window.addEventListener('pointercancel', end, true);
   }
 
+  /** One line of the "What changed" list: what, where, and its undo. */
+  private _changeText(c: StudioChange): { icon: string; text: string; where: string } {
+    const views: Loose[] = this._draft?.views ?? [];
+    const pubViews: Loose[] = this._published?.views ?? [];
+    const view = views[c.view] ?? pubViews[c.view];
+    const page =
+      c.view < 0
+        ? ''
+        : (typeof view?.title === 'string' && view.title.trim()) ||
+          (typeof view?.path === 'string' && view.path) ||
+          this._t('page_n', 'Page {n}').replace('{n}', String(c.view + 1));
+    const section =
+      c.section !== undefined && c.what !== 'section'
+        ? this._t('section_n', 'Section {n}').replace('{n}', String(c.section + 1))
+        : '';
+    const where = [page, section].filter(Boolean).join(' · ');
+    const name =
+      c.what === 'card'
+        ? this._label(c.subject)
+        : c.what === 'section'
+          ? sectionName(c.subject) ||
+            this._t('section_n', 'Section {n}').replace('{n}', String((c.section ?? 0) + 1))
+          : c.what === 'page'
+            ? page
+            : this._t('dashboard', 'Dashboard');
+    const icon = {
+      added: 'mdi:plus-circle-outline',
+      removed: 'mdi:minus-circle-outline',
+      changed: 'mdi:pencil-circle-outline',
+      moved: 'mdi:swap-vertical-circle-outline',
+      settings: 'mdi:cog-outline',
+    }[c.kind];
+    let text: string;
+    if (c.kind === 'moved')
+      text =
+        c.what === 'section'
+          ? this._t('chg_sections_moved', 'Sections put in a new order')
+          : this._t('chg_cards_moved', 'Cards put in a new order');
+    else if (c.kind === 'settings')
+      text =
+        c.what === 'dashboard'
+          ? this._t('chg_dash_settings', 'Dashboard settings changed')
+          : c.what === 'page'
+            ? this._t('chg_page_settings', 'Page settings changed')
+            : this._t('chg_section_settings', '{name}: settings changed').replace('{name}', name);
+    else
+      text = this._t(`chg_${c.kind}`, `{name} ${c.kind}`).replace('{name}', name);
+    return { icon, text, where: c.what === 'page' ? '' : where };
+  }
+
+  private _undoChange(c: StudioChange): void {
+    if (!this._draft) return;
+    const next = c.revert(this._draft);
+    this._select(null);
+    // Nothing left: go back to the live object itself, so the draft reads as clean.
+    this._commit(diffDashboards(this._published, next).length ? next : this._published, 'now');
+    if (!this._dirty) {
+      this._review = false;
+      this._showToast({
+        icon: 'mdi:check',
+        text: this._t('review_none_left', 'Everything is back to the live version.'),
+      });
+    }
+  }
+
+  private _renderReview(): TemplateResult | typeof nothing {
+    if (!this._review || !this._dirty) return nothing;
+    const changes = diffDashboards(this._published, this._draft);
+    const count = changes.length;
+    return html`
+      <div class="review-scrim" @click=${() => (this._review = false)}></div>
+      <div
+        class="review"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${this._t('review_title', 'What changed')}
+      >
+        <div class="review-head">
+          <div class="review-title">${this._t('review_title', 'What changed')}</div>
+          <div class="review-sub">
+            ${count === 1
+              ? this._t('review_one', '1 change will go live.')
+              : this._t('review_many', '{n} changes will go live.').replace('{n}', String(count))}
+          </div>
+        </div>
+        <div class="review-list">
+          ${count
+            ? nothing
+            : html`<div class="review-row">
+                <ha-icon icon="mdi:check"></ha-icon>
+                <div class="review-text">
+                  ${this._t('review_same', 'Same as the live version.')}
+                </div>
+              </div>`}
+          ${changes.map(c => {
+            const t = this._changeText(c);
+            return html`<div class="review-row ${c.kind}">
+              <ha-icon icon=${t.icon}></ha-icon>
+              <div class="review-text">
+                <div>${t.text}</div>
+                ${t.where ? html`<div class="review-where">${t.where}</div>` : nothing}
+              </div>
+              <button
+                class="btn small"
+                title=${this._t('review_undo_hint', 'Put this back the way it is live')}
+                @click=${() => this._undoChange(c)}
+              >
+                <ha-icon icon="mdi:undo"></ha-icon>
+                ${this._t('undo', 'Undo')}
+              </button>
+            </div>`;
+          })}
+        </div>
+        <div class="review-foot">
+          <button class="btn" @click=${() => (this._review = false)}>
+            ${this._t('keep_editing', 'Keep editing')}
+          </button>
+          <button
+            class="btn primary"
+            ?disabled=${this._publishing}
+            @click=${() => {
+              this._review = false;
+              void this._publish();
+            }}
+          >
+            <ha-icon icon="mdi:rocket-launch"></ha-icon>
+            ${this._t('publish', 'Publish')}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   private _renderMenu(): TemplateResult | typeof nothing {
     const menu = this._menu;
     if (!menu) return nothing;
@@ -4522,6 +4721,26 @@ export class UcStudio extends LitElement {
   }
 
   private _renderCode(): TemplateResult {
+    if (!this._haCode && this.hass) {
+      void ensureCodeEditor(this.hass).then(ok => (this._haCode = ok));
+    }
+    if (this._haCode) {
+      return html`
+        <div class="code-box ${this._codeError ? 'bad' : ''}">
+          <ha-code-editor
+            mode="yaml"
+            .hass=${this.hass}
+            .value=${this._codeText}
+            autocomplete-entities
+            autocomplete-icons
+            dir="ltr"
+            aria-label=${this._t('code', 'Code')}
+            @value-changed=${this._onCodeInput}
+          ></ha-code-editor>
+        </div>
+        ${this._codeError ? html`<div class="code-err">${this._codeError}</div>` : nothing}
+      `;
+    }
     return html`
       <textarea
         class="code ${this._codeError ? 'bad' : ''}"

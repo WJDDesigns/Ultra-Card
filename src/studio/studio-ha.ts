@@ -255,3 +255,26 @@ export async function stubCardConfig(
   }
   return { type };
 }
+
+/**
+ * Load HA's own code editor (CodeMirror with YAML colours, entity and icon
+ * completion). It is not public, so open the editor of a stack card, whose
+ * card picker pulls it in. Resolves true once `ha-code-editor` exists.
+ */
+let codeEditorLoad: Promise<boolean> | null = null;
+export function ensureCodeEditor(hass: HomeAssistant): Promise<boolean> {
+  if (customElements.get('ha-code-editor')) return Promise.resolve(true);
+  codeEditorLoad ??= (async () => {
+    try {
+      await createCardEditor(hass, { type: 'vertical-stack', cards: [] });
+    } catch {
+      /* fall back to the plain box */
+    }
+    await Promise.race([
+      customElements.whenDefined('ha-code-editor'),
+      new Promise(resolve => setTimeout(resolve, 5000)),
+    ]);
+    return !!customElements.get('ha-code-editor');
+  })();
+  return codeEditorLoad;
+}
