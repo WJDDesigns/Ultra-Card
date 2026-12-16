@@ -4355,6 +4355,29 @@ export const layoutTabStyles = css`
         margin: 0 !important;
         box-shadow: none !important;
       }
+      /* Fields that follow a section's box belong to it: no drawn box or accent
+         edge around them, the same left edge as the heading, one hairline after. */
+      .module-settings-panel.studio-single uc-collapsible-sections {
+        --uc-sec-rail-display: none;
+      }
+      .module-settings-panel.studio-single .settings-section[data-uc-collapsible] {
+        border-left: 0 !important;
+      }
+      .module-settings-panel.studio-single
+        .settings-section[data-uc-sec-has-owned]:not([data-uc-collapsed]) {
+        border-bottom: 0 !important;
+        padding-bottom: 4px !important;
+      }
+      .module-settings-panel.studio-single [data-uc-sec-owned] {
+        margin-inline: 4px !important;
+        max-width: calc(100% - 8px) !important;
+      }
+      .module-settings-panel.studio-single [data-uc-sec-owned-last] {
+        margin-bottom: 0 !important;
+        padding-bottom: 18px !important;
+        border-bottom: 1px solid var(--divider-color) !important;
+        border-radius: 0 !important;
+      }
       .module-settings-panel.studio-single .settings-section:last-child,
       .module-settings-panel.studio-single .template-section:last-child {
         border-bottom: 0 !important;
