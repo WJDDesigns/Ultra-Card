@@ -1,4 +1,5 @@
 import { html, svg, nothing, TemplateResult } from 'lit';
+import { isNumericState } from '../utils/uc-starter-entities';
 import type { HomeAssistant } from '../ha/types';
 import { BaseUltraModule, ModuleMetadata } from './base-module';
 import { CardModule, GaugeModule, UltraCardConfig } from '../types';
@@ -160,8 +161,9 @@ export class UltraGaugeModule extends BaseUltraModule {
     const numericSensors = Object.keys(hass.states).filter(entityId => {
       if (!entityId.startsWith('sensor.')) return false;
       const state = hass.states[entityId];
-      const numValue = parseFloat(state.state);
-      return !isNaN(numValue);
+      // parseFloat("2026-12-16T07:12:00+00:00") is 2026, so timestamp sensors
+      // (e.g. sun next dawn) used to win here. Require a plain number.
+      return isNumericState(state.state) && state.attributes?.device_class !== 'timestamp';
     });
 
     return numericSensors[0] || '';

@@ -5333,12 +5333,12 @@
       "dismiss": "不再显示",
       "step_add_row": "添加一行",
       "step_add_module": "添加模块",
-      "step_pick_entity": "选择实体（可选）",
-      "step_preview_breakpoints": "预览断点",
+      "step_pick_entity": "编辑模块并选择你的设备（可选）",
+      "step_preview_breakpoints": "在手机和桌面上预览",
       "action_add_row": "添加行",
       "action_add_module": "添加模块",
-      "action_pick_entity": "打开模块设置",
-      "action_preview_breakpoints": "试用断点预览",
+      "action_pick_entity": "编辑第一个模块",
+      "action_preview_breakpoints": "在手机上预览",
       "action_preset": "从预设开始"
     },
     "health": {

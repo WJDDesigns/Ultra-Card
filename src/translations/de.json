@@ -5302,12 +5302,12 @@
       "dismiss": "Nicht mehr anzeigen",
       "step_add_row": "Eine Zeile hinzufügen",
       "step_add_module": "Ein Modul hinzufügen",
-      "step_pick_entity": "Wählen Sie eine Entität (optional)",
-      "step_preview_breakpoints": "Vorschau der Haltepunkte",
+      "step_pick_entity": "Ein Modul bearbeiten und Ihr Gerät auswählen (optional)",
+      "step_preview_breakpoints": "Vorschau auf Smartphone und Desktop",
       "action_add_row": "Eine Zeile hinzufügen",
       "action_add_module": "Ein Modul hinzufügen",
-      "action_pick_entity": "Moduleinstellungen öffnen",
-      "action_preview_breakpoints": "Breakpoint-Vorschau ausprobieren",
+      "action_pick_entity": "Erstes Modul bearbeiten",
+      "action_preview_breakpoints": "Vorschau auf dem Smartphone",
       "action_preset": "Von einer Voreinstellung starten"
     },
     "health": {

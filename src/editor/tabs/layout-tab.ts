@@ -57,6 +57,7 @@ import {
 import { isChunkLoadError } from '../../utils/uc-chunk-load-error';
 import { promoteToTopLayer } from '../../utils/uc-top-layer';
 import { ucToastService } from '../../services/uc-toast-service';
+import { fillStarterEntities, isUntouchedStarterLayout } from '../../utils/uc-starter-entities';
 import {
   isLayoutModuleType,
   isValidLayoutDrop,
@@ -8078,6 +8079,30 @@ export class LayoutTab extends LitElement {
     });
   }
   /**
+   * Point the add-module flow at the last column of the last row, creating a row
+   * or column first when the card has none. Used when the picker is opened from
+   * somewhere that has no column of its own (Getting Started, presets).
+   */
+  private _targetLastColumnForAdd(): void {
+    let layout = this._ensureLayout();
+    if (!layout.rows.length) {
+      this._addRow();
+      layout = this._ensureLayout();
+    }
+    const rowIndex = layout.rows.length - 1;
+    if (!layout.rows[rowIndex]?.columns?.length) {
+      this._addColumn(rowIndex);
+      layout = this._ensureLayout();
+    }
+    this._selectedRowIndex = rowIndex;
+    this._selectedColumnIndex = Math.max(0, (layout.rows[rowIndex]?.columns?.length ?? 1) - 1);
+    this._selectedLayoutModuleIndex = -1;
+    this._selectedNestedChildIndex = -1;
+    this._selectedNestedNestedChildIndex = -1;
+    this._clearNestedAddTargets();
+  }
+
+  /**
    * A module built before routing (e.g. an external card with its card config).
    * The nested add flows below take it instead of creating a default.
    */
@@ -8094,7 +8119,7 @@ export class LayoutTab extends LitElement {
   ): CardModule {
     return (
       this._takePendingAddModule(handler.metadata.type) ??
-      handler.createDefault(undefined, this.hass ?? undefined)
+      fillStarterEntities(handler.createDefault(undefined, this.hass ?? undefined), this.hass)
     );
   }
 
@@ -8188,8 +8213,11 @@ export class LayoutTab extends LitElement {
       return;
     }
 
+    // Opened without a target column (Getting Started buttons, or the Modules tab
+    // reached from "Start from a Preset"): add to the end of the card instead of
+    // silently doing nothing.
     if (this._selectedRowIndex === -1 || this._selectedColumnIndex === -1) {
-      return;
+      this._targetLastColumnForAdd();
     }
 
     const layout = this._ensureLayout();
@@ -8356,6 +8384,7 @@ export class LayoutTab extends LitElement {
 
   /** Applies an already-created module to the current layout at selected indices (used by sync and async add flows). */
   private _applyAddedModule(newModule: CardModule): void {
+    fillStarterEntities(newModule, this.hass);
     const layout = this._ensureLayout();
     const row = layout.rows[this._selectedRowIndex];
     const column = row?.columns[this._selectedColumnIndex];
@@ -8873,8 +8902,9 @@ export class LayoutTab extends LitElement {
         preset.metadata.entityMappings.push(...mappings);
       }
 
-      // Create a new layout with extensible arrays
-      const newRows = [...currentLayout.rows];
+      // Create a new layout with extensible arrays. A brand-new card still showing
+      // only the starter title/icons is replaced rather than kept above the preset.
+      const newRows = isUntouchedStarterLayout(currentLayout) ? [] : [...currentLayout.rows];
 
       // Add all rows from the mapped preset at the end
       mappedLayout.rows.forEach(presetRow => {
@@ -20363,6 +20393,23 @@ export class LayoutTab extends LitElement {
     super.firstUpdated(changedProperties);
     // Component has finished initial render
   }
+
+  protected override willUpdate(changedProperties: Map<string, any>): void {
+    super.willUpdate(changedProperties);
+    // A new card already has a row and starter modules, so "Add a row" / "Add a
+    // module" are done before the user does anything. Tick them off so the next
+    // step Getting Started suggests is one that actually helps.
+    if (changedProperties.has('config') && this._showOnboarding) {
+      const rows = this.config?.layout?.rows ?? [];
+      if (rows.length && !ucEditorOnboardingService.isStepComplete('add_row')) {
+        this._completeOnboardingStep('add_row');
+      }
+      const hasModule = rows.some(r => (r.columns ?? []).some(c => (c.modules ?? []).length > 0));
+      if (hasModule && !ucEditorOnboardingService.isStepComplete('add_module')) {
+        this._completeOnboardingStep('add_module');
+      }
+    }
+  }
   protected override updated(changedProperties: Map<string, any>): void {
     super.updated(changedProperties);
 
@@ -20724,7 +20771,7 @@ export class LayoutTab extends LitElement {
 
         ${this._renderBreadcrumbs()}
         ${
-          this._showOnboarding
+          this._showOnboarding && !this._showModuleSettings
             ? html`
                 <uc-editor-onboarding
                   .hass=${this.hass}
@@ -21336,6 +21383,7 @@ export class LayoutTab extends LitElement {
       case 'open_presets':
         ucEditorOnboardingService.dismiss();
         this._syncOnboardingState();
+        this._targetLastColumnForAdd();
         this._activeModuleSelectorTab = 'presets';
         this._showModuleSelector = true;
         break;
@@ -21344,7 +21392,7 @@ export class LayoutTab extends LitElement {
         this._completeOnboardingStep('add_row');
         break;
       case 'add_module':
-        this._completeOnboardingStep('add_module');
+        this._targetLastColumnForAdd();
         this._activeModuleSelectorTab = 'modules';
         this._showModuleSelector = true;
         break;

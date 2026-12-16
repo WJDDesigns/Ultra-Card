@@ -5330,12 +5330,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Edit a module and pick your device (optional)",
+      "step_preview_breakpoints": "Preview on phone and desktop",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Edit First Module",
+      "action_preview_breakpoints": "Preview on Phone",
       "action_preset": "Start from a Preset"
     },
     "health": {

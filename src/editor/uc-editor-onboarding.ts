@@ -149,10 +149,10 @@ export class UcEditorOnboarding extends LitElement {
     const map: Record<OnboardingStepId, [string, string]> = {
       add_row: ['editor.onboarding.step_add_row', 'Add a row'],
       add_module: ['editor.onboarding.step_add_module', 'Add a module'],
-      pick_entity: ['editor.onboarding.step_pick_entity', 'Pick an entity (optional)'],
+      pick_entity: ['editor.onboarding.step_pick_entity', 'Edit a module and pick your device (optional)'],
       preview_breakpoints: [
         'editor.onboarding.step_preview_breakpoints',
-        'Preview breakpoints',
+        'Preview on phone and desktop',
       ],
     };
     const [key, fallback] = map[id];
@@ -179,7 +179,7 @@ export class UcEditorOnboarding extends LitElement {
         case 'pick_entity':
           return {
             action: 'pick_entity',
-            label: localize('editor.onboarding.action_pick_entity', lang, 'Open Module Settings'),
+            label: localize('editor.onboarding.action_pick_entity', lang, 'Edit First Module'),
             icon: 'mdi:eye-outline',
           };
         case 'preview_breakpoints':
@@ -188,7 +188,7 @@ export class UcEditorOnboarding extends LitElement {
             label: localize(
               'editor.onboarding.action_preview_breakpoints',
               lang,
-              'Try Breakpoint Preview'
+              'Preview on Phone'
             ),
             icon: 'mdi:responsive',
           };

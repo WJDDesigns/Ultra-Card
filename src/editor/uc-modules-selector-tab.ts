@@ -133,18 +133,26 @@ export class UcModulesSelectorTab extends LitElement {
   private _filterBySearch(modules: ModuleManifest[], query: string): ModuleManifest[] {
     if (!query || query.trim() === '') return modules;
     const searchLower = query.toLowerCase().trim();
-    return modules.filter(meta => {
+    // Rank so a module named after the search ("light" -> Light Control) comes
+    // before ones that only mention it in their description (Slider).
+    const score = (meta: ModuleManifest): number => {
       const name = meta.title?.toLowerCase() || '';
       const description = meta.description?.toLowerCase() || '';
       const type = meta.type?.toLowerCase() || '';
       const tags = (meta.tags || []).join(' ').toLowerCase();
-      return (
-        name.includes(searchLower) ||
-        description.includes(searchLower) ||
-        type.includes(searchLower) ||
-        tags.includes(searchLower)
-      );
-    });
+      if (name === searchLower || type === searchLower) return 0;
+      if (name.startsWith(searchLower)) return 1;
+      if (name.split(/[\s_-]+/).some(word => word.startsWith(searchLower))) return 2;
+      if (name.includes(searchLower) || type.includes(searchLower)) return 3;
+      if (tags.includes(searchLower)) return 4;
+      if (description.includes(searchLower)) return 5;
+      return -1;
+    };
+    return modules
+      .map((meta, index) => ({ meta, index, rank: score(meta) }))
+      .filter(entry => entry.rank >= 0)
+      .sort((a, b) => a.rank - b.rank || a.index - b.index)
+      .map(entry => entry.meta);
   }
 
   private _emitModuleSelected(type: string): void {

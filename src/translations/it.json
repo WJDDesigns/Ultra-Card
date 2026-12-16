@@ -5298,12 +5298,12 @@
       "dismiss": "Non mostrare più",
       "step_add_row": "Aggiungi una riga",
       "step_add_module": "Aggiungi un modulo",
-      "step_pick_entity": "Scegli un'entità (opzionale)",
-      "step_preview_breakpoints": "Anteprima dei breakpoint",
+      "step_pick_entity": "Modifica un modulo e scegli il tuo dispositivo (facoltativo)",
+      "step_preview_breakpoints": "Anteprima su telefono e desktop",
       "action_add_row": "Aggiungi riga",
       "action_add_module": "Aggiungi modulo",
-      "action_pick_entity": "Apri impostazioni modulo",
-      "action_preview_breakpoints": "Prova l'anteprima dei breakpoint",
+      "action_pick_entity": "Modifica il primo modulo",
+      "action_preview_breakpoints": "Anteprima su telefono",
       "action_preset": "Parti da un'impostazione predefinita"
     },
     "health": {

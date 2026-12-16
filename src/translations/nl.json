@@ -5298,12 +5298,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Bewerk een module en kies je apparaat (optioneel)",
+      "step_preview_breakpoints": "Voorbeeld op telefoon en desktop",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Eerste module bewerken",
+      "action_preview_breakpoints": "Voorbeeld op telefoon",
       "action_preset": "Start from a Preset"
     },
     "health": {
