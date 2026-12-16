@@ -47,14 +47,23 @@ import {
   type BackgroundKind,
   groupModulesForAdd,
   type AddModuleItem,
-  containerChildren,
   containerModule,
   groupLabel,
   moduleAsCard,
   moveCardIntoContainer,
-  moveChildToContainer,
+  moveModule,
+  moduleAt,
+  moduleSlots,
+  firstSlot,
+  CARD_ROOT,
+  ultraCardsAmong,
+  GROUP_LOOK_KEYS,
+  sharedCardValue,
+  patchUltraCards,
+  addToSlot,
+  cardAsModules,
+  countInside,
   removeIndices,
-  reorderChild,
   takeChildOut,
   uniqueGroupName,
 } from './studio-config';
@@ -145,7 +154,8 @@ interface FsLayer {
 type LayerDrop =
   | { kind: 'card'; index: number; inside: boolean }
   | { kind: 'group'; id: string }
-  | { kind: 'child'; card: number; child: number };
+  | { kind: 'child'; card: number; rel: ConfigPath; inside: boolean }
+  | { kind: 'slot'; card: number; slot: ConfigPath };
 /** What a FreeSpace page tells Studio about itself (event `uc-fs-state`). */
 interface FsState {
   editing: boolean;
@@ -307,7 +317,11 @@ export class UcStudio extends LitElement {
     y: number;
     active: boolean;
     slots: Array<{ path: ConfigPath; el: HTMLElement }>;
+    /** Container cards on a FreeSpace page the tile can be dropped into. */
+    boxes: Array<{ index: number; el: HTMLElement }>;
   } | null = null;
+  /** The container card an Add tile is hovering over. */
+  @state() private _dropIn: { index: number; rect: Rect; name: string } | null = null;
   private _skipClick = false;
   /** media-source wallpapers, resolved to a real address. */
   @state() private _bgResolved: Record<string, string> = {};
@@ -315,8 +329,11 @@ export class UcStudio extends LitElement {
   private _fsEditFor: boolean | undefined;
   /** Live layers, size and selection of the open FreeSpace page. */
   @state() private _fs: FsState | null = null;
-  @state() private _layerDrag: { card: number; child?: number; drop: LayerDrop | null } | null =
-    null;
+  @state() private _layerDrag: {
+    card: number;
+    child?: ConfigPath;
+    drop: LayerDrop | null;
+  } | null = null;
   /** Folded rows in Layers: `g:<group>` and `c:<card index>`. */
   @state() private _folded = new Set<string>();
   /** The group whose name is being typed. */
@@ -324,12 +341,14 @@ export class UcStudio extends LitElement {
   /** The pointer is over the left flyout (Layers, Add…). */
   private _inFly = false;
   /** The child picked inside the selected container card. */
-  @state() private _childSel: number | null = null;
+  @state() private _childSel: ConfigPath | null = null;
   @state() private _clip: Record<string, Loose> | null = null;
   @state() private _sel: ConfigPath | null = null;
   @state() private _hover: ConfigPath | null = null;
   @state() private _device: Device = 'desktop';
   @state() private _preview = false;
+  /** Home Assistant's sidebar is tucked away for more room. */
+  @state() private _roomy = false;
   @state() private _fly: Fly | null = null;
   @state() private _sheet = false;
   @state() private _code = false;
@@ -426,6 +445,12 @@ export class UcStudio extends LitElement {
       /* ignore */
     }
     this._ringTimer = window.setInterval(() => this._placeRings(), 400);
+    try {
+      this._roomy = !!sessionStorage.getItem(UcStudio._ROOM_KEY);
+    } catch {
+      /* ignore */
+    }
+    window.addEventListener('pagehide', this._restoreSidebar);
   }
 
   override disconnectedCallback(): void {
@@ -436,6 +461,8 @@ export class UcStudio extends LitElement {
     window.clearInterval(this._ringTimer);
     window.clearTimeout(this._toastTimer);
     window.clearTimeout(this._rebuildTimer);
+    window.removeEventListener('pagehide', this._restoreSidebar);
+    if (this._roomy) this._restoreSidebar();
     this._flushPersist();
   }
 
@@ -1168,7 +1195,7 @@ export class UcStudio extends LitElement {
           )}
           ${act('mdi:delete-outline', this._t('delete', 'Remove'), () => this._deleteMany(indices), true)}
         </div>
-        ${this._renderArrange(path)}
+        ${this._renderArrange(path)} ${this._renderManyLook(indices, !fs.editing)}
         <div class="p-note">
           <ha-icon icon="mdi:information-outline"></ha-icon>
           <div>
@@ -1178,6 +1205,123 @@ export class UcStudio extends LitElement {
             )}
           </div>
         </div>
+      </div>
+    `;
+  }
+
+  private _manyLookLabel = (schema: { name: string }): string => {
+    const labels: Record<string, string> = {
+      card_transparent: this._t('ml_clear', 'No card behind the content'),
+      card_background: this._t('ml_bg', 'Card colour'),
+      card_border_radius: this._t('ml_radius', 'Rounded corners'),
+      card_padding: this._t('ml_padding', 'Space inside'),
+      card_border_width: this._t('ml_border', 'Outline thickness'),
+      card_border_color: this._t('ml_border_color', 'Outline colour'),
+      card_shadow_enabled: this._t('ml_shadow', 'Shadow'),
+    };
+    return labels[schema.name] ?? schema.name;
+  };
+
+  /** The look shared by every selected Ultra Card: change it once, all of them follow. */
+  private _renderManyLook(indices: number[], disabled: boolean): TemplateResult | typeof nothing {
+    const list = this._cardsPath();
+    const ultra = ultraCardsAmong(this._draft, list, indices);
+    if (!ultra.length) return nothing;
+    const shared = (key: string): unknown => sharedCardValue(this._draft, list, ultra, key);
+    const colour = (key: string): [number, number, number] | undefined => {
+      const v = shared(key);
+      return typeof v === 'string' && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v.trim())
+        ? hexToRgb(v)
+        : undefined;
+    };
+    const clear = shared('card_transparent') === true;
+    const border = Number(shared('card_border_width')) > 0;
+    const data: Record<string, unknown> = {
+      card_transparent: clear,
+      card_background: colour('card_background'),
+      card_border_radius: shared('card_border_radius'),
+      card_padding: shared('card_padding'),
+      card_border_width: shared('card_border_width') ?? 0,
+      card_border_color: colour('card_border_color'),
+      card_shadow_enabled: shared('card_shadow_enabled') === true,
+    };
+    const slider = (max: number): unknown => ({
+      number: { min: 0, max, step: 1, mode: 'slider', unit_of_measurement: 'px' },
+    });
+    const schema = [
+      { name: 'card_transparent', selector: { boolean: {} } },
+      ...(clear
+        ? []
+        : [
+            { name: 'card_background', selector: { color_rgb: {} } },
+            { name: 'card_border_radius', selector: slider(48) },
+            { name: 'card_border_width', selector: slider(8) },
+            ...(border ? [{ name: 'card_border_color', selector: { color_rgb: {} } }] : []),
+            { name: 'card_shadow_enabled', selector: { boolean: {} } },
+          ]),
+      { name: 'card_padding', selector: slider(48) },
+    ];
+    const used = GROUP_LOOK_KEYS.filter(k =>
+      ultra.some(i => getAt(this._draft, [...list, i])?.[k] !== undefined)
+    );
+    return html`
+      <div class="many-look">
+        <div class="many-look-head">
+          <span>${this._t('ml_title', 'Look for all of them')}</span>
+          ${
+            used.length
+              ? html`<button
+                  class="link"
+                  ?disabled=${disabled}
+                  @click=${() =>
+                    this._commit(
+                      patchUltraCards(
+                        this._draft,
+                        list,
+                        ultra,
+                        Object.fromEntries(GROUP_LOOK_KEYS.map(k => [k, undefined]))
+                      ),
+                      'now'
+                    )}
+                >
+                  ${this._t('ml_reset', 'Reset')}
+                </button>`
+              : nothing
+          }
+        </div>
+        <ha-form
+          .hass=${this.hass}
+          .data=${data}
+          .schema=${schema}
+          .disabled=${disabled}
+          .computeLabel=${this._manyLookLabel}
+          @value-changed=${(e: CustomEvent) => {
+            e.stopPropagation();
+            const value = (e.detail.value ?? {}) as Record<string, unknown>;
+            const patch: Record<string, unknown> = {};
+            for (const k of Object.keys(value)) {
+              const now = value[k];
+              if (JSON.stringify(now) === JSON.stringify(data[k])) continue;
+              if (k === 'card_background' || k === 'card_border_color')
+                patch[k] = Array.isArray(now) ? rgbToHex(now) : undefined;
+              else if (k === 'card_transparent' || k === 'card_shadow_enabled')
+                patch[k] = now ? true : undefined;
+              else patch[k] = typeof now === 'number' ? now : undefined;
+            }
+            if (!Object.keys(patch).length) return;
+            this._commit(patchUltraCards(this._draft, list, ultra, patch), 'soon', 'many-look');
+          }}
+        ></ha-form>
+        ${
+          ultra.length < indices.length
+            ? html`<div class="hint">
+                ${this._t(
+                  'ml_some',
+                  'This changes the Ultra Cards in the selection. Other cards keep the look their own settings give them.'
+                )}
+              </div>`
+            : nothing
+        }
       </div>
     `;
   }
@@ -1205,23 +1349,34 @@ export class UcStudio extends LitElement {
     if (!drag || !fs || !drop) return;
     const list = this._cardsPath();
     const cards = (getAt(this._draft, list) as Loose[]) || [];
-    if (drag.child !== undefined) {
-      // A child of a container is being moved.
-      if (drop.kind === 'child' && drop.card === drag.card) {
-        this._commit(
-          reorderChild(this._draft, [...list, drag.card], drag.child, drop.child),
-          'now'
-        );
-        this._pickChild(drag.card, drop.child);
-      } else {
-        const to = drop.kind === 'child' ? drop.card : drop.kind === 'card' ? drop.index : -1;
-        if (to >= 0 && to !== drag.card && containerModule(cards[to])) {
-          const next = moveChildToContainer(this._draft, list, drag.card, drag.child, to);
-          if (next) {
-            this._commit(next, 'now');
-            this._pickChild(to, containerChildren(getAt(next, [...list, to])).length - 1);
-          }
-        } else if (to !== drag.card) this._childOut(drag.card, drag.child);
+    // Where inside a container the drop points: a list, and a place in it.
+    let slot: ConfigPath | null = null;
+    let at: number | undefined;
+    let toCard = -1;
+    if (drop.kind === 'slot') {
+      toCard = drop.card;
+      slot = drop.slot;
+    } else if (drop.kind === 'child') {
+      toCard = drop.card;
+      if (drop.inside) slot = firstSlot(cards[toCard], drop.rel);
+      if (!slot) {
+        slot = drop.rel.slice(0, -1);
+        at = drop.rel[drop.rel.length - 1] as number;
+      }
+    } else if (drop.kind === 'card' && (drop.inside || drag.child)) {
+      toCard = drop.index;
+      slot = containerModule(cards[toCard]) ? firstSlot(cards[toCard]) : null;
+    }
+    if (drag.child) {
+      // A module inside a container is being moved.
+      if (slot && toCard >= 0) {
+        const moved = moveModule(this._draft, list, drag.card, drag.child, toCard, slot, at);
+        if (moved && moved.config !== this._draft) {
+          this._commit(moved.config, 'now');
+          this._pickChild(toCard, moved.child);
+        }
+      } else if (drop.kind !== 'card' || drop.index !== drag.card) {
+        this._childOut(drag.card, drag.child);
       }
       return;
     }
@@ -1230,18 +1385,18 @@ export class UcStudio extends LitElement {
       this._fsCmd({ type: 'group-set', indices: [from], group: drop.id });
       return;
     }
-    const target = drop.kind === 'child' ? drop.card : drop.index;
-    if (target === from) return;
-    if (drop.kind === 'child' || drop.inside) {
-      this._putInside(from, target);
+    if (slot && toCard >= 0) {
+      if (toCard !== from) this._putInside(from, toCard, slot, at);
       return;
     }
+    if (drop.kind !== 'card' || drop.index === from) return;
+    const target = drop.index;
     const order = fs.layers.map(l => l.index);
-    const at = order.indexOf(from);
-    const to = order.indexOf(target);
-    if (at < 0 || to < 0) return;
-    order.splice(at, 1);
-    order.splice(to, 0, from);
+    const a = order.indexOf(from);
+    const b = order.indexOf(target);
+    if (a < 0 || b < 0) return;
+    order.splice(a, 1);
+    order.splice(b, 0, from);
     this._fsCmd({ type: 'reorder', order });
     // Dropped next to a grouped card: join its group. Next to a loose one: leave the group.
     const mine = fs.layers.find(l => l.index === from)?.group || '';
@@ -1250,16 +1405,28 @@ export class UcStudio extends LitElement {
   }
 
   /** Move card `from` inside the container card `to` (both on this page). */
-  private _putInside(from: number, to: number): void {
+  private _putInside(from: number, to: number, slot?: ConfigPath, at?: number): void {
     const list = this._cardsPath();
     const cards = (getAt(this._draft, list) as Loose[]) || [];
     const name = this._label(cards[from]);
     const into = this._label(cards[to]);
-    const moved = moveCardIntoContainer(this._draft, list, from, to);
+    let moved = moveCardIntoContainer(this._draft, list, from, to, slot);
     if (!moved) return;
+    if (at !== undefined) {
+      // Asked for a certain place in the list: it went to the end, so move it up.
+      const again = moveModule(
+        moved.config,
+        list,
+        moved.container,
+        moved.child,
+        moved.container,
+        moved.child.slice(0, -1),
+        at
+      );
+      if (again) moved = { ...moved, config: again.config, child: again.child };
+    }
     this._commit(moved.config, 'now');
-    const count = containerChildren(getAt(moved.config, [...list, moved.container])).length;
-    this._pickChild(moved.container, count - 1);
+    this._pickChild(moved.container, moved.child);
     this._showToast({
       icon: 'mdi:subdirectory-arrow-right',
       text: `${name} ${this._t('now_inside', 'is now inside')} ${into}`,
@@ -1268,10 +1435,10 @@ export class UcStudio extends LitElement {
     });
   }
 
-  /** Take a child out of its container and make it a card of its own again. */
-  private _childOut(card: number, child: number): void {
+  /** Take a module out of its container and make it a card of its own again. */
+  private _childOut(card: number, rel: ConfigPath): void {
     const list = this._cardsPath();
-    const taken = takeChildOut(this._draft, [...list, card], child);
+    const taken = takeChildOut(this._draft, [...list, card], rel);
     if (!taken) return;
     const next = insertAt(taken.config, list, moduleAsCard(taken.module));
     const index = (getAt(next, list) as unknown[]).length - 1;
@@ -1281,8 +1448,8 @@ export class UcStudio extends LitElement {
     if (this._fsEdit()) this._placeWhenReady(index, undefined, undefined, 0);
   }
 
-  private _deleteChild(card: number, child: number): void {
-    const taken = takeChildOut(this._draft, [...this._cardsPath(), card], child);
+  private _deleteChild(card: number, rel: ConfigPath): void {
+    const taken = takeChildOut(this._draft, [...this._cardsPath(), card], rel);
     if (!taken) return;
     this._commit(taken.config, 'now');
     this._pickChild(card, null);
@@ -1294,18 +1461,31 @@ export class UcStudio extends LitElement {
     });
   }
 
-  /** Select a container card and, inside it, one child (null: the container itself). */
-  private _pickChild(card: number, child: number | null): void {
+  /** How the card editor is told which child to show ('' when it cannot show that one). */
+  private _childKey(rel: ConfigPath | null): string {
+    if (!rel) return '';
+    const shape = rel.map(k => (typeof k === 'number' ? '#' : k)).join('/');
+    const nums = rel.filter(k => typeof k === 'number');
+    if (shape === 'modules/#') return `m:${nums[0]}`;
+    if (shape === 'modules/#/modules/#') return `m:${nums[0]}:${nums[1]}`;
+    if (shape === 'sections/#/modules/#') return `t:${nums[0]}:${nums[1]}`;
+    return '';
+  }
+
+  /** Select a container card and, inside it, one module (null: the container itself). */
+  private _pickChild(card: number, rel: ConfigPath | null): void {
     const path = [...this._cardsPath(), card];
     if (this._fsEdit()) this._fsCmd({ type: 'select', index: card });
     this._select(path, false);
-    this._childSel = child;
+    this._childSel = rel;
     this._code = false;
-    if (child !== null && this._ptab === 'layout') this._ptab = 'main';
+    const wasCard = this._ptab === 'card';
+    if (rel !== null && (this._ptab === 'layout' || wasCard)) this._ptab = 'main';
     const el = this._editorEl as Loose;
     if (el) {
-      el.studioChild = child ?? -1;
-      if (child !== null) el.studioBuilder = false;
+      if (rel !== null && wasCard) el.studioTab = 'general';
+      el.studioChild = this._childKey(rel);
+      if (rel !== null) el.studioBuilder = false;
     }
   }
 
@@ -1882,11 +2062,104 @@ export class UcStudio extends LitElement {
       y: e.clientY,
       active: false,
       slots: this._fsEdit() ? [] : this._dragSlots(),
+      boxes: this._fsEdit() ? this._fsContainerEls() : [],
     };
     window.addEventListener('pointermove', this._onAddMove, true);
     window.addEventListener('pointerup', this._onAddEnd, true);
     window.addEventListener('pointercancel', this._onAddCancel, true);
   }
+
+  /** The FreeSpace items on this page whose card is a container, top-most last. */
+  private _fsContainerEls(): Array<{ index: number; el: HTMLElement }> {
+    const cards = (getAt(this._draft, this._cardsPath()) as Loose[]) || [];
+    const out: Array<{ index: number; el: HTMLElement }> = [];
+    let left = 40000;
+    const walk = (root: Loose): void => {
+      for (const el of root?.querySelectorAll?.('*') ?? []) {
+        if (left-- <= 0) return;
+        if (el.localName === 'uc-freespace-item') {
+          const index = (el as Loose).cardIndex;
+          if (typeof index === 'number' && containerModule(cards[index])) out.push({ index, el });
+        } else if (el.shadowRoot) walk(el.shadowRoot);
+      }
+    };
+    walk(this._containerEl?.shadowRoot ?? this._containerEl);
+    walk(this._containerEl);
+    return [...new Map(out.map(o => [o.el, o])).values()];
+  }
+
+  private _boxUnder(
+    boxes: Array<{ index: number; el: HTMLElement }>,
+    x: number,
+    y: number
+  ): { index: number; rect: Rect; name: string } | null {
+    const inner = this.renderRoot.querySelector('.canvas-inner');
+    if (!inner) return null;
+    const hidden = new Set((this._fs?.layers ?? []).filter(l => l.hidden).map(l => l.index));
+    for (let i = boxes.length - 1; i >= 0; i--) {
+      const { index, el } = boxes[i];
+      if (hidden.has(index) || !el.isConnected) continue;
+      const r = el.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const rect = this._rectOf(el, inner.getBoundingClientRect());
+      const card = getAt(this._draft, [...this._cardsPath(), index]);
+      if (rect) return { index, rect, name: this._label(card) };
+    }
+    return null;
+  }
+
+  /** While editing, a FreeSpace page fills the canvas; its own size switch narrows the artboard. */
+  private _fsFull(): boolean {
+    return this._isFreeSpace() && !this._preview;
+  }
+
+  // ───────────────────────── more room ─────────────────────────
+
+  private static readonly _ROOM_KEY = 'uc-studio:sidebar-before';
+
+  /** Hide Home Assistant's sidebar for more canvas, and put it back as it was. */
+  private _toggleRoom = (): void => {
+    if (this._roomy) {
+      this._restoreSidebar();
+      return;
+    }
+    const before = (this.hass as Loose)?.dockedSidebar ?? 'docked';
+    if (before === 'always_hidden') return;
+    try {
+      sessionStorage.setItem(UcStudio._ROOM_KEY, String(before));
+    } catch {
+      /* ignore */
+    }
+    this._dock('always_hidden');
+    this._roomy = true;
+  };
+
+  private _dock(dock: string): void {
+    this.dispatchEvent(
+      new CustomEvent('hass-dock-sidebar', { detail: { dock }, bubbles: true, composed: true })
+    );
+  }
+
+  private _restoreSidebar = (): void => {
+    let before: string | null = null;
+    try {
+      before = sessionStorage.getItem(UcStudio._ROOM_KEY);
+      sessionStorage.removeItem(UcStudio._ROOM_KEY);
+    } catch {
+      /* ignore */
+    }
+    if (before && this.isConnected === false) {
+      // Already off the page: the event must start from something still attached.
+      document.querySelector('home-assistant')?.dispatchEvent(
+        new CustomEvent('hass-dock-sidebar', {
+          detail: { dock: before },
+          bubbles: true,
+          composed: true,
+        })
+      );
+    } else if (before) this._dock(before);
+    this._roomy = false;
+  };
 
   private _overCanvas(x: number, y: number): boolean {
     const c = this.renderRoot.querySelector('.canvas')?.getBoundingClientRect();
@@ -1907,6 +2180,11 @@ export class UcStudio extends LitElement {
       !this._fsEdit() && this._overCanvas(e.clientX, e.clientY)
         ? this._dropAt(e.clientX, e.clientY, { slots: drag.slots, path: null })
         : null;
+    const over =
+      drag.boxes.length && this._overCanvas(e.clientX, e.clientY)
+        ? this._boxUnder(drag.boxes, e.clientX, e.clientY)
+        : null;
+    if (over?.index !== this._dropIn?.index) this._dropIn = over;
   };
 
   private _stopAddDrag(): void {
@@ -1915,6 +2193,7 @@ export class UcStudio extends LitElement {
     window.removeEventListener('pointercancel', this._onAddCancel, true);
     this._addDrag = null;
     this._drop = null;
+    this._dropIn = null;
     this._ghost = null;
   }
 
@@ -1923,6 +2202,7 @@ export class UcStudio extends LitElement {
   private _onAddEnd = (e: PointerEvent): void => {
     const drag = this._addDrag;
     const drop = this._drop;
+    const into = this._dropIn;
     this._stopAddDrag();
     if (!drag?.active) return;
     // The click that follows the drag must not add the card a second time.
@@ -1932,6 +2212,7 @@ export class UcStudio extends LitElement {
     const { clientX, clientY } = e;
     void drag.make().then(config => {
       if (!this._draft) return;
+      if (into && this._addInside(config, into.index)) return;
       if (this._fsEdit()) {
         this._addInto = null;
         const list = defaultInsertList(this._draft, this._view);
@@ -1945,6 +2226,26 @@ export class UcStudio extends LitElement {
       }
     });
   };
+
+  /** Put a brand new card straight inside the container card `index`. */
+  private _addInside(config: Loose, index: number): boolean {
+    const path = [...this._cardsPath(), index];
+    const box = getAt(this._draft, path);
+    const slot = firstSlot(box);
+    const modules = cardAsModules(config);
+    if (!slot || !modules.length) return false;
+    const before = (getAt(box, [...CARD_ROOT, ...slot]) as unknown[] | undefined)?.length ?? 0;
+    this._commit(addToSlot(this._draft, path, slot, modules), 'now');
+    this._folded = new Set([...this._folded].filter(k => k !== `c:${index}`));
+    this._pickChild(index, [...slot, before]);
+    this._showToast({
+      icon: 'mdi:subdirectory-arrow-right',
+      text: `${this._moduleLabel(modules[0])} ${this._t('now_inside', 'is now inside')} ${this._label(box)}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+    return true;
+  }
 
   /** FreeSpace needs a moment to take the new card in; then put it under the pointer. */
   private _placeAt: { index: number; clientX: number; clientY: number } | null = null;
@@ -2067,6 +2368,7 @@ export class UcStudio extends LitElement {
     if (!samePath(path, this._sel)) {
       this._selEl = reveal ? null : this._selEl;
       this._childSel = null;
+      if (this._ptab === 'card') this._ptab = 'main';
     }
     this._sel = path;
     this._hover = null;
@@ -2418,13 +2720,14 @@ export class UcStudio extends LitElement {
       this._modInfo = { single: false, tabs: [] };
       // Stay on the same tab from card to card (and coming back from Code).
       if (!['main', 'layout'].includes(this._ptab)) el.studioTab = this._ptab;
-      el.studioChild = this._childSel ?? -1;
+      el.studioChild = this._childKey(this._childSel);
       el.addEventListener('uc-studio-module-info', (ev: Event) => {
         ev.stopPropagation();
         const d = (ev as CustomEvent).detail || {};
         this._modInfo = { single: !!d.single, tabs: Array.isArray(d.tabs) ? d.tabs : [] };
         const known = this._modInfo.single && this._modInfo.tabs.includes(this._ptab);
-        if (!known && !['main', 'layout'].includes(this._ptab)) this._ptab = 'main';
+        const card = this._ptab === 'card' && this._modInfo.single && this._childSel === null;
+        if (!known && !card && !['main', 'layout'].includes(this._ptab)) this._ptab = 'main';
         if (this._childSel !== null && this._ptab === 'layout') this._ptab = 'main';
       });
       el.addEventListener('uc-studio-expand', (ev: Event) => {
@@ -2819,6 +3122,19 @@ export class UcStudio extends LitElement {
                       <ha-icon icon="mdi:redo"></ha-icon>
                     </button>
                     <button
+                      class="ib wide-only ${this._roomy ? 'on' : ''}"
+                      title=${
+                        this._roomy
+                          ? this._t('room_off', "Show Home Assistant's sidebar again")
+                          : this._t('room_on', "More room: hide Home Assistant's sidebar")
+                      }
+                      @click=${this._toggleRoom}
+                    >
+                      <ha-icon
+                        icon=${this._roomy ? 'mdi:arrow-collapse-horizontal' : 'mdi:arrow-expand-horizontal'}
+                      ></ha-icon>
+                    </button>
+                    <button
                       class="ib ${this._preview ? 'on' : ''}"
                       title=${
                         this._preview
@@ -2826,6 +3142,11 @@ export class UcStudio extends LitElement {
                           : this._t('preview_on', 'Preview: use the page like it is live')
                       }
                       @click=${() => {
+                        // A FreeSpace page previews at the size that was being edited.
+                        if (!this._preview && this._isFreeSpace()) {
+                          const bp = this._fs?.breakpoint;
+                          this._device = bp === 'phone' || bp === 'tablet' ? bp : 'desktop';
+                        }
                         this._preview = !this._preview;
                       }}
                     >
@@ -3151,7 +3472,7 @@ export class UcStudio extends LitElement {
             : nothing
         }
         <div
-          class="canvas ${this._device === 'desktop' || this._isFreeSpace() ? 'full' : ''}"
+          class="canvas ${this._device === 'desktop' || this._fsFull() ? 'full' : ''}"
           @contextmenu=${(e: MouseEvent) => {
             // Empty space around the page: the page's own menu.
             if (e.defaultPrevented || this._preview || !hasViews) return;
@@ -3166,7 +3487,7 @@ export class UcStudio extends LitElement {
           >
             <div
               class="frame-wrap"
-              style="--frame-w:${this._isFreeSpace() ? '100%' : DEVICE_WIDTH[this._device]}"
+              style="--frame-w:${this._fsFull() ? '100%' : DEVICE_WIDTH[this._device]}"
             >
               <div class="frame-bg" style=${styleMap(this._bgStyle())}></div>
               ${
@@ -3219,6 +3540,24 @@ export class UcStudio extends LitElement {
                       this._drop.rect.width
                     }px;height:${this._drop.rect.height}px"
                   ></div>`
+                : nothing
+            }
+            ${
+              this._dropIn
+                ? html`<div
+                    class="ring drop-in"
+                    style="top:${this._dropIn.rect.top}px;left:${this._dropIn.rect.left}px;width:${
+                      this._dropIn.rect.width
+                    }px;height:${this._dropIn.rect.height}px"
+                  >
+                    <span class="ring-label"
+                      ><ha-icon icon="mdi:subdirectory-arrow-right"></ha-icon>${this._t(
+                        'drop_inside',
+                        'Drop inside'
+                      )}
+                      ${this._dropIn.name}</span
+                    >
+                  </div>`
                 : nothing
             }
             ${
@@ -3281,7 +3620,7 @@ export class UcStudio extends LitElement {
 
       <div
         class="panel ${panelOpen ? '' : 'closed'} ${this._dragging ? 'dragging' : ''}"
-        style="--panel-w:${this._tight && !this._panelUser ? Math.min(this._panelWidth, 372) : this._panelWidth}px"
+        style="--panel-w:${this._panelUser ? this._panelWidth : Math.min(this._panelWidth, this.layout === 'mid' ? 340 : this._tight ? 372 : this._panelWidth)}px"
         @pointerdown=${{ handleEvent: this._onPanelGesture, capture: true }}
         @keydown=${{ handleEvent: this._onPanelGesture, capture: true }}
       >
@@ -3333,12 +3672,13 @@ export class UcStudio extends LitElement {
         pick();
         this._openGroupMenu(e, id);
       }}
+      data-drop="group"
+      data-group=${id}
       @dragover=${(e: DragEvent) => {
         const drag = this._layerDrag;
-        if (!drag || drag.child !== undefined) return;
+        if (!drag || drag.child) return;
         e.preventDefault();
-        if (!(drag.drop?.kind === 'group' && drag.drop.id === id))
-          this._layerDrag = { ...drag, drop: { kind: 'group', id } };
+        this._layerOver(e.currentTarget as HTMLElement, e.clientY);
       }}
       @drop=${(e: DragEvent) => {
         e.preventDefault();
@@ -3421,7 +3761,6 @@ export class UcStudio extends LitElement {
     const path: ConfigPath = [...this._cardsPath(), l.index];
     const card = getAt(this._draft, path);
     const box = containerModule(card);
-    const children = box ? containerChildren(card) : [];
     const folded = this._folded.has(`c:${l.index}`);
     const drag = this._layerDrag;
     const drop = drag?.drop;
@@ -3430,29 +3769,27 @@ export class UcStudio extends LitElement {
     const tags = [
       l.hidden ? this._t('l_hidden', 'Hidden') : '',
       l.off ? this._t('l_off', 'Off canvas') : '',
-      box ? `${children.length} ${this._t('inside_word', 'inside')}` : '',
+      box ? `${countInside(box)} ${this._t('inside_word', 'inside')}` : '',
     ].filter(Boolean);
     const row = html`<div
       class="layer fs ${selected && (this._childSel === null || !samePath(path, this._sel)) ? 'sel' : ''} ${
         l.hidden ? 'faded' : ''
-      } ${over && drop.inside ? 'drop-in' : over && drag?.card !== l.index ? 'drop' : ''}"
+      } ${over && (drop.inside || (drag?.child && box)) ? 'drop-in' : over && drag?.card !== l.index ? 'drop' : ''}"
       style="--depth:${depth}"
+      data-drop="card"
+      data-card=${l.index}
+      data-box=${box ? '1' : ''}
       draggable=${fs.editing ? 'true' : 'false'}
+      @pointerdown=${(e: PointerEvent) => this._layerTouchDown(e, { card: l.index })}
       @dragstart=${(e: DragEvent) => {
         e.dataTransfer?.setData('text/plain', String(l.index));
         if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
         this._layerDrag = { card: l.index, drop: null };
       }}
       @dragover=${(e: DragEvent) => {
-        const d = this._layerDrag;
-        if (!d) return;
+        if (!this._layerDrag) return;
         e.preventDefault();
-        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        const middle = e.clientY > r.top + r.height * 0.3 && e.clientY < r.bottom - r.height * 0.2;
-        const inside = !!box && d.card !== l.index && (d.child !== undefined || middle);
-        const now = d.drop;
-        if (!(now?.kind === 'card' && now.index === l.index && now.inside === inside))
-          this._layerDrag = { ...d, drop: { kind: 'card', index: l.index, inside } };
+        this._layerOver(e.currentTarget as HTMLElement, e.clientY);
       }}
       @drop=${(e: DragEvent) => {
         e.preventDefault();
@@ -3468,7 +3805,7 @@ export class UcStudio extends LitElement {
         this._select(path, false);
         this._childSel = null;
         const el = this._editorEl as Loose;
-        if (el) el.studioChild = -1;
+        if (el) el.studioChild = '';
       }}
       @contextmenu=${(e: MouseEvent) => {
         if (!selected) this._fsCmd({ type: 'select', index: l.index });
@@ -3533,52 +3870,138 @@ export class UcStudio extends LitElement {
       </button>
     </div>`;
     if (!box || folded) return [row];
-    if (!children.length)
-      return [
-        row,
-        html`<div class="layer-empty" style="--depth:${depth + 1}">
-          ${this._t('container_empty', 'Empty. Drag a card onto the row above to put it inside.')}
-        </div>`,
-      ];
-    return [row, ...children.map((m, ci) => this._fsChildRow(fs, l.index, m, ci, depth + 1))];
+    return [row, ...this._fsInsideRows(fs, l.index, box, [], depth + 1)];
+  }
+
+  /** The rows for everything inside the module at `rel` of a container card. */
+  private _fsInsideRows(
+    fs: FsState,
+    card: number,
+    module: Loose,
+    rel: ConfigPath,
+    depth: number
+  ): TemplateResult[] {
+    const slots = moduleSlots(module);
+    const rows: TemplateResult[] = [];
+    const drop = this._layerDrag?.drop;
+    for (const slot of slots) {
+      const slotRel = [...rel, ...slot.path];
+      const list = (getAt(module, slot.path) as Loose[]) || [];
+      const overSlot = drop?.kind === 'slot' && drop.card === card && samePath(drop.slot, slotRel);
+      let inner = depth;
+      if (slots.length > 1 || slot.label) {
+        // Tabs: one heading row per tab, which also takes drops.
+        rows.push(
+          html`<div
+            class="layer-slot ${overSlot ? 'drop-in' : ''}"
+            style="--depth:${depth}"
+            data-drop="slot"
+            data-card=${card}
+            data-slot=${JSON.stringify(slotRel)}
+            @dragover=${(e: DragEvent) => {
+              if (!this._layerDrag) return;
+              e.preventDefault();
+              this._layerOver(e.currentTarget as HTMLElement, e.clientY);
+            }}
+            @drop=${(e: DragEvent) => {
+              e.preventDefault();
+              this._dropLayer();
+            }}
+          >
+            <ha-icon icon="mdi:tab"></ha-icon>${slot.label}
+            <span class="slot-count">${list.length}</span>
+          </div>`
+        );
+        inner = depth + 1;
+      }
+      if (!list.length) {
+        rows.push(
+          html`<div
+            class="layer-empty ${overSlot ? 'drop-in' : ''}"
+            style="--depth:${inner}"
+            data-drop="slot"
+            data-card=${card}
+            data-slot=${JSON.stringify(slotRel)}
+            @dragover=${(e: DragEvent) => {
+              if (!this._layerDrag) return;
+              e.preventDefault();
+              this._layerOver(e.currentTarget as HTMLElement, e.clientY);
+            }}
+            @drop=${(e: DragEvent) => {
+              e.preventDefault();
+              this._dropLayer();
+            }}
+          >
+            ${this._t('container_empty2', 'Empty. Drag a card here to put it inside.')}
+          </div>`
+        );
+        continue;
+      }
+      list.forEach((m, i) => {
+        const childRel = [...slotRel, i];
+        rows.push(this._fsChildRow(fs, card, m, childRel, inner));
+        if (moduleSlots(m).length && !this._folded.has(`m:${card}:${childRel.join('.')}`))
+          rows.push(...this._fsInsideRows(fs, card, m, childRel, inner + 1));
+      });
+    }
+    return rows;
   }
 
   private _fsChildRow(
     fs: FsState,
     card: number,
     module: Loose,
-    child: number,
+    rel: ConfigPath,
     depth: number
   ): TemplateResult {
     const drag = this._layerDrag;
     const drop = drag?.drop;
-    const over = drop?.kind === 'child' && drop.card === card && drop.child === child;
+    const over = drop?.kind === 'child' && drop.card === card && samePath(drop.rel, rel);
     const path = [...this._cardsPath(), card];
-    const selected = this._childSel === child && samePath(path, this._sel);
-    const mine = drag?.child !== undefined && drag.card === card;
+    const selected = !!this._childSel && samePath(this._childSel, rel) && samePath(path, this._sel);
+    const box = moduleSlots(module).length > 0;
+    const foldKey = `m:${card}:${rel.join('.')}`;
+    const folded = this._folded.has(foldKey);
     return html`<div
-      class="layer fs child ${selected ? 'sel' : ''} ${over ? (mine ? 'drop' : 'drop-in') : ''}"
+      class="layer fs child ${selected ? 'sel' : ''} ${over ? (drop.inside ? 'drop-in' : 'drop') : ''}"
       style="--depth:${depth}"
+      data-drop="child"
+      data-card=${card}
+      data-rel=${JSON.stringify(rel)}
+      data-box=${box ? '1' : ''}
       draggable=${fs.editing ? 'true' : 'false'}
+      @pointerdown=${(e: PointerEvent) => this._layerTouchDown(e, { card, child: rel })}
       @dragstart=${(e: DragEvent) => {
-        e.dataTransfer?.setData('text/plain', `${card}:${child}`);
+        e.dataTransfer?.setData('text/plain', `${card}:${rel.join('.')}`);
         if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-        this._layerDrag = { card, child, drop: null };
+        this._layerDrag = { card, child: rel, drop: null };
       }}
       @dragover=${(e: DragEvent) => {
-        const d = this._layerDrag;
-        if (!d || (d.child === undefined && d.card === card)) return;
+        if (!this._layerDrag) return;
         e.preventDefault();
-        if (!over) this._layerDrag = { ...d, drop: { kind: 'child', card, child } };
+        this._layerOver(e.currentTarget as HTMLElement, e.clientY);
       }}
       @drop=${(e: DragEvent) => {
         e.preventDefault();
         this._dropLayer();
       }}
       @dragend=${() => (this._layerDrag = null)}
-      @click=${() => this._pickChild(card, child)}
+      @click=${() => this._pickChild(card, rel)}
     >
-      <ha-icon class="grip-ic" icon="mdi:drag-vertical"></ha-icon>
+      ${
+        box
+          ? html`<button
+              class="ib small caret"
+              title=${folded ? this._t('expand', 'Expand') : this._t('collapse', 'Collapse')}
+              @click=${(e: Event) => {
+                e.stopPropagation();
+                this._toggleFold(foldKey);
+              }}
+            >
+              <ha-icon icon=${folded ? 'mdi:chevron-right' : 'mdi:chevron-down'}></ha-icon>
+            </button>`
+          : html`<ha-icon class="grip-ic" icon="mdi:drag-vertical"></ha-icon>`
+      }
       <ha-icon class="kind-ic" icon=${this._moduleIcon(module)}></ha-icon>
       <span class="l-text">
         <span class="l-name">${this._moduleLabel(module)}</span>
@@ -3589,7 +4012,7 @@ export class UcStudio extends LitElement {
         ?disabled=${!fs.editing}
         @click=${(e: Event) => {
           e.stopPropagation();
-          this._childOut(card, child);
+          this._childOut(card, rel);
         }}
       >
         <ha-icon icon="mdi:arrow-top-left"></ha-icon>
@@ -3600,12 +4023,72 @@ export class UcStudio extends LitElement {
         ?disabled=${!fs.editing}
         @click=${(e: Event) => {
           e.stopPropagation();
-          this._deleteChild(card, child);
+          this._deleteChild(card, rel);
         }}
       >
         <ha-icon icon="mdi:delete-outline"></ha-icon>
       </button>
     </div>`;
+  }
+
+  /** Work out where a row dragged in Layers would land, from the row under the pointer. */
+  private _layerOver(row: HTMLElement, clientY: number): void {
+    const d = this._layerDrag;
+    if (!d) return;
+    const kind = row.dataset.drop;
+    const card = Number(row.dataset.card);
+    const r = row.getBoundingClientRect();
+    const middle = clientY > r.top + r.height * 0.3 && clientY < r.bottom - r.height * 0.2;
+    const isBox = row.dataset.box === '1';
+    let next: LayerDrop | null = null;
+    if (kind === 'group' && !d.child) next = { kind: 'group', id: row.dataset.group || '' };
+    else if (kind === 'slot')
+      next = { kind: 'slot', card, slot: JSON.parse(row.dataset.slot || '[]') };
+    else if (kind === 'child') {
+      const rel = JSON.parse(row.dataset.rel || '[]') as ConfigPath;
+      // A card cannot land inside itself.
+      if (!d.child && d.card === card) return;
+      next = { kind: 'child', card, rel, inside: isBox && middle };
+    } else if (kind === 'card') {
+      const inside = isBox && d.card !== card ? !!d.child || middle : isBox && !!d.child;
+      next = { kind: 'card', index: card, inside };
+    }
+    if (next && JSON.stringify(next) !== JSON.stringify(d.drop))
+      this._layerDrag = { ...d, drop: next };
+  }
+
+  /** Touch and pen: drag a Layers row by holding its handle (HTML drag and drop is mouse only). */
+  private _layerTouchDown(e: PointerEvent, what: { card: number; child?: ConfigPath }): void {
+    if (e.pointerType === 'mouse' || !this._fs?.editing) return;
+    if (!(e.target as HTMLElement).closest?.('.grip-ic, .kind-ic')) return;
+    e.preventDefault();
+    const startY = e.clientY;
+    let active = false;
+    const move = (ev: PointerEvent): void => {
+      if (!active && Math.abs(ev.clientY - startY) < 8) return;
+      if (!active) {
+        active = true;
+        this._layerDrag = { ...what, drop: null };
+      }
+      ev.preventDefault();
+      const hit = (this.renderRoot as ShadowRoot).elementFromPoint?.(
+        ev.clientX,
+        ev.clientY
+      ) as HTMLElement | null;
+      const row = hit?.closest?.('[data-drop]') as HTMLElement | null;
+      if (row) this._layerOver(row, ev.clientY);
+    };
+    const end = (ev: PointerEvent): void => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
+      if (!active) return;
+      if (ev.type === 'pointerup') this._dropLayer();
+      else this._layerDrag = null;
+    };
+    window.addEventListener('pointermove', move, { capture: true, passive: false });
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
   }
 
   private _renderMenu(): TemplateResult | typeof nothing {
@@ -3887,21 +4370,27 @@ export class UcStudio extends LitElement {
       logic: ['mdi:eye-check-outline', this._t('tab_logic', 'Logic')],
       yaml: ['mdi:code-braces-box', 'YAML'],
       layout: ['mdi:vector-arrange-above', this._t('tab_layout', 'Layout')],
+      card: ['mdi:card-outline', this._t('tab_card', 'Card')],
     };
     const tabs: Array<{ id: string; icon: string; label: string }> = info.single
       ? info.tabs.filter(t => names[t]).map(t => ({ id: t, icon: names[t][0], label: names[t][1] }))
       : [{ id: 'main', icon: 'mdi:tune-variant', label: this._t('tab_settings', 'Settings') }];
     if (hasPosition && !info.single)
       tabs.push({ id: 'layout', icon: names.layout[0], label: names.layout[1] });
+    // The card around a single module (its padding, background, border) gets a tab too.
+    const cardTab = info.single && this._childSel === null;
+    if (cardTab) tabs.push({ id: 'card', icon: names.card[0], label: names.card[1] });
     const current = this._code
       ? 'code'
-      : this._ptab === 'layout' && (hasPosition || info.single)
-        ? 'layout'
-        : info.single
-          ? this._ptab === 'main' || !info.tabs.includes(this._ptab)
-            ? 'general'
-            : this._ptab
-          : 'main';
+      : this._ptab === 'card' && cardTab
+        ? 'card'
+        : this._ptab === 'layout' && (hasPosition || info.single)
+          ? 'layout'
+          : info.single
+            ? this._ptab === 'main' || !info.tabs.includes(this._ptab)
+              ? 'general'
+              : this._ptab
+            : 'main';
     const pick = (id: string): void => {
       this._code = id === 'code';
       if (id === 'code') return;
@@ -3942,7 +4431,10 @@ export class UcStudio extends LitElement {
                   class="link"
                   @click=${() => {
                     const el = this._editorEl as Loose;
-                    if (el) el.studioBuilder = true;
+                    if (el) {
+                      el.studioBuilder = true;
+                      el.studioTab = 'general';
+                    }
                     this._ptab = 'main';
                   }}
                 >
@@ -3962,31 +4454,54 @@ export class UcStudio extends LitElement {
   /** The bar under the tabs while a child of a container is being edited. */
   private _childBar(path: ConfigPath): TemplateResult {
     const card = path[path.length - 1] as number;
-    const child = this._childSel ?? 0;
-    return html`<div class="p-bar slim">
-      <span class="p-hint">
-        <button class="link" @click=${() => this._pickChild(card, null)}>
-          <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t('back_to', 'Back to')}
-          ${this._label(getAt(this._draft, path))}
-        </button>
-      </span>
-      <div class="p-actions">
-        <button
-          class="ib"
-          title=${this._t('child_out', 'Take out: make it a card of its own')}
-          @click=${() => this._childOut(card, child)}
-        >
-          <ha-icon icon="mdi:arrow-top-left"></ha-icon>
-        </button>
-        <button
-          class="ib"
-          title=${this._t('delete', 'Remove')}
-          @click=${() => this._deleteChild(card, child)}
-        >
-          <ha-icon icon="mdi:delete-outline"></ha-icon>
-        </button>
-      </div>
-    </div>`;
+    const child = this._childSel ?? [];
+    const deep = !this._childKey(this._childSel);
+    return html`${
+        deep
+          ? html`<div class="p-note deep">
+              <ha-icon icon="mdi:information-outline"></ha-icon>
+              <div>
+                ${this._t(
+                  'deep_child',
+                  'This one sits several levels deep, so the settings below are its container. Use the builder to edit it.'
+                )}
+                <button
+                  class="link"
+                  @click=${() => {
+                    const el = this._editorEl as Loose;
+                    if (el) el.studioBuilder = true;
+                  }}
+                >
+                  ${this._t('open_builder', 'Open the builder')}
+                </button>
+              </div>
+            </div>`
+          : nothing
+      }
+      <div class="p-bar slim">
+        <span class="p-hint">
+          <button class="link" @click=${() => this._pickChild(card, null)}>
+            <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t('back_to', 'Back to')}
+            ${this._label(getAt(this._draft, path))}
+          </button>
+        </span>
+        <div class="p-actions">
+          <button
+            class="ib"
+            title=${this._t('child_out', 'Take out: make it a card of its own')}
+            @click=${() => this._childOut(card, child)}
+          >
+            <ha-icon icon="mdi:arrow-top-left"></ha-icon>
+          </button>
+          <button
+            class="ib"
+            title=${this._t('delete', 'Remove')}
+            @click=${() => this._deleteChild(card, child)}
+          >
+            <ha-icon icon="mdi:delete-outline"></ha-icon>
+          </button>
+        </div>
+      </div>`;
   }
 
   private _modeSwitch(): TemplateResult {
@@ -4032,7 +4547,8 @@ export class UcStudio extends LitElement {
     const key = pathKey(path);
     const parents = refs.filter(r => key.startsWith(`${pathKey(r.path)}/`));
     const view = this._draft.views[this._view];
-    const child = this._childSel !== null ? containerChildren(card)[this._childSel] : undefined;
+    const child =
+      this._childSel !== null ? (moduleAt(card, this._childSel) ?? undefined) : undefined;
     const cardIndex = path[path.length - 1] as number;
     const fsMany = this._fsEdit() ? this._fs : null;
     if (fsMany && fsMany.selection.length > 1 && fsMany.selection.includes(cardIndex))

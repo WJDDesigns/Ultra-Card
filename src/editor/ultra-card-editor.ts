@@ -87,7 +87,7 @@ export class UltraCardEditor extends LitElement {
   @property({ type: Boolean, reflect: true }) public studio = false;
   @property({ type: Boolean }) public studioBuilder = false;
   @property({ attribute: false }) public studioTab = '';
-  @property({ type: Number }) public studioChild = -1;
+  @property({ attribute: false }) public studioChild = '';
   private _inHaDialog: boolean | undefined;
   @state() private _activeTab: EditorTab = 'layout';
   @state() private _configDebounceTimeout: number | undefined;
@@ -235,6 +235,12 @@ export class UltraCardEditor extends LitElement {
 
   protected override willUpdate(changedProperties: Map<string, any>): void {
     super.willUpdate(changedProperties);
+
+    // UC Studio's own tab bar picks between the module's settings and the card's.
+    if (this.studio && changedProperties.has('studioTab')) {
+      const want: EditorTab = this.studioTab === 'card' ? 'settings' : 'layout';
+      if (this._activeTab !== want) this._activeTab = want;
+    }
 
     // Reflect settings-open state to host attribute so `:host([data-settings-open])`
     // CSS rules can size the editor to fit the dialog (preventing the doubled
@@ -1361,7 +1367,7 @@ export class UltraCardEditor extends LitElement {
     const staleInstalled = staleBuildVersion(this.hass, VERSION);
 
     return html`
-      <div class="card-config ${this._isFullScreen ? 'fullscreen' : ''} ${this._moduleSettingsOpen ? 'module-settings-open' : ''} ${this.studio ? 'in-studio' : ''}">
+      <div class="card-config ${this._isFullScreen ? 'fullscreen' : ''} ${this._moduleSettingsOpen ? 'module-settings-open' : ''} ${this.studio ? 'in-studio' : ''} ${this.studio && this.studioTab === 'card' ? 'studio-card' : ''}">
         ${staleInstalled && this._updateBannerDismissedFor !== staleInstalled
           ? this._renderUpdateReloadBanner(staleInstalled, lang)
           : ''}
@@ -2850,6 +2856,19 @@ export class UltraCardEditor extends LitElement {
       .card-config.in-studio.module-settings-open .tab-content {
         display: block;
         flex: none;
+        overflow: visible;
+      }
+
+      /* Card settings opened from UC Studio's tab bar: Studio shows the tabs. */
+      .card-config.in-studio.studio-card .tabs {
+        display: none;
+      }
+
+      .card-config.in-studio.studio-card,
+      .card-config.in-studio.studio-card .tab-content {
+        display: block;
+        height: auto;
+        max-height: none;
         overflow: visible;
       }
 

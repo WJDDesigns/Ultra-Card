@@ -4274,6 +4274,58 @@ export const layoutTabStyles = css`
         padding: 12px 12px 24px;
       }
 
+      /* UC Studio: the same settings, drawn as calm groups in one column
+         (small quiet headings, hairlines between groups, no box inside a box). */
+      .module-settings-panel.studio-single .settings-section,
+      .module-settings-panel.studio-single .template-section {
+        background: none !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--divider-color) !important;
+        border-radius: 0 !important;
+        padding: 14px 4px 16px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .module-settings-panel.studio-single .settings-section:last-child,
+      .module-settings-panel.studio-single .template-section:last-child {
+        border-bottom: 0 !important;
+      }
+      .module-settings-panel.studio-single .section-title,
+      .module-settings-panel.studio-single .section-header {
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        color: var(--secondary-text-color) !important;
+        margin-bottom: 10px !important;
+        padding-bottom: 0 !important;
+        border-bottom: 0 !important;
+      }
+      .module-settings-panel.studio-single .settings-section[data-uc-collapsed] > .section-title,
+      .module-settings-panel.studio-single .settings-section[data-uc-collapsed] > .section-header {
+        margin-bottom: 0 !important;
+      }
+      .module-settings-panel.studio-single [data-uc-sec-head] > .uc-sec-chevron {
+        width: 24px;
+        height: 24px;
+        background: none;
+        color: var(--secondary-text-color);
+      }
+      .module-settings-panel.studio-single .field-title {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+      }
+      .module-settings-panel.studio-single .field-description,
+      .module-settings-panel.studio-single .field-help {
+        font-size: 12px !important;
+        line-height: 1.4;
+      }
+      .module-settings-panel.studio-single input[type='text'],
+      .module-settings-panel.studio-single input[type='number'],
+      .module-settings-panel.studio-single .module-name-input {
+        border-radius: 10px;
+      }
+
       .module-settings-panel.is-closing {
         animation: ucPanelSlideOut ${POPUP_CLOSE_ANIMATION_MS}ms ease-in both;
       }

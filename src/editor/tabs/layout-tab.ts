@@ -189,18 +189,26 @@ export class LayoutTab extends LitElement {
   @property({ type: Boolean }) public studioBuilder = false;
   /** Which settings tab Studio's own tab bar has picked. */
   @property({ attribute: false }) public studioTab = '';
-  /** Studio's Layers picked a child of this container card (-1: the container itself). */
-  @property({ type: Number }) public studioChild = -1;
+  /**
+   * Studio's Layers picked a module inside this container card ('' is the container itself):
+   * `m:2` a child, `m:2:0` a child of a child, `t:1:0` a module in a tab of Tabs.
+   */
+  @property({ attribute: false }) public studioChild = '';
   private _studioInfoKey = '';
   private _studioTabApplied = '';
+  private _studioChildApplied = '';
 
-  /** The child Studio picked, when this card is one container that really has it. */
+  /** The module Studio picked inside this container card, when it really is there. */
   private _studioChildModule(): CardModule | undefined {
-    if (this.studioChild < 0 || !this._studioSingle()) return undefined;
-    const parent = this.config?.layout?.rows[0]?.columns[0]?.modules[0] as
-      | { modules?: CardModule[] }
-      | undefined;
-    return Array.isArray(parent?.modules) ? parent.modules[this.studioChild] : undefined;
+    if (!this.studioChild || !this._studioSingle()) return undefined;
+    const root = this.config?.layout?.rows[0]?.columns[0]?.modules[0] as unknown as { modules?: Array<CardModule & { modules?: CardModule[] }>; sections?: Array<{ modules?: CardModule[] }> } | undefined;
+    const [kind, a, b] = this.studioChild.split(':');
+    const i = Number(a);
+    const j = b === undefined ? -1 : Number(b);
+    if (kind === 't') return root?.sections?.[i]?.modules?.[j];
+    if (kind !== 'm') return undefined;
+    const first = root?.modules?.[i];
+    return j < 0 ? first : first?.modules?.[j];
   }
 
   /** In Studio, a card with exactly one module is treated as that module. */
@@ -17307,7 +17315,7 @@ export class LayoutTab extends LitElement {
     const lang = this.hass?.locale?.language || 'en';
     return html`
       <div
-        class="module-settings-panel ${this._isClosingTabsSectionChildSettings ? 'is-closing' : ''}"
+        class="module-settings-panel ${this._isClosingTabsSectionChildSettings ? 'is-closing' : ''} ${this._studioSingle() ? 'studio-single' : ''}"
         @uc-open-template-cheatsheet=${(e: CustomEvent) => {
           e.stopPropagation();
           const panel = e.currentTarget as HTMLElement;
@@ -20406,20 +20414,33 @@ export class LayoutTab extends LitElement {
     // UC Studio: a card that is one module opens straight on that module's settings.
     const studioChild = this._studioChildModule();
     if (studioChild) {
-      // A child picked in Studio's Layers: show that child's settings.
-      if (
-        !this._showLayoutChildSettings ||
-        this._selectedLayoutChild?.childIndex !== this.studioChild ||
-        this._showModuleSettings
-      ) {
+      // A module picked in Studio's Layers: show that module's settings.
+      const [kind, a, b] = this.studioChild.split(':');
+      const tabsChild = kind === 't';
+      const shown = tabsChild ? this._showTabsSectionChildSettings : this._showLayoutChildSettings;
+      if (!shown || this._studioChildApplied !== this.studioChild || this._showModuleSettings) {
+        this._studioChildApplied = this.studioChild;
         this._showModuleSettings = false;
         this._selectedModule = null;
-        this._openLayoutChildSettings(0, 0, 0, this.studioChild);
+        this._showLayoutChildSettings = false;
+        this._selectedLayoutChild = null;
+        this._showTabsSectionChildSettings = false;
+        this._selectedTabsSectionChild = null;
+        if (tabsChild) {
+          this._openTabsSectionChildSettings(0, 0, 0, Number(a), Number(b));
+          if (this.studioTab) this._activeTabsChildTab = this.studioTab;
+        } else if (b === undefined) this._openLayoutChildSettings(0, 0, 0, Number(a));
+        else this._openNestedChildSettings(0, 0, 0, Number(a), Number(b));
       }
     } else if (this._studioSingle()) {
+      this._studioChildApplied = '';
       if (this._showLayoutChildSettings) {
         this._showLayoutChildSettings = false;
         this._selectedLayoutChild = null;
+      }
+      if (this._showTabsSectionChildSettings) {
+        this._showTabsSectionChildSettings = false;
+        this._selectedTabsSectionChild = null;
       }
       if (!this._showModuleSettings && !this._isClosingModuleSettings) this._openModuleSettings(0, 0, 0);
     }
@@ -20430,12 +20451,17 @@ export class LayoutTab extends LitElement {
       }
       if (
         single &&
-        (this._showModuleSettings || this._showLayoutChildSettings) &&
+        (this._showModuleSettings ||
+          this._showLayoutChildSettings ||
+          this._showTabsSectionChildSettings) &&
         this.studioTab !== this._studioTabApplied
       ) {
         this._studioTabApplied = this.studioTab;
         if (this.studioTab && this._activeModuleTab !== this.studioTab) {
           this._activeModuleTab = this.studioTab;
+        }
+        if (this.studioTab && this._activeTabsChildTab !== this.studioTab) {
+          this._activeTabsChildTab = this.studioTab;
         }
       }
       // Tell Studio which tabs this module has, so it can draw one tab bar for the whole panel.

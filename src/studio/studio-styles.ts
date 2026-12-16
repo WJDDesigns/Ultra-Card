@@ -1123,6 +1123,70 @@ export const studioStyles = css`
   .many-name input:focus {
     border-color: var(--primary-color);
   }
+  .layer.fs .grip-ic,
+  .layer.fs .kind-ic {
+    touch-action: none;
+  }
+  .many-look {
+    margin: 14px 0 4px;
+    padding: 12px;
+    border: 1px solid var(--st-border);
+    border-radius: 14px;
+  }
+  .many-look-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+  }
+  .many-look-head .link {
+    border: 0;
+    background: none;
+    padding: 2px 4px;
+    font: inherit;
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--primary-color);
+    cursor: pointer;
+  }
+  .many-look .hint {
+    margin-top: 8px;
+  }
+  .layer-slot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px 4px calc(10px + var(--depth, 0) * 18px);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+    border-radius: 8px;
+  }
+  .layer-slot ha-icon {
+    --mdc-icon-size: 14px;
+  }
+  .layer-slot .slot-count {
+    margin-left: auto;
+    font-weight: 500;
+    opacity: 0.7;
+  }
+  .layer-slot.drop-in,
+  .layer-empty.drop-in {
+    background: rgba(var(--st-rgb), 0.14);
+    box-shadow: inset 0 0 0 2px var(--primary-color);
+    border-radius: 8px;
+  }
+  .p-note.deep {
+    margin: 10px 12px 0;
+  }
   .layers-group {
     margin: 0 0 8px;
     width: 100%;
@@ -1554,6 +1618,18 @@ export const studioStyles = css`
     background: rgba(var(--st-rgb), 0.05);
   }
 
+  .ring.drop-in {
+    border: 2px solid var(--primary-color);
+    background: rgba(var(--st-rgb), 0.12);
+    box-shadow: 0 0 0 4px rgba(var(--st-rgb), 0.18);
+    z-index: 4;
+    animation: st-pop 0.2s var(--st-spring) both;
+  }
+
+  .ring.drop-in .ring-label ha-icon {
+    --mdc-icon-size: 14px;
+  }
+
   .ring.sel {
     border: 2px solid var(--primary-color);
     box-shadow:
@@ -1836,8 +1912,8 @@ export const studioStyles = css`
     align-items: center;
     gap: 3px;
     flex: 1 1 0;
-    min-width: 56px;
-    padding: 6px 4px 8px;
+    min-width: 46px;
+    padding: 6px 2px 8px;
     border: 0;
     border-bottom: 2px solid transparent;
     border-radius: 8px 8px 0 0;
@@ -1868,8 +1944,8 @@ export const studioStyles = css`
   }
 
   .p-tabs button.icon-only {
-    flex: 0 0 44px;
-    min-width: 44px;
+    flex: 0 0 34px;
+    min-width: 34px;
     justify-content: center;
   }
 

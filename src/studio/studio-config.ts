@@ -514,6 +514,7 @@ export const CONTAINER_MODULE_TYPES = new Set([
   'grid_layout',
   'scroll_row',
   'state_switcher',
+  'flip_card',
 ]);
 
 /** What a group is called in Layers: its own name, or "Group 3" for an automatic id. */
@@ -543,16 +544,57 @@ export function singleModule(card: Loose): Loose | null {
   return Array.isArray(mods) && mods.length === 1 && mods[0] ? mods[0] : null;
 }
 
-/** The container module of a card that is one container (Accordion, Carousel, a layout…). */
-export function containerModule(card: Loose): Loose | null {
-  const m = singleModule(card);
-  return m && typeof m.type === 'string' && CONTAINER_MODULE_TYPES.has(m.type) ? m : null;
+/** Where a one-module card keeps that module. */
+export const CARD_ROOT: ConfigPath = ['layout', 'rows', 0, 'columns', 0, 'modules', 0];
+
+/** A place inside a module that holds a list of child modules. */
+export interface ModuleSlot {
+  /** Path of the list, from the module. */
+  path: ConfigPath;
+  /** Shown in Layers when a module has more than one list (the tabs of Tabs). */
+  label?: string;
 }
 
-/** Children of a container card, in order. */
+/** The child lists of a module: one for a plain container, one per tab for Tabs, none otherwise. */
+export function moduleSlots(module: Loose): ModuleSlot[] {
+  if (!module || typeof module.type !== 'string') return [];
+  if (module.type === 'tabs')
+    return (Array.isArray(module.sections) ? module.sections : []).map((sec: Loose, i: number) => ({
+      path: ['sections', i, 'modules'],
+      label: typeof sec?.title === 'string' && sec.title.trim() ? sec.title.trim() : `Tab ${i + 1}`,
+    }));
+  return CONTAINER_MODULE_TYPES.has(module.type) ? [{ path: ['modules'] }] : [];
+}
+
+/** The container module of a card that is one container (Accordion, Carousel, Tabs, a layout…). */
+export function containerModule(card: Loose): Loose | null {
+  const m = singleModule(card);
+  return m && moduleSlots(m).length ? m : null;
+}
+
+/** The module at `rel` (a path from the card's one module; `[]` is that module itself). */
+export function moduleAt(card: Loose, rel: ConfigPath): Loose | null {
+  const root = singleModule(card);
+  if (!root) return null;
+  return rel.length ? (getAt(root, rel) ?? null) : root;
+}
+
+/** Children of a container card's first list, in order. */
 export function containerChildren(card: Loose): Loose[] {
   const m = containerModule(card);
-  return m && Array.isArray(m.modules) ? m.modules : [];
+  if (!m) return [];
+  const list = getAt(m, moduleSlots(m)[0].path);
+  return Array.isArray(list) ? list : [];
+}
+
+/** How many modules sit anywhere inside a container card. */
+export function countInside(module: Loose): number {
+  let n = 0;
+  for (const slot of moduleSlots(module)) {
+    const list = getAt(module, slot.path);
+    if (Array.isArray(list)) for (const m of list) n += 1 + countInside(m);
+  }
+  return n;
 }
 
 const newModuleId = (type: string): string =>
@@ -597,15 +639,18 @@ export function moduleAsCard(module: Loose): Record<string, Loose> {
   };
 }
 
-const CONTAINER_PATH: ConfigPath = ['layout', 'rows', 0, 'columns', 0, 'modules', 0, 'modules'];
-
-function setChildren(config: Loose, cardPath: ConfigPath, children: Loose[]): Loose {
-  return setAt(config, [...cardPath, ...CONTAINER_PATH], children);
+/** Every module id used anywhere in a card. */
+function idsIn(module: Loose, out = new Set<string>()): Set<string> {
+  if (module?.id) out.add(module.id);
+  for (const slot of moduleSlots(module)) {
+    const list = getAt(module, slot.path);
+    if (Array.isArray(list)) for (const m of list) idsIn(m, out);
+  }
+  return out;
 }
 
-/** Give modules fresh ids where they would clash with ones already in the container. */
-function withFreeIds(incoming: Loose[], existing: Loose[]): Loose[] {
-  const used = new Set(existing.map(m => m?.id).filter(Boolean));
+/** Give modules fresh ids where they would clash with ones already in the card. */
+function withFreeIds(incoming: Loose[], used: Set<string>): Loose[] {
   return incoming.map(m => {
     if (!m || !used.has(m.id)) {
       if (m?.id) used.add(m.id);
@@ -617,73 +662,111 @@ function withFreeIds(incoming: Loose[], existing: Loose[]): Loose[] {
   });
 }
 
+const samePathPrefix = (prefix: ConfigPath, path: ConfigPath): boolean =>
+  prefix.length <= path.length && prefix.every((k, i) => k === path[i]);
+
+/** Put modules into the list at `slot` (a path from the card's module) of the card at `cardPath`. */
+export function addToSlot(
+  config: Loose,
+  cardPath: ConfigPath,
+  slot: ConfigPath,
+  modules: Loose[],
+  index?: number
+): Loose {
+  const full = [...cardPath, ...CARD_ROOT, ...slot];
+  const current = getAt(config, full);
+  const list: Loose[] = Array.isArray(current) ? [...current] : [];
+  const fresh = withFreeIds(modules, idsIn(singleModule(getAt(config, cardPath))));
+  const at = index === undefined || index < 0 || index > list.length ? list.length : index;
+  list.splice(at, 0, ...fresh);
+  return setAt(config, full, list);
+}
+
+/** The first list of the module at `rel` inside a card, or null when it holds nothing. */
+export function firstSlot(card: Loose, rel: ConfigPath = []): ConfigPath | null {
+  const m = moduleAt(card, rel);
+  const slots = m ? moduleSlots(m) : [];
+  return slots.length ? [...rel, ...slots[0].path] : null;
+}
+
 /**
  * Move the card at `from` into the container card at `to` (both in the list at
- * `listPath`). Returns the new config and where the container ended up, or null
- * when `to` is not a container.
+ * `listPath`), into `slot` or the container's first list. Returns the new
+ * config, where the container ended up and where the new child is.
  */
 export function moveCardIntoContainer(
   config: Loose,
   listPath: ConfigPath,
   from: number,
-  to: number
-): { config: Loose; container: number; added: number } | null {
+  to: number,
+  slot?: ConfigPath
+): { config: Loose; container: number; child: ConfigPath } | null {
   const list = getAt(config, listPath);
   if (!Array.isArray(list) || from === to || !list[from] || !containerModule(list[to])) return null;
-  const existing = containerChildren(list[to]);
-  const incoming = withFreeIds(cardAsModules(list[from]), existing);
+  const target = slot ?? firstSlot(list[to]);
+  if (!target) return null;
+  const incoming = cardAsModules(list[from]);
   if (!incoming.length) return null;
-  let next = setChildren(config, [...listPath, to], [...existing, ...incoming]);
+  const before = getAt(singleModule(list[to]), target);
+  const at = Array.isArray(before) ? before.length : 0;
+  let next = addToSlot(config, [...listPath, to], target, incoming);
   next = removeAt(next, [...listPath, from]);
-  return { config: next, container: from < to ? to - 1 : to, added: incoming.length };
+  return { config: next, container: from < to ? to - 1 : to, child: [...target, at] };
 }
 
-/** Take child `child` out of the container card at `cardPath`. */
+/** Take the module at `rel` out of the container card at `cardPath`. */
 export function takeChildOut(
   config: Loose,
   cardPath: ConfigPath,
-  child: number
+  rel: ConfigPath
 ): { config: Loose; module: Loose } | null {
-  const children = containerChildren(getAt(config, cardPath));
-  const module = children[child];
+  if (!rel.length) return null;
+  const module = moduleAt(getAt(config, cardPath), rel);
   if (!module) return null;
-  return {
-    config: setChildren(
-      config,
-      cardPath,
-      children.filter((_, i) => i !== child)
-    ),
-    module,
-  };
+  return { config: removeAt(config, [...cardPath, ...CARD_ROOT, ...rel]), module };
 }
 
-/** Change the order of a container's children. */
-export function reorderChild(config: Loose, cardPath: ConfigPath, from: number, to: number): Loose {
-  const children = [...containerChildren(getAt(config, cardPath))];
-  if (from === to || !children[from] || to < 0 || to >= children.length) return config;
-  const [moved] = children.splice(from, 1);
-  children.splice(to, 0, moved);
-  return setChildren(config, cardPath, children);
-}
-
-/** Move a child from one container card to another (same list). */
-export function moveChildToContainer(
+/**
+ * Move the module at `rel` of card `fromCard` into `slot` of card `toCard`
+ * (at `index`, or the end). Works inside one card too. Null when it would put a
+ * container inside itself.
+ */
+export function moveModule(
   config: Loose,
   listPath: ConfigPath,
   fromCard: number,
-  child: number,
-  toCard: number
-): Loose | null {
+  rel: ConfigPath,
+  toCard: number,
+  slot: ConfigPath,
+  index?: number
+): { config: Loose; child: ConfigPath } | null {
   const list = getAt(config, listPath);
-  if (!Array.isArray(list) || fromCard === toCard || !containerModule(list[toCard])) return null;
-  const taken = takeChildOut(config, [...listPath, fromCard], child);
-  if (!taken) return null;
-  const existing = containerChildren(list[toCard]);
-  return setChildren(
-    taken.config,
-    [...listPath, toCard],
-    [...existing, ...withFreeIds([taken.module], existing)]
-  );
+  if (!Array.isArray(list) || !rel.length) return null;
+  const module = moduleAt(list[fromCard], rel);
+  if (!module || !containerModule(list[toCard])) return null;
+  const same = fromCard === toCard;
+  if (same && samePathPrefix(rel, slot)) return null;
+  const fromList = rel.slice(0, -1);
+  const fromIndex = rel[rel.length - 1] as number;
+  const sameList = same && fromList.length === slot.length && samePathPrefix(fromList, slot);
+  const target = getAt(singleModule(list[toCard]), slot);
+  const size = Array.isArray(target) ? target.length : 0;
+  let at = index === undefined || index < 0 || index > size ? size : index;
+  let dest = slot;
+  if (sameList) {
+    if (at > fromIndex) at -= 1;
+    if (at === fromIndex) return { config, child: rel };
+  } else if (same && samePathPrefix(fromList, slot) && slot.length > fromList.length) {
+    // The target list sits under a later sibling of the moved module: its index shifts by one.
+    const key = slot[fromList.length];
+    if (typeof key === 'number' && key > fromIndex) {
+      dest = [...slot];
+      dest[fromList.length] = key - 1;
+    }
+  }
+  const removed = removeAt(config, [...listPath, fromCard, ...CARD_ROOT, ...rel]);
+  const next = addToSlot(removed, [...listPath, toCard], dest, [module], at);
+  return { config: next, child: [...dest, at] };
 }
 
 /** Remove several items of one list at once. */
@@ -696,4 +779,57 @@ export function removeIndices(config: Loose, listPath: ConfigPath, indices: numb
     listPath,
     list.filter((_, i) => !drop.has(i))
   );
+}
+
+/** Card-level look settings of an Ultra Card that Studio can set on many cards at once. */
+export const GROUP_LOOK_KEYS = [
+  'card_transparent',
+  'card_background',
+  'card_border_radius',
+  'card_border_width',
+  'card_border_color',
+  'card_padding',
+  'card_shadow_enabled',
+] as const;
+
+/** Indices (of `indices`) whose card is an Ultra Card. */
+export function ultraCardsAmong(config: Loose, listPath: ConfigPath, indices: number[]): number[] {
+  const cards = getAt(config, listPath);
+  if (!Array.isArray(cards)) return [];
+  return indices.filter(i => isUltraCardType(cards[i]?.type));
+}
+
+/** The value every listed card has for `key`, or undefined when they differ or none has it. */
+export function sharedCardValue(
+  config: Loose,
+  listPath: ConfigPath,
+  indices: number[],
+  key: string
+): unknown {
+  const cards = getAt(config, listPath);
+  if (!Array.isArray(cards) || !indices.length) return undefined;
+  const first = cards[indices[0]]?.[key];
+  return indices.every(i => cards[i]?.[key] === first) ? first : undefined;
+}
+
+/** Set (or with `undefined`, clear) card-level keys on every Ultra Card among `indices`. */
+export function patchUltraCards(
+  config: Loose,
+  listPath: ConfigPath,
+  indices: number[],
+  patch: Record<string, unknown>
+): Loose {
+  let next = config;
+  for (const i of ultraCardsAmong(config, listPath, indices)) {
+    const card = { ...(getAt(next, [...listPath, i]) as Loose) };
+    let changed = false;
+    for (const [k, v] of Object.entries(patch)) {
+      if (card[k] === v) continue;
+      if (v === undefined) delete card[k];
+      else card[k] = v;
+      changed = true;
+    }
+    if (changed) next = setAt(next, [...listPath, i], card);
+  }
+  return next;
 }

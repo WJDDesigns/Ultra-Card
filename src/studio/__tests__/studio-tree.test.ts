@@ -6,11 +6,15 @@ import {
   groupLabel,
   moduleAsCard,
   moveCardIntoContainer,
-  moveChildToContainer,
+  moveModule,
+  moduleSlots,
+  countInside,
   removeIndices,
-  reorderChild,
   takeChildOut,
   uniqueGroupName,
+  ultraCardsAmong,
+  sharedCardValue,
+  patchUltraCards,
 } from '../studio-config';
 
 const uc = (...modules: any[]) => ({
@@ -100,15 +104,91 @@ describe('containers', () => {
       }),
       uc({ id: 'b', type: 'horizontal', modules: [] }),
     ]);
-    const out = takeChildOut(c, [...LIST, 0], 0)!;
+    const out = takeChildOut(c, [...LIST, 0], ['modules', 0])!;
     expect(out.module.id).toBe('1');
     expect(containerChildren(out.config.views[0].cards[0])).toHaveLength(1);
+    const re = moveModule(c, LIST, 0, ['modules', 0], 0, ['modules'], 2)!;
+    expect(containerChildren(re.config.views[0].cards[0]).map((m: any) => m.id)).toEqual([
+      '2',
+      '1',
+    ]);
+    expect(re.child).toEqual(['modules', 1]);
+    const moved = moveModule(c, LIST, 0, ['modules', 1], 1, ['modules'])!;
+    expect(containerChildren(moved.config.views[0].cards[1]).map((m: any) => m.id)).toEqual(['2']);
+    expect(containerChildren(moved.config.views[0].cards[0]).map((m: any) => m.id)).toEqual(['1']);
+  });
+
+  it('handles Tabs and containers inside containers', () => {
+    const tabs = {
+      id: 't',
+      type: 'tabs',
+      sections: [
+        { id: 's1', title: 'One', modules: [] },
+        { id: 's2', title: '', modules: [{ id: 'x', type: 'text' }] },
+      ],
+    };
+    expect(moduleSlots(tabs).map(s => s.label)).toEqual(['One', 'Tab 2']);
+    const c = cfg([
+      uc({
+        id: 'v',
+        type: 'vertical',
+        modules: [
+          { id: 'h', type: 'horizontal', modules: [{ id: 'i', type: 'icon' }] },
+          { id: 'q', type: 'text' },
+        ],
+      }),
+      uc(tabs),
+    ]);
+    expect(countInside(c.views[0].cards[0].layout.rows[0].columns[0].modules[0])).toBe(3);
+    // a container cannot go inside itself
+    expect(moveModule(c, LIST, 0, ['modules', 0], 0, ['modules', 0, 'modules'])).toBeNull();
+    // text into the nested horizontal
+    const a = moveModule(c, LIST, 0, ['modules', 1], 0, ['modules', 0, 'modules'])!;
     expect(
-      containerChildren(reorderChild(c, [...LIST, 0], 0, 1).views[0].cards[0]).map((m: any) => m.id)
-    ).toEqual(['2', '1']);
-    const moved = moveChildToContainer(c, LIST, 0, 1, 1)!;
-    expect(containerChildren(moved.views[0].cards[1]).map((m: any) => m.id)).toEqual(['2']);
-    expect(containerChildren(moved.views[0].cards[0]).map((m: any) => m.id)).toEqual(['1']);
+      a.config.views[0].cards[0].layout.rows[0].columns[0].modules[0].modules[0].modules.map(
+        (m: any) => m.id
+      )
+    ).toEqual(['i', 'q']);
+    // nested icon into the second tab of the other card
+    const b = moveModule(
+      c,
+      LIST,
+      0,
+      ['modules', 0, 'modules', 0],
+      1,
+      ['sections', 1, 'modules'],
+      0
+    )!;
+    expect(
+      b.config.views[0].cards[1].layout.rows[0].columns[0].modules[0].sections[1].modules.map(
+        (m: any) => m.id
+      )
+    ).toEqual(['i', 'x']);
+    // moving an earlier sibling into a later sibling's list keeps the right target
+    const d = cfg([
+      uc({
+        id: 'v',
+        type: 'vertical',
+        modules: [
+          { id: 'q', type: 'text' },
+          { id: 'h', type: 'horizontal', modules: [] },
+        ],
+      }),
+    ]);
+    const e = moveModule(d, LIST, 0, ['modules', 0], 0, ['modules', 1, 'modules'])!;
+    expect(
+      e.config.views[0].cards[0].layout.rows[0].columns[0].modules[0].modules[0].modules.map(
+        (m: any) => m.id
+      )
+    ).toEqual(['q']);
+    expect(e.child).toEqual(['modules', 0, 'modules', 0]);
+    // a card into a chosen tab
+    const f = moveCardIntoContainer(cfg([uc({ id: 'z', type: 'text' }), uc(tabs)]), LIST, 0, 1, [
+      'sections',
+      1,
+      'modules',
+    ])!;
+    expect(f.child).toEqual(['sections', 1, 'modules', 1]);
   });
 
   it('turns a module back into a card', () => {
@@ -124,5 +204,39 @@ describe('containers', () => {
 
   it('removes several cards at once', () => {
     expect(removeIndices(cfg([1, 2, 3, 4]), LIST, [0, 2]).views[0].cards).toEqual([2, 4]);
+  });
+});
+
+describe('look for many cards', () => {
+  const cfg = {
+    views: [
+      {
+        cards: [
+          { type: 'custom:ultra-card', card_padding: 8 },
+          { type: 'tile', entity: 'light.a' },
+          { type: 'custom:ultra-card', card_padding: 8, card_background: '#111111' },
+        ],
+      },
+    ],
+  };
+  const list = ['views', 0, 'cards'];
+
+  it('finds the Ultra Cards and what they share', () => {
+    expect(ultraCardsAmong(cfg, list, [0, 1, 2])).toEqual([0, 2]);
+    expect(sharedCardValue(cfg, list, [0, 2], 'card_padding')).toBe(8);
+    expect(sharedCardValue(cfg, list, [0, 2], 'card_background')).toBeUndefined();
+  });
+
+  it('sets and clears a setting on Ultra Cards only', () => {
+    const next = patchUltraCards(cfg, list, [0, 1, 2], {
+      card_border_radius: 20,
+      card_background: undefined,
+    });
+    expect(next.views[0].cards[0].card_border_radius).toBe(20);
+    expect(next.views[0].cards[2].card_border_radius).toBe(20);
+    expect('card_background' in next.views[0].cards[2]).toBe(false);
+    expect(next.views[0].cards[1]).toBe(cfg.views[0].cards[1]);
+    expect(cfg.views[0].cards[2].card_background).toBe('#111111');
+    expect(patchUltraCards(next, list, [0, 2], { card_border_radius: 20 })).toBe(next);
   });
 });
