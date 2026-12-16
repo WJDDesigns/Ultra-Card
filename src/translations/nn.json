@@ -271,7 +271,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Førehandsinnstillingar",
+      "toolbar_more": "Meir"
     },
     "about": {
       "developed_by": "Utvikla av",
@@ -5298,12 +5300,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Rediger ein modul og vel eininga di (valfritt)",
+      "step_preview_breakpoints": "Førehandsvis på telefon og datamaskin",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Rediger første modul",
+      "action_preview_breakpoints": "Førehandsvis på telefon",
       "action_preset": "Start from a Preset"
     },
     "health": {
@@ -6761,7 +6763,8 @@
         "ultra_modules": "Ultra Card-modular",
         "third_party_cards": "Kort frå tredjepartar",
         "community_presets": "Fellesskap",
-        "my_favorites": "Favorittane mine"
+        "my_favorites": "Favorittane mine",
+        "preset_library": "Bibliotek med førehandsinnstillingar"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Installer eigendefinerte kort via Marketplace",
@@ -6811,7 +6814,8 @@
         "module_type": "Modultype",
         "layout_containers": "Layoutbehaldarar",
         "collapse_category": "Fald saman",
-        "expand_category": "Fald ut"
+        "expand_category": "Fald ut",
+        "search_all_modules": "Søk i alle modular..."
       },
       "presets_selector_tab": {
         "reload": "Last inn på nytt",
@@ -6836,7 +6840,10 @@
         "name": "Namn",
         "sort_by": "Sorter etter:",
         "clear_search_2": "Tøm søk",
-        "search_presets": "Søk i førehandsinnstillingar..."
+        "search_presets": "Søk i førehandsinnstillingar...",
+        "source_all": "Alle",
+        "source_built_in": "Innebygde",
+        "source_community": "Fellesskap"
       },
       "entity_replace_dialog": {
         "replace_all": "Erstatt alle",

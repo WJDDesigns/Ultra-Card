@@ -809,7 +809,11 @@ export class UcPresetsSelectorTab extends LitElement {
                               ? 'mdi:shield-check'
                               : 'mdi:account-group'}"
                         ></ha-icon>
-                        <span>${src.charAt(0).toUpperCase() + src.slice(1)}</span>
+                        <span>${src === 'all'
+                          ? localize('editor.ui.presets_selector_tab.source_all', this.hass?.locale?.language || 'en', 'All')
+                          : src === 'standard'
+                            ? localize('editor.ui.presets_selector_tab.source_built_in', this.hass?.locale?.language || 'en', 'Built-in')
+                            : localize('editor.ui.presets_selector_tab.source_community', this.hass?.locale?.language || 'en', 'Community')}</span>
                       </button>
                     `
                   )}

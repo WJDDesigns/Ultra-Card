@@ -946,7 +946,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Presets",
+      "toolbar_more": "More"
     },
     "entity_mapper": {
       "title": "Map Entities",
@@ -5333,12 +5335,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Edit a module and pick your device (optional)",
+      "step_preview_breakpoints": "Preview on phone and desktop",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Edit First Module",
+      "action_preview_breakpoints": "Preview on Phone",
       "action_preset": "Start from a Preset"
     },
     "health": {
@@ -6729,7 +6731,8 @@
         "ultra_modules": "Ultra Card modules",
         "third_party_cards": "3rd-party cards",
         "community_presets": "Community",
-        "my_favorites": "My favorites"
+        "my_favorites": "My favorites",
+        "preset_library": "Preset library"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Install custom cards via Marketplace",
@@ -6779,7 +6782,8 @@
         "module_type": "Module type",
         "layout_containers": "Layout Containers",
         "collapse_category": "Collapse",
-        "expand_category": "Expand"
+        "expand_category": "Expand",
+        "search_all_modules": "Search all modules..."
       },
       "presets_selector_tab": {
         "reload": "Reload",
@@ -6804,7 +6808,10 @@
         "name": "Name",
         "sort_by": "Sort by:",
         "clear_search_2": "Clear search",
-        "search_presets": "Search presets..."
+        "search_presets": "Search presets...",
+        "source_all": "All",
+        "source_built_in": "Built-in",
+        "source_community": "Community"
       },
       "entity_replace_dialog": {
         "replace_all": "Replace all",

@@ -1,3 +1,7 @@
+import {
+  ucEditorOnboardingService,
+  ONBOARDING_CHANGED_EVENT,
+} from '../services/uc-editor-onboarding-service';
 import { LitElement, html, css, TemplateResult, PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from '../ha/types';
@@ -393,6 +397,7 @@ export class UltraCardEditor extends LitElement {
 
     this._localeUnsub = onLocaleLoaded(() => this.requestUpdate());
     this._themeUnsub = ucThemeService.subscribe(() => this.requestUpdate());
+    window.addEventListener(ONBOARDING_CHANGED_EVENT, this._onOnboardingChanged);
 
     try {
       this._hubBannerDismissed = safeGetItem(UltraCardEditor.HUB_BANNER_DISMISSED_KEY) === 'true';
@@ -502,8 +507,13 @@ export class UltraCardEditor extends LitElement {
   private _favoriteColorsUnsubscribe: (() => void) | undefined;
   private _resizeListener: (() => void) | undefined;
 
+  private _onOnboardingChanged = (): void => {
+    this.requestUpdate();
+  };
+
   override disconnectedCallback() {
     super.disconnectedCallback();
+    window.removeEventListener(ONBOARDING_CHANGED_EVENT, this._onOnboardingChanged);
     this._localeUnsub?.();
     this._localeUnsub = undefined;
     this._themeUnsub?.();
@@ -781,14 +791,13 @@ export class UltraCardEditor extends LitElement {
               `
             : html`
                 <span>
-                  Install <strong>Ultra Card Connect</strong> to manage favorites, presets, colors, variables and more.
+                  <strong>Ultra Card Connect</strong> adds favorites, presets, colors and variables.
                   <a
                     href="https://my.home-assistant.io/redirect/hacs_repository/?owner=WJDDesigns&repository=ultra-card-connect&category=integration"
                     target="_blank"
                     rel="noopener"
                     class="hub-discovery-link"
-                  >Install via HACS</a>.
-                  After installing, restart Home Assistant when prompted, then return here—you’ll see an “Activate sidebar” button.
+                  >Install via HACS</a>, then restart Home Assistant.
                 </span>
               `}
         </div>
@@ -1327,7 +1336,10 @@ export class UltraCardEditor extends LitElement {
     }
     const lang = this.hass.locale?.language || 'en';
     const hubPanelExists = !!(this.hass as any).panels?.['ultra-card-hub'];
-    const showHubBanner = !hubPanelExists && !this._hubBannerDismissed;
+    // While Getting Started is still showing, a new user already has a checklist to
+    // follow; the Connect pitch waits until they have found their feet.
+    const showHubBanner =
+      !hubPanelExists && !this._hubBannerDismissed && !ucEditorOnboardingService.shouldShow();
     const staleInstalled = staleBuildVersion(this.hass, VERSION);
 
     return html`

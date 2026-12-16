@@ -271,7 +271,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Ajustes predefinidos",
+      "toolbar_more": "Más"
     },
     "common": {
       "left": "Izquierda",
@@ -5298,12 +5300,12 @@
       "dismiss": "Don't show again",
       "step_add_row": "Add a row",
       "step_add_module": "Add a module",
-      "step_pick_entity": "Pick an entity (optional)",
-      "step_preview_breakpoints": "Preview breakpoints",
+      "step_pick_entity": "Edita un módulo y elige tu dispositivo (opcional)",
+      "step_preview_breakpoints": "Vista previa en móvil y escritorio",
       "action_add_row": "Add Row",
       "action_add_module": "Add Module",
-      "action_pick_entity": "Open Module Settings",
-      "action_preview_breakpoints": "Try Breakpoint Preview",
+      "action_pick_entity": "Editar primer módulo",
+      "action_preview_breakpoints": "Vista previa en móvil",
       "action_preset": "Start from a Preset"
     },
     "health": {
@@ -6761,7 +6763,8 @@
         "ultra_modules": "Módulos de Ultra Card",
         "third_party_cards": "Tarjetas de terceros",
         "community_presets": "Comunidad",
-        "my_favorites": "Mis favoritos"
+        "my_favorites": "Mis favoritos",
+        "preset_library": "Biblioteca de ajustes predefinidos"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Instala tarjetas personalizadas mediante Marketplace",
@@ -6811,7 +6814,8 @@
         "module_type": "Tipo de módulo",
         "layout_containers": "Contenedores de diseño",
         "collapse_category": "Contraer",
-        "expand_category": "Expandir"
+        "expand_category": "Expandir",
+        "search_all_modules": "Buscar en todos los módulos..."
       },
       "presets_selector_tab": {
         "reload": "Recargar",
@@ -6836,7 +6840,10 @@
         "name": "Nombre",
         "sort_by": "Ordenar por:",
         "clear_search_2": "Borrar búsqueda",
-        "search_presets": "Buscar preajustes..."
+        "search_presets": "Buscar preajustes...",
+        "source_all": "Todos",
+        "source_built_in": "Integrados",
+        "source_community": "Comunidad"
       },
       "entity_replace_dialog": {
         "replace_all": "Reemplazar todo",
