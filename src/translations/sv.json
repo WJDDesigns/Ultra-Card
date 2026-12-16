@@ -271,7 +271,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Förinställningar",
+      "toolbar_more": "Mer"
     },
     "about": {
       "developed_by": "Utvecklad av",
@@ -6761,7 +6763,8 @@
         "ultra_modules": "Ultra Card-moduler",
         "third_party_cards": "Kort från tredje part",
         "community_presets": "Community",
-        "my_favorites": "Mina favoriter"
+        "my_favorites": "Mina favoriter",
+        "preset_library": "Bibliotek med förinställningar"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Installera anpassade kort via Marketplace",
@@ -6811,7 +6814,8 @@
         "module_type": "Modultyp",
         "layout_containers": "Layoutbehållare",
         "collapse_category": "Fäll ihop",
-        "expand_category": "Fäll ut"
+        "expand_category": "Fäll ut",
+        "search_all_modules": "Sök i alla moduler..."
       },
       "presets_selector_tab": {
         "reload": "Ladda om",
@@ -6836,7 +6840,10 @@
         "name": "Namn",
         "sort_by": "Sortera efter:",
         "clear_search_2": "Rensa sökning",
-        "search_presets": "Sök förinställningar..."
+        "search_presets": "Sök förinställningar...",
+        "source_all": "Alla",
+        "source_built_in": "Inbyggda",
+        "source_community": "Gemenskap"
       },
       "entity_replace_dialog": {
         "replace_all": "Ersätt alla",

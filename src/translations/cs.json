@@ -271,7 +271,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Předvolby",
+      "toolbar_more": "Více"
     },
     "about": {
       "developed_by": "Vyvinuto",
@@ -6761,7 +6763,8 @@
         "ultra_modules": "Moduly Ultra Card",
         "third_party_cards": "Karty třetích stran",
         "community_presets": "Komunita",
-        "my_favorites": "Moje oblíbené"
+        "my_favorites": "Moje oblíbené",
+        "preset_library": "Knihovna předvoleb"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Nainstalujte vlastní karty přes Marketplace",
@@ -6811,7 +6814,8 @@
         "module_type": "Typ modulu",
         "layout_containers": "Kontejnery rozvržení",
         "collapse_category": "Sbalit",
-        "expand_category": "Rozbalit"
+        "expand_category": "Rozbalit",
+        "search_all_modules": "Hledat ve všech modulech..."
       },
       "presets_selector_tab": {
         "reload": "Znovu načíst",
@@ -6836,7 +6840,10 @@
         "name": "Název",
         "sort_by": "Seřadit podle:",
         "clear_search_2": "Vymazat hledání",
-        "search_presets": "Hledat předvolby..."
+        "search_presets": "Hledat předvolby...",
+        "source_all": "Vše",
+        "source_built_in": "Vestavěné",
+        "source_community": "Komunita"
       },
       "entity_replace_dialog": {
         "replace_all": "Nahradit vše",

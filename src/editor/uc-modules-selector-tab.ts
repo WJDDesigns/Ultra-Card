@@ -173,13 +173,13 @@ export class UcModulesSelectorTab extends LitElement {
     const offered = this.allModules.filter(m => !RETIRED_MODULE_TYPES.has(m.type));
     const standardModules = offered.filter(m => !m.tags?.includes('pro'));
     const proModules = offered.filter(m => m.tags?.includes('pro'));
-    // Search is scoped to the selected module type so Standard/PRO behave like
-    // two distinct libraries rather than a display filter.
     const tierModules =
       this._activeModuleCategoryTab === 'standard' ? standardModules : proModules;
-    // Search lists every module; browsing shows one tile per module family.
+    // Search looks through every module (Standard and PRO) so a new user never
+    // has to guess which library holds what they want; PRO results show a lock
+    // when needed. Browsing shows one tile per module family of the chosen type.
     const filteredModules = hasSearchQuery
-      ? this._filterBySearch(tierModules, this._moduleSearchQuery)
+      ? this._filterBySearch(offered, this._moduleSearchQuery)
       : groupModuleFamilies(tierModules);
 
     const sortByTitle = (a: ModuleManifest, b: ModuleManifest) =>
@@ -221,28 +221,14 @@ export class UcModulesSelectorTab extends LitElement {
 
     return html`
       <div class="modules-tab-container">
-        ${this._renderTypeSwitch(standardModules.length, proModules.length)}
         ${this._renderSearchBar()}
+        ${hasSearchQuery ? '' : this._renderTypeSwitch(standardModules.length, proModules.length)}
         ${hasSearchQuery
           ? this._renderSearchResults(filteredModules)
           : html`
               ${this._activeModuleCategoryTab === 'pro' && !this.isPro
                 ? this._renderProUpgradePrompt()
                 : html`
-                    ${allowedLayoutModules.length > 0
-                      ? html`
-                          ${this._renderCategory(
-                            'layout',
-                            html`${localize('editor.ui.modules_selector_tab.layout_containers', this.hass?.locale?.language || 'en', 'Layout Containers')}`,
-                            this.isAddingToLayoutModule
-                              ? 'Add layout or content modules at any nesting level'
-                              : 'Create containers to organize your modules',
-                            allowedLayoutModules,
-                            'layout',
-                            'layout-containers'
-                          )}
-                        `
-                      : ''}
                     ${this._renderModuleGroup(
                       'data',
                       'Data & Lists',
@@ -272,6 +258,20 @@ export class UcModulesSelectorTab extends LitElement {
                       inputModules,
                       'input-modules-category'
                     )}
+                    ${allowedLayoutModules.length > 0
+                      ? html`
+                          ${this._renderCategory(
+                            'layout',
+                            html`${localize('editor.ui.modules_selector_tab.layout_containers', this.hass?.locale?.language || 'en', 'Layout Containers')}`,
+                            this.isAddingToLayoutModule
+                              ? 'Add layout or content modules at any nesting level'
+                              : 'Create containers to organize your modules',
+                            allowedLayoutModules,
+                            'layout',
+                            'layout-containers'
+                          )}
+                        `
+                      : ''}
                   `}
             `}
       </div>
@@ -506,11 +506,6 @@ export class UcModulesSelectorTab extends LitElement {
           <span class="type-count">${proCount}</span>
         </button>
       </div>
-      <p class="type-caption">
-        ${active === 'standard'
-          ? 'Core modules included with Ultra Card'
-          : 'Premium modules included with an Ultra Card PRO subscription'}
-      </p>
     `;
   }
 
@@ -546,7 +541,6 @@ export class UcModulesSelectorTab extends LitElement {
   }
 
   private _renderSearchBar(): TemplateResult {
-    const tierLabel = this._activeModuleCategoryTab === 'pro' ? 'PRO' : 'Standard';
     return html`
       <div class="search-bar-container">
         <div class="search-bar">
@@ -554,7 +548,7 @@ export class UcModulesSelectorTab extends LitElement {
           <input
             id="module-search-input"
             type="text"
-            placeholder="Search ${tierLabel} modules..."
+            placeholder=${localize('editor.ui.modules_selector_tab.search_all_modules', this.hass?.locale?.language || 'en', 'Search all modules...')}
             .value=${this._moduleSearchQuery}
             @input=${(e: Event) => {
               const target = e.target as HTMLInputElement;
@@ -582,12 +576,11 @@ export class UcModulesSelectorTab extends LitElement {
   }
 
   private _renderSearchResults(modules: ModuleManifest[]): TemplateResult {
-    const tierLabel = this._activeModuleCategoryTab === 'pro' ? 'PRO' : 'Standard';
     if (modules.length === 0) {
       return html`
         <div class="search-results-empty">
           <ha-icon icon="mdi:magnify-close"></ha-icon>
-          <p>No ${tierLabel} modules found matching "${this._moduleSearchQuery}"</p>
+          <p>No modules found matching "${this._moduleSearchQuery}"</p>
           <button class="clear-search-btn-large" @click=${() => (this._moduleSearchQuery = '')}>
             ${localize('editor.ui.modules_selector_tab.clear_search', this.hass?.locale?.language || 'en', 'Clear Search')}
           </button>
@@ -598,7 +591,7 @@ export class UcModulesSelectorTab extends LitElement {
       <div class="search-results-container">
         <div class="search-results-header">
           <span>
-            ${modules.length} ${tierLabel} module${modules.length !== 1 ? 's' : ''} found
+            ${modules.length} module${modules.length !== 1 ? 's' : ''} found
           </span>
         </div>
         <div class="search-results-list">

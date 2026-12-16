@@ -15,7 +15,7 @@ const hass = {
     'weather.home': st('sunny'),
     'camera.front_door': st('idle'),
     'camera.broken': st('unavailable'),
-    'light.kitchen': st('on'),
+    'light.kitchen': st('on', { friendly_name: 'Kitchen' }),
     'person.sam': st('home'),
   },
 } as any;
@@ -52,6 +52,14 @@ describe('fillStarterEntities', () => {
     expect(
       fillStarterEntities({ type: 'light', presets: [{ entities: [] }] }, hass).presets[0].entities
     ).toEqual(['light.kitchen']);
+    expect(
+      fillStarterEntities<any>({ type: 'light', presets: [{ name: 'Light', entities: [] }] }, hass)
+        .presets[0].name
+    ).toBe('Kitchen');
+    expect(
+      fillStarterEntities<any>({ type: 'light', presets: [{ name: 'Evening', entities: [] }] }, hass)
+        .presets[0].name
+    ).toBe('Evening');
     expect(fillStarterEntities<any>({ type: 'bar' }, hass).entity).toBe('sensor.phone_battery');
   });
 

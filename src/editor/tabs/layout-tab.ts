@@ -305,6 +305,8 @@ export class LayoutTab extends LitElement {
   @state() private _showKeyboardShortcuts = false;
   @state() private _onboardingState: OnboardingState = ucEditorOnboardingService.getState();
   @state() private _showOnboarding = ucEditorOnboardingService.shouldShow();
+  /** Builder toolbar "More" menu (rows, entities, copy/paste card, shortcuts). */
+  @state() private _toolbarMenuOpen = false;
 
   // Inline rating & details for builder preset gallery
   @state() private _builderRatingPreset: {
@@ -363,6 +365,8 @@ export class LayoutTab extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('focusout', this._flushOnFocusOut);
+    window.addEventListener('pointerdown', this._closeToolbarMenuOnOutside, true);
+    window.addEventListener('keydown', this._closeToolbarMenuOnEscape, true);
     this._templateUpdateListener = () => {
       // Debounce: only update once every 100ms to prevent animation loops
       const now = Date.now();
@@ -7108,6 +7112,8 @@ export class LayoutTab extends LitElement {
   override disconnectedCallback() {
     this._flushConfigChanged();
     this.removeEventListener('focusout', this._flushOnFocusOut);
+    window.removeEventListener('pointerdown', this._closeToolbarMenuOnOutside, true);
+    window.removeEventListener('keydown', this._closeToolbarMenuOnEscape, true);
     super.disconnectedCallback();
     if (this._treeDndCleanup) {
       this._treeDndCleanup();
@@ -20625,60 +20631,11 @@ export class LayoutTab extends LitElement {
                 <ha-icon icon="mdi:redo"></ha-icon>
               </button>
             </div>
-            <!-- View group -->
+            <!-- Presets (labelled) + one "More" menu with every other tool,
+                 so a new user sees words instead of a row of unexplained icons. -->
             <div class="toolbar-group">
               <button
-                class="tb-btn"
-                @click=${(e: Event) => {
-                  e.stopPropagation();
-                  this._collapseAllRows(e);
-                }}
-                ?disabled=${(this.config?.layout?.rows?.length ?? 0) === 0}
-                title="${localize('editor.layout.collapse_all_rows_tooltip', lang, 'Collapse all rows')}"
-                aria-label="${localize('editor.layout.collapse_all_rows_tooltip', lang, 'Collapse all rows')}"
-              >
-                <ha-icon icon="mdi:unfold-less-horizontal"></ha-icon>
-              </button>
-              <button
-                class="tb-btn"
-                @click=${(e: Event) => {
-                  e.stopPropagation();
-                  this._expandAllRows(e);
-                }}
-                ?disabled=${this._collapsedRows.size === 0}
-                title="${localize('editor.layout.expand_all_rows_tooltip', lang, 'Expand all rows')}"
-                aria-label="${localize('editor.layout.expand_all_rows_tooltip', lang, 'Expand all rows')}"
-              >
-                <ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>
-              </button>
-              <button
-                class="tb-btn"
-                @click=${(e: Event) => {
-                  e.stopPropagation();
-                  this._showEntityReplaceDialog = true;
-                }}
-                title="${localize('editor.layout.entity_replace_tooltip', lang, 'Find and replace entity IDs in this layout')}"
-                aria-label="${localize('editor.layout.entity_replace_tooltip', lang, 'Find and replace entity IDs in this layout')}"
-              >
-                <ha-icon icon="mdi:find-replace"></ha-icon>
-              </button>
-              <button
-                class="tb-btn"
-                @click=${(e: Event) => {
-                  e.stopPropagation();
-                  this._remapCardEntities();
-                }}
-                ?disabled=${(this.config?.layout?.rows?.length ?? 0) === 0}
-                title="${localize('editor.layout.remap_entities_tooltip', lang, 'Remap all entities in this card')}"
-                aria-label="${localize('editor.layout.remap_entities_tooltip', lang, 'Remap all entities in this card')}"
-              >
-                <ha-icon icon="mdi:resistor-nodes"></ha-icon>
-              </button>
-            </div>
-            <!-- Transfer group -->
-            <div class="toolbar-group">
-              <button
-                class="tb-btn"
+                class="tb-btn tb-btn-labelled"
                 @click=${(e: Event) => {
                   e.stopPropagation();
                   this._openPresetsBrowser();
@@ -20687,61 +20644,25 @@ export class LayoutTab extends LitElement {
                 aria-label="${localize('editor.layout.browse_presets_tooltip', lang, 'Browse presets and add one to this card')}"
               >
                 <ha-icon icon="mdi:puzzle-outline"></ha-icon>
+                <span class="tb-label">${localize('editor.layout.toolbar_presets', lang, 'Presets')}</span>
               </button>
               <button
-                class="tb-btn"
+                class="tb-btn tb-btn-labelled ${this._toolbarMenuOpen ? 'active' : ''}"
                 @click=${(e: Event) => {
                   e.stopPropagation();
-                  this._exportCard();
+                  this._toolbarMenuOpen = !this._toolbarMenuOpen;
+                  if (this._toolbarMenuOpen) this._checkCardClipboard();
                 }}
-                title="${localize('editor.layout.export_card_tooltip', lang, 'Export entire card configuration to clipboard')}"
-                aria-label="${localize('editor.layout.export_card_tooltip', lang, 'Export entire card configuration to clipboard')}"
+                aria-haspopup="menu"
+                aria-expanded=${this._toolbarMenuOpen ? 'true' : 'false'}
+                title="${localize('editor.layout.toolbar_more', lang, 'More')}"
               >
-                <ha-icon icon="mdi:export"></ha-icon>
+                <ha-icon icon="mdi:dots-horizontal"></ha-icon>
+                <span class="tb-label">${localize('editor.layout.toolbar_more', lang, 'More')}</span>
               </button>
-              <button
-                class="tb-btn ${this._hasCardClipboard ? 'has-clipboard' : ''}"
-                @click=${(e: Event) => {
-                  e.stopPropagation();
-                  this._importCard();
-                }}
-                @mouseenter=${() => this._checkCardClipboard()}
-                title="${localize('editor.layout.import_card_tooltip', lang, 'Import card configuration from clipboard')}"
-                aria-label="${localize('editor.layout.import_card_tooltip', lang, 'Import card configuration from clipboard')}"
-              >
-                <ha-icon icon="mdi:import"></ha-icon>
-              </button>
-              ${
-                this._isCloudAuthenticated || this.cloudUser
-                  ? html`
-                      <button
-                        class="tb-btn"
-                        @click=${(e: Event) => {
-                          e.stopPropagation();
-                          this._openSharePresetDialog();
-                        }}
-                        title="Share your current layout on ultracard.io"
-                        aria-label="Share your current layout on ultracard.io"
-                      >
-                        <ha-icon icon="mdi:share-variant"></ha-icon>
-                      </button>
-                    `
-                  : ''
-              }
             </div>
             <!-- Help & Fullscreen -->
             <div class="toolbar-group toolbar-group-end">
-              <button
-                class="tb-btn"
-                @click=${(e: Event) => {
-                  e.stopPropagation();
-                  this._showKeyboardShortcuts = true;
-                }}
-                title="${localize('editor.layout.keyboard_shortcuts', lang, 'Keyboard Shortcuts')}"
-                aria-label="${localize('editor.layout.keyboard_shortcuts', lang, 'Keyboard Shortcuts')}"
-              >
-                <ha-icon icon="mdi:keyboard"></ha-icon>
-              </button>
               <button
                 class="tb-btn tb-btn-fullscreen"
                 @click=${(e: Event) => {
@@ -20767,6 +20688,7 @@ export class LayoutTab extends LitElement {
               </button>
             </div>
           </div>
+          ${this._toolbarMenuOpen ? this._renderToolbarMenu(lang) : ''}
         </div>
 
         ${this._renderBreadcrumbs()}
@@ -20992,7 +20914,7 @@ export class LayoutTab extends LitElement {
         {
           id: 'presets',
           icon: 'mdi:palette',
-          label: localize('editor.ui.module_selector_shell.community_presets', lang, 'Community'),
+          label: localize('editor.ui.module_selector_shell.preset_library', lang, 'Preset library'),
         },
         {
           id: 'favorites',
@@ -21355,6 +21277,97 @@ export class LayoutTab extends LitElement {
         @close=${() => (this._showImportDialog = false)}
         @import=${this._handleImport}
       ></uc-import-dialog>
+    `;
+  }
+
+  private _closeToolbarMenuOnOutside = (e: Event): void => {
+    if (!this._toolbarMenuOpen) return;
+    const path = e.composedPath();
+    const menu = this.renderRoot.querySelector('.tb-menu');
+    const toolbar = this.renderRoot.querySelector('.builder-toolbar');
+    if ((menu && path.includes(menu)) || (toolbar && path.includes(toolbar))) return;
+    this._toolbarMenuOpen = false;
+  };
+
+  private _closeToolbarMenuOnEscape = (e: KeyboardEvent): void => {
+    if (this._toolbarMenuOpen && e.key === 'Escape') {
+      e.stopPropagation();
+      this._toolbarMenuOpen = false;
+    }
+  };
+
+  private _renderToolbarMenu(lang: string): TemplateResult {
+    const rows = this.config?.layout?.rows?.length ?? 0;
+    const item = (
+      icon: string,
+      label: string,
+      run: () => void,
+      opts: { disabled?: boolean; highlight?: boolean } = {}
+    ) => html`
+      <button
+        class="tb-menu-item ${opts.highlight ? 'highlight' : ''}"
+        role="menuitem"
+        ?disabled=${!!opts.disabled}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._toolbarMenuOpen = false;
+          run();
+        }}
+      >
+        <ha-icon icon=${icon}></ha-icon>
+        <span>${label}</span>
+      </button>
+    `;
+    return html`
+      <div class="tb-menu" role="menu">
+        ${item(
+          'mdi:unfold-less-horizontal',
+          localize('editor.layout.collapse_all_rows_tooltip', lang, 'Collapse all rows'),
+          () => this._collapseAllRows(new Event('click')),
+          { disabled: rows === 0 }
+        )}
+        ${item(
+          'mdi:unfold-more-horizontal',
+          localize('editor.layout.expand_all_rows_tooltip', lang, 'Expand all rows'),
+          () => this._expandAllRows(new Event('click')),
+          { disabled: this._collapsedRows.size === 0 }
+        )}
+        <div class="tb-menu-sep" role="separator"></div>
+        ${item(
+          'mdi:find-replace',
+          localize('editor.layout.entity_replace_tooltip', lang, 'Find and replace entity IDs in this layout'),
+          () => (this._showEntityReplaceDialog = true)
+        )}
+        ${item(
+          'mdi:resistor-nodes',
+          localize('editor.layout.remap_entities_tooltip', lang, 'Remap all entities in this card'),
+          () => this._remapCardEntities(),
+          { disabled: rows === 0 }
+        )}
+        <div class="tb-menu-sep" role="separator"></div>
+        ${item(
+          'mdi:export',
+          localize('editor.layout.export_card_tooltip', lang, 'Export entire card configuration to clipboard'),
+          () => this._exportCard()
+        )}
+        ${item(
+          'mdi:import',
+          localize('editor.layout.import_card_tooltip', lang, 'Import card configuration from clipboard'),
+          () => this._importCard(),
+          { highlight: this._hasCardClipboard }
+        )}
+        ${this._isCloudAuthenticated || this.cloudUser
+          ? item('mdi:share-variant', 'Share your current layout on ultracard.io', () =>
+              this._openSharePresetDialog()
+            )
+          : ''}
+        <div class="tb-menu-sep" role="separator"></div>
+        ${item(
+          'mdi:keyboard',
+          localize('editor.layout.keyboard_shortcuts', lang, 'Keyboard Shortcuts'),
+          () => (this._showKeyboardShortcuts = true)
+        )}
+      </div>
     `;
   }
 

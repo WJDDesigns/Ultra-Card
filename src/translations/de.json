@@ -352,7 +352,9 @@
       "tabs_no_sections": "Keine Abschnitte. Öffnen Sie die Einstellungen, um Abschnitte hinzuzufügen.",
       "tabs_open_settings": "Einstellungen öffnen, um die Registerkartenbereiche zu verwalten",
       "width_percent": "Breitenanteil",
-      "width_percent_desc": "Legen Sie die Zeilenbreite als Prozentsatz der Kartenbreite fest (0–100 %)."
+      "width_percent_desc": "Legen Sie die Zeilenbreite als Prozentsatz der Kartenbreite fest (0–100 %).",
+      "toolbar_presets": "Vorlagen",
+      "toolbar_more": "Mehr"
     },
     "layout_logic": {
       "display_title": "Dieses Element anzeigen",
@@ -6761,7 +6763,8 @@
         "ultra_modules": "Ultra Card Module",
         "third_party_cards": "Karten von Drittanbietern",
         "community_presets": "Community",
-        "my_favorites": "Meine Favoriten"
+        "my_favorites": "Meine Favoriten",
+        "preset_library": "Vorlagenbibliothek"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Benutzerdefinierte Karten über Marketplace installieren",
@@ -6811,7 +6814,8 @@
         "module_type": "Modultyp",
         "layout_containers": "Layout-Container",
         "collapse_category": "Einklappen",
-        "expand_category": "Ausklappen"
+        "expand_category": "Ausklappen",
+        "search_all_modules": "Alle Module durchsuchen..."
       },
       "presets_selector_tab": {
         "reload": "Neu laden",
@@ -6836,7 +6840,10 @@
         "name": "Name",
         "sort_by": "Sortieren nach:",
         "clear_search_2": "Suche löschen",
-        "search_presets": "Vorlagen suchen..."
+        "search_presets": "Vorlagen suchen...",
+        "source_all": "Alle",
+        "source_built_in": "Integriert",
+        "source_community": "Community"
       },
       "entity_replace_dialog": {
         "replace_all": "Alle ersetzen",

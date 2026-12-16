@@ -352,7 +352,9 @@
       "tabs_no_sections": "Nessuna sezione. Apri le impostazioni per aggiungere sezioni.",
       "tabs_open_settings": "Apri le impostazioni per gestire le sezioni delle schede",
       "width_percent": "Percentuale larghezza",
-      "width_percent_desc": "Imposta la larghezza della riga come percentuale della larghezza della scheda (0-100%)."
+      "width_percent_desc": "Imposta la larghezza della riga come percentuale della larghezza della scheda (0-100%).",
+      "toolbar_presets": "Preset",
+      "toolbar_more": "Altro"
     },
     "layout_logic": {
       "display_title": "Mostra questo elemento",
@@ -6761,7 +6763,8 @@
         "ultra_modules": "Moduli Ultra Card",
         "third_party_cards": "Card di terze parti",
         "community_presets": "Community",
-        "my_favorites": "I miei preferiti"
+        "my_favorites": "I miei preferiti",
+        "preset_library": "Libreria preset"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Installa schede personalizzate tramite Marketplace",
@@ -6811,7 +6814,8 @@
         "module_type": "Tipo di modulo",
         "layout_containers": "Contenitori di layout",
         "collapse_category": "Comprimi",
-        "expand_category": "Espandi"
+        "expand_category": "Espandi",
+        "search_all_modules": "Cerca in tutti i moduli..."
       },
       "presets_selector_tab": {
         "reload": "Ricarica",
@@ -6836,7 +6840,10 @@
         "name": "Nome",
         "sort_by": "Ordina per:",
         "clear_search_2": "Cancella ricerca",
-        "search_presets": "Cerca preset..."
+        "search_presets": "Cerca preset...",
+        "source_all": "Tutti",
+        "source_built_in": "Integrati",
+        "source_community": "Community"
       },
       "entity_replace_dialog": {
         "replace_all": "Sostituisci tutto",

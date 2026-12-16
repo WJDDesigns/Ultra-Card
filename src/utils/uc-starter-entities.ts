@@ -98,7 +98,7 @@ interface StarterFields {
   data_source?: string;
   entities?: Array<{ entity?: string } & Record<string, unknown>>;
   info_entities?: Array<{ entity?: string; name?: string; icon?: string }>;
-  presets?: Array<{ entities?: string[] }>;
+  presets?: Array<{ entities?: string[]; name?: string }>;
 }
 
 /**
@@ -186,7 +186,14 @@ export function fillStarterEntities<T>(module: T, hass: HomeAssistant | undefine
       const preset = Array.isArray(m.presets) ? m.presets[0] : undefined;
       if (preset && Array.isArray(preset.entities) && preset.entities.length === 0) {
         const pick = pickEntityByDomain(hass, ['light']);
-        if (pick) preset.entities = [pick];
+        if (pick) {
+          preset.entities = [pick];
+          // Name the starter button after the light it controls.
+          const friendly = hass.states[pick]?.attributes?.friendly_name;
+          if (preset.name === 'Light' && typeof friendly === 'string' && friendly.trim()) {
+            preset.name = friendly.trim();
+          }
+        }
       }
       break;
     }

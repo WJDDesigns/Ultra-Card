@@ -873,7 +873,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Predefinits",
+      "toolbar_more": "Més"
     },
     "entity_mapper": {
       "title": "Assigna les entitats",
@@ -6761,7 +6763,8 @@
         "ultra_modules": "Mòduls d’Ultra Card",
         "third_party_cards": "Targetes de tercers",
         "community_presets": "Comunitat",
-        "my_favorites": "Els meus preferits"
+        "my_favorites": "Els meus preferits",
+        "preset_library": "Biblioteca de predefinits"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Instal·la targetes personalitzades mitjançant Marketplace",
@@ -6811,7 +6814,8 @@
         "module_type": "Tipus de mòdul",
         "layout_containers": "Contenidors de disseny",
         "collapse_category": "Redueix",
-        "expand_category": "Expandeix"
+        "expand_category": "Expandeix",
+        "search_all_modules": "Cerca tots els mòduls..."
       },
       "presets_selector_tab": {
         "reload": "Torna a carregar",
@@ -6836,7 +6840,10 @@
         "name": "Nom",
         "sort_by": "Ordena per:",
         "clear_search_2": "Esborra la cerca",
-        "search_presets": "Cerca predefinits..."
+        "search_presets": "Cerca predefinits...",
+        "source_all": "Tots",
+        "source_built_in": "Integrats",
+        "source_community": "Comunitat"
       },
       "entity_replace_dialog": {
         "replace_all": "Substitueix-ho tot",

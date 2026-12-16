@@ -271,7 +271,9 @@
       "tabs_no_sections": "No sections. Open settings to add sections.",
       "tabs_open_settings": "Open settings to manage tabs sections",
       "width_percent": "Width Percentage",
-      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%)."
+      "width_percent_desc": "Set the row width as a percentage of the card width (0-100%).",
+      "toolbar_presets": "Presets",
+      "toolbar_more": "Meer"
     },
     "about": {
       "developed_by": "Ontwikkeld door",
@@ -6761,7 +6763,8 @@
         "ultra_modules": "Ultra Card-modules",
         "third_party_cards": "Kaarten van derden",
         "community_presets": "Community",
-        "my_favorites": "Mijn favorieten"
+        "my_favorites": "Mijn favorieten",
+        "preset_library": "Presetbibliotheek"
       },
       "card_selector_tab": {
         "install_custom_cards_via_hacs": "Installeer aangepaste kaarten via Marketplace",
@@ -6811,7 +6814,8 @@
         "module_type": "Moduletype",
         "layout_containers": "Lay-outcontainers",
         "collapse_category": "Inklappen",
-        "expand_category": "Uitklappen"
+        "expand_category": "Uitklappen",
+        "search_all_modules": "Zoek in alle modules..."
       },
       "presets_selector_tab": {
         "reload": "Opnieuw laden",
@@ -6836,7 +6840,10 @@
         "name": "Naam",
         "sort_by": "Sorteren op:",
         "clear_search_2": "Zoekopdracht wissen",
-        "search_presets": "Voorinstellingen zoeken..."
+        "search_presets": "Voorinstellingen zoeken...",
+        "source_all": "Alle",
+        "source_built_in": "Ingebouwd",
+        "source_community": "Community"
       },
       "entity_replace_dialog": {
         "replace_all": "Alles vervangen",
