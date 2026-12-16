@@ -625,6 +625,85 @@ export const studioStyles = css`
     flex: 1;
   }
 
+  .dock {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-bottom: 1px solid var(--st-border);
+  }
+  .dock-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px 0 8px;
+    border: 0;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+  }
+  .dock-head:hover {
+    color: var(--primary-text-color);
+  }
+  .dock-head ha-icon {
+    --mdc-icon-size: 18px;
+  }
+  .dock-head span:first-of-type {
+    flex: 1;
+  }
+  .dock-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: var(--st-surface-2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-align: center;
+  }
+  .dock-body {
+    max-height: var(--layers-h, 32vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dock-body .fly-scroll {
+    flex: none;
+    overflow: visible;
+    padding: 0 8px 6px;
+  }
+  .dock-body .fly-note {
+    display: none;
+  }
+  .dock-size {
+    height: 8px;
+    margin-top: -2px;
+    cursor: row-resize;
+    touch-action: none;
+    position: relative;
+  }
+  .dock-size::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 32px;
+    height: 3px;
+    margin-left: -16px;
+    border-radius: 2px;
+    background: var(--st-border);
+    transition: background 0.15s ease;
+  }
+  .dock-size:hover::after {
+    background: var(--primary-color);
+  }
+
   .fly-head {
     display: flex;
     align-items: center;

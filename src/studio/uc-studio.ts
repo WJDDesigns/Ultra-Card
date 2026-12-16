@@ -351,6 +351,22 @@ export class UcStudio extends LitElement {
   @state() private _childSel: ConfigPath | null = null;
   /** The old row and column builder, asked for by name on a card with several modules. */
   @state() private _oldBuilder = false;
+  /** Layers lives at the top of the right sidebar (not on phones): open or folded, and how tall. */
+  @state() private _layersOpen = (() => {
+    try {
+      return localStorage.getItem('uc-studio:layers-open') !== '0';
+    } catch {
+      return true;
+    }
+  })();
+  @state() private _layersH: number | null = (() => {
+    try {
+      const v = Number(localStorage.getItem('uc-studio:layers-h'));
+      return v > 0 ? v : null;
+    } catch {
+      return null;
+    }
+  })();
   /** The card the next pick in Add goes into, as one more module (null: a card of its own). */
   @state() private _addToCard: number | null = null;
   @state() private _clip: Record<string, Loose> | null = null;
@@ -447,8 +463,7 @@ export class UcStudio extends LitElement {
       this._tight = w >= 1180 && w < 1400;
       if (next !== this.layout) {
         this.layout = next;
-        if (next !== 'wide' && this._fly === 'layers') this._fly = null;
-        if (next === 'wide' && !this._fly) this._fly = 'layers';
+        if (next !== 'narrow' && this._fly === 'layers') this._fly = null;
       }
       this._placeRings();
     });
@@ -487,6 +502,11 @@ export class UcStudio extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues): void {
+    // Away from phones Layers is part of the right sidebar, never a flyout.
+    if (this._fly === 'layers' && this.layout !== 'narrow') {
+      this._fly = null;
+      this._layersOpen = true;
+    }
     if (changed.has('hass') && this.hass && !this._booted) {
       this._booted = true;
       void this._boot();
@@ -624,7 +644,7 @@ export class UcStudio extends LitElement {
     this._preview = false;
     this._code = false;
     this._conflict = false;
-    this._fly = this.layout === 'wide' ? 'layers' : null;
+    this._fly = null;
     this._sheet = false;
     this._fire(true);
     try {
@@ -3565,7 +3585,83 @@ export class UcStudio extends LitElement {
     `;
   }
 
+  private _setLayersOpen(open: boolean): void {
+    this._layersOpen = open;
+    try {
+      localStorage.setItem('uc-studio:layers-open', open ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** Layers at the top of the right sidebar: a heading that folds it, the tree, and a bar to size it. */
+  private _renderDockLayers(): TemplateResult {
+    const open = this._layersOpen;
+    const count = this._fsEdit() && this._fs ? this._fs.layers.length : this._refs().length;
+    return html`<div
+      class="dock ${open ? '' : 'folded'}"
+      style=${this._layersH ? `--layers-h:${this._layersH}px` : ''}
+      @pointerenter=${() => (this._inFly = true)}
+      @pointerleave=${() => (this._inFly = false)}
+    >
+      <button
+        class="dock-head"
+        aria-expanded=${open ? 'true' : 'false'}
+        @click=${() => this._setLayersOpen(!open)}
+      >
+        <ha-icon icon=${open ? 'mdi:chevron-down' : 'mdi:chevron-right'}></ha-icon>
+        <span>${this._t('layers', 'Layers')}</span>
+        <span class="dock-count">${count}</span>
+      </button>
+      ${
+        open
+          ? html`<div class="dock-body">${this._renderFly('layers', true)}</div>
+              <div
+                class="dock-size"
+                role="separator"
+                aria-orientation="horizontal"
+                title=${this._t('layers_resize', 'Drag to make Layers taller or shorter')}
+                @pointerdown=${this._onDockSizeDown}
+              ></div>`
+          : nothing
+      }
+    </div>`;
+  }
+
+  private _onDockSizeDown = (e: PointerEvent): void => {
+    e.preventDefault();
+    const body = (e.currentTarget as HTMLElement).previousElementSibling as HTMLElement | null;
+    const panel = (e.currentTarget as HTMLElement).closest('.panel') as HTMLElement | null;
+    if (!body || !panel) return;
+    const startY = e.clientY;
+    const startH = body.getBoundingClientRect().height;
+    const max = Math.max(160, panel.getBoundingClientRect().height - 260);
+    const move = (ev: PointerEvent): void => {
+      this._layersH = Math.round(Math.max(72, Math.min(max, startH + ev.clientY - startY)));
+    };
+    const up = (): void => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      try {
+        if (this._layersH) localStorage.setItem('uc-studio:layers-h', String(this._layersH));
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+  };
+
   private _railButton(fly: Fly, icon: string, label: string): TemplateResult {
+    if (fly === 'layers' && this.layout !== 'narrow')
+      return html`<button
+        class="rail-btn ${this._layersOpen ? 'on' : ''}"
+        @click=${() => this._setLayersOpen(!this._layersOpen)}
+      >
+        <ha-icon icon=${icon}></ha-icon>${label}
+      </button>`;
     return html`<button
       class="rail-btn ${this._fly === fly ? 'on' : ''}"
       @click=${() => {
@@ -3817,6 +3913,7 @@ export class UcStudio extends LitElement {
       >
         <div class="grip" @pointerdown=${this._onGripDown}></div>
         ${this._renderSheetHandle('panel')}
+        ${this.layout !== 'narrow' && hasViews ? this._renderDockLayers() : nothing}
         ${selCard ? this._renderCardPanel(selCard) : hasViews ? this._renderPagePanel(views) : nothing}
       </div>
     `;
@@ -5451,7 +5548,7 @@ export class UcStudio extends LitElement {
     `;
   }
 
-  private _renderFly(fly: Fly): TemplateResult {
+  private _renderFly(fly: Fly, bare = false): TemplateResult {
     const close = html`<button
       class="ib"
       title=${this._t('close', 'Close')}
@@ -5465,7 +5562,7 @@ export class UcStudio extends LitElement {
     if (fly === 'layers' && this._fsEdit() && this._fs) {
       const fs = this._fs;
       return html`
-        <div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>
+        ${bare ? nothing : html`<div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>`}
         <div class="fly-scroll">
           <div class="fly-note">
             ${this._t(
@@ -5502,7 +5599,7 @@ export class UcStudio extends LitElement {
       const refs = this._refs();
       let lastSection: number | undefined = -1;
       return html`
-        <div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>
+        ${bare ? nothing : html`<div class="fly-head"><span>${this._t('layers', 'Layers')}</span>${close}</div>`}
         <div class="fly-scroll">
           ${
             refs.length === 0
