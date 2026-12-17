@@ -593,6 +593,8 @@ export class UcCollapsibleSections extends LitElement {
       isolation: isolate;
     }
     .rail {
+      /* A host can switch the drawn box off (UC Studio shows calm groups instead). */
+      display: var(--uc-sec-rail-display, block);
       position: absolute;
       z-index: -1;
       box-sizing: border-box;

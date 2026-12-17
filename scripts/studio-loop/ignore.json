@@ -1,0 +1,12 @@
+[
+  {
+    "check": "js-error",
+    "key": "Cannot read properties of undefined (reading 'addEventListener')",
+    "why": "The runner blocks service workers (they reload the page mid-run); HA's app then can't find navigator.serviceWorker. Not a Studio bug."
+  },
+  {
+    "check": "tiny-text",
+    "key": "span.add-tag",
+    "why": "Free/Pro badges in the Add list: 10px bold capitals by design (round 1, SL-004)"
+  }
+]

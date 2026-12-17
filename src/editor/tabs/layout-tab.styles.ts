@@ -4317,6 +4317,107 @@ export const layoutTabStyles = css`
         animation: ucPanelSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
+      /* UC Studio draws the title and the tab bar itself and scrolls the whole panel. */
+      :host([studio]) {
+        height: auto;
+      }
+      :host([studio]) .layout-builder:not(.fullscreen).module-settings-open {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+      .module-settings-panel.studio-single {
+        flex: none;
+      }
+      .module-settings-panel.studio-single {
+        overflow: visible;
+        animation: none;
+        background: none;
+      }
+      .module-settings-panel.studio-single > .panel-header,
+      .module-settings-panel.studio-single > .module-tabs {
+        display: none;
+      }
+      .module-settings-panel.studio-single > .module-tab-content {
+        overflow: visible;
+        padding: 12px 12px 24px;
+      }
+
+      /* UC Studio: the same settings, drawn as calm groups in one column
+         (small quiet headings, hairlines between groups, no box inside a box). */
+      .module-settings-panel.studio-single .settings-section,
+      .module-settings-panel.studio-single .template-section {
+        background: none !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--divider-color) !important;
+        border-radius: 0 !important;
+        padding: 14px 4px 16px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      /* Fields that follow a section's box belong to it: no drawn box or accent
+         edge around them, the same left edge as the heading, one hairline after. */
+      .module-settings-panel.studio-single uc-collapsible-sections {
+        --uc-sec-rail-display: none;
+      }
+      .module-settings-panel.studio-single .settings-section[data-uc-collapsible] {
+        border-left: 0 !important;
+      }
+      .module-settings-panel.studio-single
+        .settings-section[data-uc-sec-has-owned]:not([data-uc-collapsed]) {
+        border-bottom: 0 !important;
+        padding-bottom: 4px !important;
+      }
+      .module-settings-panel.studio-single [data-uc-sec-owned] {
+        margin-inline: 4px !important;
+        max-width: calc(100% - 8px) !important;
+      }
+      .module-settings-panel.studio-single [data-uc-sec-owned-last] {
+        margin-bottom: 0 !important;
+        padding-bottom: 18px !important;
+        border-bottom: 1px solid var(--divider-color) !important;
+        border-radius: 0 !important;
+      }
+      .module-settings-panel.studio-single .settings-section:last-child,
+      .module-settings-panel.studio-single .template-section:last-child {
+        border-bottom: 0 !important;
+      }
+      .module-settings-panel.studio-single .section-title,
+      .module-settings-panel.studio-single .section-header {
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        color: var(--secondary-text-color) !important;
+        margin-bottom: 10px !important;
+        padding-bottom: 0 !important;
+        border-bottom: 0 !important;
+      }
+      .module-settings-panel.studio-single .settings-section[data-uc-collapsed] > .section-title,
+      .module-settings-panel.studio-single .settings-section[data-uc-collapsed] > .section-header {
+        margin-bottom: 0 !important;
+      }
+      .module-settings-panel.studio-single [data-uc-sec-head] > .uc-sec-chevron {
+        width: 24px;
+        height: 24px;
+        background: none;
+        color: var(--secondary-text-color);
+      }
+      .module-settings-panel.studio-single .field-title {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+      }
+      .module-settings-panel.studio-single .field-description,
+      .module-settings-panel.studio-single .field-help {
+        font-size: 12px !important;
+        line-height: 1.4;
+      }
+      .module-settings-panel.studio-single input[type='text'],
+      .module-settings-panel.studio-single input[type='number'],
+      .module-settings-panel.studio-single .module-name-input {
+        border-radius: 10px;
+      }
+
       .module-settings-panel.is-closing {
         animation: ucPanelSlideOut ${POPUP_CLOSE_ANIMATION_MS}ms ease-in both;
       }
@@ -5398,6 +5499,12 @@ export const layoutTabStyles = css`
       .settings-section[data-uc-collapsible] > [data-uc-sec-head]:focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: 4px;
+      }
+      /* Fingers need a taller row to open a section (Studio loop SL: small-target). */
+      @media (pointer: coarse) {
+        .settings-section[data-uc-collapsible] > [data-uc-sec-head] {
+          min-height: 44px;
+        }
       }
       .settings-section[data-uc-collapsed] > [data-uc-sec-head] {
         margin-bottom: 0 !important;

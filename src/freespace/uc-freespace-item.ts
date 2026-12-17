@@ -96,6 +96,8 @@ export class UcFreeSpaceItem extends LitElement {
   @property({ type: Boolean }) public stacked = false;
   @property({ type: Boolean }) public editingAllowed = true;
   @property({ type: Number }) public scale = 1;
+  /** Inside UC Studio the ⋮ button opens Studio's menu, so there is one menu everywhere. */
+  @property({ type: Boolean }) public hosted = false;
   @property({ attribute: false }) public language = 'en';
 
   @state() private _hover = false;
@@ -377,6 +379,10 @@ export class UcFreeSpaceItem extends LitElement {
     :host([selected]) .frame {
       box-shadow: 0 0 0 2px var(--primary-color);
     }
+    /* The selection border already marks the card, so don't wash it out too. */
+    :host([selected]) .control-overlay {
+      opacity: 0;
+    }
     :host([locked]) .overlay {
       cursor: default;
     }
@@ -453,6 +459,9 @@ export class UcFreeSpaceItem extends LitElement {
       (changed as Map<PropertyKey, unknown>).has('_menuOpen')
     ) {
       this._applyPosition();
+    }
+    if ((changed as Map<PropertyKey, unknown>).has('_menuOpen') && this._menuOpen) {
+      this._keepMenuOnScreen();
     }
     if (changed.has('card') && this.card) {
       this._mountCard();
@@ -644,8 +653,48 @@ export class UcFreeSpaceItem extends LitElement {
     });
   }
 
+  /** Shift the open menu so none of it is outside the window, and let it scroll if it is taller. */
+  private _keepMenuOnScreen(): void {
+    const menu = this.renderRoot.querySelector('.menu') as HTMLElement | null;
+    if (!menu) return;
+    menu.style.transform = '';
+    menu.style.maxHeight = '';
+    menu.style.overflowY = '';
+    const margin = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let r = menu.getBoundingClientRect();
+    // On-screen size per layout pixel (the canvas can be zoomed).
+    const k = menu.offsetHeight > 0 ? r.height / menu.offsetHeight || 1 : 1;
+    if (r.height > vh - margin * 2) {
+      menu.style.maxHeight = `${Math.floor((vh - margin * 2) / k)}px`;
+      menu.style.overflowY = 'auto';
+      r = menu.getBoundingClientRect();
+    }
+    let dx = 0;
+    let dy = 0;
+    if (r.right > vw - margin) dx = vw - margin - r.right;
+    if (r.left + dx < margin) dx = margin - r.left;
+    if (r.bottom > vh - margin) dy = vh - margin - r.bottom;
+    if (r.top + dy < margin) dy = margin - r.top;
+    if (dx || dy) menu.style.transform = `translate(${dx / k}px, ${dy / k}px)`;
+  }
+
   private _toggleMenu(ev: Event): void {
     ev.stopPropagation();
+    if (this.hosted) {
+      const r = (ev.currentTarget as HTMLElement | null)?.getBoundingClientRect();
+      this.dispatchEvent(
+        new MouseEvent('contextmenu', {
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          clientX: r ? r.left : 0,
+          clientY: r ? r.bottom + 4 : 0,
+        })
+      );
+      return;
+    }
     this._menuOpen = !this._menuOpen;
     if (this._menuOpen) {
       document.addEventListener('click', this._documentClicked);

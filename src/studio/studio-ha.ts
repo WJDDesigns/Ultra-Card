@@ -1,0 +1,280 @@
+/**
+ * UC Studio – the few places that reach into Home Assistant's frontend.
+ *
+ * Studio draws a page with Home Assistant's own `hui-view`, so a dashboard
+ * looks in Studio exactly as it does live. That element (and the card helpers)
+ * ship in the dashboard panel's chunk, which is only loaded once a dashboard
+ * has been opened in this browser tab. Everything here is defensive: when an
+ * internal piece is missing Studio falls back instead of breaking.
+ */
+import type { HomeAssistant } from '../ha/types';
+import type { Loose } from './studio-config';
+
+export interface StudioDashboard {
+  /** null = the default dashboard. */
+  urlPath: string | null;
+  title: string;
+  icon: string;
+  mode: 'storage' | 'yaml';
+  requireAdmin: boolean;
+  showInSidebar: boolean;
+  id?: string;
+}
+
+let lovelaceLoad: Promise<boolean> | undefined;
+
+/** Load Home Assistant's dashboard code so `hui-view` and the helpers exist. */
+export function ensureLovelaceLoaded(): Promise<boolean> {
+  if (customElements.get('hui-view') && typeof (window as Loose).loadCardHelpers === 'function') {
+    return Promise.resolve(true);
+  }
+  if (!lovelaceLoad) {
+    lovelaceLoad = (async () => {
+      try {
+        await Promise.race([
+          customElements.whenDefined('partial-panel-resolver'),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10000)),
+        ]);
+        const resolver = document.createElement('partial-panel-resolver') as Loose;
+        resolver.hass = { panels: [{ url_path: 'tmp', component_name: 'lovelace' }] };
+        resolver._updateRoutes?.();
+        await resolver.routerOptions?.routes?.tmp?.load?.();
+        await Promise.race([
+          customElements.whenDefined('hui-view'),
+          new Promise(resolve => setTimeout(resolve, 10000)),
+        ]);
+      } catch {
+        /* fall through to the check below */
+      }
+      const ok = !!customElements.get('hui-view');
+      if (!ok) lovelaceLoad = undefined;
+      return ok;
+    })();
+  }
+  return lovelaceLoad;
+}
+
+export async function getCardHelpers(): Promise<Loose | null> {
+  await ensureLovelaceLoaded();
+  const load = (window as Loose).loadCardHelpers;
+  if (typeof load !== 'function') return null;
+  try {
+    return await load();
+  } catch {
+    return null;
+  }
+}
+
+const loadedResources: Set<string> = ((window as Loose).__ucStudioResources ??= new Set<string>());
+
+/**
+ * Load the dashboard resources (custom cards) the way the dashboard panel
+ * does. A module URL that is already loaded is a no-op for the browser.
+ */
+export async function loadDashboardResources(hass: HomeAssistant): Promise<void> {
+  let resources: Array<{ url: string; type: string }>;
+  try {
+    resources = await hass.callWS<Array<{ url: string; type: string }>>({
+      type: 'lovelace/resources',
+    } as Loose);
+  } catch {
+    return;
+  }
+  const base = (hass as Loose).hassUrl ? (hass as Loose).hassUrl('') : `${location.origin}/`;
+  await Promise.all(
+    (resources || []).map(async res => {
+      if (!res?.url) return;
+      let url: string;
+      try {
+        url = new URL(res.url, base).toString();
+      } catch {
+        return;
+      }
+      if (loadedResources.has(url)) return;
+      loadedResources.add(url);
+      try {
+        if (res.type === 'css') {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = url;
+          document.head.appendChild(link);
+        } else if (res.type === 'module') {
+          await import(/* webpackIgnore: true */ url);
+        } else if (res.type === 'js') {
+          await new Promise<void>(resolve => {
+            const script = document.createElement('script');
+            script.src = url;
+            script.onload = () => resolve();
+            script.onerror = () => resolve();
+            document.head.appendChild(script);
+          });
+        }
+      } catch (err) {
+        // One broken custom card must not stop the rest of the page.
+        console.warn('[UC Studio] could not load resource', url, err);
+      }
+    })
+  );
+}
+
+export async function listDashboards(hass: HomeAssistant): Promise<StudioDashboard[]> {
+  const out: StudioDashboard[] = [];
+  const panels = (hass as Loose).panels || {};
+  const def = panels.lovelace;
+  out.push({
+    urlPath: null,
+    title: def?.title || 'Overview',
+    icon: def?.icon || 'mdi:view-dashboard',
+    mode: def?.config?.mode === 'yaml' ? 'yaml' : 'storage',
+    requireAdmin: false,
+    showInSidebar: true,
+  });
+  try {
+    const list = await hass.callWS<Loose[]>({ type: 'lovelace/dashboards/list' } as Loose);
+    for (const d of list || []) {
+      if (!d?.url_path) continue;
+      out.push({
+        urlPath: d.url_path,
+        title: d.title || d.url_path,
+        icon: d.icon || 'mdi:view-dashboard',
+        mode: d.mode === 'yaml' ? 'yaml' : 'storage',
+        requireAdmin: !!d.require_admin,
+        showInSidebar: d.show_in_sidebar !== false,
+        id: d.id,
+      });
+    }
+  } catch {
+    /* only the default dashboard is listed */
+  }
+  return out;
+}
+
+export type LoadedConfig =
+  { kind: 'config'; config: Loose } | { kind: 'generated' } | { kind: 'error'; message: string };
+
+export async function loadDashboardConfig(
+  hass: HomeAssistant,
+  urlPath: string | null,
+  force = false
+): Promise<LoadedConfig> {
+  try {
+    const config = await hass.callWS<Loose>({
+      type: 'lovelace/config',
+      url_path: urlPath,
+      force,
+    } as Loose);
+    if (!config || typeof config !== 'object')
+      return { kind: 'error', message: 'Empty dashboard.' };
+    // A dashboard that is still built automatically has a strategy and no views.
+    if (config.strategy && !Array.isArray(config.views)) return { kind: 'generated' };
+    return { kind: 'config', config };
+  } catch (err: Loose) {
+    if (err?.code === 'config_not_found') return { kind: 'generated' };
+    return { kind: 'error', message: err?.message || 'The dashboard could not be loaded.' };
+  }
+}
+
+export async function saveDashboardConfig(
+  hass: HomeAssistant,
+  urlPath: string | null,
+  config: unknown
+): Promise<void> {
+  await hass.callWS({ type: 'lovelace/config/save', url_path: urlPath, config } as Loose);
+}
+
+/** The tag a card type renders as. */
+export function cardTag(type: string): string {
+  return type.startsWith('custom:') ? type.slice(7) : `hui-${type}-card`;
+}
+
+/**
+ * The card's own settings form (its "config element"), the same one Home
+ * Assistant shows in its edit dialog. Null when the card has none.
+ */
+export async function createCardEditor(
+  hass: HomeAssistant,
+  config: Record<string, Loose>
+): Promise<HTMLElement | null> {
+  const type = String(config?.type || '');
+  if (!type) return null;
+  const tag = cardTag(type);
+  if (!customElements.get(tag)) {
+    // Built-in cards load on demand: creating one starts that load.
+    const helpers = await getCardHelpers();
+    try {
+      helpers?.createCardElement?.(config);
+    } catch {
+      /* ignore */
+    }
+    await Promise.race([
+      customElements.whenDefined(tag),
+      new Promise(resolve => setTimeout(resolve, 4000)),
+    ]);
+  }
+  const cls = customElements.get(tag) as Loose;
+  if (!cls || typeof cls.getConfigElement !== 'function') return null;
+  try {
+    const el = (await cls.getConfigElement()) as Loose;
+    if (!el) return null;
+    el.hass = hass;
+    el.setConfig?.(config);
+    return el as HTMLElement;
+  } catch (err) {
+    console.warn('[UC Studio] card editor failed for', type, err);
+    return null;
+  }
+}
+
+/** A starter config for a new card of `type`, from the card itself when it offers one. */
+export async function stubCardConfig(
+  hass: HomeAssistant,
+  type: string
+): Promise<Record<string, Loose>> {
+  const tag = cardTag(type);
+  if (!customElements.get(tag)) {
+    const helpers = await getCardHelpers();
+    try {
+      helpers?.createCardElement?.({ type });
+    } catch {
+      /* ignore */
+    }
+    await Promise.race([
+      customElements.whenDefined(tag),
+      new Promise(resolve => setTimeout(resolve, 3000)),
+    ]);
+  }
+  const cls = customElements.get(tag) as Loose;
+  const entities = Object.keys(hass.states || {});
+  try {
+    if (cls?.getStubConfig) {
+      const stub = await cls.getStubConfig(hass, entities, entities);
+      return { type, ...(stub || {}), ...(stub?.type ? { type: stub.type } : {}) };
+    }
+  } catch {
+    /* fall through */
+  }
+  return { type };
+}
+
+/**
+ * Load HA's own code editor (CodeMirror with YAML colours, entity and icon
+ * completion). It is not public, so open the editor of a stack card, whose
+ * card picker pulls it in. Resolves true once `ha-code-editor` exists.
+ */
+let codeEditorLoad: Promise<boolean> | null = null;
+export function ensureCodeEditor(hass: HomeAssistant): Promise<boolean> {
+  if (customElements.get('ha-code-editor')) return Promise.resolve(true);
+  codeEditorLoad ??= (async () => {
+    try {
+      await createCardEditor(hass, { type: 'vertical-stack', cards: [] });
+    } catch {
+      /* fall back to the plain box */
+    }
+    await Promise.race([
+      customElements.whenDefined('ha-code-editor'),
+      new Promise(resolve => setTimeout(resolve, 5000)),
+    ]);
+    return !!customElements.get('ha-code-editor');
+  })();
+  return codeEditorLoad;
+}

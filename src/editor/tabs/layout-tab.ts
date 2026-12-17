@@ -184,6 +184,46 @@ export class LayoutTab extends LitElement {
   @property({ attribute: false }) public config!: UltraCardConfig;
   @property({ attribute: false }) public cloudUser: any | null | undefined;
   @property({ type: Boolean }) public isFullScreen = false;
+  /** Set by UC Studio: a card that holds one module shows that module's settings, not the builder. */
+  @property({ type: Boolean, reflect: true }) public studio = false;
+  /** Set by Studio when the person asks for the row and column builder. */
+  @property({ type: Boolean }) public studioBuilder = false;
+  /** Which settings tab Studio's own tab bar has picked. */
+  @property({ attribute: false }) public studioTab = '';
+  /**
+   * Studio's Layers picked a module inside this container card ('' is the container itself):
+   * `m:2` a child, `m:2:0` a child of a child, `t:1:0` a module in a tab of Tabs.
+   */
+  @property({ attribute: false }) public studioChild = '';
+  private _studioInfoKey = '';
+  private _studioTabApplied = '';
+  private _studioChildApplied = '';
+
+  /** The module Studio picked inside this container card, when it really is there. */
+  private _studioChildModule(): CardModule | undefined {
+    if (!this.studioChild || !this._studioSingle()) return undefined;
+    const root = this.config?.layout?.rows[0]?.columns[0]?.modules[0] as unknown as { modules?: Array<CardModule & { modules?: CardModule[] }>; sections?: Array<{ modules?: CardModule[] }> } | undefined;
+    const [kind, a, b] = this.studioChild.split(':');
+    const i = Number(a);
+    const j = b === undefined ? -1 : Number(b);
+    if (kind === 't') return root?.sections?.[i]?.modules?.[j];
+    if (kind !== 'm') return undefined;
+    const first = root?.modules?.[i];
+    return j < 0 ? first : first?.modules?.[j];
+  }
+
+  /** In Studio, a card with exactly one module is treated as that module. */
+  private _studioSingle(): boolean {
+    if (!this.studio || this.studioBuilder) return false;
+    const rows = this.config?.layout?.rows;
+    return (
+      Array.isArray(rows) &&
+      rows.length === 1 &&
+      rows[0]?.columns?.length === 1 &&
+      rows[0].columns[0]?.modules?.length === 1
+    );
+  }
+
 
   @state() private _showModuleSelector = false;
   @state() private _selectedRowIndex = -1;
@@ -17311,7 +17351,7 @@ export class LayoutTab extends LitElement {
     const lang = this.hass?.locale?.language || 'en';
     return html`
       <div
-        class="module-settings-panel ${this._isClosingTabsSectionChildSettings ? 'is-closing' : ''}"
+        class="module-settings-panel ${this._isClosingTabsSectionChildSettings ? 'is-closing' : ''} ${this._studioSingle() ? 'studio-single' : ''}"
         @uc-open-template-cheatsheet=${(e: CustomEvent) => {
           e.stopPropagation();
           const panel = e.currentTarget as HTMLElement;
@@ -18016,7 +18056,7 @@ export class LayoutTab extends LitElement {
     const lang = this.hass?.locale?.language || 'en';
     return html`
       <div
-        class="module-settings-panel ${this._isClosingModuleSettings ? 'is-closing' : ''}"
+        class="module-settings-panel ${this._isClosingModuleSettings ? 'is-closing' : ''} ${this._studioSingle() ? 'studio-single' : ''}"
         @uc-open-template-cheatsheet=${(e: CustomEvent) => {
           e.stopPropagation();
           const panel = e.currentTarget as HTMLElement;
@@ -18028,17 +18068,22 @@ export class LayoutTab extends LitElement {
         }}
       >
         <div class="panel-header">
-          <button
-            class="panel-back-btn"
-            @click=${() => this._closeModuleSettings()}
-            title="${localize('editor.layout.back_to_builder', lang, 'Back to builder')}"
-          >
-            <ha-icon icon="mdi:chevron-left"></ha-icon>
-          </button>
+          ${
+            this._studioSingle()
+              ? ''
+              : html`<button
+                  class="panel-back-btn"
+                  @click=${() => this._closeModuleSettings()}
+                  title="${localize('editor.layout.back_to_builder', lang, 'Back to builder')}"
+                >
+                  <ha-icon icon="mdi:chevron-left"></ha-icon>
+                </button>`
+          }
           <h3 class="panel-title">${this._getModuleSettingsTitle(module, lang)}</h3>
           <div class="header-actions">
             <button
               class="action-button duplicate-button"
+              style=${this._studioSingle() ? 'display:none' : ''}
               @click=${() => {
                 if (this._selectedModule) {
                   this._duplicateModule(
@@ -18055,6 +18100,7 @@ export class LayoutTab extends LitElement {
             </button>
             <button
               class="action-button delete-button"
+              style=${this._studioSingle() ? 'display:none' : ''}
               @click=${() => {
                 if (this._selectedModule) {
                   this._deleteModule(
@@ -18162,7 +18208,7 @@ export class LayoutTab extends LitElement {
               : ''
           }
           ${this._activeModuleTab === 'logic' ? this._renderModuleLogicTab(module) : ''}
-          ${this._activeModuleTab === 'design' ? this._renderDesignTab(module) : ''}
+          ${this._activeModuleTab === 'design' || (this._activeModuleTab === 'layout' && this._studioSingle()) ? this._renderDesignTab(module) : ''}
         </div>
         <uc-template-cheatsheet pane></uc-template-cheatsheet>
       </div>
@@ -18411,7 +18457,7 @@ export class LayoutTab extends LitElement {
     const lang = this.hass?.locale?.language || 'en';
     return html`
       <div
-        class="module-settings-panel ${this._isClosingLayoutChildSettings ? 'is-closing' : ''}"
+        class="module-settings-panel ${this._isClosingLayoutChildSettings ? 'is-closing' : ''} ${this._studioSingle() ? 'studio-single' : ''}"
         @uc-open-template-cheatsheet=${(e: CustomEvent) => {
           e.stopPropagation();
           const panel = e.currentTarget as HTMLElement;
@@ -20377,6 +20423,7 @@ export class LayoutTab extends LitElement {
     return html`
       <ultra-global-design-tab
         .hass=${this.hass}
+        .sectionGroup=${this._studioSingle() ? (this._activeModuleTab === 'layout' ? 'layout' : 'look') : ''}
         .designProperties=${designProperties}
         .responsiveDesign=${(module as any).design}
         .hoverDesign=${(module as any).design}
@@ -20417,6 +20464,86 @@ export class LayoutTab extends LitElement {
     }
   }
   protected override updated(changedProperties: Map<string, any>): void {
+    // UC Studio: a card that is one module opens straight on that module's settings.
+    const studioChild = this._studioChildModule();
+    if (studioChild) {
+      // A module picked in Studio's Layers: show that module's settings.
+      const [kind, a, b] = this.studioChild.split(':');
+      const tabsChild = kind === 't';
+      const shown = tabsChild ? this._showTabsSectionChildSettings : this._showLayoutChildSettings;
+      if (!shown || this._studioChildApplied !== this.studioChild || this._showModuleSettings) {
+        this._studioChildApplied = this.studioChild;
+        this._showModuleSettings = false;
+        this._selectedModule = null;
+        this._showLayoutChildSettings = false;
+        this._selectedLayoutChild = null;
+        this._showTabsSectionChildSettings = false;
+        this._selectedTabsSectionChild = null;
+        if (tabsChild) {
+          this._openTabsSectionChildSettings(0, 0, 0, Number(a), Number(b));
+          if (this.studioTab) this._activeTabsChildTab = this.studioTab;
+        } else if (b === undefined) this._openLayoutChildSettings(0, 0, 0, Number(a));
+        else this._openNestedChildSettings(0, 0, 0, Number(a), Number(b));
+      }
+    } else if (this._studioSingle()) {
+      this._studioChildApplied = '';
+      if (this._showLayoutChildSettings) {
+        this._showLayoutChildSettings = false;
+        this._selectedLayoutChild = null;
+      }
+      if (this._showTabsSectionChildSettings) {
+        this._showTabsSectionChildSettings = false;
+        this._selectedTabsSectionChild = null;
+      }
+      if (!this._showModuleSettings && !this._isClosingModuleSettings) this._openModuleSettings(0, 0, 0);
+    }
+    if (this.studio) {
+      const single = this._studioSingle();
+      if (changedProperties.has('studioBuilder') && this.studioBuilder && this._showModuleSettings) {
+        this._closeModuleSettings();
+      }
+      if (
+        single &&
+        (this._showModuleSettings ||
+          this._showLayoutChildSettings ||
+          this._showTabsSectionChildSettings) &&
+        this.studioTab !== this._studioTabApplied
+      ) {
+        this._studioTabApplied = this.studioTab;
+        if (this.studioTab && this._activeModuleTab !== this.studioTab) {
+          this._activeModuleTab = this.studioTab;
+        }
+        if (this.studioTab && this._activeTabsChildTab !== this.studioTab) {
+          this._activeTabsChildTab = this.studioTab;
+        }
+      }
+      // Tell Studio which tabs this module has, so it can draw one tab bar for the whole panel.
+      const module = single
+        ? (studioChild ?? this.config.layout?.rows[0]?.columns[0]?.modules[0])
+        : undefined;
+      const handler = module ? getModuleRegistry().getModule(module.type) : undefined;
+      const tabs = !module
+        ? []
+        : [
+            'general',
+            'design',
+            ...(handler && typeof handler.renderActionsTab === 'function' ? ['actions'] : []),
+            'logic',
+            ...(studioChild ? [] : ['layout']),
+            ...(module.type === 'external_card' ? ['yaml'] : []),
+          ];
+      const key = `${single}|${tabs.join(',')}|${single ? this._activeModuleTab : ''}|${studioChild ? this.studioChild : ''}`;
+      if (key !== this._studioInfoKey) {
+        this._studioInfoKey = key;
+        this.dispatchEvent(
+          new CustomEvent('uc-studio-module-info', {
+            bubbles: true,
+            composed: true,
+            detail: { single, tabs, active: single ? this._activeModuleTab : '' },
+          })
+        );
+      }
+    }
     super.updated(changedProperties);
 
     // Position the drop indicator line (insertion space) when dragging
@@ -20693,7 +20820,7 @@ export class LayoutTab extends LitElement {
 
         ${this._renderBreadcrumbs()}
         ${
-          this._showOnboarding && !this._showModuleSettings
+          this._showOnboarding && !this.studio && !this._showModuleSettings
             ? html`
                 <uc-editor-onboarding
                   .hass=${this.hass}

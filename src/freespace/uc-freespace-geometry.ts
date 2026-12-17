@@ -758,3 +758,58 @@ export function snapToEqualGaps(
   }
   return result;
 }
+
+/**
+ * While resizing: pull the edges being dragged onto nearby alignment guides.
+ * Turned cards are left alone, because their edges are not the box edges.
+ */
+export function snapResizeToGuides(
+  layout: FreeSpaceCardLayout,
+  handle: string,
+  guides: { vertical: number[]; horizontal: number[] },
+  threshold = GUIDE_THRESHOLD,
+  minW = 80,
+  minH = 60
+): { layout: FreeSpaceCardLayout; activeV: number[]; activeH: number[] } {
+  if (layout.r) return { layout, activeV: [], activeH: [] };
+  const nearest = (lines: number[], at: number): number | null => {
+    let best: number | null = null;
+    for (const g of lines) {
+      if (Math.abs(g - at) <= threshold && (best === null || Math.abs(g - at) < Math.abs(best - at)))
+        best = g;
+    }
+    return best;
+  };
+  let { x, y, w, h } = layout;
+  const activeV: number[] = [];
+  const activeH: number[] = [];
+  if (handle.includes('e')) {
+    const g = nearest(guides.vertical, x + w);
+    if (g !== null && g - x >= minW) {
+      w = g - x;
+      activeV.push(g);
+    }
+  } else if (handle.includes('w')) {
+    const g = nearest(guides.vertical, x);
+    if (g !== null && x + w - g >= minW) {
+      w = x + w - g;
+      x = g;
+      activeV.push(g);
+    }
+  }
+  if (handle.includes('s')) {
+    const g = nearest(guides.horizontal, y + h);
+    if (g !== null && g - y >= minH) {
+      h = g - y;
+      activeH.push(g);
+    }
+  } else if (handle.includes('n')) {
+    const g = nearest(guides.horizontal, y);
+    if (g !== null && y + h - g >= minH) {
+      h = y + h - g;
+      y = g;
+      activeH.push(g);
+    }
+  }
+  return { layout: { ...layout, x, y, w, h }, activeV, activeH };
+}

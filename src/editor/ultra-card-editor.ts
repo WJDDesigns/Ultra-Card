@@ -87,6 +87,12 @@ const CARD_APPEARANCE_TEMPLATE_KEYS = [
 export class UltraCardEditor extends LitElement {
   @property({ attribute: false }) public hass: HomeAssistant | undefined;
   @property({ attribute: false }) public config!: UltraCardConfig;
+  /** Set by UC Studio: the editor sits in Studio's settings panel, not in HA's dialog. */
+  @property({ type: Boolean, reflect: true }) public studio = false;
+  @property({ type: Boolean }) public studioBuilder = false;
+  @property({ attribute: false }) public studioTab = '';
+  @property({ attribute: false }) public studioChild = '';
+  private _inHaDialog: boolean | undefined;
   @state() private _activeTab: EditorTab = 'layout';
   @state() private _configDebounceTimeout: number | undefined;
   private _localeUnsub: (() => void) | undefined;
@@ -233,6 +239,12 @@ export class UltraCardEditor extends LitElement {
 
   protected override willUpdate(changedProperties: Map<string, any>): void {
     super.willUpdate(changedProperties);
+
+    // UC Studio's own tab bar picks between the module's settings and the card's.
+    if (this.studio && changedProperties.has('studioTab')) {
+      const want: EditorTab = this.studioTab === 'card' ? 'settings' : 'layout';
+      if (this._activeTab !== want) this._activeTab = want;
+    }
 
     // Reflect settings-open state to host attribute so `:host([data-settings-open])`
     // CSS rules can size the editor to fit the dialog (preventing the doubled
@@ -830,7 +842,24 @@ export class UltraCardEditor extends LitElement {
   private _haPreviewOriginalParent: HTMLElement | null = null;
   private _haPreviewOriginalNextSibling: Node | null = null;
 
+  /**
+   * Leave Home Assistant's dialog and open this dashboard page in UC Studio.
+   * A full navigation, so the dialog (and anything not saved in it) is dropped.
+   */
+  private _openInStudio(): void {
+    const [dashboard, view] = window.location.pathname.split('/').filter(Boolean);
+    const params = new URLSearchParams();
+    params.set('studio', !dashboard || dashboard === 'lovelace' ? '_default' : dashboard);
+    if (view) params.set('view', view);
+    window.location.assign(`/uc-studio?${params.toString()}`);
+  }
+
   private _toggleFullScreen(): void {
+    if (this.studio) {
+      // Studio owns the layout: it widens its settings panel instead.
+      this.dispatchEvent(new CustomEvent('uc-studio-expand', { bubbles: true, composed: true }));
+      return;
+    }
     this._isFullScreen = !this._isFullScreen;
 
     if (this._isFullScreen) {
@@ -1033,6 +1062,13 @@ export class UltraCardEditor extends LitElement {
     } else {
       this._restorePreviewToDialog();
     }
+  }
+
+  private _isInHaDialog(): boolean {
+    if (this._inHaDialog === undefined && this.isConnected) {
+      this._inHaDialog = !!this._findContainingHaDialog();
+    }
+    return !!this._inHaDialog;
   }
 
   private _applyFullscreen(): void {
@@ -1343,7 +1379,7 @@ export class UltraCardEditor extends LitElement {
     const staleInstalled = staleBuildVersion(this.hass, VERSION);
 
     return html`
-      <div class="card-config ${this._isFullScreen ? 'fullscreen' : ''} ${this._moduleSettingsOpen ? 'module-settings-open' : ''}">
+      <div class="card-config ${this._isFullScreen ? 'fullscreen' : ''} ${this._moduleSettingsOpen ? 'module-settings-open' : ''} ${this.studio ? 'in-studio' : ''} ${this.studio && this.studioTab === 'card' ? 'studio-card' : ''}">
         ${staleInstalled && this._updateBannerDismissedFor !== staleInstalled
           ? this._renderUpdateReloadBanner(staleInstalled, lang)
           : ''}
@@ -1382,6 +1418,22 @@ export class UltraCardEditor extends LitElement {
                 </button>
               `
             : ''}
+          ${!!(this.hass as unknown as { panels?: Record<string, unknown> }).panels?.['uc-studio'] && !this.studio && !this._isFullScreen && this._isInHaDialog()
+            ? html`
+                <button
+                  class="open-studio-btn"
+                  @click=${() => this._openInStudio()}
+                  title="${localize(
+                    'editor.tooltips.open_in_studio',
+                    lang,
+                    'Open this dashboard in UC Studio for a full-page editor. Save here first: changes you have not saved stay behind.'
+                  )}"
+                >
+                  <ha-icon icon="mdi:pencil-ruler"></ha-icon>
+                  <span>${localize('editor.open_in_studio', lang, 'Open in Studio')}</span>
+                </button>
+              `
+            : ''}
         </div>
 
         <!-- Mobile only: HA's element-preview div is moved into this slot at
@@ -1396,6 +1448,10 @@ export class UltraCardEditor extends LitElement {
                 .hass=${this.hass}
                 .config=${this.config}
                 .isFullScreen=${this._isFullScreen}
+                .studio=${this.studio}
+                .studioBuilder=${this.studioBuilder}
+                .studioTab=${this.studioTab}
+                .studioChild=${this.studioChild}
                 .cloudUser=${this._cloudUser}
                 @uc-layout-config-local=${this._handleLayoutConfigLocal}
                 @switch-tab=${(e: CustomEvent) => (this._activeTab = e.detail.tab)}
@@ -2802,6 +2858,81 @@ export class UltraCardEditor extends LitElement {
         overflow: hidden;
       }
 
+      /* UC Studio's panel is the one scroller, so nothing in here clips or scrolls. */
+      :host([studio][data-settings-open]) {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .card-config.in-studio.module-settings-open .tab-content {
+        display: block;
+        flex: none;
+        overflow: visible;
+      }
+
+      /* Card settings opened from UC Studio's tab bar: Studio shows the tabs. */
+      .card-config.in-studio.studio-card .tabs {
+        display: none;
+      }
+
+      /* In Studio the card settings read as calm groups: small grey headings and hairlines, no coloured bars or boxes. */
+      .card-config.in-studio.studio-card .settings-header {
+        display: none;
+      }
+      .card-config.in-studio.studio-card .settings-container {
+        padding: 0 14px 16px;
+        gap: 0;
+      }
+      .card-config.in-studio.studio-card .cs-accordion {
+        border: 0;
+        border-bottom: 1px solid var(--divider-color);
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        margin: 0;
+        overflow: visible;
+      }
+      .card-config.in-studio.studio-card .cs-accordion-header,
+      .card-config.in-studio.studio-card .cs-accordion-header.expanded {
+        min-height: 48px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: var(--secondary-text-color);
+      }
+      .card-config.in-studio.studio-card .cs-accordion-header > ha-icon:first-child {
+        display: none;
+      }
+      .card-config.in-studio.studio-card .cs-accordion-title {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--secondary-text-color);
+      }
+      .card-config.in-studio.studio-card .cs-accordion-content {
+        padding: 4px 0 16px;
+        border: 0;
+        background: none;
+      }
+
+      .card-config.in-studio.studio-card,
+      .card-config.in-studio.studio-card .tab-content {
+        display: block;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .card-config.in-studio.module-settings-open {
+        display: block;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+
       .card-config.module-settings-open .tab-content {
         margin-top: 0;
         min-height: 0 !important;
@@ -2822,6 +2953,40 @@ export class UltraCardEditor extends LitElement {
         justify-content: center;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         position: relative;
+      }
+
+      .open-studio-btn {
+        flex: 0 0 auto;
+        align-self: center;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 8px;
+        padding: 6px 12px;
+        border: 1px solid rgba(var(--rgb-primary-color, 3, 169, 244), 0.4);
+        border-radius: 999px;
+        background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.08);
+        color: var(--primary-color);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .open-studio-btn:hover {
+        background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.18);
+      }
+
+      .open-studio-btn ha-icon {
+        --mdc-icon-size: 16px;
+      }
+
+      @media (max-width: 600px) {
+        .open-studio-btn span {
+          display: none;
+        }
       }
 
       .fullscreen-exit-btn {

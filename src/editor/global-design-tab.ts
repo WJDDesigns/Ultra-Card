@@ -365,6 +365,17 @@ const BASIC_SECTIONS: ReadonlySet<DesignSectionId> = new Set<DesignSectionId>([
 const MORE_STYLING_KEY = 'uc-design-more-styling-v1';
 
 /** Section order as rendered in the tab. */
+/**
+ * Sections about where a module sits and how big it is. UC Studio shows these
+ * on its Layout tab, next to the card's place on the page, and leaves them out of Design.
+ */
+const LAYOUT_SECTIONS: ReadonlySet<DesignSectionId> = new Set<DesignSectionId>([
+  'sizes',
+  'position',
+  'overflow',
+  'transform-3d',
+]);
+
 const SECTION_ORDER: readonly DesignSectionId[] = [
   'text',
   'background',
@@ -468,6 +479,8 @@ interface TextFieldOptions {
 export class GlobalDesignTab extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @property({ attribute: false }) public designProperties: DesignProperties = {};
+  /** '' shows everything; 'look' leaves the layout sections out; 'layout' shows only those. */
+  @property({ attribute: false }) public sectionGroup: '' | 'look' | 'layout' = '';
   @property({ type: Function }) public onUpdate: GlobalDesignOnUpdate | undefined;
   // Optional: Pass responsive design data for device-specific editing
   @property({ attribute: false }) public responsiveDesign: ResponsiveDesignProperties | undefined;
@@ -1124,6 +1137,7 @@ export class GlobalDesignTab extends LitElement {
     if (this._hasHoverEffect()) return true;
     return SECTION_ORDER.some(id => {
       if (BASIC_SECTIONS.has(id)) return false;
+      if (this.sectionGroup === 'look' && LAYOUT_SECTIONS.has(id)) return false;
       if (this._hasModifiedProperties(id)) return true;
       return this._responsiveEnabled
         ? this._anyDeviceHasOverrides(DESIGN_SECTION_PROPERTIES[id])
@@ -1143,7 +1157,9 @@ export class GlobalDesignTab extends LitElement {
   private _renderMoreStyling(
     sections: Record<DesignSectionId, { title: string; render: () => TemplateResult }>
   ): TemplateResult {
-    const advanced = SECTION_ORDER.filter(id => !BASIC_SECTIONS.has(id));
+    const advanced = SECTION_ORDER.filter(
+      id => !BASIC_SECTIONS.has(id) && !(this.sectionGroup === 'look' && LAYOUT_SECTIONS.has(id))
+    );
     const hasEdits = this._advancedHasEdits();
     const open = this._showMoreStyling || hasEdits;
     const label = open
@@ -1336,10 +1352,23 @@ export class GlobalDesignTab extends LitElement {
       },
     };
 
+    if (this.sectionGroup === 'layout') {
+      return html`
+        <div class="global-design-tab">
+          ${this._renderResponsiveSection()}
+          ${SECTION_ORDER.filter(id => LAYOUT_SECTIONS.has(id)).map(id =>
+            this._renderAccordion(id, sections[id].title, sections[id].render)
+          )}
+        </div>
+      `;
+    }
+
     return html`
       <div class="global-design-tab">
         ${this._renderToolbar()} ${this._renderResponsiveSection()}
-        ${SECTION_ORDER.filter(id => BASIC_SECTIONS.has(id)).map(id =>
+        ${SECTION_ORDER.filter(
+          id => BASIC_SECTIONS.has(id) && !(this.sectionGroup === 'look' && LAYOUT_SECTIONS.has(id))
+        ).map(id =>
           this._renderAccordion(id, sections[id].title, sections[id].render)
         )}
         ${this._renderMoreStyling(sections)}
