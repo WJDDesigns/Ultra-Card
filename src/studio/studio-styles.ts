@@ -2068,6 +2068,89 @@ export const studioStyles = css`
     color: var(--secondary-text-color);
     white-space: nowrap;
   }
+  .cm-rh {
+    cursor: grab;
+    touch-action: none;
+  }
+  .cm-grip {
+    --mdc-icon-size: 16px;
+    opacity: 0.55;
+    flex: none;
+    margin: 0 -4px 0 -2px;
+  }
+  .cm-ch {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    margin: -5px -5px 2px;
+    padding: 2px 6px 2px 4px;
+    border-radius: 7px 7px 0 0;
+    background: rgba(217, 138, 18, 0.2);
+    color: var(--primary-text-color);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: grab;
+    touch-action: none;
+    transition: background 0.15s ease;
+  }
+  .cm-ch span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cm-ch .cm-grip {
+    margin: 0;
+    color: var(--st-col);
+    opacity: 1;
+  }
+  .cm-ch .cm-open {
+    --mdc-icon-size: 14px;
+    opacity: 0.5;
+    flex: none;
+  }
+  .cm-col:hover .cm-ch,
+  .cm-ch:hover {
+    background: rgba(217, 138, 18, 0.34);
+  }
+  .cm-col.sel .cm-ch {
+    background: var(--st-col);
+    color: #fff;
+  }
+  .cm-col.sel .cm-ch .cm-grip,
+  .cm-col.sel .cm-ch .cm-open {
+    color: #fff;
+    opacity: 1;
+  }
+  .cm-col.ins-before {
+    box-shadow: -5px 0 0 -1px var(--st-col);
+  }
+  .cm-col.ins-after {
+    box-shadow: 5px 0 0 -1px var(--st-col);
+  }
+  .cm-row.ins-before {
+    box-shadow: 0 -5px 0 -1px var(--st-row);
+  }
+  .cm-row.ins-after {
+    box-shadow: 0 5px 0 -1px var(--st-row);
+  }
+  .cm-ghost.part {
+    transform: translate(-85%, -60%) rotate(-2deg);
+    color: #fff;
+    border-color: transparent;
+    background: var(--st-row);
+  }
+  .cm-ghost.part.col {
+    background: var(--st-col);
+  }
+  .cm-ghost.part ha-icon {
+    color: #fff;
+  }
+  :host([touch]) .cm-ch {
+    min-height: 40px;
+  }
   .cm-mini {
     margin-left: auto;
     width: 28px;

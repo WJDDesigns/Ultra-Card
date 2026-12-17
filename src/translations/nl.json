@@ -10179,6 +10179,7 @@
     "code_need_type": "Een kaart heeft een ‘type’-regel nodig.",
     "collapse": "Inklappen",
     "column": "Kolom",
+    "column_hint": "Tik om deze kolom te openen. Sleep om hem te verplaatsen.",
     "column_last": "Een rij houdt minstens één kolom.",
     "column_widths": "Kolombreedtes",
     "column_word": "kolom",

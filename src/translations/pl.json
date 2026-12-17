@@ -10179,6 +10179,7 @@
     "code_need_type": "Karta potrzebuje wiersza „type”.",
     "collapse": "Zwiń",
     "column": "Kolumna",
+    "column_hint": "Dotknij, aby otworzyć kolumnę. Przeciągnij, aby ją przenieść.",
     "column_last": "Wiersz zachowuje co najmniej jedną kolumnę.",
     "column_widths": "Szerokości kolumn",
     "column_word": "kolumna",

@@ -10179,6 +10179,7 @@
     "code_need_type": "Karta potřebuje řádek „type“.",
     "collapse": "Sbalit",
     "column": "Sloupec",
+    "column_hint": "Klepnutím sloupec otevřete. Přetažením jej přesunete.",
     "column_last": "Řádek má vždy alespoň jeden sloupec.",
     "column_widths": "Šířky sloupců",
     "column_word": "sloupec",

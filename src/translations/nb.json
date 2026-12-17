@@ -10179,6 +10179,7 @@
     "code_need_type": "Et kort trenger en «type»-linje.",
     "collapse": "Skjul",
     "column": "Kolonne",
+    "column_hint": "Trykk for å åpne kolonnen. Dra for å flytte den.",
     "column_last": "En rad beholder minst én kolonne.",
     "column_widths": "Kolonnebredder",
     "column_word": "kolonne",

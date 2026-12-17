@@ -10179,6 +10179,7 @@
     "code_need_type": "Eine Karte braucht eine „type“-Zeile.",
     "collapse": "Einklappen",
     "column": "Spalte",
+    "column_hint": "Tippen Sie, um diese Spalte zu öffnen. Ziehen Sie, um sie zu verschieben.",
     "column_last": "Eine Zeile behält mindestens eine Spalte.",
     "column_widths": "Spaltenbreiten",
     "column_word": "Spalte",

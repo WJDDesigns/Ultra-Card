@@ -10179,6 +10179,7 @@
     "code_need_type": "Et kort skal have en “type”-linje.",
     "collapse": "Fold sammen",
     "column": "Kolonne",
+    "column_hint": "Tryk for at åbne kolonnen. Træk for at flytte den.",
     "column_last": "En række beholder mindst én kolonne.",
     "column_widths": "Kolonnebredder",
     "column_word": "kolonne",

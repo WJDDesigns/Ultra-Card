@@ -10179,6 +10179,7 @@
     "code_need_type": "Una tarjeta necesita una línea «type».",
     "collapse": "Contraer",
     "column": "Columna",
+    "column_hint": "Toca para abrir esta columna. Arrastra para moverla.",
     "column_last": "Una fila conserva al menos una columna.",
     "column_widths": "Ancho de las columnas",
     "column_word": "columna",

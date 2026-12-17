@@ -10179,6 +10179,7 @@
     "code_need_type": "Eit kort treng ein «type»-linje.",
     "collapse": "Skjul",
     "column": "Kolonne",
+    "column_hint": "Trykk for å opne kolonna. Dra for å flytte ho.",
     "column_last": "Ei rad held på minst éi kolonne.",
     "column_widths": "Kolonnebreidder",
     "column_word": "kolonne",

@@ -10179,6 +10179,7 @@
     "code_need_type": "Una targeta necessita una línia \"type\".",
     "collapse": "Replega",
     "column": "Columna",
+    "column_hint": "Toca per obrir aquesta columna. Arrossega per moure-la.",
     "column_last": "Una fila conserva almenys una columna.",
     "column_widths": "Amplada de les columnes",
     "column_word": "columna",

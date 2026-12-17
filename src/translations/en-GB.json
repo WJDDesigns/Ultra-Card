@@ -10179,6 +10179,7 @@
     "code_need_type": "A card needs a \"type\" line.",
     "collapse": "Collapse",
     "column": "Column",
+    "column_hint": "Tap to open this column. Drag to move it.",
     "column_last": "A row keeps at least one column.",
     "column_widths": "Column widths",
     "column_word": "column",

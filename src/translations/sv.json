@@ -10179,6 +10179,7 @@
     "code_need_type": "Ett kort behöver en ”type”-rad.",
     "collapse": "Fäll ihop",
     "column": "Kolumn",
+    "column_hint": "Tryck för att öppna kolumnen. Dra för att flytta den.",
     "column_last": "En rad behåller minst en kolumn.",
     "column_widths": "Kolumnbredder",
     "column_word": "kolumn",

@@ -10179,6 +10179,7 @@
     "code_need_type": "Una scheda ha bisogno di una riga «type».",
     "collapse": "Comprimi",
     "column": "Colonna",
+    "column_hint": "Tocca per aprire questa colonna. Trascina per spostarla.",
     "column_last": "Una riga mantiene almeno una colonna.",
     "column_widths": "Larghezza delle colonne",
     "column_word": "colonna",

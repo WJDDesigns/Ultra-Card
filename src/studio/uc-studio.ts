@@ -465,6 +465,14 @@ export class UcStudio extends LitElement {
     drop: { slot: ConfigPath; index: number } | null;
   } | null = null;
   private _mapMoved = false;
+  /** A row or column being dragged in the card map; `to` is where it would be put. */
+  @state() private _partDrag: {
+    part: CardPart;
+    x: number;
+    y: number;
+    label: string;
+    to: number | null;
+  } | null = null;
   private _partHost: { key: string; el: HTMLElement } | null = null;
   @state() private _clip: Record<string, Loose> | null = null;
   @state() private _sel: ConfigPath | null = null;
@@ -6566,13 +6574,30 @@ export class UcStudio extends LitElement {
       e.stopPropagation();
       run();
     };
+    const pd = this._partDrag;
+    const rowIns = (r: number): string =>
+      !pd || pd.part.column !== null || pd.to === null
+        ? ''
+        : pd.to === r
+          ? 'ins-before'
+          : pd.to === rows.length && r === rows.length - 1
+            ? 'ins-after'
+            : '';
+    const colIns = (r: number, c: number, count: number): string =>
+      !pd || pd.part.column === null || pd.part.row !== r || pd.to === null
+        ? ''
+        : pd.to === c
+          ? 'ins-before'
+          : pd.to === count && c === count - 1
+            ? 'ins-after'
+            : '';
     const picked = part ? rows[part.row] : null;
     const layouts =
       part && part.column === null && this._ptab === 'main' && !this._code
         ? layoutsFor(picked?.columns?.length ?? 0)
         : [];
     return html`<div
-      class="cmap ${drag ? 'dragging' : ''}"
+      class="cmap ${drag || pd ? 'dragging' : ''}"
       @pointerleave=${() => (this._partHover = null)}
     >
       ${
@@ -6590,11 +6615,18 @@ export class UcStudio extends LitElement {
         const weights = columnWeights(row);
         const rowSel = part?.row === r && part.column === null;
         return html`<div
-          class="cm-row ${rowSel ? 'sel' : ''}"
-          @click=${() => this._pickPart({ row: r, column: null })}
+          class="cm-row ${rowSel ? 'sel' : ''} ${rowIns(r)}"
+          data-row=${r}
+          @click=${() => {
+            if (!this._mapMoved) this._pickPart({ row: r, column: null });
+          }}
           @pointerenter=${() => (this._partHover = { row: r, column: null })}
         >
-          <div class="cm-rh">
+          <div
+            class="cm-rh"
+            @pointerdown=${(e: PointerEvent) => this._partDown(e, { row: r, column: null }, card)}
+          >
+            <ha-icon class="cm-grip" icon="mdi:drag-vertical"></ha-icon>
             <span class="cm-tag">${this._partLabel({ row: r, column: null }, card)}</span>
             <span class="cm-sub"
               >${cols.length}
@@ -6625,20 +6657,26 @@ export class UcStudio extends LitElement {
               const colSel = part?.row === r && part.column === c;
               const dropAt = drag?.drop && samePath(drag.drop.slot, slot) ? drag.drop.index : -1;
               return html`<div
-                class="cm-col ${colSel ? 'sel' : ''} ${dropAt >= 0 ? 'drop' : ''}"
+                class="cm-col ${colSel ? 'sel' : ''} ${dropAt >= 0 ? 'drop' : ''} ${colIns(r, c, cols.length)}"
+                data-col=${c}
                 style="flex:${weights[c] ?? 1} 1 0"
                 data-slot=${JSON.stringify(slot)}
-                @click=${(e: Event) => stop(e, () => this._pickPart({ row: r, column: c }))}
+                @click=${(e: Event) =>
+                  stop(e, () => {
+                    if (!this._mapMoved) this._pickPart({ row: r, column: c });
+                  })}
                 @pointerenter=${() => (this._partHover = { row: r, column: c })}
                 @pointerleave=${() => (this._partHover = { row: r, column: null })}
               >
-                ${
-                  cols.length > 1
-                    ? html`<span class="cm-ctag"
-                        >${this._partLabel({ row: r, column: c }, card)}</span
-                      >`
-                    : nothing
-                }
+                <div
+                  class="cm-ch"
+                  title=${this._t('column_hint', 'Tap to open this column. Drag to move it.')}
+                  @pointerdown=${(e: PointerEvent) => this._partDown(e, { row: r, column: c }, card)}
+                >
+                  <ha-icon class="cm-grip" icon="mdi:drag-vertical"></ha-icon>
+                  <span>${this._partLabel({ row: r, column: c }, card)}</span>
+                  <ha-icon class="cm-open" icon="mdi:tune-variant"></ha-icon>
+                </div>
                 ${mods.map((m, i) => {
                   if (!m) return nothing;
                   const rel = [...slot, i];
@@ -6708,6 +6746,16 @@ export class UcStudio extends LitElement {
           : nothing
       }
       ${
+        pd
+          ? html`<div
+              class="cm-ghost part ${pd.part.column === null ? 'row' : 'col'}"
+              style="left:${pd.x}px;top:${pd.y}px"
+            >
+              <ha-icon icon="mdi:drag-vertical"></ha-icon><span>${pd.label}</span>
+            </div>`
+          : nothing
+      }
+      ${
         drag
           ? html`<div class="cm-ghost" style="left:${drag.x}px;top:${drag.y}px">
               <ha-icon icon=${drag.icon}></ha-icon><span>${drag.label}</span>
@@ -6715,6 +6763,68 @@ export class UcStudio extends LitElement {
           : nothing
       }
     </div>`;
+  }
+
+  /** Drag a row (up and down) or a column (inside its row) by its heading. */
+  private _partDown(e: PointerEvent, part: CardPart, card: Loose): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement)?.closest?.('.cm-mini')) return;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    const isRow = part.column === null;
+    const from = isRow ? part.row : (part.column as number);
+    let on = false;
+    this._mapMoved = false;
+    const target = (x: number, y: number): number | null => {
+      const root = this.renderRoot as ShadowRoot;
+      const sel = isRow ? '.cm-row' : `.cm-row[data-row="${part.row}"] .cm-col`;
+      const items = Array.from(root.querySelectorAll(sel)) as HTMLElement[];
+      if (!items.length) return null;
+      let to = items.length;
+      for (let i = 0; i < items.length; i++) {
+        const r = items[i].getBoundingClientRect();
+        if (isRow ? y < r.top + r.height / 2 : x < r.left + r.width / 2) {
+          to = i;
+          break;
+        }
+      }
+      return to === from || to === from + 1 ? null : to;
+    };
+    const move = (ev: PointerEvent): void => {
+      if (!on) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        on = true;
+        this._mapMoved = true;
+      }
+      ev.preventDefault();
+      this._partDrag = {
+        part,
+        x: ev.clientX,
+        y: ev.clientY,
+        label: this._partLabel(part, card),
+        to: target(ev.clientX, ev.clientY),
+      };
+    };
+    const end = (ev: PointerEvent): void => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
+      const drag = this._partDrag;
+      this._partDrag = null;
+      if (on && drag && drag.to !== null && ev.type === 'pointerup') {
+        const landed = drag.to > from ? drag.to - 1 : drag.to;
+        const by = landed - from;
+        const done = this._editCard(c =>
+          isRow ? moveCardRow(c, part.row, by) : moveCardColumn(c, part.row, from, by)
+        );
+        if (done)
+          this._pickPart(isRow ? { row: landed, column: null } : { row: part.row, column: landed });
+      }
+      window.setTimeout(() => (this._mapMoved = false), 0);
+    };
+    window.addEventListener('pointermove', move, { capture: true, passive: false });
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
   }
 
   /** Where a dragged chip would land: the column under the pointer and the place in it. */

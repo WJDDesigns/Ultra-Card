@@ -10179,6 +10179,7 @@
     "code_need_type": "Une carte a besoin d’une ligne « type ».",
     "collapse": "Replier",
     "column": "Colonne",
+    "column_hint": "Touchez pour ouvrir cette colonne. Faites glisser pour la déplacer.",
     "column_last": "Une ligne garde au moins une colonne.",
     "column_widths": "Largeur des colonnes",
     "column_word": "colonne",

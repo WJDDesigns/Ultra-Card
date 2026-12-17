@@ -10143,6 +10143,7 @@
     "code_need_type": "卡片需要一行 \"type\"。",
     "collapse": "收起",
     "column": "列",
+    "column_hint": "点按打开此列，拖动可移动。",
     "column_last": "每行至少保留一列。",
     "column_widths": "列宽",
     "column_word": "列",
