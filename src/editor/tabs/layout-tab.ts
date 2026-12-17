@@ -195,6 +195,12 @@ export class LayoutTab extends LitElement {
    * `m:2` a child, `m:2:0` a child of a child, `t:1:0` a module in a tab of Tabs.
    */
   @property({ attribute: false }) public studioChild = '';
+  /**
+   * Studio's card map picked a row (`r:1`) or a column (`c:1:0`): show that part's
+   * settings on their own, with Studio's tab bar choosing the tab.
+   */
+  @property({ attribute: false }) public studioPart = '';
+  private _studioPartApplied = '';
   private _studioInfoKey = '';
   private _studioTabApplied = '';
   private _studioChildApplied = '';
@@ -19050,7 +19056,7 @@ export class LayoutTab extends LitElement {
 
     return html`
       <div
-        class="module-settings-panel ${this._isClosingRowSettings ? 'is-closing' : ''}"
+        class="module-settings-panel ${this._isClosingRowSettings ? 'is-closing' : ''} ${this.studioPart ? 'studio-single studio-part' : ''}"
         @uc-open-template-cheatsheet=${(e: CustomEvent) => {
           e.stopPropagation();
           const panel = e.currentTarget as HTMLElement;
@@ -19145,7 +19151,7 @@ export class LayoutTab extends LitElement {
 
     return html`
       <div
-        class="module-settings-panel ${this._isClosingColumnSettings ? 'is-closing' : ''}"
+        class="module-settings-panel ${this._isClosingColumnSettings ? 'is-closing' : ''} ${this.studioPart ? 'studio-single studio-part' : ''}"
         @uc-open-template-cheatsheet=${(e: CustomEvent) => {
           e.stopPropagation();
           const panel = e.currentTarget as HTMLElement;
@@ -20501,6 +20507,33 @@ export class LayoutTab extends LitElement {
         this._selectedTabsSectionChild = null;
       }
       if (!this._showModuleSettings && !this._isClosingModuleSettings) this._openModuleSettings(0, 0, 0);
+    }
+    if (this.studio && this.studioPart) {
+      const [kind, a, b] = this.studioPart.split(':');
+      const r = Number(a);
+      const c = Number(b);
+      const rows = this.config?.layout?.rows;
+      const want = ['general', 'actions', 'logic', 'design'].includes(this.studioTab)
+        ? this.studioTab
+        : 'general';
+      if (this._studioPartApplied !== this.studioPart) {
+        this._studioPartApplied = this.studioPart;
+        this._showRowSettings = false;
+        this._showColumnSettings = false;
+        this._selectedRowForSettings = -1;
+        this._selectedColumnForSettings = null;
+        if (kind === 'r' && rows?.[r]) this._openRowSettings(r);
+        else if (kind === 'c' && rows?.[r]?.columns?.[c]) this._openColumnSettings(r, c);
+      }
+      if (kind === 'r' && this._activeRowTab !== want) this._activeRowTab = want;
+      if (kind === 'c' && this._activeColumnTab !== want) this._activeColumnTab = want;
+    } else if (this._studioPartApplied) {
+      this._studioPartApplied = '';
+      this._showRowSettings = false;
+      this._showColumnSettings = false;
+      this._selectedRowForSettings = -1;
+      this._selectedColumnForSettings = null;
+      this.dispatchEvent(new CustomEvent('module-settings-close', { bubbles: true, composed: true }));
     }
     if (this.studio) {
       const single = this._studioSingle();
