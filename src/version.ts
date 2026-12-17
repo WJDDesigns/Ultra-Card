@@ -7,4 +7,4 @@
 * Build timestamp: 2026-12-17
  */
 
-export const VERSION = '3.14.7-beta9';
+export const VERSION = '3.14.7-beta10';

@@ -1,5 +1,40 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta10
+
+This beta is all about UC Studio. After a day of living in the first preview I reworked how it is laid out, so the canvas gets more room and each area is easier to tell apart, and I filled a lot of the gaps between Studio and Home Assistant's own editor. UC Studio is still a preview and only shows up when you run a beta of the card. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+**Ultra Card Connect 1.14.1** is out alongside this beta. The UC Studio page lives in Connect, so update it to get the new layout, then restart Home Assistant.
+
+### 🚀 New Features
+
+- **A new layout for UC Studio** - The left rail is gone. Add, undo and redo, history, screen size, canvas tools, background and settings now sit in one tool strip under a calmer top bar, grouped and labelled, so the canvas gets the full width
+- **Create and manage dashboards** - Make a new dashboard, rename or remove one, and copy one of Home Assistant's automatic dashboards into a dashboard you can edit, all from Studio
+- **Page layout picker** - Choose how a page is laid out and switch between Home Assistant's layouts and FreeSpace
+- **Size and Visibility for cards** - Cards on Sections pages get Size and Visibility tabs like in Home Assistant's editor, and sections get their own visibility rules
+- **Keyboard shortcuts** - Copy, paste, duplicate and Tab between cards, with a shortcuts list you can open any time
+- **UC Studio in your language** - Studio's text is now translated into every language Ultra Card supports
+
+### 🔧 Improvements
+
+- **Layers stands apart** - Layers sits in its own tinted tray above the settings, with a clear handle to fold or resize it
+- **Easier settings tabs** - Content, Design, Actions, Logic and Layout are a pill bar with a solid active tab, and the settings title bar uses your primary colour so you always know what you are editing
+- **Faster edits** - Adding, moving or removing a card redraws only the section it touches instead of the whole page, and the first click on a card loads less
+- **Better on phones and tablets** - The canvas fits a phone screen, buttons are big enough to tap, and the settings tabs fit on a tablet
+- **Restore points follow you** - Restore points are saved in Home Assistant instead of the browser, so they are there on every device
+- **Update notice** - Studio tells you when the card and Connect are out of step, so you know to update or refresh
+- **Find modules faster** - The search box sits above the module list in Add
+
+### 🐛 Bug Fixes
+
+- **Layers rows jumped on hover** - A row inside a card grew taller when you hovered over it. Rows keep their height now
+- **Arrow keys in Studio** - Arrow keys nudge the card you picked again, also after you click a settings tab
+- **Undo took two presses** - Undo after adding a module or taking one out on a FreeSpace page is one step again
+- **Black colour swatch** - An unset colour in the look for several cards no longer shows as black
+- **Messages over the phone sheet** - On phones, messages show at the top instead of covering the bottom sheet
+
 ## Version 3.14.7-beta9
 
 This one is big. It brings the first preview of UC Studio, a full-page editor for your whole dashboard, turns the Floorplan module into a real room planner, makes Ultra Card a lot friendlier the first time you open it, and changes Liquid Glass so it stays clear unless you ask for a tint. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
