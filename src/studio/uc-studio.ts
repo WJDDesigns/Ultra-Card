@@ -4767,9 +4767,10 @@ export class UcStudio extends LitElement {
         aria-expanded=${open ? 'true' : 'false'}
         @click=${() => this._setLayersOpen(!open)}
       >
-        <ha-icon icon=${open ? 'mdi:chevron-down' : 'mdi:chevron-right'}></ha-icon>
-        <span>${this._t('layers', 'Layers')}</span>
+        <ha-icon class="dock-ic" icon="mdi:layers-triple-outline"></ha-icon>
+        <span class="dock-name">${this._t('layers', 'Layers')}</span>
         <span class="dock-count">${count}</span>
+        <ha-icon class="dock-caret" icon="mdi:chevron-down"></ha-icon>
       </button>
       ${
         open

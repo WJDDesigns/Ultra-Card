@@ -727,22 +727,34 @@ export const studioStyles = css`
     flex: 1;
   }
 
+  /* Layers tray: a recessed, tinted block with its own title bar, so it never
+     reads as part of the settings below it. */
   .dock {
+    position: relative;
+    z-index: 1;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
     min-height: 0;
+    background:
+      linear-gradient(rgba(var(--st-rgb), 0.07), rgba(var(--st-rgb), 0.07)),
+      linear-gradient(rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.07)), var(--st-surface);
+    border-top: 2px solid var(--primary-color);
     border-bottom: 1px solid var(--st-border);
+    box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.32);
+  }
+  .dock.folded {
+    box-shadow: 0 3px 8px -4px rgba(0, 0, 0, 0.28);
   }
   .dock-head {
     display: flex;
     align-items: center;
-    gap: 6px;
-    min-height: 40px;
-    padding: 0 12px 0 8px;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 10px 0 12px;
     border: 0;
-    background: none;
-    color: var(--secondary-text-color);
+    background: rgba(var(--st-rgb), 0.06);
+    color: var(--primary-text-color);
     font: inherit;
     font-size: 12px;
     font-weight: 700;
@@ -750,21 +762,40 @@ export const studioStyles = css`
     text-transform: uppercase;
     text-align: left;
     cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .dock:not(.folded) .dock-head {
+    border-bottom: 1px solid var(--st-border);
   }
   .dock-head:hover {
-    color: var(--primary-text-color);
+    background: rgba(var(--st-rgb), 0.12);
+  }
+  .dock-head:focus-visible {
+    outline: none;
+    box-shadow: inset var(--st-focus);
   }
   .dock-head ha-icon {
     --mdc-icon-size: 18px;
   }
-  .dock-head span:first-of-type {
+  .dock-head .dock-ic {
+    color: var(--primary-color);
+  }
+  .dock-head .dock-caret {
+    color: var(--secondary-text-color);
+    transition: transform 0.2s var(--st-ease);
+  }
+  .dock.folded .dock-caret {
+    transform: rotate(-90deg);
+  }
+  .dock-head .dock-name {
     flex: 1;
   }
   .dock-count {
     min-width: 20px;
-    padding: 1px 6px;
+    padding: 1px 7px;
     border-radius: 10px;
-    background: var(--st-surface-2);
+    background: rgba(var(--st-rgb), 0.18);
+    color: var(--primary-text-color);
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0;
@@ -774,6 +805,7 @@ export const studioStyles = css`
     max-height: var(--layers-h, 32vh);
     overflow-y: auto;
     overscroll-behavior: contain;
+    padding-top: 6px;
   }
   .dock-body .fly-scroll {
     flex: none;
@@ -784,8 +816,7 @@ export const studioStyles = css`
     display: none;
   }
   .dock-size {
-    height: 8px;
-    margin-top: -2px;
+    height: 12px;
     cursor: row-resize;
     touch-action: none;
     position: relative;
@@ -794,16 +825,23 @@ export const studioStyles = css`
     content: '';
     position: absolute;
     left: 50%;
-    top: 2px;
-    width: 32px;
-    height: 3px;
-    margin-left: -16px;
+    top: 4px;
+    width: 44px;
+    height: 4px;
+    margin-left: -22px;
     border-radius: 2px;
-    background: var(--st-border);
-    transition: background 0.15s ease;
-  }
-  .dock-size:hover::after {
     background: var(--primary-color);
+    opacity: 0.55;
+    transition:
+      opacity 0.15s ease,
+      width 0.15s ease,
+      margin-left 0.15s ease;
+  }
+  .dock-size:hover::after,
+  .dock-size:active::after {
+    opacity: 1;
+    width: 64px;
+    margin-left: -32px;
   }
 
   .fly-head {
