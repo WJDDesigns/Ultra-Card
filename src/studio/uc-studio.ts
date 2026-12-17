@@ -487,6 +487,8 @@ export class UcStudio extends LitElement {
   private _viewEl: Loose = null;
   private _containerEl: Loose = null;
   private _lovelaceFor: unknown = undefined;
+  /** The draft the page was last built from (for small, section-only updates). */
+  private _handed: Loose = null;
   private _viewFor = -1;
   private _rebuildTimer: number | undefined;
   private _selEl: HTMLElement | null = null;
@@ -2498,6 +2500,7 @@ export class UcStudio extends LitElement {
     this._viewEl = null;
     this._containerEl = null;
     this._lovelaceFor = undefined;
+    this._handed = null;
     this._viewFor = -1;
     this._selEl = null;
     this._hoverEl = null;
@@ -2533,13 +2536,28 @@ export class UcStudio extends LitElement {
     if (view.narrow !== narrow) view.narrow = narrow;
 
     const fsEdit = this._fsEdit();
+    let modeChanged = false;
     if (this._fsEditFor !== fsEdit) {
       this._fsEditFor = fsEdit;
       this._lovelaceFor = undefined;
+      modeChanged = true;
+    }
+    if (
+      this._lovelaceFor !== this._draft &&
+      this._lovelaceFor === undefined &&
+      !modeChanged &&
+      this._patchSections()
+    ) {
+      // Only cards inside a section or two changed: those sections redraw, the rest stay.
+      this._lovelaceFor = this._draft;
+      this._handed = this._draft;
+      this._selEl = null;
+      this._hoverEl = null;
     }
     if (this._lovelaceFor !== this._draft && this._lovelaceFor === undefined) {
       // A structural change (or the first render): hand the whole draft over.
       this._lovelaceFor = this._draft;
+      this._handed = this._draft;
       this._aliases = new WeakMap();
       this._selEl = null;
       this._hoverEl = null;
@@ -2554,6 +2572,51 @@ export class UcStudio extends LitElement {
     container.background = viewConfig.background ?? this._draft.background;
     container.theme = viewConfig.theme;
     if (container.parentNode !== frame) frame.appendChild(container);
+  }
+
+  /**
+   * When the change since the page was built is only inside one or two
+   * sections of the open page, give those sections their new config instead
+   * of rebuilding the whole page. Home Assistant redraws just those sections.
+   * Returns false (and changes nothing) whenever that is not clearly safe.
+   */
+  private _patchSections(): boolean {
+    const prev = this._handed;
+    const next = this._draft;
+    const view = this._viewEl;
+    const live = view?.lovelace;
+    const v = this._view;
+    if (!prev || !next || prev === next || !view || !live || this._viewFor !== v) return false;
+    if (this._isFreeSpace()) return false;
+    const pv: Loose[] = prev.views;
+    const nv: Loose[] = next.views;
+    if (!Array.isArray(pv) || !Array.isArray(nv) || pv.length !== nv.length) return false;
+    for (const key of new Set([...Object.keys(prev), ...Object.keys(next)]))
+      if (key !== 'views' && prev[key] !== next[key]) return false;
+    for (let i = 0; i < nv.length; i++) if (i !== v && pv[i] !== nv[i]) return false;
+    const a = pv[v];
+    const b = nv[v];
+    if (!a || !b || a === b) return false;
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)]))
+      if (key !== 'sections' && a[key] !== b[key]) return false;
+    const as: Loose[] = a.sections;
+    const bs: Loose[] = b.sections;
+    if (!Array.isArray(as) || !Array.isArray(bs) || as.length !== bs.length) return false;
+    const changed: number[] = [];
+    for (let k = 0; k < bs.length; k++) if (as[k] !== bs[k]) changed.push(k);
+    if (!changed.length || changed.length > 2) return false;
+    const els: Loose[] = view._sections;
+    if (!Array.isArray(els) || els.length !== bs.length) return false;
+    if (changed.some(k => els[k]?.localName !== 'hui-section' || !bs[k] || bs[k].strategy))
+      return false;
+    // Home Assistant's own way to swap one section for a fresh one.
+    if (typeof view._rebuildSection !== 'function') return false;
+    // Saves from the page (and the next full rebuild) start from this draft.
+    const copy = { ...next, views: nv.map((x: Loose) => ({ ...x })) };
+    live.config = copy;
+    live.rawConfig = copy;
+    for (const k of changed) view._rebuildSection(els[k], bs[k]);
+    return true;
   }
 
   private _pathOfElement(el: Loose): ConfigPath | null {
