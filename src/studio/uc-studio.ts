@@ -345,8 +345,6 @@ export class UcStudio extends LitElement {
   private _draftSaveFailed = false;
   private _placeAmendUntil = 0;
   @state() private _keysOpen = false;
-  /** Tablet widths: the top bar's "More" list (History, Background, Settings). */
-  @state() private _topMore = false;
   /** A section whose visibility is being edited (in a small window). */
   @state() private _visSection: number | null = null;
   /** New dashboard, or the settings of one, in a small window on the home screen. */
@@ -4076,8 +4074,7 @@ export class UcStudio extends LitElement {
     } else if (e.key === 'Escape' && this._keysOpen) {
       this._keysOpen = false;
     } else if (e.key === 'Escape') {
-      if (this._topMore) this._topMore = false;
-      else if (this._fly) this._fly = null;
+      if (this._fly) this._fly = null;
       else if (this._sel) this._select(null);
     }
   };
@@ -4102,222 +4099,112 @@ export class UcStudio extends LitElement {
 
     return html`
       <div class="ws">
-        <div class="top">
-          <button class="ib" title=${this._t('back', 'All dashboards')} @click=${this._close}>
-            <ha-icon icon="mdi:arrow-left"></ha-icon>
-          </button>
-          <div class="top-title">
-            <ha-icon icon=${dash.icon}></ha-icon>
-            <span>${dash.title}</span>
-          </div>
-          ${
-            ready && !this._preview
-              ? html`<button
-                  class="btn top-add ${this._fly === 'add' ? 'on' : ''}"
-                  title=${this._t('add', 'Add')}
-                  aria-expanded=${this._fly === 'add' ? 'true' : 'false'}
-                  @click=${() => this._toggleFly('add')}
-                >
-                  <ha-icon icon="mdi:plus"></ha-icon><span>${this._t('add', 'Add')}</span>
-                </button>`
-              : nothing
-          }
-          ${
-            ready
-              ? html`
-                  <span class="brk"></span>
-                  <div
-                    class="pages"
-                    role="tablist"
-                    @scroll=${this._fadePages}
-                    @wheel=${(e: WheelEvent) => {
-                      const el = e.currentTarget as HTMLElement;
-                      if (
-                        el.scrollWidth <= el.clientWidth ||
-                        Math.abs(e.deltaX) > Math.abs(e.deltaY)
-                      )
-                        return;
-                      e.preventDefault();
-                      el.scrollLeft += e.deltaY;
-                    }}
-                  >
-                    ${views.map(
-                      (v, i) => html`
-                        <button
-                          class="page-tab ${i === this._view ? 'active' : ''}"
-                          role="tab"
-                          aria-selected=${i === this._view ? 'true' : 'false'}
-                          @click=${() => this._goView(i)}
-                        >
-                          ${v?.icon ? html`<ha-icon icon=${v.icon}></ha-icon>` : nothing}
-                          ${v?.title || (v?.icon ? '' : `${this._t('page', 'Page')} ${i + 1}`)}
-                        </button>
-                      `
-                    )}
-                    <button
-                      class="ib"
-                      title=${this._t('add_page', 'Add a page')}
-                      @click=${this._addPage}
-                    >
-                      <ha-icon icon="mdi:plus"></ha-icon>
-                    </button>
-                  </div>
-                  <div class="top-tools">
-                    <span
-                      class="draft ${this._dirty ? 'dirty' : ''}"
-                      title=${
-                        this._dirty
-                          ? this._t('draft_tip', 'Only you see these changes until you publish.')
-                          : this._t('live_tip', 'Studio matches the live dashboard.')
-                      }
-                    >
-                      <i></i>
-                      <span class="wide-only"
-                        >${this._dirty ? this._t('draft', 'Draft') : this._t('live', 'Up to date')}</span
-                      >
-                    </span>
+        <div class="head">
+          <div class="top">
+            <button class="ib" title=${this._t('back', 'All dashboards')} @click=${this._close}>
+              <ha-icon icon="mdi:arrow-left"></ha-icon>
+            </button>
+            <div class="top-title">
+              <ha-icon icon=${dash.icon}></ha-icon>
+              <span>${dash.title}</span>
+            </div>
+            ${
+              ready
+                ? html`
+                    <span class="brk"></span>
                     <div
-                      class="seg wide-only"
-                      role="group"
-                      aria-label=${this._t('device', 'Screen size')}
-                    >
-                      ${
-                        this._isFreeSpace() && !this._preview
-                          ? FS_SIZES.map(
-                              b => html`
-                                <button
-                                  class=${(this._fs?.breakpoint ?? 'desktop') === b.id ? 'on' : ''}
-                                  title=${this._t(`fs_${b.id}`, b.label)}
-                                  @click=${() => this._fsCmd({ type: 'breakpoint', breakpoint: b.id })}
-                                >
-                                  <ha-icon icon=${b.icon}></ha-icon>
-                                </button>
-                              `
-                            )
-                          : (['desktop', 'tablet', 'phone'] as Device[]).map(
-                              d => html`
-                                <button
-                                  class=${this._device === d ? 'on' : ''}
-                                  title=${
-                                    d === 'desktop'
-                                      ? this._t('dev_desktop', 'Desktop')
-                                      : d === 'tablet'
-                                        ? this._t('dev_tablet', 'Tablet')
-                                        : this._t('dev_phone', 'Phone')
-                                  }
-                                  @click=${() => {
-                                    this._device = d;
-                                  }}
-                                >
-                                  <ha-icon
-                                    icon=${
-                                      d === 'desktop'
-                                        ? 'mdi:monitor'
-                                        : d === 'tablet'
-                                          ? 'mdi:tablet'
-                                          : 'mdi:cellphone'
-                                    }
-                                  ></ha-icon>
-                                </button>
-                              `
-                            )
-                      }
-                    </div>
-                    ${
-                      this._isFreeSpace() || this._preview
-                        ? nothing
-                        : html`<button
-                            class="ib mid-only"
-                            title=${this._t('device_next', 'Screen size: tap to switch')}
-                            aria-label=${this._t('device', 'Screen size')}
-                            @click=${() => {
-                              const order: Device[] = ['desktop', 'tablet', 'phone'];
-                              this._device =
-                                order[(order.indexOf(this._device) + 1) % order.length];
-                            }}
-                          >
-                            <ha-icon
-                              icon=${
-                                this._device === 'desktop'
-                                  ? 'mdi:monitor'
-                                  : this._device === 'tablet'
-                                    ? 'mdi:tablet'
-                                    : 'mdi:cellphone'
-                              }
-                            ></ha-icon>
-                          </button>`
-                    }
-                    <span class="sep wide-only"></span>
-                    <button
-                      class="ib"
-                      title="${this._t('undo', 'Undo')} (Ctrl+Z)"
-                      ?disabled=${!this._history.canUndo}
-                      @click=${this._undo}
-                    >
-                      <ha-icon icon="mdi:undo"></ha-icon>
-                    </button>
-                    <button
-                      class="ib"
-                      title="${this._t('redo', 'Redo')} (Ctrl+Shift+Z)"
-                      ?disabled=${!this._history.canRedo}
-                      @click=${this._redo}
-                    >
-                      <ha-icon icon="mdi:redo"></ha-icon>
-                    </button>
-                    <button
-                      class="ib wide-only ${this._roomy ? 'on' : ''}"
-                      title=${
-                        this._roomy
-                          ? this._t('room_off', "Show Home Assistant's sidebar again")
-                          : this._t('room_on', "More room: hide Home Assistant's sidebar")
-                      }
-                      @click=${this._toggleRoom}
-                    >
-                      <ha-icon
-                        icon=${this._roomy ? 'mdi:arrow-collapse-horizontal' : 'mdi:arrow-expand-horizontal'}
-                      ></ha-icon>
-                    </button>
-                    ${this._preview ? nothing : this._renderTopTools()}
-                    <button
-                      class="ib ${this._preview ? 'on' : ''}"
-                      title=${
-                        this._preview
-                          ? this._t('preview_off', 'Back to editing')
-                          : this._t('preview_on', 'Preview: use the page like it is live')
-                      }
-                      @click=${() => {
-                        // A FreeSpace page previews at the size that was being edited.
-                        if (!this._preview && this._isFreeSpace()) {
-                          const bp = this._fs?.breakpoint;
-                          this._device = bp === 'phone' || bp === 'tablet' ? bp : 'desktop';
-                        }
-                        this._preview = !this._preview;
+                      class="pages"
+                      role="tablist"
+                      @scroll=${this._fadePages}
+                      @wheel=${(e: WheelEvent) => {
+                        const el = e.currentTarget as HTMLElement;
+                        if (
+                          el.scrollWidth <= el.clientWidth ||
+                          Math.abs(e.deltaX) > Math.abs(e.deltaY)
+                        )
+                          return;
+                        e.preventDefault();
+                        el.scrollLeft += e.deltaY;
                       }}
                     >
-                      <ha-icon icon=${this._preview ? 'mdi:pencil' : 'mdi:play'}></ha-icon>
-                    </button>
-                    ${
-                      this._readOnly
-                        ? html`<button class="btn" @click=${this._copyYaml}>
-                            <ha-icon icon="mdi:content-copy"></ha-icon>
-                            <span class="wide-only">${this._t('copy_yaml', 'Copy YAML')}</span>
-                          </button>`
-                        : html`<button
-                            class="btn primary"
-                            ?disabled=${!this._dirty || this._publishing}
-                            @click=${() => (this._review = true)}
+                      ${views.map(
+                        (v, i) => html`
+                          <button
+                            class="page-tab ${i === this._view ? 'active' : ''}"
+                            role="tab"
+                            aria-selected=${i === this._view ? 'true' : 'false'}
+                            @click=${() => this._goView(i)}
                           >
-                            <ha-icon
-                              class=${this._publishing ? 'spin' : ''}
-                              icon=${this._publishing ? 'mdi:loading' : 'mdi:rocket-launch'}
-                            ></ha-icon>
-                            ${this._t('publish', 'Publish')}
-                          </button>`
-                    }
-                  </div>
-                `
-              : html`<div style="flex:1"></div>`
-          }
+                            ${v?.icon ? html`<ha-icon icon=${v.icon}></ha-icon>` : nothing}
+                            ${v?.title || (v?.icon ? '' : `${this._t('page', 'Page')} ${i + 1}`)}
+                          </button>
+                        `
+                      )}
+                      <button
+                        class="ib"
+                        title=${this._t('add_page', 'Add a page')}
+                        @click=${this._addPage}
+                      >
+                        <ha-icon icon="mdi:plus"></ha-icon>
+                      </button>
+                    </div>
+                    <div class="top-tools">
+                      <span
+                        class="draft ${this._dirty ? 'dirty' : ''}"
+                        title=${
+                          this._dirty
+                            ? this._t('draft_tip', 'Only you see these changes until you publish.')
+                            : this._t('live_tip', 'Studio matches the live dashboard.')
+                        }
+                      >
+                        <i></i>
+                        <span class="wide-only"
+                          >${this._dirty ? this._t('draft', 'Draft') : this._t('live', 'Up to date')}</span
+                        >
+                      </span>
+                      ${narrow ? this._renderUndoRedo() : nothing}
+                      <button
+                        class="ib ${this._preview ? 'on' : ''}"
+                        title=${
+                          this._preview
+                            ? this._t('preview_off', 'Back to editing')
+                            : this._t('preview_on', 'Preview: use the page like it is live')
+                        }
+                        @click=${() => {
+                          // A FreeSpace page previews at the size that was being edited.
+                          if (!this._preview && this._isFreeSpace()) {
+                            const bp = this._fs?.breakpoint;
+                            this._device = bp === 'phone' || bp === 'tablet' ? bp : 'desktop';
+                          }
+                          this._preview = !this._preview;
+                        }}
+                      >
+                        <ha-icon icon=${this._preview ? 'mdi:pencil' : 'mdi:play'}></ha-icon>
+                      </button>
+                      ${
+                        this._readOnly
+                          ? html`<button class="btn" @click=${this._copyYaml}>
+                              <ha-icon icon="mdi:content-copy"></ha-icon>
+                              <span class="wide-only">${this._t('copy_yaml', 'Copy YAML')}</span>
+                            </button>`
+                          : html`<button
+                              class="btn primary"
+                              ?disabled=${!this._dirty || this._publishing}
+                              @click=${() => (this._review = true)}
+                            >
+                              <ha-icon
+                                class=${this._publishing ? 'spin' : ''}
+                                icon=${this._publishing ? 'mdi:loading' : 'mdi:rocket-launch'}
+                              ></ha-icon>
+                              ${this._t('publish', 'Publish')}
+                            </button>`
+                      }
+                    </div>
+                  `
+                : html`<div style="flex:1"></div>`
+            }
+          </div>
+          ${ready && !narrow && !this._preview ? this._renderToolStrip() : nothing}
         </div>
 
         <div class="body">
@@ -4451,7 +4338,7 @@ export class UcStudio extends LitElement {
   }
 
   /** FreeSpace's canvas tools, in a row above the page instead of floating over the cards. */
-  private _renderFsBar(): TemplateResult | typeof nothing {
+  private _renderFsBar(strip = false): TemplateResult | typeof nothing {
     const t = this._fs?.tools;
     if (!t || !this._fs || !this._fsEdit() || this._preview) return nothing;
     const bp = this._fs.breakpoint ?? 'desktop';
@@ -4499,13 +4386,32 @@ export class UcStudio extends LitElement {
               )}
             </div>`
         : nothing;
-    return html`<div
-      class="fs-bar"
-      role="toolbar"
-      aria-label=${this._t('fs_tools', 'Canvas tools')}
-    >
+    const view = html`
+      ${tool(
+        'mdi:grid',
+        this._t('fs_canvas', 'Canvas: guides, grid and wallpaper'),
+        () => this._fsCmd({ type: 'canvas-panel' }),
+        { on: t.canvas }
+      )}
+      ${tool(
+        'mdi:keyboard-outline',
+        this._t('fs_shortcuts', 'Keyboard shortcuts'),
+        () => this._fsCmd({ type: 'shortcuts' }),
+        { on: t.shortcuts }
+      )}
+    `;
+    const wrap = (inner: TemplateResult): TemplateResult =>
+      strip
+        ? html`<span class="tl">${this._t('tools_canvas', 'Canvas')}</span>
+            <div class="tg" role="group" aria-label=${this._t('fs_tools', 'Canvas tools')}>
+              ${inner}
+            </div>`
+        : html`<div class="fs-bar" role="toolbar" aria-label=${this._t('fs_tools', 'Canvas tools')}>
+            ${inner}
+          </div>`;
+    return wrap(html`
       ${
-        this.layout !== 'wide'
+        !strip
           ? html`<div
                 class="ft-seg"
                 role="radiogroup"
@@ -4609,7 +4515,7 @@ export class UcStudio extends LitElement {
           : nothing
       }
       ${
-        bp !== 'desktop' && !this._fs.custom
+        !strip && bp !== 'desktop' && !this._fs.custom
           ? html`<span class="ft-hint"
               >${this._t(
                 'fs_phone_hint',
@@ -4618,20 +4524,8 @@ export class UcStudio extends LitElement {
             >`
           : nothing
       }
-      <span class="ft-grow"></span>
-      ${tool(
-        'mdi:grid',
-        this._t('fs_canvas', 'Canvas: guides, grid and wallpaper'),
-        () => this._fsCmd({ type: 'canvas-panel' }),
-        { on: t.canvas }
-      )}
-      ${tool(
-        'mdi:keyboard-outline',
-        this._t('fs_shortcuts', 'Keyboard shortcuts'),
-        () => this._fsCmd({ type: 'shortcuts' }),
-        { on: t.shortcuts }
-      )}
-    </div>`;
+      ${strip ? html`<span class="ft-sep"></span>` : html`<span class="ft-grow"></span>`} ${view}
+    `);
   }
 
   private _renderMismatch(): TemplateResult {
@@ -4830,77 +4724,142 @@ export class UcStudio extends LitElement {
   };
 
   private _toggleFly(fly: Fly): void {
-    this._topMore = false;
     this._fly = this._fly === fly ? null : fly;
   }
 
-  /** History, Background and Settings: top bar buttons, or one "More" list on tablets. */
-  private _renderTopTools(): TemplateResult {
-    const tools: Array<{ id: string; icon: string; label: string; on: boolean; run: () => void }> = [
-      {
-        id: 'history',
-        icon: 'mdi:history',
-        label: this._t('history', 'History'),
-        on: this._fly === 'history',
-        run: () => this._toggleFly('history'),
-      },
-      {
-        id: 'background',
-        icon: 'mdi:image-outline',
-        label: this._t('background', 'Background'),
-        on: false,
-        run: () => {
-          this._topMore = false;
-          this._openBackground();
-        },
-      },
-      {
-        id: 'settings',
-        icon: 'mdi:cog-outline',
-        label: this._t('settings', 'Settings'),
-        on: this._fly === 'settings',
-        run: () => this._toggleFly('settings'),
-      },
-    ];
-    return html`
-      ${tools.map(
-        t =>
-          html`<button
-            class="ib full-only ${t.on ? 'on' : ''}"
-            data-tool=${t.id}
-            title=${t.label}
-            aria-label=${t.label}
-            @click=${t.run}
-          >
-            <ha-icon icon=${t.icon}></ha-icon>
-          </button>`
-      )}
-      <span class="top-more mid-only">
-        <button
-          class="ib ${this._topMore || tools.some(t => t.on) ? 'on' : ''}"
-          title=${this._t('more', 'More')}
-          aria-label=${this._t('more', 'More')}
-          aria-expanded=${this._topMore ? 'true' : 'false'}
-          @click=${() => (this._topMore = !this._topMore)}
-        >
-          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
-        </button>
-        ${
-          this._topMore
-            ? html`<div class="top-more-back" @click=${() => (this._topMore = false)}></div>
-                <div class="top-more-list" role="menu">
-                  ${tools.map(
-                    t =>
-                      html`<button class="menu-item" role="menuitem" data-tool=${t.id} @click=${t.run}>
-                        <ha-icon icon=${t.icon}></ha-icon>${t.label}
-                      </button>`
-                  )}
-                </div>`
-            : nothing
-        }
-      </span>
-      <span class="sep full-only"></span>
-    `;
+  private _renderUndoRedo(): TemplateResult {
+    return html`<button
+        class="ib"
+        title="${this._t('undo', 'Undo')} (Ctrl+Z)"
+        ?disabled=${!this._history.canUndo}
+        @click=${this._undo}
+      >
+        <ha-icon icon="mdi:undo"></ha-icon>
+      </button>
+      <button
+        class="ib"
+        title="${this._t('redo', 'Redo')} (Ctrl+Shift+Z)"
+        ?disabled=${!this._history.canRedo}
+        @click=${this._redo}
+      >
+        <ha-icon icon="mdi:redo"></ha-icon>
+      </button>`;
+  }
+
+  /** Screen size: the page's own sizes on FreeSpace, a preview width elsewhere. */
+  private _renderScreenSeg(): TemplateResult {
+    return html` <div class="seg" role="group" aria-label=${this._t('device', 'Screen size')}>
+      ${
+        this._isFreeSpace() && !this._preview
+          ? FS_SIZES.map(
+              b => html`
+                <button
+                  class=${(this._fs?.breakpoint ?? 'desktop') === b.id ? 'on' : ''}
+                  title=${this._t(`fs_${b.id}`, b.label)}
+                  @click=${() => this._fsCmd({ type: 'breakpoint', breakpoint: b.id })}
+                >
+                  <ha-icon icon=${b.icon}></ha-icon>
+                </button>
+              `
+            )
+          : (['desktop', 'tablet', 'phone'] as Device[]).map(
+              d => html`
+                <button
+                  class=${this._device === d ? 'on' : ''}
+                  title=${
+                    d === 'desktop'
+                      ? this._t('dev_desktop', 'Desktop')
+                      : d === 'tablet'
+                        ? this._t('dev_tablet', 'Tablet')
+                        : this._t('dev_phone', 'Phone')
+                  }
+                  @click=${() => {
+                    this._device = d;
+                  }}
+                >
+                  <ha-icon
+                    icon=${
+                      d === 'desktop'
+                        ? 'mdi:monitor'
+                        : d === 'tablet'
+                          ? 'mdi:tablet'
+                          : 'mdi:cellphone'
+                    }
+                  ></ha-icon>
+                </button>
+              `
+            )
+      }
+    </div>`;
+  }
+
+  /**
+   * The tool strip under the top bar (not on phones): the top bar says where you are
+   * and whether it is saved, this row holds everything you work with.
+   */
+  private _renderToolStrip(): TemplateResult {
+    const ib = (
+      id: string,
+      icon: string,
+      label: string,
+      run: () => void,
+      on = false
+    ): TemplateResult =>
+      html`<button
+        class="ft ${on ? 'on' : ''}"
+        data-tool=${id}
+        title=${label}
+        aria-label=${label}
+        @click=${run}
+      >
+        <ha-icon icon=${icon}></ha-icon>
+      </button>`;
+    return html`<div class="tools" role="toolbar" aria-label=${this._t('tools', 'Tools')}>
+      <button
+        class="btn top-add ${this._fly === 'add' ? 'on' : ''}"
+        title=${this._t('add', 'Add')}
+        aria-expanded=${this._fly === 'add' ? 'true' : 'false'}
+        @click=${() => this._toggleFly('add')}
+      >
+        <ha-icon icon="mdi:plus"></ha-icon><span>${this._t('add', 'Add')}</span>
+      </button>
+      <span class="tl">${this._t('tools_edit', 'Edit')}</span>
+      <div class="tg" role="group" aria-label=${this._t('tools_edit', 'Edit')}>
+        ${this._renderUndoRedo()}
+        ${ib(
+          'history',
+          'mdi:history',
+          this._t('history', 'History'),
+          () => this._toggleFly('history'),
+          this._fly === 'history'
+        )}
+      </div>
+      <span class="tl">${this._t('tools_screen', 'Screen')}</span>
+      <div class="tg bare">${this._renderScreenSeg()}</div>
+      ${this._renderFsBar(true)}
+      <span class="ft-grow"></span>
+      <div class="tg" role="group" aria-label=${this._t('settings', 'Settings')}>
+        ${ib('background', 'mdi:image-outline', this._t('background', 'Background'), () =>
+          this._openBackground()
+        )}
+        ${ib(
+          'room',
+          this._roomy ? 'mdi:arrow-collapse-horizontal' : 'mdi:arrow-expand-horizontal',
+          this._roomy
+            ? this._t('room_off', "Show Home Assistant's sidebar again")
+            : this._t('room_on', "More room: hide Home Assistant's sidebar"),
+          this._toggleRoom,
+          this._roomy
+        )}
+        ${ib(
+          'settings',
+          'mdi:cog-outline',
+          this._t('settings', 'Settings'),
+          () => this._toggleFly('settings'),
+          this._fly === 'settings'
+        )}
+      </div>
+    </div>`;
   }
 
   private _railButton(fly: Fly, icon: string, label: string): TemplateResult {
@@ -4996,7 +4955,7 @@ export class UcStudio extends LitElement {
               </div>`
             : nothing
         }
-        ${this._renderFsBar()}
+        ${this.layout === 'narrow' ? this._renderFsBar() : nothing}
         <div
           class="canvas ${this._device === 'desktop' || this._fsFull() ? 'full' : ''}"
           @contextmenu=${(e: MouseEvent) => {

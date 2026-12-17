@@ -2112,7 +2112,7 @@ export const studioStyles = css`
   .fs-bar::-webkit-scrollbar {
     display: none;
   }
-  .fs-bar .ft {
+  .ft {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2131,42 +2131,42 @@ export const studioStyles = css`
     flex: 0 0 auto;
     transition: background 0.15s var(--st-ease);
   }
-  .fs-bar .ft ha-icon {
+  .ft ha-icon {
     --mdc-icon-size: 20px;
   }
-  .fs-bar .ft:hover:not([disabled]) {
+  .ft:hover:not([disabled]) {
     background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
   }
-  .fs-bar .ft.on {
+  .ft.on {
     background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.14);
     color: var(--primary-color);
   }
-  .fs-bar .ft[disabled] {
+  .ft[disabled] {
     opacity: 0.38;
     cursor: default;
   }
-  .fs-bar .ft.zoom {
+  .ft.zoom {
     min-width: 56px;
     font-variant-numeric: tabular-nums;
   }
-  .fs-bar .ft-sep {
+  .ft-sep {
     width: 1px;
     height: 22px;
     margin: 0 4px;
     background: var(--divider-color);
     flex: 0 0 auto;
   }
-  .fs-bar .ft-seg {
+  .ft-seg {
     display: inline-flex;
     gap: 2px;
     padding: 2px;
     border-radius: 12px;
     background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
   }
-  .fs-bar .ft-grow {
+  .ft-grow {
     flex: 1 1 auto;
   }
-  .fs-bar .ft-hint {
+  .ft-hint {
     font-size: 12px;
     color: var(--secondary-text-color);
     white-space: nowrap;
@@ -2923,12 +2923,97 @@ export const studioStyles = css`
     background: var(--primary-color);
     color: var(--text-primary-color, #fff);
   }
-  .top-more {
+  /* The two bars. The top bar says where you are and whether it is saved; the strip
+     under it holds the tools, on a tinted surface so the two read as separate areas. */
+  .head {
     position: relative;
-  }
-  /* The More list and the open flyout's click-away layer share the body: keep the bar on top. */
-  :host(:not([layout='narrow'])) .top {
     z-index: 10;
+    min-width: 0;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 5px 12px;
+    box-sizing: border-box;
+    background:
+      linear-gradient(rgba(var(--st-rgb), 0.06), rgba(var(--st-rgb), 0.06)),
+      linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05)), var(--st-surface);
+    border-bottom: 1px solid var(--st-border);
+    box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.25);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tools::-webkit-scrollbar {
+    display: none;
+  }
+  .tools .top-add,
+  .tools .top-add.on {
+    background: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+    margin-right: 4px;
+  }
+  .tools .top-add:hover {
+    filter: brightness(1.08);
+  }
+  .tools .top-add.on {
+    box-shadow: 0 0 0 3px rgba(var(--st-rgb), 0.3);
+  }
+  /* A group of tools: one raised capsule. */
+  .tg {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 12px;
+    background: var(--st-surface);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.14),
+      inset 0 0 0 1px var(--st-border);
+    flex: 0 0 auto;
+  }
+  .tg.bare {
+    padding: 0;
+  }
+  .tg .seg {
+    background: none;
+  }
+  .tg .seg button.on {
+    background: rgba(var(--st-rgb), 0.16);
+    box-shadow: none;
+  }
+  .tg .ft,
+  .tg .ib {
+    width: auto;
+    min-width: 34px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .tg .ft-seg {
+    background: var(--st-surface-2);
+  }
+  .tg .ft-sep {
+    height: 18px;
+    margin: 0 2px;
+  }
+  .tl {
+    margin: 0 0 0 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  :host([layout='mid']) .tl,
+  :host([layout='mid']) .tg .ft span {
+    display: none;
+  }
+  :host([layout='mid']) .tools {
+    gap: 5px;
+    padding: 5px 8px;
   }
   :host([layout='mid']) .top-add {
     width: 36px;
@@ -2937,24 +3022,11 @@ export const studioStyles = css`
   :host([layout='mid']) .top-add span {
     display: none;
   }
-  .top-more-back {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-  }
-  .top-more-list {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    z-index: 41;
-    width: 200px;
-    padding: 6px;
-    border-radius: 14px;
-    background: var(--st-surface);
-    border: 1px solid var(--st-border);
-    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
-    transform-origin: top right;
-    animation: st-pop 0.14s var(--st-ease) both;
+  :host([touch]) .tg .ft,
+  :host([touch]) .tg .ib,
+  :host([touch]) .tg .seg button {
+    min-width: 44px;
+    height: 44px;
   }
 
   /* Away from phones the flyout (Add, History, Settings) drops down from the top bar
