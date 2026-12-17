@@ -71,6 +71,7 @@ import {
   uniqueGroupName,
 } from './studio-config';
 import { diffDashboards, type StudioChange } from './studio-diff';
+import { loadedCardInfo, studioMismatch } from './studio-protocol';
 import {
   createCardEditor,
   ensureCodeEditor,
@@ -173,6 +174,21 @@ interface FsState {
   grouped: boolean;
   canPaste: boolean;
   layers: FsLayer[];
+  /** Canvas tools (cards from Studio protocol 2 on). */
+  tools?: FsTools;
+}
+interface FsTools {
+  hand: boolean;
+  multi: boolean;
+  canvas: boolean;
+  shortcuts: boolean;
+  stacked: boolean;
+  zoom: number;
+  canZoom: boolean;
+  canZoomOut: boolean;
+  canZoomIn: boolean;
+  grid: boolean;
+  copyFrom: FsBreakpoint[];
 }
 /** Place and size of the one selected FreeSpace card. */
 interface FsSel {
@@ -278,6 +294,11 @@ export class UcStudio extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 
   @property({ reflect: true }) public layout: Layout = 'wide';
+  /** A touch screen: controls grow to finger size. */
+  @property({ type: Boolean, reflect: true }) public touch =
+    typeof window !== 'undefined' &&
+    ((window.matchMedia?.('(any-pointer: coarse)').matches ?? false) ||
+      navigator.maxTouchPoints > 0);
 
   @state() private _dashboards: StudioDashboard[] | null = null;
   @state() private _dash: StudioDashboard | null = null;
@@ -302,6 +323,10 @@ export class UcStudio extends LitElement {
   } | null = null;
   @state() private _arrangeOpen = true;
   @state() private _fsStale = false;
+  @state() private _copyFromOpen = false;
+  private _fsAutoPhone = '';
+  /** Card and Studio come from releases that don't fit together. */
+  @state() private _mismatch: ReturnType<typeof studioMismatch> = null;
   private _fsWatch: number | undefined;
   private _fsWatchFor = '';
   @state() private _bgKind: BackgroundKind | null = null;
@@ -697,6 +722,13 @@ export class UcStudio extends LitElement {
     }
     this._load = 'ready';
     this._restoreLocalDraft();
+    this._checkCard();
+    // The card can finish loading a moment after the dashboard resources.
+    window.setTimeout(() => this._checkCard(), 4000);
+  }
+
+  private _checkCard(): void {
+    this._mismatch = studioMismatch(loadedCardInfo());
   }
 
   private _close(): void {
@@ -1083,6 +1115,12 @@ export class UcStudio extends LitElement {
     const next = (e as CustomEvent).detail as FsState;
     this._fs = next;
     this._fsStale = false;
+    // On a phone, edit the phone layout: the desktop canvas is far too small to work on.
+    const autoKey = `${this._dash?.urlPath}|${this._view}`;
+    if (this.layout === 'narrow' && next.editing && this._fsAutoPhone !== autoKey) {
+      this._fsAutoPhone = autoKey;
+      if (next.breakpoint !== 'phone') this._fsCmd({ type: 'breakpoint', breakpoint: 'phone' });
+    }
     if (next.selection.length > 1) this._arrangeOpen = true;
     if (!this._fsEdit() || !before) return;
     // The panel follows what is picked on the page, also when nothing is.
@@ -2018,7 +2056,9 @@ export class UcStudio extends LitElement {
   private _sheetMax(): number {
     const host = this.getBoundingClientRect();
     const top = (this.renderRoot as ShadowRoot).querySelector('.top')?.getBoundingClientRect();
-    const bottom = (this.renderRoot as ShadowRoot).querySelector('.bottom')?.getBoundingClientRect();
+    const bottom = (this.renderRoot as ShadowRoot)
+      .querySelector('.bottom')
+      ?.getBoundingClientRect();
     const below = bottom && bottom.height ? host.bottom - bottom.top : 0;
     return Math.max(200, host.height - (top ? top.bottom - host.top : 0) - below - 8);
   }
@@ -2706,14 +2746,22 @@ export class UcStudio extends LitElement {
     const card = getAt(this._draft, path);
     const modules = cardAsModules(config);
     const rows = card?.layout?.rows;
-    if (!card || !isUltraCardType(card.type) || !Array.isArray(rows) || !rows.length || !modules.length)
+    if (
+      !card ||
+      !isUltraCardType(card.type) ||
+      !Array.isArray(rows) ||
+      !rows.length ||
+      !modules.length
+    )
       return false;
     const row = rows.length - 1;
     const cols = rows[row]?.columns;
     if (!Array.isArray(cols) || !cols.length) return false;
     const column = cols.length - 1;
     const listPath: ConfigPath = ['layout', 'rows', row, 'columns', column, 'modules'];
-    const before = Array.isArray(getAt(card, listPath)) ? (getAt(card, listPath) as unknown[]).length : 0;
+    const before = Array.isArray(getAt(card, listPath))
+      ? (getAt(card, listPath) as unknown[]).length
+      : 0;
     let next = this._draft;
     if (!Array.isArray(getAt(card, listPath))) next = setAt(next, [...path, ...listPath], []);
     modules.forEach((m, i) => (next = insertAt(next, [...path, ...listPath], m, before + i)));
@@ -3165,6 +3213,17 @@ export class UcStudio extends LitElement {
     }
     // FreeSpace has its own shortcuts while the pointer is working its canvas.
     if (this._fsEdit() && this._containerEl && path.includes(this._containerEl)) return;
+    // Picked in Studio, the card still moves with the arrow keys and [ ].
+    if (
+      this._fsEdit() &&
+      this._fs?.selection.length &&
+      !mod &&
+      (e.key.startsWith('Arrow') || e.key === '[' || e.key === ']')
+    ) {
+      e.preventDefault();
+      this._fsCmd({ type: 'key', key: e.key, shiftKey: e.shiftKey, altKey: e.altKey });
+      return;
+    }
     const key = e.key.toLowerCase();
     if (mod && key === 'z') {
       e.preventDefault();
@@ -3314,6 +3373,30 @@ export class UcStudio extends LitElement {
                             )
                       }
                     </div>
+                    ${
+                      this._isFreeSpace() || this._preview
+                        ? nothing
+                        : html`<button
+                            class="ib mid-only"
+                            title=${this._t('device_next', 'Screen size: tap to switch')}
+                            aria-label=${this._t('device', 'Screen size')}
+                            @click=${() => {
+                              const order: Device[] = ['desktop', 'tablet', 'phone'];
+                              this._device =
+                                order[(order.indexOf(this._device) + 1) % order.length];
+                            }}
+                          >
+                            <ha-icon
+                              icon=${
+                                this._device === 'desktop'
+                                  ? 'mdi:monitor'
+                                  : this._device === 'tablet'
+                                    ? 'mdi:tablet'
+                                    : 'mdi:cellphone'
+                              }
+                            ></ha-icon>
+                          </button>`
+                    }
                     <span class="sep wide-only"></span>
                     <button
                       class="ib"
@@ -3488,6 +3571,216 @@ export class UcStudio extends LitElement {
       this._hoverRect = null;
     }
     this._fsCmd({ type: 'prefs-changed' });
+  }
+
+  /** FreeSpace's canvas tools, in a row above the page instead of floating over the cards. */
+  private _renderFsBar(): TemplateResult | typeof nothing {
+    const t = this._fs?.tools;
+    if (!t || !this._fs || !this._fsEdit() || this._preview) return nothing;
+    const bp = this._fs.breakpoint ?? 'desktop';
+    const tool = (
+      icon: string,
+      label: string,
+      run: () => void,
+      opts: { on?: boolean; disabled?: boolean; text?: string } = {}
+    ): TemplateResult =>
+      html`<button
+        class="ft ${opts.on ? 'on' : ''}"
+        title=${label}
+        aria-label=${label}
+        aria-pressed=${opts.on === undefined ? nothing : opts.on ? 'true' : 'false'}
+        ?disabled=${opts.disabled}
+        @click=${run}
+      >
+        <ha-icon icon=${icon}></ha-icon>${opts.text ? html`<span>${opts.text}</span>` : nothing}
+      </button>`;
+    const modeSeg =
+      bp !== 'desktop'
+        ? html`<span class="ft-sep"></span>
+            <div
+              class="ft-seg"
+              role="radiogroup"
+              aria-label=${this._t('fs_bp_mode', 'Layout for this size')}
+            >
+              ${tool(
+                'mdi:monitor',
+                this._t('fs_use_desktop', 'Use the Desktop layout, shrunk to fit'),
+                () => this._fsCmd({ type: 'bp-mode', value: 'desktop' }),
+                {
+                  on: !this._fs.custom,
+                  text: this._t('fs_use_desktop_short', 'Desktop'),
+                }
+              )}
+              ${tool(
+                'mdi:pencil',
+                this._t('fs_custom', 'Arrange this size on its own'),
+                () => this._fsCmd({ type: 'bp-mode', value: 'custom' }),
+                {
+                  on: this._fs.custom,
+                  text: this._t('fs_custom_short', 'Own layout'),
+                }
+              )}
+            </div>`
+        : nothing;
+    return html`<div
+      class="fs-bar"
+      role="toolbar"
+      aria-label=${this._t('fs_tools', 'Canvas tools')}
+    >
+      ${
+        this.layout !== 'wide'
+          ? html`<div
+                class="ft-seg"
+                role="radiogroup"
+                aria-label=${this._t('device', 'Screen size')}
+              >
+                ${FS_SIZES.map(z =>
+                  tool(
+                    z.icon,
+                    this._t(`fs_${z.id}`, z.label),
+                    () => this._fsCmd({ type: 'breakpoint', breakpoint: z.id }),
+                    {
+                      on: bp === z.id,
+                    }
+                  )
+                )}
+              </div>
+              ${modeSeg}
+              <span class="ft-sep"></span>`
+          : nothing
+      }
+      ${
+        t.stacked
+          ? nothing
+          : tool(
+              'mdi:hand-back-right-outline',
+              this._t('fs_hand', 'Hand: drag to move around (H or Space)'),
+              () => this._fsCmd({ type: 'hand' }),
+              { on: t.hand }
+            )
+      }
+      ${tool(
+        'mdi:checkbox-multiple-marked-outline',
+        this._t('fs_multi', 'Select several: tap cards or drag a box'),
+        () => this._fsCmd({ type: 'multi' }),
+        { on: t.multi, disabled: !this._fs.editing }
+      )}
+      ${
+        t.canZoom
+          ? html`<span class="ft-sep"></span>
+              ${tool(
+                'mdi:magnify-minus-outline',
+                this._t('fs_zoom_out', 'Zoom out'),
+                () => this._fsCmd({ type: 'zoom', value: 'out' }),
+                { disabled: !t.canZoomOut }
+              )}
+              <button
+                class="ft zoom"
+                title=${this._t('fs_zoom_fit', 'Fit to the window')}
+                @click=${() => this._fsCmd({ type: 'zoom', value: 'fit' })}
+              >
+                ${t.zoom}%
+              </button>
+              ${tool(
+                'mdi:magnify-plus-outline',
+                this._t('fs_zoom_in', 'Zoom in'),
+                () => this._fsCmd({ type: 'zoom', value: 'in' }),
+                { disabled: !t.canZoomIn }
+              )}`
+          : nothing
+      }
+      ${
+        t.grid
+          ? html`<span class="ft-sep"></span> ${tool(
+                'mdi:magnet',
+                this._t('fs_snap', 'Snap to grid'),
+                () => this._fsCmd({ type: 'snap' }),
+                {
+                  on: !!(this._fs as Loose)?.prefs?.snap,
+                }
+              )}`
+          : nothing
+      }
+      ${this.layout === 'narrow' ? nothing : modeSeg}
+      ${
+        t.copyFrom.length
+          ? html`${tool(
+              'mdi:content-copy',
+              this._t('fs_copy_from', 'Copy the layout from another size'),
+              () => (this._copyFromOpen = !this._copyFromOpen),
+              { on: this._copyFromOpen, text: this._t('fs_copy_from_short', 'Copy layout') }
+            )}
+            ${
+              this._copyFromOpen
+                ? t.copyFrom.map(b => {
+                    const size = FS_SIZES.find(z => z.id === b);
+                    return tool(
+                      size?.icon ?? 'mdi:monitor',
+                      this._t('fs_copy_from_one', 'Copy the {from} layout here').replace(
+                        '{from}',
+                        this._t(`fs_${b}`, size?.label ?? b)
+                      ),
+                      () => {
+                        this._copyFromOpen = false;
+                        this._fsCmd({ type: 'copy-from', breakpoint: b });
+                      },
+                      { text: this._t(`fs_${b}`, size?.label ?? b) }
+                    );
+                  })
+                : nothing
+            }`
+          : nothing
+      }
+      ${
+        bp !== 'desktop' && !this._fs.custom
+          ? html`<span class="ft-hint"
+              >${this._t(
+                'fs_phone_hint',
+                'Shows the Desktop layout. Pick Own layout to arrange this size.'
+              )}</span
+            >`
+          : nothing
+      }
+      <span class="ft-grow"></span>
+      ${tool(
+        'mdi:grid',
+        this._t('fs_canvas', 'Canvas: guides, grid and wallpaper'),
+        () => this._fsCmd({ type: 'canvas-panel' }),
+        { on: t.canvas }
+      )}
+      ${tool(
+        'mdi:keyboard-outline',
+        this._t('fs_shortcuts', 'Keyboard shortcuts'),
+        () => this._fsCmd({ type: 'shortcuts' }),
+        { on: t.shortcuts }
+      )}
+    </div>`;
+  }
+
+  private _renderMismatch(): TemplateResult {
+    const card = loadedCardInfo();
+    const text =
+      this._mismatch === 'card-missing'
+        ? this._t(
+            'mismatch_card_missing',
+            'Ultra Card is not loaded on this dashboard, so Studio can only show and move cards. Install Ultra Card (HACS or Marketplace), then refresh.'
+          )
+        : this._mismatch === 'card-old'
+          ? this._t(
+              'mismatch_card_old',
+              'Your Ultra Card ({version}) is older than this UC Studio. Update Ultra Card, then refresh, so every Studio tool works.'
+            ).replace('{version}', card.version || '?')
+          : this._t(
+              'mismatch_studio_old',
+              'Your Ultra Card ({version}) is newer than this UC Studio. Update Ultra Card Connect, then restart Home Assistant, so every Studio tool works.'
+            ).replace('{version}', card.version || '?');
+    return html`<div class="banner warn" role="status">
+      <ha-icon icon="mdi:update"></ha-icon>
+      <span>${text}</span>
+      <button class="btn small primary" @click=${() => window.location.reload()}>
+        ${this._t('refresh', 'Refresh')}
+      </button>
+    </div>`;
   }
 
   private _setGridLook(style: 'dots' | 'lines' | 'none'): void {
@@ -3681,7 +3974,7 @@ export class UcStudio extends LitElement {
   ): TemplateResult {
     const hasViews = views.length > 0;
     const selCard = this._sel ? getAt(this._draft, this._sel) : null;
-    const below = (r: Rect): boolean => r.top < 46;
+    const below = (r: Rect): boolean => r.top < 30;
     const slim = (r: Rect): boolean => r.width < 300;
     return html`
       ${
@@ -3729,8 +4022,9 @@ export class UcStudio extends LitElement {
               </div>`
             : nothing
         }
+        ${this._mismatch ? this._renderMismatch() : nothing}
         ${
-          this._fsStale
+          this._fsStale && !this._mismatch
             ? html`<div class="banner">
                 <ha-icon icon="mdi:refresh"></ha-icon>
                 <span
@@ -3758,6 +4052,7 @@ export class UcStudio extends LitElement {
               </div>`
             : nothing
         }
+        ${this._renderFsBar()}
         <div
           class="canvas ${this._device === 'desktop' || this._fsFull() ? 'full' : ''}"
           @contextmenu=${(e: MouseEvent) => {
@@ -4166,8 +4461,7 @@ export class UcStudio extends LitElement {
         row,
         ...many.flatMap(m => [
           this._fsChildRow(fs, l.index, m.module, m.rel, depth + 1),
-          ...(moduleSlots(m.module).length &&
-          !this._folded.has(`m:${l.index}:${m.rel.join('.')}`)
+          ...(moduleSlots(m.module).length && !this._folded.has(`m:${l.index}:${m.rel.join('.')}`)
             ? this._fsInsideRows(fs, l.index, m.module, m.rel, depth + 2)
             : []),
         ]),
@@ -4954,7 +5248,8 @@ export class UcStudio extends LitElement {
           if (this.layout === 'narrow') this._sheet = false;
         }}
       >
-        <ha-icon icon="mdi:plus"></ha-icon>${this._t('add_module_here', 'Add a module to this card')}
+        <ha-icon icon="mdi:plus"></ha-icon
+        >${this._t('add_module_here', 'Add a module to this card')}
       </button>
       <button
         class="link mod-builder"
@@ -5153,7 +5448,10 @@ export class UcStudio extends LitElement {
                   listModules
                     ? this._renderModuleList(card, cardIndex)
                     : this._oldBuilder && this._childSel === null && this._manyModules(card)
-                      ? html`<button class="link mod-back" @click=${() => (this._oldBuilder = false)}>
+                      ? html`<button
+                          class="link mod-back"
+                          @click=${() => (this._oldBuilder = false)}
+                        >
                           <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t(
                             'back_to_modules',
                             'Back to the module list'

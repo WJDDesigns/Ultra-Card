@@ -1158,6 +1158,15 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       font-weight: 600;
       text-align: center;
     }
+    .tb-wrap.hosted {
+      height: 0;
+    }
+    .tb-wrap.hosted .canvas-panel {
+      top: 8px;
+      left: auto;
+      right: 16px;
+      margin-top: 0;
+    }
     .tb-wrap {
       position: sticky;
       /* Below Home Assistant's fixed header and view tabs (measured in JS). */
@@ -2267,6 +2276,19 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       grouped: this._selection.some(i => !!this._layouts[i]?.group),
       canPaste: (void this._clipTick, !!readClipboard()),
       prefs: { smartGuides: this._smartGuides, snap: this._snapOn, style: this._canvasLook.style },
+      tools: {
+        hand: this._handMode,
+        multi: this._multiMode,
+        canvas: this._canvasOpen,
+        shortcuts: this._shortcutsOpen,
+        stacked: this._useStacked(),
+        zoom: Math.round(this._scale * 100),
+        canZoom: !this._useStacked() && !this._following,
+        canZoomOut: this._scale > ZOOM_MIN + 0.001,
+        canZoomIn: this._scale < ZOOM_MAX - 0.001,
+        grid: this._options.grid > 0,
+        copyFrom: this._discoverable && this.lovelace?.saveConfig ? this._copySources() : [],
+      },
       layers: layerOrder(this._layouts).flatMap(i => {
         const l = this._layouts[i];
         if (!l) return [];
@@ -2328,6 +2350,8 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           target?: 'selection' | 'canvas';
           axis?: 'horizontal' | 'vertical';
           action?: ZOrderAction;
+          shiftKey?: boolean;
+          altKey?: boolean;
           grouped?: boolean;
           indices?: number[];
           group?: string | null;
@@ -2434,6 +2458,41 @@ export class UltraFreeSpaceViewImpl extends LitElement {
       }
       case 'reset-desktop':
         this._resetSelectionToDesktop();
+        break;
+      case 'hand':
+        this._setHandMode(!this._handMode);
+        break;
+      case 'multi':
+        if (this._editingAllowed()) this._setMultiMode(!this._multiMode);
+        break;
+      case 'canvas-panel':
+        this._canvasOpen = !this._canvasOpen;
+        break;
+      case 'shortcuts':
+        this._shortcutsOpen = !this._shortcutsOpen;
+        break;
+      case 'zoom':
+        if (d.value === 'fit') this._zoom = 1;
+        else if (d.value === 'in') this._zoomBy(ZOOM_STEP);
+        else if (d.value === 'out') this._zoomBy(1 / ZOOM_STEP);
+        break;
+      case 'snap':
+        this._snapOn = !this._snapOn;
+        writeSnapPreference(this._snapOn);
+        break;
+      case 'bp-mode':
+        if (d.value === 'desktop' || d.value === 'custom') void this._setBreakpointMode(d.value);
+        break;
+      case 'copy-from':
+        if (d.breakpoint && FREESPACE_BREAKPOINTS.includes(d.breakpoint)) void this._copyLayoutFrom(d.breakpoint);
+        break;
+      case 'key':
+        // Studio passes on keys pressed while the focus is outside this page
+        // (arrow nudges, [ and ] for stacking order).
+        if (typeof d.key === 'string')
+          this._onKeyDown(
+            new KeyboardEvent('keydown', { key: d.key, shiftKey: !!d.shiftKey, altKey: !!d.altKey })
+          );
         break;
       case 'state':
         this._studioState = '';
@@ -3611,6 +3670,12 @@ export class UltraFreeSpaceViewImpl extends LitElement {
     const multi = editing && this._selection.length > 1;
     const custom = this._isCustom(active);
 
+    // In UC Studio these tools live in Studio's own top bar: nothing floats over the cards.
+    if (this._hosted()) {
+      return html`<div class="tb-wrap hosted">
+        ${this._canvasOpen ? this._renderCanvasPanel() : nothing}
+      </div>`;
+    }
     return html`
       <div class="tb-wrap">
       <div class="toolbar" role="toolbar" aria-label=${this._t('toolbar', 'FreeSpace tools')}>
@@ -4077,7 +4142,7 @@ export class UltraFreeSpaceViewImpl extends LitElement {
           `
         : nothing}
 
-      ${editMode && stacked
+      ${editMode && stacked && !this._hosted()
         ? html`
             <p class="hint">
               ${this._t(

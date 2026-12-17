@@ -626,6 +626,12 @@ export class UcCollapsibleSections extends LitElement {
     button:hover {
       background: color-mix(in srgb, var(--primary-color) 10%, transparent);
     }
+    @media (any-pointer: coarse) {
+      .toolbar button {
+        min-height: 44px;
+        padding: 4px 10px;
+      }
+    }
     button:focus-visible {
       outline: 2px solid var(--primary-color);
       outline-offset: 2px;

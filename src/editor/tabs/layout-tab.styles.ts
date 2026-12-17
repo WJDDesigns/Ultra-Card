@@ -4403,6 +4403,23 @@ export const layoutTabStyles = css`
         background: none;
         color: var(--secondary-text-color);
       }
+      @media (any-pointer: coarse) {
+        /* Studio on touch screens: section headings and small icon buttons big enough for a finger. */
+        .module-settings-panel.studio-single [data-uc-sec-head] {
+          min-height: 44px;
+          align-items: center;
+        }
+        .module-settings-panel.studio-single [data-uc-sec-head] > .uc-sec-chevron {
+          width: 44px;
+          height: 44px;
+        }
+        .module-settings-panel.studio-single .module-row button,
+        .module-settings-panel.studio-single ha-icon-button,
+        .module-settings-panel.studio-single .icon-button {
+          min-width: 44px;
+          min-height: 44px;
+        }
+      }
       .module-settings-panel.studio-single .field-title {
         font-size: 14px !important;
         font-weight: 600 !important;

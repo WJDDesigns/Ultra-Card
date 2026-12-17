@@ -1870,10 +1870,11 @@ export const studioStyles = css`
     border-radius: 12px 0 8px 0;
   }
 
+  /* Sits on the ring's top edge, so it covers as little as possible of the card above. */
   .ring-tools {
     position: absolute;
-    right: -2px;
-    top: -42px;
+    right: 8px;
+    top: -21px;
     display: flex;
     gap: 2px;
     padding: 3px;
@@ -1888,7 +1889,14 @@ export const studioStyles = css`
 
   .ring-tools.below {
     top: auto;
-    bottom: -42px;
+    bottom: -21px;
+  }
+  :host([touch]) .ring-tools {
+    top: -27px;
+  }
+  :host([touch]) .ring-tools.below {
+    top: auto;
+    bottom: -27px;
   }
 
   .ring-tools .ib {
@@ -1950,6 +1958,88 @@ export const studioStyles = css`
 
   .banner span {
     flex: 1 1 200px;
+  }
+
+  /* FreeSpace canvas tools: a row above the page, never over the cards */
+
+  .fs-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--divider-color);
+    background: var(--card-background-color, var(--primary-background-color));
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 0 0 auto;
+  }
+  .fs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .fs-bar .ft {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    transition: background 0.15s var(--st-ease);
+  }
+  .fs-bar .ft ha-icon {
+    --mdc-icon-size: 20px;
+  }
+  .fs-bar .ft:hover:not([disabled]) {
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+  }
+  .fs-bar .ft.on {
+    background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.14);
+    color: var(--primary-color);
+  }
+  .fs-bar .ft[disabled] {
+    opacity: 0.38;
+    cursor: default;
+  }
+  .fs-bar .ft.zoom {
+    min-width: 56px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fs-bar .ft-sep {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: var(--divider-color);
+    flex: 0 0 auto;
+  }
+  .fs-bar .ft-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 12px;
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
+  }
+  .fs-bar .ft-grow {
+    flex: 1 1 auto;
+  }
+  .fs-bar .ft-hint {
+    font-size: 12px;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+  }
+  :host([layout='narrow']) .fs-bar .ft {
+    min-width: 44px;
+    height: 44px;
   }
 
   /* Right panel */
@@ -2551,6 +2641,16 @@ export const studioStyles = css`
     padding: 0;
   }
 
+  .mid-only {
+    display: none;
+  }
+  :host([layout='mid']) .mid-only {
+    display: inline-flex;
+  }
+  :host([layout='mid']) .top-tools .seg,
+  :host([layout='mid']) .top-tools .sep.wide-only {
+    display: none;
+  }
   :host([layout='narrow']) .wide-only {
     display: none;
   }
@@ -2735,5 +2835,47 @@ export const studioStyles = css`
     to {
       transform: rotate(360deg);
     }
+  }
+
+  /* Touch screens: every control at least 44px for a finger (Apple and Google
+     guidance). The host gets [touch] when the device has a touch screen. */
+  :host([touch]) .page-tab,
+  :host([touch]) .seg button,
+  :host([touch]) .ib,
+  :host([touch]) .ib.small,
+  :host([touch]) .btn,
+  :host([touch]) .btn.small,
+  :host([touch]) .p-tabs button,
+  :host([touch]) .ring-tools .ib,
+  :host([touch]) .menu-item,
+  :host([touch]) .ar-btn,
+  :host([touch]) .review-row .btn {
+    min-height: 44px;
+  }
+  :host([touch]) .ib,
+  :host([touch]) .ib.small,
+  :host([touch]) .ring-tools .ib,
+  :host([touch]) .seg button,
+  :host([touch]) .ar-btn {
+    min-width: 44px;
+  }
+  :host([touch]) .layer,
+  :host([touch]) .layer.fs.child {
+    min-height: 44px;
+  }
+  :host([touch]) .chips > *,
+  :host([touch]) .chip-btn {
+    min-height: 36px;
+  }
+  :host([touch]) .ft {
+    min-width: 44px;
+    height: 44px;
+  }
+  :host([touch]) .crumbs button,
+  :host([touch]) .link {
+    min-height: 44px;
+  }
+  :host([touch]) .p-tabs button.icon-only {
+    min-width: 44px;
   }
 `;

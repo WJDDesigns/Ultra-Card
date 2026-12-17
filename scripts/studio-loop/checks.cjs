@@ -159,6 +159,8 @@ function inPage(opts) {
       const pop = el.matches('[role=menu],[role=dialog],[role=listbox],[role=status],.menu,.fly,.sheet,.toast,.popover,.tip,.dropdown') ;
       if (!pop || !visible(el) || el.matches('.closed,[aria-hidden=true],[inert]')) continue;
       const r = el.getBoundingClientRect();
+      // A 1px live region for screen readers is not something a person sees.
+      if (r.width < 4 && r.height < 4) continue;
       const over = Math.max(-r.left, -r.top, r.right - vw, r.bottom - vh);
       if (over > 2) add('off-screen', 'high', el, `sticks out of the window by ${Math.round(over)}px`);
     }

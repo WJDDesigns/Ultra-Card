@@ -20,6 +20,7 @@ import { ucSectionsLayoutService } from './services/uc-sections-layout-service';
 import { getUltraCardEntitySuggestions } from './services/uc-entity-suggestions';
 import { ucCloudAuthService } from './services/uc-cloud-auth-service';
 import { restoreRememberedNavigation } from './services/uc-navigation-bootstrap';
+import { STUDIO_PROTOCOL } from './studio/studio-protocol';
 
 // Custom view/strategy tags must be defined before anything below can throw:
 // Home Assistant shows "Configuration error" for a view whose element never
@@ -83,6 +84,8 @@ window.customCards.push({
   preview: true,
   documentationURL: 'https://github.com/WJDDesigns/Ultra-Card',
   version: VERSION,
+  // UC Studio (in Connect) checks this to tell which part needs updating.
+  studioProtocol: STUDIO_PROTOCOL,
   // "Add to dashboard > By entity" (HA 2026.6+) lists these under Community.
   getEntitySuggestion: (hass, entityId) => {
     const user = ucCloudAuthService.checkIntegrationAuth(hass);

@@ -2662,6 +2662,11 @@ export class GlobalDesignTab extends LitElement {
         --mdc-icon-size: 18px;
       }
 
+      @media (any-pointer: coarse) {
+        .accordion-header {
+          min-height: 44px;
+        }
+      }
       .accordion-header {
         display: flex;
         align-items: center;
