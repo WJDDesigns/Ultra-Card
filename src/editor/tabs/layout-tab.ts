@@ -18705,6 +18705,9 @@ export class LayoutTab extends LitElement {
         updates => this._updateLayoutChildModule(syncGeneralEditWithDesign(module, updates))
       );
 
+      // Studio puts the content first and the name last (it is rarely needed).
+      if (this._studioSingle())
+        return this._wrapSections(module, 'general', html` ${variantSwitcher} ${moduleContent} ${moduleNameField} `);
       return this._wrapSections(module, 'general', html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `);
     }
 
@@ -20245,6 +20248,8 @@ export class LayoutTab extends LitElement {
         return html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `;
       }
 
+      // Studio puts the content first and the name last (it is rarely needed).
+      if (this._studioSingle()) return html` ${variantSwitcher} ${moduleContent} ${moduleNameField} `;
       // Combine Module Name field with existing module content for other modules
       return html` ${variantSwitcher} ${moduleNameField} ${moduleContent} `;
     }

@@ -71,6 +71,16 @@ import {
   uniqueGroupName,
 } from './studio-config';
 import { diffDashboards, type StudioChange } from './studio-diff';
+import { loadedCardInfo, studioMismatch } from './studio-protocol';
+import {
+  convertPage,
+  pageKind,
+  screenQuery,
+  screenSizesOf,
+  SCREEN_SIZES,
+  type PageKind,
+  type ScreenSize,
+} from './studio-page-type';
 import {
   createCardEditor,
   ensureCodeEditor,
@@ -81,6 +91,14 @@ import {
   saveDashboardConfig,
   stubCardConfig,
   type StudioDashboard,
+  loadRestorePoints,
+  saveRestorePoints,
+  createDashboard,
+  deleteDashboard,
+  newDashboardPath,
+  readGeneratedConfig,
+  updateDashboard,
+  type DashboardFields,
 } from './studio-ha';
 
 type Layout = 'wide' | 'mid' | 'narrow';
@@ -173,6 +191,21 @@ interface FsState {
   grouped: boolean;
   canPaste: boolean;
   layers: FsLayer[];
+  /** Canvas tools (cards from Studio protocol 2 on). */
+  tools?: FsTools;
+}
+interface FsTools {
+  hand: boolean;
+  multi: boolean;
+  canvas: boolean;
+  shortcuts: boolean;
+  stacked: boolean;
+  zoom: number;
+  canZoom: boolean;
+  canZoomOut: boolean;
+  canZoomIn: boolean;
+  grid: boolean;
+  copyFrom: FsBreakpoint[];
 }
 /** Place and size of the one selected FreeSpace card. */
 interface FsSel {
@@ -278,6 +311,11 @@ export class UcStudio extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 
   @property({ reflect: true }) public layout: Layout = 'wide';
+  /** A touch screen: controls grow to finger size. */
+  @property({ type: Boolean, reflect: true }) public touch =
+    typeof window !== 'undefined' &&
+    ((window.matchMedia?.('(any-pointer: coarse)').matches ?? false) ||
+      navigator.maxTouchPoints > 0);
 
   @state() private _dashboards: StudioDashboard[] | null = null;
   @state() private _dash: StudioDashboard | null = null;
@@ -302,6 +340,30 @@ export class UcStudio extends LitElement {
   } | null = null;
   @state() private _arrangeOpen = true;
   @state() private _fsStale = false;
+  @state() private _copyFromOpen = false;
+  private _fsAutoPhone = '';
+  private _draftSaveFailed = false;
+  private _placeAmendUntil = 0;
+  @state() private _keysOpen = false;
+  /** A section whose visibility is being edited (in a small window). */
+  @state() private _visSection: number | null = null;
+  /** New dashboard, or the settings of one, in a small window on the home screen. */
+  @state() private _dashEdit: {
+    dash: StudioDashboard | null;
+    title: string;
+    icon: string;
+    show_in_sidebar: boolean;
+    require_admin: boolean;
+    sure: boolean;
+    busy: boolean;
+    error: string;
+  } | null = null;
+  /** Copying the layout Home Assistant made for an automatic dashboard. */
+  @state() private _copying = false;
+  /** People who can sign in, for "Only for these people" (admins only). */
+  @state() private _users: Array<{ id: string; name: string }> | null = null;
+  /** Card and Studio come from releases that don't fit together. */
+  @state() private _mismatch: ReturnType<typeof studioMismatch> = null;
   private _fsWatch: number | undefined;
   private _fsWatchFor = '';
   @state() private _bgKind: BackgroundKind | null = null;
@@ -425,6 +487,8 @@ export class UcStudio extends LitElement {
   private _viewEl: Loose = null;
   private _containerEl: Loose = null;
   private _lovelaceFor: unknown = undefined;
+  /** The draft the page was last built from (for small, section-only updates). */
+  private _handed: Loose = null;
   private _viewFor = -1;
   private _rebuildTimer: number | undefined;
   private _selEl: HTMLElement | null = null;
@@ -688,6 +752,7 @@ export class UcStudio extends LitElement {
     this._draft = loaded.config;
     this._aliases = new WeakMap();
     this._restorePoints = this._readRestorePoints();
+    void this._syncRestorePoints(dash, token);
     if (wantedView) {
       const views: Loose[] = Array.isArray(loaded.config.views) ? loaded.config.views : [];
       const byPath = views.findIndex(v => v?.path === wantedView);
@@ -697,6 +762,26 @@ export class UcStudio extends LitElement {
     }
     this._load = 'ready';
     this._restoreLocalDraft();
+    this._checkCard();
+    // Fetch the card settings while the person looks at the page, so the first
+    // click on a card opens its settings without the wait.
+    const idle =
+      (window as Loose).requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1200));
+    idle(() => {
+      try {
+        void (customElements.get('ultra-card') as Loose)
+          ?.getConfigElement?.()
+          ?.catch?.(() => undefined);
+      } catch {
+        /* the settings load on the first click instead */
+      }
+    });
+    // The card can finish loading a moment after the dashboard resources.
+    window.setTimeout(() => this._checkCard(), 4000);
+  }
+
+  private _checkCard(): void {
+    this._mismatch = studioMismatch(loadedCardInfo());
   }
 
   private _close(): void {
@@ -739,59 +824,317 @@ export class UcStudio extends LitElement {
               ? [0, 1, 2].map(() => html`<div class="skeleton"></div>`)
               : list.map(
                   (d, i) => html`
-                    <button class="dash" style="--i:${i}" @click=${() => this._open(d)}>
-                      <span class="dash-open">
-                        <ha-icon icon="mdi:pencil-ruler" style="--mdc-icon-size:14px"></ha-icon>
-                        ${this._t('open', 'Open')}
-                      </span>
-                      <div class="dash-art"><ha-icon icon=${d.icon}></ha-icon></div>
-                      <div class="dash-body">
-                        <div class="dash-title">${d.title}</div>
-                        <div class="dash-path">/${d.urlPath ?? 'lovelace'}</div>
-                        <div class="chips">
-                          ${
-                            this._hasLocalDraft(d)
-                              ? html`<span class="chip warn"
-                                  ><ha-icon icon="mdi:pencil"></ha-icon
-                                  >${this._t('chip_draft', 'Draft')}</span
-                                >`
-                              : nothing
-                          }
-                          ${
-                            d.urlPath === null
-                              ? html`<span class="chip accent"
-                                  >${this._t('chip_default', 'Default')}</span
-                                >`
-                              : nothing
-                          }
-                          ${
-                            d.mode === 'yaml'
-                              ? html`<span class="chip">${this._t('chip_yaml', 'YAML file')}</span>`
-                              : nothing
-                          }
-                          ${
-                            d.requireAdmin
-                              ? html`<span class="chip"
-                                  >${this._t('chip_admin', 'Admins only')}</span
-                                >`
-                              : nothing
-                          }
-                          ${
-                            !d.showInSidebar
-                              ? html`<span class="chip"
-                                  >${this._t('chip_hidden', 'Not in sidebar')}</span
-                                >`
-                              : nothing
-                          }
+                    <div class="dash-wrap">
+                      ${
+                        d.id && d.mode !== 'yaml' && this.hass?.user?.is_admin
+                          ? html`<button
+                              class="dash-more"
+                              title=${this._t('dash_settings', 'Dashboard settings')}
+                              aria-label=${`${this._t('dash_settings', 'Dashboard settings')}: ${d.title}`}
+                              @click=${() => this._editDash(d)}
+                            >
+                              <ha-icon icon="mdi:cog-outline"></ha-icon>
+                            </button>`
+                          : nothing
+                      }
+                      <button class="dash" style="--i:${i}" @click=${() => this._open(d)}>
+                        <span class="dash-open">
+                          <ha-icon icon="mdi:pencil-ruler" style="--mdc-icon-size:14px"></ha-icon>
+                          ${this._t('open', 'Open')}
+                        </span>
+                        <div class="dash-art"><ha-icon icon=${d.icon}></ha-icon></div>
+                        <div class="dash-body">
+                          <div class="dash-title">${d.title}</div>
+                          <div class="dash-path">/${d.urlPath ?? 'lovelace'}</div>
+                          <div class="chips">
+                            ${
+                              this._hasLocalDraft(d)
+                                ? html`<span class="chip warn"
+                                    ><ha-icon icon="mdi:pencil"></ha-icon
+                                    >${this._t('chip_draft', 'Draft')}</span
+                                  >`
+                                : nothing
+                            }
+                            ${
+                              d.urlPath === null
+                                ? html`<span class="chip accent"
+                                    >${this._t('chip_default', 'Default')}</span
+                                  >`
+                                : nothing
+                            }
+                            ${
+                              d.mode === 'yaml'
+                                ? html`<span class="chip"
+                                    >${this._t('chip_yaml', 'YAML file')}</span
+                                  >`
+                                : nothing
+                            }
+                            ${
+                              d.requireAdmin
+                                ? html`<span class="chip"
+                                    >${this._t('chip_admin', 'Admins only')}</span
+                                  >`
+                                : nothing
+                            }
+                            ${
+                              !d.showInSidebar
+                                ? html`<span class="chip"
+                                    >${this._t('chip_hidden', 'Not in sidebar')}</span
+                                  >`
+                                : nothing
+                            }
+                          </div>
                         </div>
-                      </div>
-                    </button>
+                      </button>
+                    </div>
                   `
                 )
           }
+          ${
+            list !== null && this.hass?.user?.is_admin
+              ? html`<button
+                  class="dash dash-new"
+                  style="--i:${list.length}"
+                  @click=${() => this._editDash(null)}
+                >
+                  <ha-icon icon="mdi:plus"></ha-icon>
+                  <span>${this._t('dash_new', 'New dashboard')}</span>
+                </button>`
+              : nothing
+          }
+        </div>
+      </div>
+      <div class="home-dialog">${this._renderDashEdit()}</div>
+    `;
+  }
+
+  private _editDash(dash: StudioDashboard | null): void {
+    this._dashEdit = {
+      dash,
+      title: dash?.title ?? '',
+      icon: dash ? dash.icon : 'mdi:view-dashboard',
+      show_in_sidebar: dash ? dash.showInSidebar : true,
+      require_admin: dash ? dash.requireAdmin : false,
+      sure: false,
+      busy: false,
+      error: '',
+    };
+  }
+
+  private _renderDashEdit(): TemplateResult | typeof nothing {
+    const e = this._dashEdit;
+    if (!e) return nothing;
+    const close = (): void => {
+      if (!e.busy) this._dashEdit = null;
+    };
+    const fields = {
+      title: e.title,
+      icon: e.icon,
+      show_in_sidebar: e.show_in_sidebar,
+      require_admin: e.require_admin,
+    };
+    const labels: Record<string, string> = {
+      title: this._t('dash_name', 'Name'),
+      icon: this._t('f_icon', 'Icon'),
+      show_in_sidebar: this._t('dash_sidebar', 'Show in the sidebar'),
+      require_admin: this._t('dash_admin', 'Only admins can see it'),
+    };
+    return html`
+      <div class="review-scrim" @click=${close}></div>
+      <div
+        class="review"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${e.dash ? e.dash.title : this._t('dash_new', 'New dashboard')}
+      >
+        <div class="review-head">
+          <div class="review-title">
+            ${e.dash ? this._t('dash_settings', 'Dashboard settings') : this._t('dash_new', 'New dashboard')}
+          </div>
+          ${e.dash ? html`<div class="review-sub">/${e.dash.urlPath}</div>` : nothing}
+        </div>
+        <div class="review-list dash-form">
+          <ha-form
+            .hass=${this.hass}
+            .data=${fields}
+            .schema=${[
+              { name: 'title', required: true, selector: { text: {} } },
+              { name: 'icon', selector: { icon: {} } },
+              { name: 'show_in_sidebar', selector: { boolean: {} } },
+              { name: 'require_admin', selector: { boolean: {} } },
+            ]}
+            .computeLabel=${(f: { name: string }) => labels[f.name] ?? f.name}
+            @value-changed=${(ev: CustomEvent) => {
+              ev.stopPropagation();
+              const v = ev.detail.value || {};
+              this._dashEdit = {
+                ...e,
+                title: String(v.title ?? ''),
+                icon: String(v.icon ?? ''),
+                show_in_sidebar: !!v.show_in_sidebar,
+                require_admin: !!v.require_admin,
+              };
+            }}
+          ></ha-form>
+          ${e.error ? html`<div class="p-note warn">${e.error}</div>` : nothing}
+          ${
+            e.dash
+              ? html`<div class="dash-danger">
+                  ${
+                    e.sure
+                      ? html`<p>
+                            ${this._t(
+                              'dash_delete_sure',
+                              'This removes the dashboard and all its pages for everyone. It cannot be undone.'
+                            )}
+                          </p>
+                          <button
+                            class="btn danger"
+                            ?disabled=${e.busy}
+                            @click=${() => this._removeDash()}
+                          >
+                            <ha-icon icon="mdi:delete-forever"></ha-icon
+                            >${this._t('dash_delete_yes', 'Yes, remove it')}
+                          </button>`
+                      : html`<button
+                          class="btn"
+                          ?disabled=${e.busy}
+                          @click=${() => (this._dashEdit = { ...e, sure: true })}
+                        >
+                          <ha-icon icon="mdi:delete-outline"></ha-icon
+                          >${this._t('dash_delete', 'Remove this dashboard')}
+                        </button>`
+                  }
+                </div>`
+              : nothing
+          }
+        </div>
+        <div class="review-foot">
+          <button class="btn" ?disabled=${e.busy} @click=${close}>
+            ${this._t('cancel', 'Cancel')}
+          </button>
+          <button
+            class="btn primary"
+            ?disabled=${e.busy || !e.title.trim()}
+            @click=${() => this._saveDash()}
+          >
+            ${e.dash ? this._t('save', 'Save') : this._t('dash_create', 'Create and open')}
+          </button>
         </div>
       </div>
     `;
+  }
+
+  private async _saveDash(): Promise<void> {
+    const e = this._dashEdit;
+    if (!e || e.busy || !e.title.trim()) return;
+    this._dashEdit = { ...e, busy: true, error: '' };
+    const fields: DashboardFields = {
+      title: e.title.trim(),
+      icon: e.icon || undefined,
+      show_in_sidebar: e.show_in_sidebar,
+      require_admin: e.require_admin,
+    };
+    try {
+      if (e.dash?.id) {
+        await updateDashboard(this.hass, e.dash.id, fields);
+        this._dashEdit = null;
+        this._dashboards = await listDashboards(this.hass);
+        return;
+      }
+      const taken = (this._dashboards ?? []).map(d => d.urlPath);
+      const urlPath = newDashboardPath(fields.title, taken);
+      await createDashboard(this.hass, urlPath, fields);
+      // A first page, so it opens ready to fill instead of as an automatic dashboard.
+      await saveDashboardConfig(this.hass, urlPath, {
+        title: fields.title,
+        views: [
+          {
+            title: this._t('home_page', 'Home'),
+            type: 'sections',
+            sections: [{ type: 'grid', cards: [] }],
+          },
+        ],
+      });
+      this._dashEdit = null;
+      const list = await listDashboards(this.hass);
+      this._dashboards = list;
+      const made = list.find(d => d.urlPath === urlPath);
+      if (made) void this._open(made);
+    } catch (err: Loose) {
+      this._dashEdit = { ...e, busy: false, error: String(err?.message || err) };
+    }
+  }
+
+  private async _removeDash(): Promise<void> {
+    const e = this._dashEdit;
+    if (!e?.dash?.id || e.busy) return;
+    this._dashEdit = { ...e, busy: true, error: '' };
+    try {
+      await deleteDashboard(this.hass, e.dash.id);
+      try {
+        localStorage.removeItem(draftKey(e.dash.urlPath));
+      } catch {
+        /* ignore */
+      }
+      this._dashEdit = null;
+      this._dashboards = await listDashboards(this.hass);
+    } catch (err: Loose) {
+      this._dashEdit = { ...e, busy: false, error: String(err?.message || err) };
+    }
+  }
+
+  /** Copy the layout Home Assistant made into a draft; Publish takes control. */
+  private async _copyGenerated(blank: boolean): Promise<void> {
+    const dash = this._dash;
+    if (!dash || this._copying) return;
+    this._copying = true;
+    const token = this._openToken;
+    try {
+      const config = blank
+        ? {
+            views: [
+              {
+                title: this._t('home_page', 'Home'),
+                type: 'sections',
+                sections: [{ type: 'grid', cards: [] }],
+              },
+            ],
+          }
+        : await readGeneratedConfig(dash.urlPath);
+      if (token !== this._openToken) return;
+      if (!config) {
+        this._showToast({
+          icon: 'mdi:alert-circle',
+          text: this._t(
+            'copy_generated_failed',
+            'Studio could not copy that layout. Open it in Home Assistant and choose Take control.'
+          ),
+        });
+        return;
+      }
+      // Nothing is live yet: the "published" side stays empty until Publish.
+      const empty = { views: [] };
+      this._published = empty;
+      this._publishedJson = safeJson(empty);
+      this._history = new StudioHistory<Loose>(empty);
+      this._draft = empty;
+      this._aliases = new WeakMap();
+      this._view = 0;
+      this._load = 'ready';
+      this._commit(config, 'now');
+      this._showToast({
+        icon: 'mdi:check-circle',
+        text: blank
+          ? this._t('blank_ready', 'A blank page is ready. Publish when you want it live.')
+          : this._t(
+              'copied_ready',
+              'Studio copied the layout Home Assistant made. Publish to take control of it.'
+            ),
+      });
+    } finally {
+      this._copying = false;
+    }
   }
 
   // ───────────────────────── draft ─────────────────────────
@@ -817,14 +1160,15 @@ export class UcStudio extends LitElement {
    * Make `next` the draft. `key` groups quick repeats (typing in one field)
    * into a single undo step.
    */
-  private _commit(next: Loose, rebuild: Rebuild, key = ''): void {
+  private _commit(next: Loose, rebuild: Rebuild, key = '', amend = false): void {
     if (!next || next === this._draft) return;
     const now = Date.now();
     if (
-      key &&
-      key === this._lastCommitKey &&
-      now - this._lastCommitAt < 900 &&
-      this._history.canUndo
+      (amend && this._history.canUndo) ||
+      (key &&
+        key === this._lastCommitKey &&
+        now - this._lastCommitAt < 900 &&
+        this._history.canUndo)
     ) {
       this._history.amend(next);
     } else {
@@ -908,8 +1252,19 @@ export class UcStudio extends LitElement {
           })
         );
       }
+      this._draftSaveFailed = false;
     } catch {
-      /* storage full or blocked: the draft still lives in this tab */
+      // Storage full or blocked: the draft still lives in this tab, but say so once.
+      if (!this._draftSaveFailed) {
+        this._draftSaveFailed = true;
+        this._showToast({
+          icon: 'mdi:alert-circle',
+          text: this._t(
+            'draft_not_saved',
+            "This browser's storage is full, so your draft is only kept while this tab stays open. Publish to keep your changes."
+          ),
+        });
+      }
     }
   }
 
@@ -973,6 +1328,18 @@ export class UcStudio extends LitElement {
     }
   }
 
+  /** Merge the restore points kept in Home Assistant with this browser's copy. */
+  private async _syncRestorePoints(dash: StudioDashboard, token: number): Promise<void> {
+    const remote = await loadRestorePoints(this.hass, dash.urlPath);
+    if (!remote || token !== this._openToken) return;
+    const seen = new Set<number>();
+    const merged = [...remote, ...this._restorePoints]
+      .filter(p => !seen.has(p.at) && seen.add(p.at))
+      .sort((a, b) => b.at - a.at)
+      .slice(0, MAX_RESTORE_POINTS);
+    this._restorePoints = merged as RestorePoint[];
+  }
+
   private _addRestorePoint(config: unknown): void {
     let points = [{ at: Date.now(), config }, ...this._restorePoints].slice(0, MAX_RESTORE_POINTS);
     // Drop the oldest until the list fits in storage.
@@ -985,6 +1352,7 @@ export class UcStudio extends LitElement {
       }
     }
     this._restorePoints = points;
+    void saveRestorePoints(this.hass, this._dash?.urlPath ?? null, points);
   }
 
   private async _publish(overwrite = false): Promise<void> {
@@ -1083,6 +1451,12 @@ export class UcStudio extends LitElement {
     const next = (e as CustomEvent).detail as FsState;
     this._fs = next;
     this._fsStale = false;
+    // On a phone, edit the phone layout: the desktop canvas is far too small to work on.
+    const autoKey = `${this._dash?.urlPath}|${this._view}`;
+    if (this.layout === 'narrow' && next.editing && this._fsAutoPhone !== autoKey) {
+      this._fsAutoPhone = autoKey;
+      if (next.breakpoint !== 'phone') this._fsCmd({ type: 'breakpoint', breakpoint: 'phone' });
+    }
     if (next.selection.length > 1) this._arrangeOpen = true;
     if (!this._fsEdit() || !before) return;
     // The panel follows what is picked on the page, also when nothing is.
@@ -1288,19 +1662,68 @@ export class UcStudio extends LitElement {
     const slider = (max: number): unknown => ({
       number: { min: 0, max, step: 1, mode: 'slider', unit_of_measurement: 'px' },
     });
+    // Ultra Card's own colour picker can show "no colour" (HA's paints black).
+    const ucPicker = !!customElements.get('ultra-color-picker');
+    const colourField = (key: 'card_background' | 'card_border_color'): unknown =>
+      ucPicker ? null : { name: key, selector: { color_rgb: {} } };
     const schema = [
       { name: 'card_transparent', selector: { boolean: {} } },
       ...(clear
         ? []
         : [
-            { name: 'card_background', selector: { color_rgb: {} } },
+            colourField('card_background'),
             { name: 'card_border_radius', selector: slider(48) },
             { name: 'card_border_width', selector: slider(8) },
-            ...(border ? [{ name: 'card_border_color', selector: { color_rgb: {} } }] : []),
+            ...(border ? [colourField('card_border_color')] : []),
             { name: 'card_shadow_enabled', selector: { boolean: {} } },
           ]),
       { name: 'card_padding', selector: slider(48) },
-    ];
+    ].filter(Boolean);
+    const rawColour = (key: string): string | undefined => {
+      const v = shared(key);
+      return typeof v === 'string' && v.trim() ? v : undefined;
+    };
+    const setColour = (key: string, v: unknown): void => {
+      const value = typeof v === 'string' && v.trim() ? v.trim() : undefined;
+      if (value === rawColour(key)) return;
+      this._commit(
+        patchUltraCards(this._draft, list, ultra, { [key]: value }),
+        'soon',
+        `many-look:${key}`
+      );
+    };
+    const pickers =
+      ucPicker && !clear
+        ? html`<div class="many-colours">
+            <ultra-color-picker
+              .hass=${this.hass}
+              .label=${this._manyLookLabel({ name: 'card_background' })}
+              .value=${rawColour('card_background')}
+              no-state
+              ?disabled=${disabled}
+              @value-changed=${(e: CustomEvent) => {
+                e.stopPropagation();
+                setColour('card_background', e.detail?.value);
+              }}
+            ></ultra-color-picker>
+            ${
+              border
+                ? html`<ultra-color-picker
+                    .hass=${this.hass}
+                    .label=${this._manyLookLabel({ name: 'card_border_color' })}
+                    .value=${rawColour('card_border_color')}
+                    no-state
+                    no-gradients
+                    ?disabled=${disabled}
+                    @value-changed=${(e: CustomEvent) => {
+                      e.stopPropagation();
+                      setColour('card_border_color', e.detail?.value);
+                    }}
+                  ></ultra-color-picker>`
+                : nothing
+            }
+          </div>`
+        : nothing;
     const used = GROUP_LOOK_KEYS.filter(k =>
       ultra.some(i => getAt(this._draft, [...list, i])?.[k] !== undefined)
     );
@@ -1352,6 +1775,7 @@ export class UcStudio extends LitElement {
             this._commit(patchUltraCards(this._draft, list, ultra, patch), 'soon', 'many-look');
           }}
         ></ha-form>
+        ${pickers}
         ${
           ultra.length < indices.length
             ? html`<div class="hint">
@@ -1598,6 +2022,353 @@ export class UcStudio extends LitElement {
     this._commit(setAt(this._draft, ['views', this._view], updated), 'none', 'bg');
   }
 
+  /** A card straight inside a section of a Sections page. */
+  private _inSection(path: ConfigPath): boolean {
+    return path.length === 6 && path[2] === 'sections' && path[4] === 'cards';
+  }
+
+  /** Size and Visibility tabs: Home Assistant cards in a section. */
+  private _haTabs(path: ConfigPath): boolean {
+    if (this._childSel !== null || !this._inSection(path)) return false;
+    const card = getAt(this._draft, path);
+    return !!card && !isUltraCardType(card.type);
+  }
+
+  /** Width and height of a card on a Sections page (Home Assistant's grid_options). */
+  private _renderSize(path: ConfigPath): TemplateResult {
+    const card = getAt(this._draft, path) ?? {};
+    const go: Loose = card.grid_options ?? {};
+    const cols = go.columns;
+    const rows = go.rows;
+    const widths: Array<[Loose, string]> = [
+      [undefined, this._t('size_auto', 'Automatic')],
+      [3, '¼'],
+      [4, '⅓'],
+      [6, '½'],
+      [8, '⅔'],
+      [9, '¾'],
+      ['full', this._t('size_full', 'Full')],
+    ];
+    const rowNum = typeof rows === 'number' ? rows : 2;
+    return html`
+      <div class="size-pane">
+        <div class="group-title">${this._t('size_width', 'Width in the section')}</div>
+        <div class="chips">
+          ${widths.map(
+            ([value, label]) =>
+              html`<button
+                class=${cols === value || (value === 'full' && cols === 12) ? 'on' : ''}
+                ?disabled=${this._readOnly}
+                @click=${() => this._setGrid(path, { columns: value })}
+              >
+                ${label}
+              </button>`
+          )}
+        </div>
+        <div class="group-title">${this._t('size_height', 'Height')}</div>
+        <div class="chips">
+          <button
+            class=${rows === undefined || rows === 'auto' ? 'on' : ''}
+            ?disabled=${this._readOnly}
+            @click=${() => this._setGrid(path, { rows: undefined })}
+          >
+            ${this._t('size_auto', 'Automatic')}
+          </button>
+          <button
+            class=${typeof rows === 'number' ? 'on' : ''}
+            ?disabled=${this._readOnly}
+            @click=${() => this._setGrid(path, { rows: rowNum })}
+          >
+            ${this._t('size_fixed', 'Fixed')}
+          </button>
+        </div>
+        ${
+          typeof rows === 'number'
+            ? html`<label class="size-rows">
+                <input
+                  type="range"
+                  min="1"
+                  max="12"
+                  .value=${String(rows)}
+                  ?disabled=${this._readOnly}
+                  @change=${(e: Event) =>
+                    this._setGrid(path, { rows: Number((e.target as HTMLInputElement).value) })}
+                />
+                <span>${rows} ${this._t('size_rows', 'rows')}</span>
+              </label>`
+            : nothing
+        }
+        <div class="hint">
+          ${this._t(
+            'size_hint',
+            'A section is 12 columns wide. Automatic uses the size the card asks for.'
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  private _setGrid(path: ConfigPath, patch: Record<string, Loose>): void {
+    const card = getAt(this._draft, path);
+    if (!card) return;
+    const go: Record<string, Loose> = { ...(card.grid_options ?? {}), ...patch };
+    for (const k of Object.keys(go)) if (go[k] === undefined) delete go[k];
+    const next: Record<string, Loose> = { ...card };
+    delete next.layout_options;
+    if (Object.keys(go).length) next.grid_options = go;
+    else delete next.grid_options;
+    this._commit(setAt(this._draft, path, next), 'now', `grid:${pathKey(path)}`);
+  }
+
+  private async _loadUsers(): Promise<void> {
+    if (this._users || !this.hass?.user?.is_admin) return;
+    try {
+      const list = (await this.hass.callWS({ type: 'config/auth/list' })) as Array<Loose>;
+      this._users = list
+        .filter(u => !u.system_generated && u.is_active !== false)
+        .map(u => ({ id: String(u.id), name: String(u.name || u.username || u.id) }));
+    } catch {
+      this._users = [];
+    }
+  }
+
+  /** "Show this card when…": screen sizes, people and one entity state. */
+  private _renderVisibility(path: ConfigPath): TemplateResult {
+    void this._loadUsers();
+    const target = getAt(this._draft, path) ?? {};
+    const conds: Loose[] = Array.isArray(target.visibility) ? target.visibility : [];
+    const screen = conds.find(c => c?.condition === 'screen');
+    const user = conds.find(c => c?.condition === 'user');
+    const state = conds.find(c => c?.condition === 'state' && !c.state_not);
+    const others = conds.filter(c => c !== screen && c !== user && c !== state);
+    const sizes = screenSizesOf(screen?.media_query);
+    const write = (next: { screen?: Loose; user?: Loose; state?: Loose }): void => {
+      const list = [
+        ...('screen' in next ? [next.screen] : [screen]),
+        ...('user' in next ? [next.user] : [user]),
+        ...('state' in next ? [next.state] : [state]),
+        ...others,
+      ].filter(Boolean);
+      const updated: Record<string, Loose> = { ...target };
+      if (list.length) updated.visibility = list;
+      else delete updated.visibility;
+      this._commit(setAt(this._draft, path, updated), 'now', `vis:${pathKey(path)}`);
+    };
+    const sizeNames: Array<[ScreenSize, string]> = [
+      ['mobile', this._t('vis_phone', 'Phone')],
+      ['tablet', this._t('vis_tablet', 'Tablet')],
+      ['desktop', this._t('vis_desktop', 'Desktop')],
+      ['wide', this._t('vis_wide', 'Wide screen')],
+    ];
+    const toggleSize = (size: ScreenSize): void => {
+      const now = sizes ?? SCREEN_SIZES;
+      const set = now.includes(size) ? now.filter(s => s !== size) : [...now, size];
+      if (!set.length) return;
+      write({
+        screen:
+          set.length === SCREEN_SIZES.length
+            ? undefined
+            : { condition: 'screen', media_query: screenQuery(set) },
+      });
+    };
+    const users: string[] = Array.isArray(user?.users) ? user.users : [];
+    const toggleUser = (id: string): void => {
+      const all = this._users ?? [];
+      const now = users.length ? users : all.map(u => u.id);
+      const set = now.includes(id) ? now.filter(u => u !== id) : [...now, id];
+      if (!set.length) return;
+      write({
+        user: set.length >= all.length ? undefined : { condition: 'user', users: set },
+      });
+    };
+    const ro = this._readOnly;
+    return html`
+      <div class="size-pane">
+        <div class="group-title">${this._t('vis_screens', 'Show on these screens')}</div>
+        <div class="chips">
+          ${sizeNames.map(
+            ([id, label]) =>
+              html`<button
+                class=${!sizes || sizes.includes(id) ? 'on' : ''}
+                aria-pressed=${!sizes || sizes.includes(id) ? 'true' : 'false'}
+                ?disabled=${ro}
+                @click=${() => toggleSize(id)}
+              >
+                ${label}
+              </button>`
+          )}
+        </div>
+        ${
+          this._users?.length
+            ? html`<div class="group-title">${this._t('vis_people', 'Show to these people')}</div>
+                <div class="chips">
+                  ${this._users.map(
+                    u =>
+                      html`<button
+                        class=${!users.length || users.includes(u.id) ? 'on' : ''}
+                        aria-pressed=${!users.length || users.includes(u.id) ? 'true' : 'false'}
+                        ?disabled=${ro}
+                        @click=${() => toggleUser(u.id)}
+                      >
+                        ${u.name}
+                      </button>`
+                  )}
+                </div>`
+            : nothing
+        }
+        <div class="group-title">${this._t('vis_state', 'Only when')}</div>
+        <ha-form
+          .hass=${this.hass}
+          .data=${{ entity: state?.entity ?? '', state: state?.state ?? '' }}
+          .schema=${[
+            { name: 'entity', selector: { entity: {} } },
+            ...(state?.entity
+              ? [{ name: 'state', selector: { state: { entity_id: state.entity } } }]
+              : []),
+          ]}
+          .computeLabel=${(f: { name: string }) =>
+            f.name === 'entity'
+              ? this._t('vis_entity', 'This entity')
+              : this._t('vis_is', 'Is in this state')}
+          .disabled=${ro}
+          @value-changed=${(e: CustomEvent) => {
+            e.stopPropagation();
+            const v = e.detail.value || {};
+            write({
+              state: v.entity
+                ? {
+                    condition: 'state',
+                    entity: v.entity,
+                    state: v.entity === state?.entity ? v.state || '' : '',
+                  }
+                : undefined,
+            });
+          }}
+        ></ha-form>
+        ${
+          others.length
+            ? html`<div class="p-note">
+                <ha-icon icon="mdi:information-outline"></ha-icon>
+                <div>
+                  ${others.length}
+                  ${this._t('vis_more', 'more rules are kept. Switch to Code to change them.')}
+                </div>
+              </div>`
+            : nothing
+        }
+        <div class="hint">
+          ${this._t('vis_hint', 'While you edit, Studio shows every card. The rules work on the dashboard.')}
+        </div>
+      </div>
+    `;
+  }
+
+  /** Section visibility, in a small window from the section menu. */
+  private _renderSectionVis(): TemplateResult | typeof nothing {
+    const index = this._visSection;
+    if (index === null) return nothing;
+    const path: ConfigPath = ['views', this._view, 'sections', index];
+    if (!getAt(this._draft, path)) return nothing;
+    return html`
+      <div class="review-scrim" @click=${() => (this._visSection = null)}></div>
+      <div
+        class="review"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${this._t('sec_visibility', 'When this section shows')}
+      >
+        <div class="review-head">
+          <div class="review-title">${this._t('sec_visibility', 'When this section shows')}</div>
+          <div class="review-sub">${this._sectionLabel(index)}</div>
+        </div>
+        <div class="review-list">${this._renderVisibility(path)}</div>
+        <div class="review-foot">
+          <button class="btn primary" @click=${() => (this._visSection = null)}>
+            ${this._t('done', 'Done')}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  /** Page layout picker: Home Assistant's layouts plus FreeSpace. */
+  private _renderPageKinds(view: Loose): TemplateResult {
+    const now = pageKind(view);
+    const kinds: Array<[PageKind, string, string, string]> = [
+      [
+        'sections',
+        'mdi:view-grid-outline',
+        this._t('kind_sections', 'Sections'),
+        this._t(
+          'kind_sections_hint',
+          "Cards sit in sections on a grid. Home Assistant's newest layout."
+        ),
+      ],
+      [
+        'masonry',
+        'mdi:view-dashboard-variant-outline',
+        this._t('kind_masonry', 'Masonry'),
+        this._t('kind_masonry_hint', 'Cards fill columns from top to bottom.'),
+      ],
+      [
+        'sidebar',
+        'mdi:page-layout-sidebar-right',
+        this._t('kind_sidebar', 'Sidebar'),
+        this._t('kind_sidebar_hint', 'A wide column with a narrow one beside it.'),
+      ],
+      [
+        'panel',
+        'mdi:card-outline',
+        this._t('kind_panel', 'Panel'),
+        this._t('kind_panel_hint', 'One card fills the whole page. Only the first card shows.'),
+      ],
+      [
+        'freespace',
+        'mdi:cursor-move',
+        'FreeSpace',
+        this._t(
+          'fs_switch_hint',
+          'FreeSpace lets you drag and resize cards anywhere. Every card is kept, and Undo brings the old layout back.'
+        ),
+      ],
+    ];
+    const hint = kinds.find(k => k[0] === now)?.[3] ?? '';
+    return html`
+      <div class="page-kinds" role="radiogroup" aria-label=${this._t('layout', 'Layout')}>
+        ${kinds.map(
+          ([kind, icon, label]) =>
+            html`<button
+              role="radio"
+              aria-checked=${kind === now ? 'true' : 'false'}
+              class=${kind === now ? 'on' : ''}
+              ?disabled=${this._readOnly}
+              @click=${() => this._setPageKind(kind)}
+            >
+              <ha-icon icon=${icon}></ha-icon><span>${label}</span>
+            </button>`
+        )}
+      </div>
+      <div class="hint">${hint}</div>
+    `;
+  }
+
+  /** Change the open page's layout. Every card is kept; Undo puts it back. */
+  private _setPageKind(kind: PageKind): void {
+    const view = this._draft?.views?.[this._view];
+    if (!view || pageKind(view) === kind) return;
+    if (kind === 'freespace') {
+      this._switchToFreeSpace();
+      return;
+    }
+    this._sel = null;
+    this._commit(setAt(this._draft, ['views', this._view], convertPage(view, kind)), 'now');
+    this._showToast({
+      text: this._t('kind_switched', 'Layout changed. Every card was kept.'),
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
   /** Turn the open page into a FreeSpace page, keeping every card. */
   private _switchToFreeSpace(): void {
     const view = this._draft?.views?.[this._view];
@@ -1712,6 +2483,11 @@ export class UcStudio extends LitElement {
       enableFullEditMode: noop,
       setEditMode: noop,
       saveConfig: async (config: Loose): Promise<void> => {
+        if (Date.now() < this._placeAmendUntil && this._history.canUndo) {
+          this._placeAmendUntil = 0;
+          this._commit(config, 'now', '__place__', true);
+          return;
+        }
         this._commit(config, 'now');
       },
       deleteConfig: async (): Promise<void> => undefined,
@@ -1724,6 +2500,7 @@ export class UcStudio extends LitElement {
     this._viewEl = null;
     this._containerEl = null;
     this._lovelaceFor = undefined;
+    this._handed = null;
     this._viewFor = -1;
     this._selEl = null;
     this._hoverEl = null;
@@ -1759,13 +2536,28 @@ export class UcStudio extends LitElement {
     if (view.narrow !== narrow) view.narrow = narrow;
 
     const fsEdit = this._fsEdit();
+    let modeChanged = false;
     if (this._fsEditFor !== fsEdit) {
       this._fsEditFor = fsEdit;
       this._lovelaceFor = undefined;
+      modeChanged = true;
+    }
+    if (
+      this._lovelaceFor !== this._draft &&
+      this._lovelaceFor === undefined &&
+      !modeChanged &&
+      this._patchSections()
+    ) {
+      // Only cards inside a section or two changed: those sections redraw, the rest stay.
+      this._lovelaceFor = this._draft;
+      this._handed = this._draft;
+      this._selEl = null;
+      this._hoverEl = null;
     }
     if (this._lovelaceFor !== this._draft && this._lovelaceFor === undefined) {
       // A structural change (or the first render): hand the whole draft over.
       this._lovelaceFor = this._draft;
+      this._handed = this._draft;
       this._aliases = new WeakMap();
       this._selEl = null;
       this._hoverEl = null;
@@ -1780,6 +2572,51 @@ export class UcStudio extends LitElement {
     container.background = viewConfig.background ?? this._draft.background;
     container.theme = viewConfig.theme;
     if (container.parentNode !== frame) frame.appendChild(container);
+  }
+
+  /**
+   * When the change since the page was built is only inside one or two
+   * sections of the open page, give those sections their new config instead
+   * of rebuilding the whole page. Home Assistant redraws just those sections.
+   * Returns false (and changes nothing) whenever that is not clearly safe.
+   */
+  private _patchSections(): boolean {
+    const prev = this._handed;
+    const next = this._draft;
+    const view = this._viewEl;
+    const live = view?.lovelace;
+    const v = this._view;
+    if (!prev || !next || prev === next || !view || !live || this._viewFor !== v) return false;
+    if (this._isFreeSpace()) return false;
+    const pv: Loose[] = prev.views;
+    const nv: Loose[] = next.views;
+    if (!Array.isArray(pv) || !Array.isArray(nv) || pv.length !== nv.length) return false;
+    for (const key of new Set([...Object.keys(prev), ...Object.keys(next)]))
+      if (key !== 'views' && prev[key] !== next[key]) return false;
+    for (let i = 0; i < nv.length; i++) if (i !== v && pv[i] !== nv[i]) return false;
+    const a = pv[v];
+    const b = nv[v];
+    if (!a || !b || a === b) return false;
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)]))
+      if (key !== 'sections' && a[key] !== b[key]) return false;
+    const as: Loose[] = a.sections;
+    const bs: Loose[] = b.sections;
+    if (!Array.isArray(as) || !Array.isArray(bs) || as.length !== bs.length) return false;
+    const changed: number[] = [];
+    for (let k = 0; k < bs.length; k++) if (as[k] !== bs[k]) changed.push(k);
+    if (!changed.length || changed.length > 2) return false;
+    const els: Loose[] = view._sections;
+    if (!Array.isArray(els) || els.length !== bs.length) return false;
+    if (changed.some(k => els[k]?.localName !== 'hui-section' || !bs[k] || bs[k].strategy))
+      return false;
+    // Home Assistant's own way to swap one section for a fresh one.
+    if (typeof view._rebuildSection !== 'function') return false;
+    // Saves from the page (and the next full rebuild) start from this draft.
+    const copy = { ...next, views: nv.map((x: Loose) => ({ ...x })) };
+    live.config = copy;
+    live.rawConfig = copy;
+    for (const k of changed) view._rebuildSection(els[k], bs[k]);
+    return true;
   }
 
   private _pathOfElement(el: Loose): ConfigPath | null {
@@ -2018,7 +2855,9 @@ export class UcStudio extends LitElement {
   private _sheetMax(): number {
     const host = this.getBoundingClientRect();
     const top = (this.renderRoot as ShadowRoot).querySelector('.top')?.getBoundingClientRect();
-    const bottom = (this.renderRoot as ShadowRoot).querySelector('.bottom')?.getBoundingClientRect();
+    const bottom = (this.renderRoot as ShadowRoot)
+      .querySelector('.bottom')
+      ?.getBoundingClientRect();
     const below = bottom && bottom.height ? host.bottom - bottom.top : 0;
     return Math.max(200, host.height - (top ? top.bottom - host.top : 0) - below - 8);
   }
@@ -2407,6 +3246,9 @@ export class UcStudio extends LitElement {
       const at = this._placeAt?.index === index ? this._placeAt : null;
       this._placeAt = null;
       if (this._prefs.selectOnAdd) this._fsCmd({ type: 'select', index });
+      // FreeSpace saves the placement right away: that save belongs to the same
+      // undo step as the add or take-out that made the card.
+      this._placeAmendUntil = Date.now() + 1500;
       this._fsCmd({
         type: 'place-at',
         index,
@@ -2454,7 +3296,7 @@ export class UcStudio extends LitElement {
   private _openBackground(): void {
     this._code = false;
     this._select(null);
-    this._fly = this.layout === 'wide' ? this._fly : null;
+    this._fly = null;
     if (this.layout === 'narrow') this._sheet = true;
     void this.updateComplete.then(() =>
       this.renderRoot
@@ -2706,19 +3548,27 @@ export class UcStudio extends LitElement {
     const card = getAt(this._draft, path);
     const modules = cardAsModules(config);
     const rows = card?.layout?.rows;
-    if (!card || !isUltraCardType(card.type) || !Array.isArray(rows) || !rows.length || !modules.length)
+    if (
+      !card ||
+      !isUltraCardType(card.type) ||
+      !Array.isArray(rows) ||
+      !rows.length ||
+      !modules.length
+    )
       return false;
     const row = rows.length - 1;
     const cols = rows[row]?.columns;
     if (!Array.isArray(cols) || !cols.length) return false;
     const column = cols.length - 1;
     const listPath: ConfigPath = ['layout', 'rows', row, 'columns', column, 'modules'];
-    const before = Array.isArray(getAt(card, listPath)) ? (getAt(card, listPath) as unknown[]).length : 0;
+    const before = Array.isArray(getAt(card, listPath))
+      ? (getAt(card, listPath) as unknown[]).length
+      : 0;
     let next = this._draft;
     if (!Array.isArray(getAt(card, listPath))) next = setAt(next, [...path, ...listPath], []);
     modules.forEach((m, i) => (next = insertAt(next, [...path, ...listPath], m, before + i)));
     this._commit(next, 'now');
-    if (this.layout !== 'wide') this._fly = null;
+    this._fly = null;
     this._pickChild(index, [...listPath, before]);
     this._showToast({
       icon: 'mdi:plus',
@@ -2772,7 +3622,7 @@ export class UcStudio extends LitElement {
     const next = insertAt(draft, list, config, index);
     const finalIndex = index ?? (getAt(next, list) as unknown[]).length - 1;
     this._commit(next, 'now');
-    if (this.layout !== 'wide') this._fly = null;
+    this._fly = null;
     if (this._prefs.selectOnAdd) this._select([...list, finalIndex]);
     // On FreeSpace a new card takes the height its content needs.
     if (this._fsEdit() && list.length === 3 && list[2] === 'cards')
@@ -3135,6 +3985,8 @@ export class UcStudio extends LitElement {
   private _onKeydown = (e: KeyboardEvent): void => {
     if (!this._dash || this._load !== 'ready' || !this.isConnected) return;
     const path = e.composedPath();
+    // A plain button in the panel (like a tab) still lets the keys reach the canvas.
+    const onButton = path[0] instanceof HTMLButtonElement;
     const typing = path.some(n => {
       if (!(n instanceof HTMLElement)) return false;
       const tag = n.localName;
@@ -3151,20 +4003,38 @@ export class UcStudio extends LitElement {
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.key.toLowerCase() === 's') {
       e.preventDefault();
-      void this._publish();
+      // Same as the Publish button: first show what will go live.
+      if (this._dirty && !this._readOnly) this._review = true;
       return;
     }
     if (e.key === 'Escape' && this._review) {
       this._review = false;
       return;
     }
-    if (typing) return;
+    const nudgeKey = e.key.startsWith('Arrow') || e.key === '[' || e.key === ']';
+    const inField = path.some(
+      n =>
+        n instanceof HTMLElement &&
+        (/^(input|textarea|select)$/.test(n.localName) || n.isContentEditable)
+    );
+    if (typing && !(onButton && nudgeKey && !inField)) return;
     if (e.key === 'Escape' && this._menu) {
       this._menu = null;
       return;
     }
     // FreeSpace has its own shortcuts while the pointer is working its canvas.
     if (this._fsEdit() && this._containerEl && path.includes(this._containerEl)) return;
+    // Picked in Studio, the card still moves with the arrow keys and [ ].
+    if (
+      this._fsEdit() &&
+      this._fs?.selection.length &&
+      !mod &&
+      (e.key.startsWith('Arrow') || e.key === '[' || e.key === ']')
+    ) {
+      e.preventDefault();
+      this._fsCmd({ type: 'key', key: e.key, shiftKey: e.shiftKey, altKey: e.altKey });
+      return;
+    }
     const key = e.key.toLowerCase();
     if (mod && key === 'z') {
       e.preventDefault();
@@ -3176,11 +4046,35 @@ export class UcStudio extends LitElement {
     } else if (mod && key === 'd' && this._sel) {
       e.preventDefault();
       this._dup(this._sel);
+    } else if (mod && key === 'c' && this._sel && !window.getSelection()?.toString()) {
+      e.preventDefault();
+      this._copyCard(this._sel);
+    } else if (mod && key === 'v' && (this._clip || this._fs?.canPaste)) {
+      e.preventDefault();
+      this._pasteCard();
+    } else if (e.key === 'Tab' && !mod && !e.altKey) {
+      // Walk through the cards on the page.
+      const refs = this._refs();
+      if (!refs.length) return;
+      e.preventDefault();
+      const at = this._sel ? refs.findIndex(r => samePath(r.path, this._sel)) : -1;
+      const next =
+        at < 0
+          ? e.shiftKey
+            ? refs.length - 1
+            : 0
+          : (at + (e.shiftKey ? -1 : 1) + refs.length) % refs.length;
+      this._select(refs[next].path);
+    } else if (e.key === '?' && !mod) {
+      e.preventDefault();
+      this._keysOpen = !this._keysOpen;
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && this._sel) {
       e.preventDefault();
       this._deleteCard(this._sel);
+    } else if (e.key === 'Escape' && this._keysOpen) {
+      this._keysOpen = false;
     } else if (e.key === 'Escape') {
-      if (this._fly && this.layout !== 'wide') this._fly = null;
+      if (this._fly) this._fly = null;
       else if (this._sel) this._select(null);
     }
   };
@@ -3200,190 +4094,117 @@ export class UcStudio extends LitElement {
     const narrow = this.layout === 'narrow';
     const panelOpen = ready && !this._preview && (narrow ? this._sheet : true);
     const flyOpen = ready && !this._preview && !!this._fly;
-    const showScrim =
-      ready && ((narrow && (panelOpen || flyOpen)) || (this.layout === 'mid' && flyOpen));
+    // Away from phones the flyout is a drop-down under the top bar: a click beside it closes it.
+    const showScrim = ready && ((narrow && (panelOpen || flyOpen)) || flyOpen);
 
     return html`
       <div class="ws">
-        <div class="top">
-          <button class="ib" title=${this._t('back', 'All dashboards')} @click=${this._close}>
-            <ha-icon icon="mdi:arrow-left"></ha-icon>
-          </button>
-          <div class="top-title">
-            <ha-icon icon=${dash.icon}></ha-icon>
-            <span>${dash.title}</span>
-          </div>
-          ${
-            ready
-              ? html`
-                  <span class="brk"></span>
-                  <div
-                    class="pages"
-                    role="tablist"
-                    @scroll=${this._fadePages}
-                    @wheel=${(e: WheelEvent) => {
-                      const el = e.currentTarget as HTMLElement;
-                      if (
-                        el.scrollWidth <= el.clientWidth ||
-                        Math.abs(e.deltaX) > Math.abs(e.deltaY)
-                      )
-                        return;
-                      e.preventDefault();
-                      el.scrollLeft += e.deltaY;
-                    }}
-                  >
-                    ${views.map(
-                      (v, i) => html`
-                        <button
-                          class="page-tab ${i === this._view ? 'active' : ''}"
-                          role="tab"
-                          aria-selected=${i === this._view ? 'true' : 'false'}
-                          @click=${() => this._goView(i)}
-                        >
-                          ${v?.icon ? html`<ha-icon icon=${v.icon}></ha-icon>` : nothing}
-                          ${v?.title || (v?.icon ? '' : `${this._t('page', 'Page')} ${i + 1}`)}
-                        </button>
-                      `
-                    )}
-                    <button
-                      class="ib"
-                      title=${this._t('add_page', 'Add a page')}
-                      @click=${this._addPage}
-                    >
-                      <ha-icon icon="mdi:plus"></ha-icon>
-                    </button>
-                  </div>
-                  <div class="top-tools">
-                    <span
-                      class="draft ${this._dirty ? 'dirty' : ''}"
-                      title=${
-                        this._dirty
-                          ? this._t('draft_tip', 'Only you see these changes until you publish.')
-                          : this._t('live_tip', 'Studio matches the live dashboard.')
-                      }
-                    >
-                      <i></i>
-                      <span class="wide-only"
-                        >${this._dirty ? this._t('draft', 'Draft') : this._t('live', 'Up to date')}</span
-                      >
-                    </span>
+        <div class="head">
+          <div class="top">
+            <button class="ib" title=${this._t('back', 'All dashboards')} @click=${this._close}>
+              <ha-icon icon="mdi:arrow-left"></ha-icon>
+            </button>
+            <div class="top-title">
+              <ha-icon icon=${dash.icon}></ha-icon>
+              <span>${dash.title}</span>
+            </div>
+            ${
+              ready
+                ? html`
+                    <span class="brk"></span>
                     <div
-                      class="seg wide-only"
-                      role="group"
-                      aria-label=${this._t('device', 'Screen size')}
-                    >
-                      ${
-                        this._isFreeSpace() && !this._preview
-                          ? FS_SIZES.map(
-                              b => html`
-                                <button
-                                  class=${(this._fs?.breakpoint ?? 'desktop') === b.id ? 'on' : ''}
-                                  title=${this._t(`fs_${b.id}`, b.label)}
-                                  @click=${() => this._fsCmd({ type: 'breakpoint', breakpoint: b.id })}
-                                >
-                                  <ha-icon icon=${b.icon}></ha-icon>
-                                </button>
-                              `
-                            )
-                          : (['desktop', 'tablet', 'phone'] as Device[]).map(
-                              d => html`
-                                <button
-                                  class=${this._device === d ? 'on' : ''}
-                                  title=${
-                                    d === 'desktop'
-                                      ? this._t('dev_desktop', 'Desktop')
-                                      : d === 'tablet'
-                                        ? this._t('dev_tablet', 'Tablet')
-                                        : this._t('dev_phone', 'Phone')
-                                  }
-                                  @click=${() => {
-                                    this._device = d;
-                                  }}
-                                >
-                                  <ha-icon
-                                    icon=${
-                                      d === 'desktop'
-                                        ? 'mdi:monitor'
-                                        : d === 'tablet'
-                                          ? 'mdi:tablet'
-                                          : 'mdi:cellphone'
-                                    }
-                                  ></ha-icon>
-                                </button>
-                              `
-                            )
-                      }
-                    </div>
-                    <span class="sep wide-only"></span>
-                    <button
-                      class="ib"
-                      title="${this._t('undo', 'Undo')} (Ctrl+Z)"
-                      ?disabled=${!this._history.canUndo}
-                      @click=${this._undo}
-                    >
-                      <ha-icon icon="mdi:undo"></ha-icon>
-                    </button>
-                    <button
-                      class="ib"
-                      title="${this._t('redo', 'Redo')} (Ctrl+Shift+Z)"
-                      ?disabled=${!this._history.canRedo}
-                      @click=${this._redo}
-                    >
-                      <ha-icon icon="mdi:redo"></ha-icon>
-                    </button>
-                    <button
-                      class="ib wide-only ${this._roomy ? 'on' : ''}"
-                      title=${
-                        this._roomy
-                          ? this._t('room_off', "Show Home Assistant's sidebar again")
-                          : this._t('room_on', "More room: hide Home Assistant's sidebar")
-                      }
-                      @click=${this._toggleRoom}
-                    >
-                      <ha-icon
-                        icon=${this._roomy ? 'mdi:arrow-collapse-horizontal' : 'mdi:arrow-expand-horizontal'}
-                      ></ha-icon>
-                    </button>
-                    <button
-                      class="ib ${this._preview ? 'on' : ''}"
-                      title=${
-                        this._preview
-                          ? this._t('preview_off', 'Back to editing')
-                          : this._t('preview_on', 'Preview: use the page like it is live')
-                      }
-                      @click=${() => {
-                        // A FreeSpace page previews at the size that was being edited.
-                        if (!this._preview && this._isFreeSpace()) {
-                          const bp = this._fs?.breakpoint;
-                          this._device = bp === 'phone' || bp === 'tablet' ? bp : 'desktop';
-                        }
-                        this._preview = !this._preview;
+                      class="pages"
+                      role="tablist"
+                      @scroll=${this._fadePages}
+                      @wheel=${(e: WheelEvent) => {
+                        const el = e.currentTarget as HTMLElement;
+                        if (
+                          el.scrollWidth <= el.clientWidth ||
+                          Math.abs(e.deltaX) > Math.abs(e.deltaY)
+                        )
+                          return;
+                        e.preventDefault();
+                        el.scrollLeft += e.deltaY;
                       }}
                     >
-                      <ha-icon icon=${this._preview ? 'mdi:pencil' : 'mdi:play'}></ha-icon>
-                    </button>
-                    ${
-                      this._readOnly
-                        ? html`<button class="btn" @click=${this._copyYaml}>
-                            <ha-icon icon="mdi:content-copy"></ha-icon>
-                            <span class="wide-only">${this._t('copy_yaml', 'Copy YAML')}</span>
-                          </button>`
-                        : html`<button
-                            class="btn primary"
-                            ?disabled=${!this._dirty || this._publishing}
-                            @click=${() => (this._review = true)}
+                      ${views.map(
+                        (v, i) => html`
+                          <button
+                            class="page-tab ${i === this._view ? 'active' : ''}"
+                            role="tab"
+                            aria-selected=${i === this._view ? 'true' : 'false'}
+                            @click=${() => this._goView(i)}
                           >
-                            <ha-icon
-                              class=${this._publishing ? 'spin' : ''}
-                              icon=${this._publishing ? 'mdi:loading' : 'mdi:rocket-launch'}
-                            ></ha-icon>
-                            ${this._t('publish', 'Publish')}
-                          </button>`
-                    }
-                  </div>
-                `
-              : html`<div style="flex:1"></div>`
-          }
+                            ${v?.icon ? html`<ha-icon icon=${v.icon}></ha-icon>` : nothing}
+                            ${v?.title || (v?.icon ? '' : `${this._t('page', 'Page')} ${i + 1}`)}
+                          </button>
+                        `
+                      )}
+                      <button
+                        class="ib"
+                        title=${this._t('add_page', 'Add a page')}
+                        @click=${this._addPage}
+                      >
+                        <ha-icon icon="mdi:plus"></ha-icon>
+                      </button>
+                    </div>
+                    <div class="top-tools">
+                      <span
+                        class="draft ${this._dirty ? 'dirty' : ''}"
+                        title=${
+                          this._dirty
+                            ? this._t('draft_tip', 'Only you see these changes until you publish.')
+                            : this._t('live_tip', 'Studio matches the live dashboard.')
+                        }
+                      >
+                        <i></i>
+                        <span class="wide-only"
+                          >${this._dirty ? this._t('draft', 'Draft') : this._t('live', 'Up to date')}</span
+                        >
+                      </span>
+                      ${narrow ? this._renderUndoRedo() : nothing}
+                      <button
+                        class="ib ${this._preview ? 'on' : ''}"
+                        title=${
+                          this._preview
+                            ? this._t('preview_off', 'Back to editing')
+                            : this._t('preview_on', 'Preview: use the page like it is live')
+                        }
+                        @click=${() => {
+                          // A FreeSpace page previews at the size that was being edited.
+                          if (!this._preview && this._isFreeSpace()) {
+                            const bp = this._fs?.breakpoint;
+                            this._device = bp === 'phone' || bp === 'tablet' ? bp : 'desktop';
+                          }
+                          this._preview = !this._preview;
+                        }}
+                      >
+                        <ha-icon icon=${this._preview ? 'mdi:pencil' : 'mdi:play'}></ha-icon>
+                      </button>
+                      ${
+                        this._readOnly
+                          ? html`<button class="btn" @click=${this._copyYaml}>
+                              <ha-icon icon="mdi:content-copy"></ha-icon>
+                              <span class="wide-only">${this._t('copy_yaml', 'Copy YAML')}</span>
+                            </button>`
+                          : html`<button
+                              class="btn primary"
+                              ?disabled=${!this._dirty || this._publishing}
+                              @click=${() => (this._review = true)}
+                            >
+                              <ha-icon
+                                class=${this._publishing ? 'spin' : ''}
+                                icon=${this._publishing ? 'mdi:loading' : 'mdi:rocket-launch'}
+                              ></ha-icon>
+                              ${this._t('publish', 'Publish')}
+                            </button>`
+                      }
+                    </div>
+                  `
+                : html`<div style="flex:1"></div>`
+            }
+          </div>
+          ${ready && !narrow && !this._preview ? this._renderToolStrip() : nothing}
         </div>
 
         <div class="body">
@@ -3455,13 +4276,39 @@ export class UcStudio extends LitElement {
           <p>
             ${this._t(
               'generated_body',
-              'It has no saved layout yet. Open it in Home Assistant, choose Edit and then Take control, and it will be ready for Studio.'
+              'It has no saved layout yet. Copy the layout Home Assistant made into Studio, or start from a blank page. Nothing changes until you publish.'
             )}
           </p>
-          <a class="btn primary" href=${href} style="text-decoration:none">
-            <ha-icon icon="mdi:open-in-app"></ha-icon
-            >${this._t('open_in_ha', 'Open in Home Assistant')}
-          </a>
+          ${
+            this._readOnly
+              ? nothing
+              : html`<div class="msg-actions">
+                  <button
+                    class="btn primary"
+                    ?disabled=${this._copying}
+                    @click=${() => this._copyGenerated(false)}
+                  >
+                    <ha-icon
+                      class=${this._copying ? 'spin' : ''}
+                      icon=${this._copying ? 'mdi:loading' : 'mdi:content-copy'}
+                    ></ha-icon
+                    >${
+                      this._copying
+                        ? this._t('copying', 'Copying the layout…')
+                        : this._t('copy_generated', 'Copy this layout into Studio')
+                    }
+                  </button>
+                  <button
+                    class="btn"
+                    ?disabled=${this._copying}
+                    @click=${() => this._copyGenerated(true)}
+                  >
+                    <ha-icon icon="mdi:file-outline"></ha-icon
+                    >${this._t('start_blank', 'Start from a blank page')}
+                  </button>
+                </div>`
+          }
+          <a class="link" href=${href}> ${this._t('open_in_ha', 'Open in Home Assistant')} </a>
         </div>
       </div>`;
     }
@@ -3488,6 +4335,223 @@ export class UcStudio extends LitElement {
       this._hoverRect = null;
     }
     this._fsCmd({ type: 'prefs-changed' });
+  }
+
+  /** FreeSpace's canvas tools, in a row above the page instead of floating over the cards. */
+  private _renderFsBar(strip = false): TemplateResult | typeof nothing {
+    const t = this._fs?.tools;
+    if (!t || !this._fs || !this._fsEdit() || this._preview) return nothing;
+    const bp = this._fs.breakpoint ?? 'desktop';
+    const tool = (
+      icon: string,
+      label: string,
+      run: () => void,
+      opts: { on?: boolean; disabled?: boolean; text?: string } = {}
+    ): TemplateResult =>
+      html`<button
+        class="ft ${opts.on ? 'on' : ''}"
+        title=${label}
+        aria-label=${label}
+        aria-pressed=${opts.on === undefined ? nothing : opts.on ? 'true' : 'false'}
+        ?disabled=${opts.disabled}
+        @click=${run}
+      >
+        <ha-icon icon=${icon}></ha-icon>${opts.text ? html`<span>${opts.text}</span>` : nothing}
+      </button>`;
+    const modeSeg =
+      bp !== 'desktop'
+        ? html`<span class="ft-sep"></span>
+            <div
+              class="ft-seg"
+              role="radiogroup"
+              aria-label=${this._t('fs_bp_mode', 'Layout for this size')}
+            >
+              ${tool(
+                'mdi:monitor',
+                this._t('fs_use_desktop', 'Use the Desktop layout, shrunk to fit'),
+                () => this._fsCmd({ type: 'bp-mode', value: 'desktop' }),
+                {
+                  on: !this._fs.custom,
+                  text: this._t('fs_use_desktop_short', 'Desktop'),
+                }
+              )}
+              ${tool(
+                'mdi:pencil',
+                this._t('fs_custom', 'Arrange this size on its own'),
+                () => this._fsCmd({ type: 'bp-mode', value: 'custom' }),
+                {
+                  on: this._fs.custom,
+                  text: this._t('fs_custom_short', 'Own layout'),
+                }
+              )}
+            </div>`
+        : nothing;
+    const view = html`
+      ${tool(
+        'mdi:grid',
+        this._t('fs_canvas', 'Canvas: guides, grid and wallpaper'),
+        () => this._fsCmd({ type: 'canvas-panel' }),
+        { on: t.canvas }
+      )}
+      ${tool(
+        'mdi:keyboard-outline',
+        this._t('fs_shortcuts', 'Keyboard shortcuts'),
+        () => this._fsCmd({ type: 'shortcuts' }),
+        { on: t.shortcuts }
+      )}
+    `;
+    const wrap = (inner: TemplateResult): TemplateResult =>
+      strip
+        ? html`<span class="tl">${this._t('tools_canvas', 'Canvas')}</span>
+            <div class="tg" role="group" aria-label=${this._t('fs_tools', 'Canvas tools')}>
+              ${inner}
+            </div>`
+        : html`<div class="fs-bar" role="toolbar" aria-label=${this._t('fs_tools', 'Canvas tools')}>
+            ${inner}
+          </div>`;
+    return wrap(html`
+      ${
+        !strip
+          ? html`<div
+                class="ft-seg"
+                role="radiogroup"
+                aria-label=${this._t('device', 'Screen size')}
+              >
+                ${FS_SIZES.map(z =>
+                  tool(
+                    z.icon,
+                    this._t(`fs_${z.id}`, z.label),
+                    () => this._fsCmd({ type: 'breakpoint', breakpoint: z.id }),
+                    {
+                      on: bp === z.id,
+                    }
+                  )
+                )}
+              </div>
+              ${modeSeg}
+              <span class="ft-sep"></span>`
+          : nothing
+      }
+      ${
+        t.stacked
+          ? nothing
+          : tool(
+              'mdi:hand-back-right-outline',
+              this._t('fs_hand', 'Hand: drag to move around (H or Space)'),
+              () => this._fsCmd({ type: 'hand' }),
+              { on: t.hand }
+            )
+      }
+      ${tool(
+        'mdi:checkbox-multiple-marked-outline',
+        this._t('fs_multi', 'Select several: tap cards or drag a box'),
+        () => this._fsCmd({ type: 'multi' }),
+        { on: t.multi, disabled: !this._fs.editing }
+      )}
+      ${
+        t.canZoom
+          ? html`<span class="ft-sep"></span>
+              ${tool(
+                'mdi:magnify-minus-outline',
+                this._t('fs_zoom_out', 'Zoom out'),
+                () => this._fsCmd({ type: 'zoom', value: 'out' }),
+                { disabled: !t.canZoomOut }
+              )}
+              <button
+                class="ft zoom"
+                title=${this._t('fs_zoom_fit', 'Fit to the window')}
+                @click=${() => this._fsCmd({ type: 'zoom', value: 'fit' })}
+              >
+                ${t.zoom}%
+              </button>
+              ${tool(
+                'mdi:magnify-plus-outline',
+                this._t('fs_zoom_in', 'Zoom in'),
+                () => this._fsCmd({ type: 'zoom', value: 'in' }),
+                { disabled: !t.canZoomIn }
+              )}`
+          : nothing
+      }
+      ${
+        t.grid
+          ? html`<span class="ft-sep"></span> ${tool(
+                'mdi:magnet',
+                this._t('fs_snap', 'Snap to grid'),
+                () => this._fsCmd({ type: 'snap' }),
+                {
+                  on: !!(this._fs as Loose)?.prefs?.snap,
+                }
+              )}`
+          : nothing
+      }
+      ${this.layout === 'narrow' ? nothing : modeSeg}
+      ${
+        t.copyFrom.length
+          ? html`${tool(
+              'mdi:content-copy',
+              this._t('fs_copy_from', 'Copy the layout from another size'),
+              () => (this._copyFromOpen = !this._copyFromOpen),
+              { on: this._copyFromOpen, text: this._t('fs_copy_from_short', 'Copy layout') }
+            )}
+            ${
+              this._copyFromOpen
+                ? t.copyFrom.map(b => {
+                    const size = FS_SIZES.find(z => z.id === b);
+                    return tool(
+                      size?.icon ?? 'mdi:monitor',
+                      this._t('fs_copy_from_one', 'Copy the {from} layout here').replace(
+                        '{from}',
+                        this._t(`fs_${b}`, size?.label ?? b)
+                      ),
+                      () => {
+                        this._copyFromOpen = false;
+                        this._fsCmd({ type: 'copy-from', breakpoint: b });
+                      },
+                      { text: this._t(`fs_${b}`, size?.label ?? b) }
+                    );
+                  })
+                : nothing
+            }`
+          : nothing
+      }
+      ${
+        !strip && bp !== 'desktop' && !this._fs.custom
+          ? html`<span class="ft-hint"
+              >${this._t(
+                'fs_phone_hint',
+                'Shows the Desktop layout. Pick Own layout to arrange this size.'
+              )}</span
+            >`
+          : nothing
+      }
+      ${strip ? html`<span class="ft-sep"></span>` : html`<span class="ft-grow"></span>`} ${view}
+    `);
+  }
+
+  private _renderMismatch(): TemplateResult {
+    const card = loadedCardInfo();
+    const text =
+      this._mismatch === 'card-missing'
+        ? this._t(
+            'mismatch_card_missing',
+            'Ultra Card is not loaded on this dashboard, so Studio can only show and move cards. Install Ultra Card (HACS or Marketplace), then refresh.'
+          )
+        : this._mismatch === 'card-old'
+          ? this._t(
+              'mismatch_card_old',
+              'Your Ultra Card ({version}) is older than this UC Studio. Update Ultra Card, then refresh, so every Studio tool works.'
+            ).replace('{version}', card.version || '?')
+          : this._t(
+              'mismatch_studio_old',
+              'Your Ultra Card ({version}) is newer than this UC Studio. Update Ultra Card Connect, then restart Home Assistant, so every Studio tool works.'
+            ).replace('{version}', card.version || '?');
+    return html`<div class="banner warn" role="status">
+      <ha-icon icon="mdi:update"></ha-icon>
+      <span>${text}</span>
+      <button class="btn small primary" @click=${() => window.location.reload()}>
+        ${this._t('refresh', 'Refresh')}
+      </button>
+    </div>`;
   }
 
   private _setGridLook(style: 'dots' | 'lines' | 'none'): void {
@@ -3575,6 +4639,10 @@ export class UcStudio extends LitElement {
           this._t('pref_select_add', 'Open settings for new cards'),
           this._t('pref_select_add_hint', 'A card you add is selected straight away.')
         )}
+        <button class="keys-link" @click=${() => (this._keysOpen = true)}>
+          <ha-icon icon="mdi:keyboard-outline"></ha-icon>
+          ${this._t('keys_title', 'Keyboard shortcuts')}
+        </button>
         <div class="empty" style="padding:12px 4px;text-align:left">
           ${this._t(
             'settings_note',
@@ -3609,9 +4677,10 @@ export class UcStudio extends LitElement {
         aria-expanded=${open ? 'true' : 'false'}
         @click=${() => this._setLayersOpen(!open)}
       >
-        <ha-icon icon=${open ? 'mdi:chevron-down' : 'mdi:chevron-right'}></ha-icon>
-        <span>${this._t('layers', 'Layers')}</span>
+        <ha-icon class="dock-ic" icon="mdi:layers-triple-outline"></ha-icon>
+        <span class="dock-name">${this._t('layers', 'Layers')}</span>
         <span class="dock-count">${count}</span>
+        <ha-icon class="dock-caret" icon="mdi:chevron-down"></ha-icon>
       </button>
       ${
         open
@@ -3654,6 +4723,145 @@ export class UcStudio extends LitElement {
     window.addEventListener('pointercancel', up, true);
   };
 
+  private _toggleFly(fly: Fly): void {
+    this._fly = this._fly === fly ? null : fly;
+  }
+
+  private _renderUndoRedo(): TemplateResult {
+    return html`<button
+        class="ib"
+        title="${this._t('undo', 'Undo')} (Ctrl+Z)"
+        ?disabled=${!this._history.canUndo}
+        @click=${this._undo}
+      >
+        <ha-icon icon="mdi:undo"></ha-icon>
+      </button>
+      <button
+        class="ib"
+        title="${this._t('redo', 'Redo')} (Ctrl+Shift+Z)"
+        ?disabled=${!this._history.canRedo}
+        @click=${this._redo}
+      >
+        <ha-icon icon="mdi:redo"></ha-icon>
+      </button>`;
+  }
+
+  /** Screen size: the page's own sizes on FreeSpace, a preview width elsewhere. */
+  private _renderScreenSeg(): TemplateResult {
+    return html` <div class="seg" role="group" aria-label=${this._t('device', 'Screen size')}>
+      ${
+        this._isFreeSpace() && !this._preview
+          ? FS_SIZES.map(
+              b => html`
+                <button
+                  class=${(this._fs?.breakpoint ?? 'desktop') === b.id ? 'on' : ''}
+                  title=${this._t(`fs_${b.id}`, b.label)}
+                  @click=${() => this._fsCmd({ type: 'breakpoint', breakpoint: b.id })}
+                >
+                  <ha-icon icon=${b.icon}></ha-icon>
+                </button>
+              `
+            )
+          : (['desktop', 'tablet', 'phone'] as Device[]).map(
+              d => html`
+                <button
+                  class=${this._device === d ? 'on' : ''}
+                  title=${
+                    d === 'desktop'
+                      ? this._t('dev_desktop', 'Desktop')
+                      : d === 'tablet'
+                        ? this._t('dev_tablet', 'Tablet')
+                        : this._t('dev_phone', 'Phone')
+                  }
+                  @click=${() => {
+                    this._device = d;
+                  }}
+                >
+                  <ha-icon
+                    icon=${
+                      d === 'desktop'
+                        ? 'mdi:monitor'
+                        : d === 'tablet'
+                          ? 'mdi:tablet'
+                          : 'mdi:cellphone'
+                    }
+                  ></ha-icon>
+                </button>
+              `
+            )
+      }
+    </div>`;
+  }
+
+  /**
+   * The tool strip under the top bar (not on phones): the top bar says where you are
+   * and whether it is saved, this row holds everything you work with.
+   */
+  private _renderToolStrip(): TemplateResult {
+    const ib = (
+      id: string,
+      icon: string,
+      label: string,
+      run: () => void,
+      on = false
+    ): TemplateResult =>
+      html`<button
+        class="ft ${on ? 'on' : ''}"
+        data-tool=${id}
+        title=${label}
+        aria-label=${label}
+        @click=${run}
+      >
+        <ha-icon icon=${icon}></ha-icon>
+      </button>`;
+    return html`<div class="tools" role="toolbar" aria-label=${this._t('tools', 'Tools')}>
+      <button
+        class="btn top-add ${this._fly === 'add' ? 'on' : ''}"
+        title=${this._t('add', 'Add')}
+        aria-expanded=${this._fly === 'add' ? 'true' : 'false'}
+        @click=${() => this._toggleFly('add')}
+      >
+        <ha-icon icon="mdi:plus"></ha-icon><span>${this._t('add', 'Add')}</span>
+      </button>
+      <span class="tl">${this._t('tools_edit', 'Edit')}</span>
+      <div class="tg" role="group" aria-label=${this._t('tools_edit', 'Edit')}>
+        ${this._renderUndoRedo()}
+        ${ib(
+          'history',
+          'mdi:history',
+          this._t('history', 'History'),
+          () => this._toggleFly('history'),
+          this._fly === 'history'
+        )}
+      </div>
+      <span class="tl">${this._t('tools_screen', 'Screen')}</span>
+      <div class="tg bare">${this._renderScreenSeg()}</div>
+      ${this._renderFsBar(true)}
+      <span class="ft-grow"></span>
+      <div class="tg" role="group" aria-label=${this._t('settings', 'Settings')}>
+        ${ib('background', 'mdi:image-outline', this._t('background', 'Background'), () =>
+          this._openBackground()
+        )}
+        ${ib(
+          'room',
+          this._roomy ? 'mdi:arrow-collapse-horizontal' : 'mdi:arrow-expand-horizontal',
+          this._roomy
+            ? this._t('room_off', "Show Home Assistant's sidebar again")
+            : this._t('room_on', "More room: hide Home Assistant's sidebar"),
+          this._toggleRoom,
+          this._roomy
+        )}
+        ${ib(
+          'settings',
+          'mdi:cog-outline',
+          this._t('settings', 'Settings'),
+          () => this._toggleFly('settings'),
+          this._fly === 'settings'
+        )}
+      </div>
+    </div>`;
+  }
+
   private _railButton(fly: Fly, icon: string, label: string): TemplateResult {
     if (fly === 'layers' && this.layout !== 'narrow')
       return html`<button
@@ -3681,25 +4889,13 @@ export class UcStudio extends LitElement {
   ): TemplateResult {
     const hasViews = views.length > 0;
     const selCard = this._sel ? getAt(this._draft, this._sel) : null;
-    const below = (r: Rect): boolean => r.top < 46;
+    const below = (r: Rect): boolean => r.top < 30;
     const slim = (r: Rect): boolean => r.width < 300;
     return html`
-      ${
-        !this._preview
-          ? html`<div class="rail">
-              ${this._railButton('layers', 'mdi:layers-triple', this._t('layers', 'Layers'))}
-              ${this._railButton('add', 'mdi:plus-box', this._t('add', 'Add'))}
-              ${this._railButton('history', 'mdi:history', this._t('history', 'History'))}
-              <button class="rail-btn" @click=${() => this._openBackground()}>
-                <ha-icon icon="mdi:image-outline"></ha-icon>${this._t('background', 'Background')}
-              </button>
-              <span class="rail-gap"></span>
-              ${this._railButton('settings', 'mdi:cog-outline', this._t('settings', 'Settings'))}
-            </div>`
-          : nothing
-      }
       <div
-        class="fly ${flyOpen ? '' : 'closed'} ${this._sheetDrag ? 'sheet-drag' : ''}"
+        class="fly ${flyOpen ? '' : 'closed'} ${this._sheetDrag ? 'sheet-drag' : ''} ${
+          this._fly === 'add' || this._fly === 'layers' ? '' : 'at-end'
+        } ${this._ghost ? 'drag-away' : ''}"
         style=${this._sheetH ? `--sheet-h:${this._sheetH}px` : ''}
         aria-hidden=${flyOpen ? 'false' : 'true'}
         @pointerenter=${() => (this._inFly = true)}
@@ -3729,8 +4925,9 @@ export class UcStudio extends LitElement {
               </div>`
             : nothing
         }
+        ${this._mismatch ? this._renderMismatch() : nothing}
         ${
-          this._fsStale
+          this._fsStale && !this._mismatch
             ? html`<div class="banner">
                 <ha-icon icon="mdi:refresh"></ha-icon>
                 <span
@@ -3758,6 +4955,7 @@ export class UcStudio extends LitElement {
               </div>`
             : nothing
         }
+        ${this.layout === 'narrow' ? this._renderFsBar() : nothing}
         <div
           class="canvas ${this._device === 'desktop' || this._fsFull() ? 'full' : ''}"
           @contextmenu=${(e: MouseEvent) => {
@@ -3888,7 +5086,7 @@ export class UcStudio extends LitElement {
         showScrim
           ? html`<div
               class="scrim"
-              style=${this.layout === 'narrow' ? 'background:transparent' : ''}
+              style="background:transparent"
               @click=${() => {
                 this._fly = null;
                 if (this.layout === 'narrow') this._sheet = false;
@@ -3896,7 +5094,8 @@ export class UcStudio extends LitElement {
             ></div>`
           : nothing
       }
-      ${this._renderMenu()} ${this._renderReview()}
+      ${this._renderMenu()} ${this._renderReview()} ${this._renderKeys()}
+      ${this._renderSectionVis()}
       ${
         this._ghost
           ? html`<div class="ghost" style="left:${this._ghost.x}px;top:${this._ghost.y}px">
@@ -4166,8 +5365,7 @@ export class UcStudio extends LitElement {
         row,
         ...many.flatMap(m => [
           this._fsChildRow(fs, l.index, m.module, m.rel, depth + 1),
-          ...(moduleSlots(m.module).length &&
-          !this._folded.has(`m:${l.index}:${m.rel.join('.')}`)
+          ...(moduleSlots(m.module).length && !this._folded.has(`m:${l.index}:${m.rel.join('.')}`)
             ? this._fsInsideRows(fs, l.index, m.module, m.rel, depth + 2)
             : []),
         ]),
@@ -4458,6 +5656,49 @@ export class UcStudio extends LitElement {
     }
   }
 
+  private _renderKeys(): TemplateResult | typeof nothing {
+    if (!this._keysOpen) return nothing;
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    const m = mac ? '⌘' : 'Ctrl';
+    const rows: Array<[string, string]> = [
+      [`${m} Z`, this._t('k_undo', 'Undo')],
+      [`${m} Shift Z · ${m} Y`, this._t('k_redo', 'Redo')],
+      [`${m} C`, this._t('k_copy', 'Copy the picked card')],
+      [`${m} V`, this._t('k_paste', 'Paste')],
+      [`${m} D`, this._t('k_dup', 'Duplicate the picked card')],
+      [mac ? '⌫' : 'Delete', this._t('k_delete', 'Delete the picked card')],
+      ['Tab · Shift Tab', this._t('k_tab', 'Pick the next or previous card')],
+      ['← ↑ → ↓', this._t('k_nudge', 'Move the picked card (FreeSpace pages)')],
+      ['[  ]', this._t('k_layer', 'Send back or bring forward (FreeSpace pages)')],
+      [`${m} S`, this._t('k_save', 'Review and publish')],
+      ['Esc', this._t('k_esc', 'Close or let go of the card')],
+      ['?', this._t('k_help', 'Show or hide this list')],
+    ];
+    return html`
+      <div class="review-scrim" @click=${() => (this._keysOpen = false)}></div>
+      <div
+        class="review keys"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${this._t('keys_title', 'Keyboard shortcuts')}
+      >
+        <div class="review-head">
+          <div class="review-title">${this._t('keys_title', 'Keyboard shortcuts')}</div>
+        </div>
+        <div class="review-list">
+          ${rows.map(
+            ([k, label]) => html`<div class="key-row"><span>${label}</span><kbd>${k}</kbd></div>`
+          )}
+        </div>
+        <div class="review-foot">
+          <button class="btn primary" @click=${() => (this._keysOpen = false)}>
+            ${this._t('done', 'Done')}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   private _renderReview(): TemplateResult | typeof nothing {
     if (!this._review || !this._dirty) return nothing;
     const changes = diffDashboards(this._published, this._draft);
@@ -4692,6 +5933,10 @@ export class UcStudio extends LitElement {
         },
         { disabled: !this._clip }
       )}
+      ${item('mdi:eye-outline', this._t('sec_visibility', 'When this section shows'), () => {
+        this._visSection = index;
+        void this._loadUsers();
+      })}
       ${sep}
       ${item('mdi:arrow-left', this._t('sec_earlier', 'Move section earlier'), () => this._moveSection(index, -1), { disabled: index === 0 })}
       ${item('mdi:arrow-right', this._t('sec_later', 'Move section later'), () => this._moveSection(index, 1), { disabled: index >= count - 1 })}
@@ -4824,22 +6069,35 @@ export class UcStudio extends LitElement {
     // The card around a single module (its padding, background, border) gets a tab too.
     const cardTab = (info.single || many) && this._childSel === null;
     if (cardTab) tabs.push({ id: 'card', icon: names.card[0], label: names.card[1] });
+    // Home Assistant cards in a section: their size and when they show.
+    const haTabs = this._haTabs(path);
+    if (haTabs) {
+      tabs.push({
+        id: 'size',
+        icon: 'mdi:arrow-expand-horizontal',
+        label: this._t('tab_size', 'Size'),
+      });
+      tabs.push({ id: 'show', icon: 'mdi:eye-outline', label: this._t('tab_show', 'Visibility') });
+    }
     const current = this._code
       ? 'code'
-      : this._ptab === 'card' && cardTab
-        ? 'card'
-        : this._ptab === 'layout' && (hasPosition || info.single)
-          ? 'layout'
-          : info.single
-            ? this._ptab === 'main' || !info.tabs.includes(this._ptab)
-              ? 'general'
-              : this._ptab
-            : 'main';
+      : haTabs && (this._ptab === 'size' || this._ptab === 'show')
+        ? this._ptab
+        : this._ptab === 'card' && cardTab
+          ? 'card'
+          : this._ptab === 'layout' && (hasPosition || info.single)
+            ? 'layout'
+            : info.single
+              ? this._ptab === 'main' || !info.tabs.includes(this._ptab)
+                ? 'general'
+                : this._ptab
+              : 'main';
     const pick = (id: string): void => {
       this._code = id === 'code';
       if (id === 'code') return;
       this._ptab = id === 'general' ? 'main' : id;
       if (id === 'layout') this._arrangeOpen = true;
+      if (id === 'size' || id === 'show') return;
       const el = this._editorEl as Loose;
       if (el) el.studioTab = id === 'main' ? 'general' : id;
     };
@@ -4954,7 +6212,8 @@ export class UcStudio extends LitElement {
           if (this.layout === 'narrow') this._sheet = false;
         }}
       >
-        <ha-icon icon="mdi:plus"></ha-icon>${this._t('add_module_here', 'Add a module to this card')}
+        <ha-icon icon="mdi:plus"></ha-icon
+        >${this._t('add_module_here', 'Add a module to this card')}
       </button>
       <button
         class="link mod-builder"
@@ -5084,6 +6343,8 @@ export class UcStudio extends LitElement {
       this._manyModules(card);
     if (fsMany && fsMany.selection.length > 1 && fsMany.selection.includes(cardIndex))
       return this._renderManyPanel(path, fsMany);
+    const haPane =
+      this._haTabs(path) && (this._ptab === 'size' || this._ptab === 'show') ? this._ptab : null;
     return html`
       <div class="p-head">
         <div class="p-icon">
@@ -5124,6 +6385,16 @@ export class UcStudio extends LitElement {
       ${this._renderPanelTabs(path)}
       <div class="p-body ${!this._code && isUltraCardType(card.type) ? 'flush' : ''}">
         ${!this._code && this._ptab === 'layout' && this._hasPosition(path) ? this._renderArrange(path) : nothing}
+        ${!this._code && haPane === 'size' ? this._renderSize(path) : nothing}
+        ${!this._code && haPane === 'show' ? this._renderVisibility(path) : nothing}
+        ${
+          !this._code &&
+          this._ptab === 'card' &&
+          isUltraCardType(card.type) &&
+          this._inSection(path)
+            ? this._renderSize(path)
+            : nothing
+        }
         ${
           this._code
             ? this._renderCode()
@@ -5153,7 +6424,10 @@ export class UcStudio extends LitElement {
                   listModules
                     ? this._renderModuleList(card, cardIndex)
                     : this._oldBuilder && this._childSel === null && this._manyModules(card)
-                      ? html`<button class="link mod-back" @click=${() => (this._oldBuilder = false)}>
+                      ? html`<button
+                          class="link mod-back"
+                          @click=${() => (this._oldBuilder = false)}
+                        >
                           <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t(
                             'back_to_modules',
                             'Back to the module list'
@@ -5165,6 +6439,7 @@ export class UcStudio extends LitElement {
                   id="editor-host"
                   ?hidden=${
                     listModules ||
+                    !!haPane ||
                     (this._ptab === 'layout' && !this._modInfo.single && this._hasPosition(path))
                   }
                 ></div>
@@ -5507,37 +6782,7 @@ export class UcStudio extends LitElement {
                   ></ha-form>
                   ${this._renderBackground(view)}
                   <div class="group-title">${this._t('layout', 'Layout')}</div>
-                  <div class="p-note">
-                    <ha-icon icon="mdi:view-dashboard-outline"></ha-icon>
-                    <div>
-                      ${this._t('layout_type', 'This page uses the layout')}:
-                      <b
-                        >${
-                          view.type === FREESPACE_TYPE
-                            ? 'FreeSpace'
-                            : cardTypeLabel(
-                                view.type || (Array.isArray(view.sections) ? 'sections' : 'masonry')
-                              )
-                        }</b
-                      >
-                    </div>
-                  </div>
-                  ${
-                    view.type === FREESPACE_TYPE || view.strategy
-                      ? nothing
-                      : html`<button class="btn wide" @click=${() => this._switchToFreeSpace()}>
-                            <ha-icon icon="mdi:cursor-move"></ha-icon>${this._t(
-                              'fs_switch',
-                              'Switch this page to FreeSpace'
-                            )}
-                          </button>
-                          <div class="hint">
-                            ${this._t(
-                              'fs_switch_hint',
-                              'FreeSpace lets you drag and resize cards anywhere. Every card is kept, and Undo brings the old layout back.'
-                            )}
-                          </div>`
-                  }
+                  ${view.strategy ? nothing : this._renderPageKinds(view)}
                 `
               : html`<div class="p-note">
                   <ha-icon icon="mdi:information-outline"></ha-icon>

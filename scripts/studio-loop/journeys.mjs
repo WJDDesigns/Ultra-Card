@@ -169,7 +169,12 @@ export const JOURNEYS = [
       await open(ctx, 'free');
       await ctx.page.waitForTimeout(1500);
       await ctx.step('pick card', async () => {
-        await ctx.press(ctx.card('FreeSpace card'));
+        // FreeSpace lays its own selection layer over each card, so click the spot, not the text.
+        const box = await ctx.card('FreeSpace card').boundingBox();
+        ctx.expect(!!box, 'card not on the page');
+        if (ctx.device.touch) await ctx.page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+        else await ctx.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await ctx.page.waitForTimeout(350);
         await showPanel(ctx);
         ctx.expect(await ctx.q('.p-body').isVisible(), 'settings panel did not show');
       });
@@ -227,13 +232,21 @@ export const JOURNEYS = [
         const p = ctx.q('.top .btn.primary:has-text("Publish")').first();
         ctx.expect(await p.isEnabled(), 'Publish is disabled after a change');
         await ctx.press(p);
+        await ctx.page.waitForTimeout(600);
+        // Publish first shows "What changed"; its own Publish button makes it live.
+        const go = ctx.q('.review-foot .btn.primary').first();
+        if (await go.isVisible().catch(() => false)) await ctx.press(go);
         await ctx.page.waitForTimeout(1500);
         ctx.expect(!(await ctx.dirty()), 'still a draft after publishing');
       });
       await ctx.step('put back', async () => {
         await ctx.press(ctx.q('.top button[title^="Undo"]'));
         const p = ctx.q('.top .btn.primary:has-text("Publish")').first();
-        if (await p.isEnabled()) await ctx.press(p);
+        if (await p.isEnabled()) {
+          await ctx.press(p);
+          const go = ctx.q('.review-foot .btn.primary').first();
+          if (await go.isVisible().catch(() => false)) await ctx.press(go);
+        }
         await ctx.page.waitForTimeout(1000);
       });
     },

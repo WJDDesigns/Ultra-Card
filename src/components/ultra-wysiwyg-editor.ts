@@ -98,6 +98,13 @@ export class UltraWysiwygEditor extends LitElement {
         background: rgba(var(--rgb-primary-color, 33, 150, 243), 0.12);
       }
 
+      @media (any-pointer: coarse) {
+        .toolbar-btn {
+          width: 44px;
+          height: 44px;
+        }
+      }
+
       .toolbar-btn.active {
         background: var(--primary-color);
         color: var(--text-primary-color, #fff);

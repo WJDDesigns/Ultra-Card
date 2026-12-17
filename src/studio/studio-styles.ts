@@ -179,6 +179,108 @@ export const studioStyles = css`
     color: var(--warning-color, #ff9800);
   }
 
+  .dash-wrap {
+    position: relative;
+    display: grid;
+  }
+
+  .dash-more {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    left: 8px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--st-surface);
+    color: var(--secondary-text-color);
+    cursor: pointer;
+    opacity: 0.85;
+  }
+
+  .dash-more:hover,
+  .dash-more:focus-visible {
+    opacity: 1;
+    color: var(--primary-color);
+  }
+
+  :host([touch]) .dash-more {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dash-new {
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 160px;
+    border-style: dashed;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .dash-new ha-icon {
+    --mdc-icon-size: 32px;
+    color: var(--primary-color);
+  }
+
+  .home-dialog .review-scrim,
+  .home-dialog .review {
+    position: fixed;
+  }
+
+  .dash-form {
+    padding: 4px 20px 8px;
+  }
+
+  .dash-danger {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--st-border);
+    font-size: 13px;
+    color: var(--secondary-text-color);
+  }
+
+  .dash-danger p {
+    margin: 0 0 8px;
+  }
+
+  .btn.danger {
+    background: var(--error-color, #db4437);
+    border-color: var(--error-color, #db4437);
+    color: #fff;
+  }
+
+  .p-note.warn {
+    color: var(--error-color, #db4437);
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .msg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .canvas-msg .link {
+    color: var(--secondary-text-color);
+    font-size: 13px;
+  }
+
+  .canvas-msg .msg-actions ha-icon {
+    --mdc-icon-size: 18px;
+    opacity: 1;
+    color: inherit;
+  }
+
   .dash-open {
     position: absolute;
     top: 10px;
@@ -625,22 +727,34 @@ export const studioStyles = css`
     flex: 1;
   }
 
+  /* Layers tray: a recessed, tinted block with its own title bar, so it never
+     reads as part of the settings below it. */
   .dock {
+    position: relative;
+    z-index: 1;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
     min-height: 0;
+    background:
+      linear-gradient(rgba(var(--st-rgb), 0.07), rgba(var(--st-rgb), 0.07)),
+      linear-gradient(rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.07)), var(--st-surface);
+    border-top: 2px solid var(--primary-color);
     border-bottom: 1px solid var(--st-border);
+    box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.32);
+  }
+  .dock.folded {
+    box-shadow: 0 3px 8px -4px rgba(0, 0, 0, 0.28);
   }
   .dock-head {
     display: flex;
     align-items: center;
-    gap: 6px;
-    min-height: 40px;
-    padding: 0 12px 0 8px;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 10px 0 12px;
     border: 0;
-    background: none;
-    color: var(--secondary-text-color);
+    background: rgba(var(--st-rgb), 0.06);
+    color: var(--primary-text-color);
     font: inherit;
     font-size: 12px;
     font-weight: 700;
@@ -648,21 +762,40 @@ export const studioStyles = css`
     text-transform: uppercase;
     text-align: left;
     cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .dock:not(.folded) .dock-head {
+    border-bottom: 1px solid var(--st-border);
   }
   .dock-head:hover {
-    color: var(--primary-text-color);
+    background: rgba(var(--st-rgb), 0.12);
+  }
+  .dock-head:focus-visible {
+    outline: none;
+    box-shadow: inset var(--st-focus);
   }
   .dock-head ha-icon {
     --mdc-icon-size: 18px;
   }
-  .dock-head span:first-of-type {
+  .dock-head .dock-ic {
+    color: var(--primary-color);
+  }
+  .dock-head .dock-caret {
+    color: var(--secondary-text-color);
+    transition: transform 0.2s var(--st-ease);
+  }
+  .dock.folded .dock-caret {
+    transform: rotate(-90deg);
+  }
+  .dock-head .dock-name {
     flex: 1;
   }
   .dock-count {
     min-width: 20px;
-    padding: 1px 6px;
+    padding: 1px 7px;
     border-radius: 10px;
-    background: var(--st-surface-2);
+    background: rgba(var(--st-rgb), 0.18);
+    color: var(--primary-text-color);
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0;
@@ -672,6 +805,7 @@ export const studioStyles = css`
     max-height: var(--layers-h, 32vh);
     overflow-y: auto;
     overscroll-behavior: contain;
+    padding-top: 6px;
   }
   .dock-body .fly-scroll {
     flex: none;
@@ -682,8 +816,7 @@ export const studioStyles = css`
     display: none;
   }
   .dock-size {
-    height: 8px;
-    margin-top: -2px;
+    height: 12px;
     cursor: row-resize;
     touch-action: none;
     position: relative;
@@ -692,16 +825,23 @@ export const studioStyles = css`
     content: '';
     position: absolute;
     left: 50%;
-    top: 2px;
-    width: 32px;
-    height: 3px;
-    margin-left: -16px;
+    top: 4px;
+    width: 44px;
+    height: 4px;
+    margin-left: -22px;
     border-radius: 2px;
-    background: var(--st-border);
-    transition: background 0.15s ease;
-  }
-  .dock-size:hover::after {
     background: var(--primary-color);
+    opacity: 0.55;
+    transition:
+      opacity 0.15s ease,
+      width 0.15s ease,
+      margin-left 0.15s ease;
+  }
+  .dock-size:hover::after,
+  .dock-size:active::after {
+    opacity: 1;
+    width: 64px;
+    margin-left: -32px;
   }
 
   .fly-head {
@@ -1220,8 +1360,11 @@ export const studioStyles = css`
     margin: 10px 14px 0;
   }
 
+  /* Tall enough for the row's buttons, so the row does not grow when they appear. */
   .layer.fs.child {
-    min-height: 34px;
+    min-height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
   }
   /* Deep rows keep their room for the name: the row's buttons come on hover or when picked. */
   .layer.fs.child .ib.small:not(.caret) {
@@ -1259,12 +1402,6 @@ export const studioStyles = css`
   }
   .p-bar[hidden] {
     display: none;
-  }
-  :host([tight]) .fly:not(.closed) {
-    width: 236px;
-  }
-  :host([tight]) .fly-inner {
-    width: 236px;
   }
   .many-acts {
     display: grid;
@@ -1870,10 +2007,11 @@ export const studioStyles = css`
     border-radius: 12px 0 8px 0;
   }
 
+  /* Sits on the ring's top edge, so it covers as little as possible of the card above. */
   .ring-tools {
     position: absolute;
-    right: -2px;
-    top: -42px;
+    right: 8px;
+    top: -21px;
     display: flex;
     gap: 2px;
     padding: 3px;
@@ -1888,7 +2026,14 @@ export const studioStyles = css`
 
   .ring-tools.below {
     top: auto;
-    bottom: -42px;
+    bottom: -21px;
+  }
+  :host([touch]) .ring-tools {
+    top: -27px;
+  }
+  :host([touch]) .ring-tools.below {
+    top: auto;
+    bottom: -27px;
   }
 
   .ring-tools .ib {
@@ -1950,6 +2095,88 @@ export const studioStyles = css`
 
   .banner span {
     flex: 1 1 200px;
+  }
+
+  /* FreeSpace canvas tools: a row above the page, never over the cards */
+
+  .fs-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--divider-color);
+    background: var(--card-background-color, var(--primary-background-color));
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 0 0 auto;
+  }
+  .fs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .ft {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    transition: background 0.15s var(--st-ease);
+  }
+  .ft ha-icon {
+    --mdc-icon-size: 20px;
+  }
+  .ft:hover:not([disabled]) {
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+  }
+  .ft.on {
+    background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.14);
+    color: var(--primary-color);
+  }
+  .ft[disabled] {
+    opacity: 0.38;
+    cursor: default;
+  }
+  .ft.zoom {
+    min-width: 56px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ft-sep {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: var(--divider-color);
+    flex: 0 0 auto;
+  }
+  .ft-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 12px;
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
+  }
+  .ft-grow {
+    flex: 1 1 auto;
+  }
+  .ft-hint {
+    font-size: 12px;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+  }
+  :host([layout='narrow']) .fs-bar .ft {
+    min-width: 44px;
+    height: 44px;
   }
 
   /* Right panel */
@@ -2018,6 +2245,34 @@ export const studioStyles = css`
     padding: 12px 12px 10px 16px;
     border-bottom: 1px solid var(--st-border);
     min-width: 0;
+  }
+
+  /* The settings title bar: the primary colour with contrasting text, so the panel for
+     the thing you picked reads as its own area under Layers. */
+  .p-head {
+    background: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+    border-bottom: 0;
+    padding: 10px 10px 10px 14px;
+  }
+  .p-head .p-icon {
+    background: rgba(255, 255, 255, 0.2);
+    color: inherit;
+  }
+  .p-head ha-icon,
+  .p-head .crumbs,
+  .p-head .crumbs button:hover,
+  .p-head .ib {
+    color: inherit;
+  }
+  .p-head .crumbs {
+    opacity: 0.86;
+  }
+  .p-head .ib:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .p-head .ib:focus-visible {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
   }
 
   .p-icon {
@@ -2093,19 +2348,27 @@ export const studioStyles = css`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
     padding: 8px 12px 8px 16px;
     border-bottom: 1px solid var(--st-border);
   }
 
+  /* Settings tabs: a sunken track with the active tab as a solid pill. */
   .p-tabs {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: stretch;
     gap: 2px;
-    padding: 6px 8px 0;
-    border-bottom: 1px solid var(--st-border);
+    margin: 8px 6px 6px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--st-surface-2);
+    box-shadow: inset 0 0 0 1px var(--st-border);
     overflow-x: auto;
     scrollbar-width: none;
+    flex-shrink: 0;
   }
 
   .p-tabs::-webkit-scrollbar {
@@ -2116,13 +2379,13 @@ export const studioStyles = css`
     display: inline-flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 3px;
     flex: 1 1 0;
-    min-width: 46px;
-    padding: 6px 2px 8px;
+    min-width: 44px;
+    padding: 7px 2px;
     border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 8px 8px 0 0;
+    border-radius: 10px;
     background: none;
     color: var(--secondary-text-color);
     font: inherit;
@@ -2132,7 +2395,8 @@ export const studioStyles = css`
     transition:
       color 0.18s ease,
       background 0.18s ease,
-      border-color 0.18s ease;
+      box-shadow 0.18s ease,
+      transform 0.15s var(--st-ease);
   }
 
   .p-tabs button ha-icon {
@@ -2140,13 +2404,24 @@ export const studioStyles = css`
   }
 
   .p-tabs button:hover {
-    background: rgba(var(--st-rgb), 0.06);
+    background: rgba(var(--st-rgb), 0.1);
     color: var(--primary-text-color);
   }
 
-  .p-tabs button.on {
-    color: var(--primary-color);
-    border-bottom-color: var(--primary-color);
+  .p-tabs button:active {
+    transform: scale(0.96);
+  }
+
+  .p-tabs button:focus-visible {
+    outline: none;
+    box-shadow: var(--st-focus);
+  }
+
+  .p-tabs button.on,
+  .p-tabs button.on:hover {
+    background: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+    box-shadow: 0 2px 6px rgba(var(--st-rgb), 0.45);
   }
 
   .p-tabs button.icon-only {
@@ -2165,6 +2440,7 @@ export const studioStyles = css`
   }
 
   .p-hint .link,
+  .keys-link,
   .mod-builder,
   .mod-back {
     display: inline-flex;
@@ -2180,7 +2456,20 @@ export const studioStyles = css`
     cursor: pointer;
   }
 
-  .p-hint .link:hover {
+  .keys-link {
+    margin: 10px 0 0;
+    font-size: 13px;
+  }
+
+  @media (pointer: coarse) {
+    .keys-link,
+    .add-filter button {
+      min-height: 44px;
+    }
+  }
+
+  .p-hint .link:hover,
+  .keys-link:hover {
     color: var(--primary-color);
     background: rgba(var(--st-rgb), 0.06);
   }
@@ -2379,6 +2668,112 @@ export const studioStyles = css`
     animation: st-fade 0.18s ease both;
   }
 
+  .size-pane .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 2px 0 10px;
+  }
+
+  .size-pane .chips button {
+    min-width: 44px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--st-border);
+    border-radius: 18px;
+    background: none;
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .size-pane .chips button.on {
+    border-color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.12);
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+
+  .size-rows {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    font-size: 13px;
+  }
+
+  .size-rows input {
+    flex: 1;
+    accent-color: var(--primary-color);
+  }
+
+  .review .size-pane {
+    padding: 0 8px 8px;
+  }
+
+  .page-kinds {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 6px;
+    margin: 4px 0 6px;
+  }
+
+  .page-kinds button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 4px 8px;
+    min-height: 60px;
+    border: 1px solid var(--st-border);
+    border-radius: 10px;
+    background: none;
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .page-kinds button:hover:not(:disabled) {
+    border-color: var(--primary-color);
+  }
+
+  .page-kinds button.on {
+    border-color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.1);
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+
+  .page-kinds button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .key-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 8px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--st-border);
+  }
+
+  .key-row kbd {
+    font:
+      12px/1.4 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--st-border);
+    background: var(--secondary-background-color);
+    white-space: nowrap;
+  }
+
   .review-head {
     padding: 18px 20px 10px;
   }
@@ -2466,27 +2861,6 @@ export const studioStyles = css`
     display: none;
   }
 
-  /* ───────────── Tablet: flyout floats over the canvas ───────────── */
-
-  :host([layout='mid']) .fly {
-    position: absolute;
-    left: 60px;
-    top: 0;
-    bottom: 0;
-    width: 280px;
-    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.18);
-    z-index: 9;
-  }
-
-  :host([layout='mid']) .fly.closed {
-    width: 280px;
-    transform: translateX(-24px);
-  }
-
-  :host([layout='mid']) .fly-inner {
-    width: 280px;
-  }
-
   :host([layout='mid']) .panel {
     width: min(var(--panel-w, 400px), 52%);
   }
@@ -2551,6 +2925,185 @@ export const studioStyles = css`
     padding: 0;
   }
 
+  .mid-only {
+    display: none;
+  }
+  :host([layout='mid']) .full-only,
+  :host([layout='narrow']) .full-only,
+  :host([layout='narrow']) .top-add {
+    display: none;
+  }
+
+  /* ───────────── Top bar: Add, and the tools that used to sit in a left rail ───────────── */
+
+  .top-add {
+    height: 34px;
+    padding: 0 14px 0 10px;
+    border-color: transparent;
+    background: rgba(var(--st-rgb), 0.14);
+    color: var(--primary-color);
+    font-weight: 700;
+  }
+  .top-add ha-icon {
+    --mdc-icon-size: 20px;
+  }
+  .top-add:hover {
+    background: rgba(var(--st-rgb), 0.22);
+  }
+  .top-add.on {
+    background: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+  }
+  /* The two bars. The top bar says where you are and whether it is saved; the strip
+     under it holds the tools, on a tinted surface so the two read as separate areas. */
+  .head {
+    position: relative;
+    z-index: 10;
+    min-width: 0;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 5px 12px;
+    box-sizing: border-box;
+    background:
+      linear-gradient(rgba(var(--st-rgb), 0.06), rgba(var(--st-rgb), 0.06)),
+      linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05)), var(--st-surface);
+    border-bottom: 1px solid var(--st-border);
+    box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.25);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tools::-webkit-scrollbar {
+    display: none;
+  }
+  .tools .top-add,
+  .tools .top-add.on {
+    background: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+    margin-right: 4px;
+  }
+  .tools .top-add:hover {
+    filter: brightness(1.08);
+  }
+  .tools .top-add.on {
+    box-shadow: 0 0 0 3px rgba(var(--st-rgb), 0.3);
+  }
+  /* A group of tools: one raised capsule. */
+  .tg {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 12px;
+    background: var(--st-surface);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.14),
+      inset 0 0 0 1px var(--st-border);
+    flex: 0 0 auto;
+  }
+  .tg.bare {
+    padding: 0;
+  }
+  .tg .seg {
+    background: none;
+  }
+  .tg .seg button.on {
+    background: rgba(var(--st-rgb), 0.16);
+    box-shadow: none;
+  }
+  .tg .ft,
+  .tg .ib {
+    width: auto;
+    min-width: 34px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .tg .ft-seg {
+    background: var(--st-surface-2);
+  }
+  .tg .ft-sep {
+    height: 18px;
+    margin: 0 2px;
+  }
+  .tl {
+    margin: 0 0 0 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  :host([layout='mid']) .tl,
+  :host([layout='mid']) .tg .ft span {
+    display: none;
+  }
+  :host([layout='mid']) .tools {
+    gap: 5px;
+    padding: 5px 8px;
+  }
+  :host([layout='mid']) .top-add {
+    width: 36px;
+    padding: 0;
+  }
+  :host([layout='mid']) .top-add span {
+    display: none;
+  }
+  :host([touch]) .tg .ft,
+  :host([touch]) .tg .ib,
+  :host([touch]) .tg .seg button {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  /* Away from phones the flyout (Add, History, Settings) drops down from the top bar
+     and floats over the canvas, so the canvas keeps its full width. */
+  :host(:not([layout='narrow'])) .fly {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 320px;
+    max-width: calc(100% - 16px);
+    max-height: calc(100% - 16px);
+    border: 1px solid var(--st-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    transform-origin: top left;
+    z-index: 9;
+    transition:
+      opacity 0.16s ease,
+      transform 0.2s var(--st-ease);
+  }
+  :host(:not([layout='narrow'])) .fly.at-end {
+    left: auto;
+    right: 8px;
+    transform-origin: top right;
+  }
+  :host(:not([layout='narrow'])) .fly.closed {
+    width: 320px;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    border-color: var(--st-border);
+    pointer-events: none;
+  }
+  :host(:not([layout='narrow'])) .fly.drag-away {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :host(:not([layout='narrow'])) .fly-inner {
+    width: 100%;
+  }
+  :host([layout='mid']) .mid-only {
+    display: inline-flex;
+  }
+  :host([layout='mid']) .top-tools .seg,
+  :host([layout='mid']) .top-tools .sep.wide-only {
+    display: none;
+  }
   :host([layout='narrow']) .wide-only {
     display: none;
   }
@@ -2658,8 +3211,10 @@ export const studioStyles = css`
     grid-template-columns: repeat(3, 1fr);
   }
 
+  /* On phones the sheets come up from the bottom: messages show at the top. */
   :host([layout='narrow']) .toast {
-    bottom: 72px;
+    bottom: auto;
+    top: 118px;
   }
 
   :host([layout='narrow']) .gallery {
@@ -2735,5 +3290,52 @@ export const studioStyles = css`
     to {
       transform: rotate(360deg);
     }
+  }
+
+  /* Touch screens: every control at least 44px for a finger (Apple and Google
+     guidance). The host gets [touch] when the device has a touch screen. */
+  :host([touch]) .page-tab,
+  :host([touch]) .seg button,
+  :host([touch]) .ib,
+  :host([touch]) .ib.small,
+  :host([touch]) .btn,
+  :host([touch]) .btn.small,
+  :host([touch]) .p-tabs button,
+  :host([touch]) .ring-tools .ib,
+  :host([touch]) .menu-item,
+  :host([touch]) .ar-btn,
+  :host([touch]) .review-row .btn {
+    min-height: 44px;
+  }
+  :host([touch]) .ib,
+  :host([touch]) .ib.small,
+  :host([touch]) .ring-tools .ib,
+  :host([touch]) .seg button,
+  :host([touch]) .ar-btn {
+    min-width: 44px;
+  }
+  :host([touch]) .layer,
+  :host([touch]) .layer.fs.child {
+    min-height: 44px;
+  }
+  :host([touch]) .chips > *,
+  :host([touch]) .chip-btn {
+    min-height: 36px;
+  }
+  :host([touch]) .ft {
+    min-width: 44px;
+    height: 44px;
+  }
+  :host([touch]) .crumbs button,
+  :host([touch]) .link {
+    min-height: 44px;
+  }
+  :host([touch]) .p-tabs button.icon-only {
+    min-width: 44px;
+  }
+  .many-colours {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
   }
 `;
