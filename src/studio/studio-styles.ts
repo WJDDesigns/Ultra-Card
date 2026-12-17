@@ -2329,14 +2329,21 @@ export const studioStyles = css`
     border-bottom: 1px solid var(--st-border);
   }
 
+  /* Settings tabs: a sunken track with the active tab as a solid pill. */
   .p-tabs {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: stretch;
     gap: 2px;
-    padding: 6px 8px 0;
-    border-bottom: 1px solid var(--st-border);
+    margin: 2px 6px 6px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--st-surface-2);
+    box-shadow: inset 0 0 0 1px var(--st-border);
     overflow-x: auto;
     scrollbar-width: none;
+    flex-shrink: 0;
   }
 
   .p-tabs::-webkit-scrollbar {
@@ -2347,13 +2354,13 @@ export const studioStyles = css`
     display: inline-flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 3px;
     flex: 1 1 0;
-    min-width: 46px;
-    padding: 6px 2px 8px;
+    min-width: 44px;
+    padding: 7px 2px;
     border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 8px 8px 0 0;
+    border-radius: 10px;
     background: none;
     color: var(--secondary-text-color);
     font: inherit;
@@ -2363,7 +2370,8 @@ export const studioStyles = css`
     transition:
       color 0.18s ease,
       background 0.18s ease,
-      border-color 0.18s ease;
+      box-shadow 0.18s ease,
+      transform 0.15s var(--st-ease);
   }
 
   .p-tabs button ha-icon {
@@ -2371,13 +2379,24 @@ export const studioStyles = css`
   }
 
   .p-tabs button:hover {
-    background: rgba(var(--st-rgb), 0.06);
+    background: rgba(var(--st-rgb), 0.1);
     color: var(--primary-text-color);
   }
 
-  .p-tabs button.on {
-    color: var(--primary-color);
-    border-bottom-color: var(--primary-color);
+  .p-tabs button:active {
+    transform: scale(0.96);
+  }
+
+  .p-tabs button:focus-visible {
+    outline: none;
+    box-shadow: var(--st-focus);
+  }
+
+  .p-tabs button.on,
+  .p-tabs button.on:hover {
+    background: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+    box-shadow: 0 2px 6px rgba(var(--st-rgb), 0.45);
   }
 
   .p-tabs button.icon-only {
