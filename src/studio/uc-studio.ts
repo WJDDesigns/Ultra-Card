@@ -72,6 +72,7 @@ import {
 } from './studio-config';
 import { diffDashboards, type StudioChange } from './studio-diff';
 import { loadedCardInfo, studioMismatch } from './studio-protocol';
+import { convertPage, pageKind, type PageKind } from './studio-page-type';
 import {
   createCardEditor,
   ensureCodeEditor,
@@ -1715,6 +1716,84 @@ export class UcStudio extends LitElement {
     if (next === undefined) delete updated.background;
     else updated.background = next;
     this._commit(setAt(this._draft, ['views', this._view], updated), 'none', 'bg');
+  }
+
+  /** Page layout picker: Home Assistant's layouts plus FreeSpace. */
+  private _renderPageKinds(view: Loose): TemplateResult {
+    const now = pageKind(view);
+    const kinds: Array<[PageKind, string, string, string]> = [
+      [
+        'sections',
+        'mdi:view-grid-outline',
+        this._t('kind_sections', 'Sections'),
+        this._t(
+          'kind_sections_hint',
+          "Cards sit in sections on a grid. Home Assistant's newest layout."
+        ),
+      ],
+      [
+        'masonry',
+        'mdi:view-dashboard-variant-outline',
+        this._t('kind_masonry', 'Masonry'),
+        this._t('kind_masonry_hint', 'Cards fill columns from top to bottom.'),
+      ],
+      [
+        'sidebar',
+        'mdi:page-layout-sidebar-right',
+        this._t('kind_sidebar', 'Sidebar'),
+        this._t('kind_sidebar_hint', 'A wide column with a narrow one beside it.'),
+      ],
+      [
+        'panel',
+        'mdi:card-outline',
+        this._t('kind_panel', 'Panel'),
+        this._t('kind_panel_hint', 'One card fills the whole page. Only the first card shows.'),
+      ],
+      [
+        'freespace',
+        'mdi:cursor-move',
+        'FreeSpace',
+        this._t(
+          'fs_switch_hint',
+          'FreeSpace lets you drag and resize cards anywhere. Every card is kept, and Undo brings the old layout back.'
+        ),
+      ],
+    ];
+    const hint = kinds.find(k => k[0] === now)?.[3] ?? '';
+    return html`
+      <div class="page-kinds" role="radiogroup" aria-label=${this._t('layout', 'Layout')}>
+        ${kinds.map(
+          ([kind, icon, label]) =>
+            html`<button
+              role="radio"
+              aria-checked=${kind === now ? 'true' : 'false'}
+              class=${kind === now ? 'on' : ''}
+              ?disabled=${this._readOnly}
+              @click=${() => this._setPageKind(kind)}
+            >
+              <ha-icon icon=${icon}></ha-icon><span>${label}</span>
+            </button>`
+        )}
+      </div>
+      <div class="hint">${hint}</div>
+    `;
+  }
+
+  /** Change the open page's layout. Every card is kept; Undo puts it back. */
+  private _setPageKind(kind: PageKind): void {
+    const view = this._draft?.views?.[this._view];
+    if (!view || pageKind(view) === kind) return;
+    if (kind === 'freespace') {
+      this._switchToFreeSpace();
+      return;
+    }
+    this._sel = null;
+    this._commit(setAt(this._draft, ['views', this._view], convertPage(view, kind)), 'now');
+    this._showToast({
+      text: this._t('kind_switched', 'Layout changed. Every card was kept.'),
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
   }
 
   /** Turn the open page into a FreeSpace page, keeping every card. */
@@ -5966,37 +6045,7 @@ export class UcStudio extends LitElement {
                   ></ha-form>
                   ${this._renderBackground(view)}
                   <div class="group-title">${this._t('layout', 'Layout')}</div>
-                  <div class="p-note">
-                    <ha-icon icon="mdi:view-dashboard-outline"></ha-icon>
-                    <div>
-                      ${this._t('layout_type', 'This page uses the layout')}:
-                      <b
-                        >${
-                          view.type === FREESPACE_TYPE
-                            ? 'FreeSpace'
-                            : cardTypeLabel(
-                                view.type || (Array.isArray(view.sections) ? 'sections' : 'masonry')
-                              )
-                        }</b
-                      >
-                    </div>
-                  </div>
-                  ${
-                    view.type === FREESPACE_TYPE || view.strategy
-                      ? nothing
-                      : html`<button class="btn wide" @click=${() => this._switchToFreeSpace()}>
-                            <ha-icon icon="mdi:cursor-move"></ha-icon>${this._t(
-                              'fs_switch',
-                              'Switch this page to FreeSpace'
-                            )}
-                          </button>
-                          <div class="hint">
-                            ${this._t(
-                              'fs_switch_hint',
-                              'FreeSpace lets you drag and resize cards anywhere. Every card is kept, and Undo brings the old layout back.'
-                            )}
-                          </div>`
-                  }
+                  ${view.strategy ? nothing : this._renderPageKinds(view)}
                 `
               : html`<div class="p-note">
                   <ha-icon icon="mdi:information-outline"></ha-icon>

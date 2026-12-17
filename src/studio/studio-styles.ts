@@ -2476,6 +2476,45 @@ export const studioStyles = css`
     animation: st-fade 0.18s ease both;
   }
 
+  .page-kinds {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 6px;
+    margin: 4px 0 6px;
+  }
+
+  .page-kinds button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 4px 8px;
+    min-height: 60px;
+    border: 1px solid var(--st-border);
+    border-radius: 10px;
+    background: none;
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .page-kinds button:hover:not(:disabled) {
+    border-color: var(--primary-color);
+  }
+
+  .page-kinds button.on {
+    border-color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.1);
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+
+  .page-kinds button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
   .key-row {
     display: flex;
     align-items: center;
