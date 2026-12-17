@@ -10186,7 +10186,7 @@
     "g_rename": "Rename group",
     "g_show": "Show all on this screen size",
     "g_unlock": "Unlock all",
-    "generated_body": "It has no saved layout yet. Open it in Home Assistant, choose Edit and then Take control, and it will be ready for Studio.",
+    "generated_body": "It has no saved layout yet. Copy the layout Home Assistant made into Studio, or start from a blank page. Nothing changes until you publish.",
     "generated_title": "Home Assistant builds this dashboard for you",
     "grid_dots": "Dots",
     "grid_lines": "Lines",

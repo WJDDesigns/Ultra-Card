@@ -93,6 +93,12 @@ import {
   type StudioDashboard,
   loadRestorePoints,
   saveRestorePoints,
+  createDashboard,
+  deleteDashboard,
+  newDashboardPath,
+  readGeneratedConfig,
+  updateDashboard,
+  type DashboardFields,
 } from './studio-ha';
 
 type Layout = 'wide' | 'mid' | 'narrow';
@@ -341,6 +347,19 @@ export class UcStudio extends LitElement {
   @state() private _keysOpen = false;
   /** A section whose visibility is being edited (in a small window). */
   @state() private _visSection: number | null = null;
+  /** New dashboard, or the settings of one, in a small window on the home screen. */
+  @state() private _dashEdit: {
+    dash: StudioDashboard | null;
+    title: string;
+    icon: string;
+    show_in_sidebar: boolean;
+    require_admin: boolean;
+    sure: boolean;
+    busy: boolean;
+    error: string;
+  } | null = null;
+  /** Copying the layout Home Assistant made for an automatic dashboard. */
+  @state() private _copying = false;
   /** People who can sign in, for "Only for these people" (admins only). */
   @state() private _users: Array<{ id: string; name: string }> | null = null;
   /** Card and Studio come from releases that don't fit together. */
@@ -790,59 +809,317 @@ export class UcStudio extends LitElement {
               ? [0, 1, 2].map(() => html`<div class="skeleton"></div>`)
               : list.map(
                   (d, i) => html`
-                    <button class="dash" style="--i:${i}" @click=${() => this._open(d)}>
-                      <span class="dash-open">
-                        <ha-icon icon="mdi:pencil-ruler" style="--mdc-icon-size:14px"></ha-icon>
-                        ${this._t('open', 'Open')}
-                      </span>
-                      <div class="dash-art"><ha-icon icon=${d.icon}></ha-icon></div>
-                      <div class="dash-body">
-                        <div class="dash-title">${d.title}</div>
-                        <div class="dash-path">/${d.urlPath ?? 'lovelace'}</div>
-                        <div class="chips">
-                          ${
-                            this._hasLocalDraft(d)
-                              ? html`<span class="chip warn"
-                                  ><ha-icon icon="mdi:pencil"></ha-icon
-                                  >${this._t('chip_draft', 'Draft')}</span
-                                >`
-                              : nothing
-                          }
-                          ${
-                            d.urlPath === null
-                              ? html`<span class="chip accent"
-                                  >${this._t('chip_default', 'Default')}</span
-                                >`
-                              : nothing
-                          }
-                          ${
-                            d.mode === 'yaml'
-                              ? html`<span class="chip">${this._t('chip_yaml', 'YAML file')}</span>`
-                              : nothing
-                          }
-                          ${
-                            d.requireAdmin
-                              ? html`<span class="chip"
-                                  >${this._t('chip_admin', 'Admins only')}</span
-                                >`
-                              : nothing
-                          }
-                          ${
-                            !d.showInSidebar
-                              ? html`<span class="chip"
-                                  >${this._t('chip_hidden', 'Not in sidebar')}</span
-                                >`
-                              : nothing
-                          }
+                    <div class="dash-wrap">
+                      ${
+                        d.id && d.mode !== 'yaml' && this.hass?.user?.is_admin
+                          ? html`<button
+                              class="dash-more"
+                              title=${this._t('dash_settings', 'Dashboard settings')}
+                              aria-label=${`${this._t('dash_settings', 'Dashboard settings')}: ${d.title}`}
+                              @click=${() => this._editDash(d)}
+                            >
+                              <ha-icon icon="mdi:cog-outline"></ha-icon>
+                            </button>`
+                          : nothing
+                      }
+                      <button class="dash" style="--i:${i}" @click=${() => this._open(d)}>
+                        <span class="dash-open">
+                          <ha-icon icon="mdi:pencil-ruler" style="--mdc-icon-size:14px"></ha-icon>
+                          ${this._t('open', 'Open')}
+                        </span>
+                        <div class="dash-art"><ha-icon icon=${d.icon}></ha-icon></div>
+                        <div class="dash-body">
+                          <div class="dash-title">${d.title}</div>
+                          <div class="dash-path">/${d.urlPath ?? 'lovelace'}</div>
+                          <div class="chips">
+                            ${
+                              this._hasLocalDraft(d)
+                                ? html`<span class="chip warn"
+                                    ><ha-icon icon="mdi:pencil"></ha-icon
+                                    >${this._t('chip_draft', 'Draft')}</span
+                                  >`
+                                : nothing
+                            }
+                            ${
+                              d.urlPath === null
+                                ? html`<span class="chip accent"
+                                    >${this._t('chip_default', 'Default')}</span
+                                  >`
+                                : nothing
+                            }
+                            ${
+                              d.mode === 'yaml'
+                                ? html`<span class="chip"
+                                    >${this._t('chip_yaml', 'YAML file')}</span
+                                  >`
+                                : nothing
+                            }
+                            ${
+                              d.requireAdmin
+                                ? html`<span class="chip"
+                                    >${this._t('chip_admin', 'Admins only')}</span
+                                  >`
+                                : nothing
+                            }
+                            ${
+                              !d.showInSidebar
+                                ? html`<span class="chip"
+                                    >${this._t('chip_hidden', 'Not in sidebar')}</span
+                                  >`
+                                : nothing
+                            }
+                          </div>
                         </div>
-                      </div>
-                    </button>
+                      </button>
+                    </div>
                   `
                 )
           }
+          ${
+            list !== null && this.hass?.user?.is_admin
+              ? html`<button
+                  class="dash dash-new"
+                  style="--i:${list.length}"
+                  @click=${() => this._editDash(null)}
+                >
+                  <ha-icon icon="mdi:plus"></ha-icon>
+                  <span>${this._t('dash_new', 'New dashboard')}</span>
+                </button>`
+              : nothing
+          }
+        </div>
+      </div>
+      <div class="home-dialog">${this._renderDashEdit()}</div>
+    `;
+  }
+
+  private _editDash(dash: StudioDashboard | null): void {
+    this._dashEdit = {
+      dash,
+      title: dash?.title ?? '',
+      icon: dash ? dash.icon : 'mdi:view-dashboard',
+      show_in_sidebar: dash ? dash.showInSidebar : true,
+      require_admin: dash ? dash.requireAdmin : false,
+      sure: false,
+      busy: false,
+      error: '',
+    };
+  }
+
+  private _renderDashEdit(): TemplateResult | typeof nothing {
+    const e = this._dashEdit;
+    if (!e) return nothing;
+    const close = (): void => {
+      if (!e.busy) this._dashEdit = null;
+    };
+    const fields = {
+      title: e.title,
+      icon: e.icon,
+      show_in_sidebar: e.show_in_sidebar,
+      require_admin: e.require_admin,
+    };
+    const labels: Record<string, string> = {
+      title: this._t('dash_name', 'Name'),
+      icon: this._t('f_icon', 'Icon'),
+      show_in_sidebar: this._t('dash_sidebar', 'Show in the sidebar'),
+      require_admin: this._t('dash_admin', 'Only admins can see it'),
+    };
+    return html`
+      <div class="review-scrim" @click=${close}></div>
+      <div
+        class="review"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${e.dash ? e.dash.title : this._t('dash_new', 'New dashboard')}
+      >
+        <div class="review-head">
+          <div class="review-title">
+            ${e.dash ? this._t('dash_settings', 'Dashboard settings') : this._t('dash_new', 'New dashboard')}
+          </div>
+          ${e.dash ? html`<div class="review-sub">/${e.dash.urlPath}</div>` : nothing}
+        </div>
+        <div class="review-list dash-form">
+          <ha-form
+            .hass=${this.hass}
+            .data=${fields}
+            .schema=${[
+              { name: 'title', required: true, selector: { text: {} } },
+              { name: 'icon', selector: { icon: {} } },
+              { name: 'show_in_sidebar', selector: { boolean: {} } },
+              { name: 'require_admin', selector: { boolean: {} } },
+            ]}
+            .computeLabel=${(f: { name: string }) => labels[f.name] ?? f.name}
+            @value-changed=${(ev: CustomEvent) => {
+              ev.stopPropagation();
+              const v = ev.detail.value || {};
+              this._dashEdit = {
+                ...e,
+                title: String(v.title ?? ''),
+                icon: String(v.icon ?? ''),
+                show_in_sidebar: !!v.show_in_sidebar,
+                require_admin: !!v.require_admin,
+              };
+            }}
+          ></ha-form>
+          ${e.error ? html`<div class="p-note warn">${e.error}</div>` : nothing}
+          ${
+            e.dash
+              ? html`<div class="dash-danger">
+                  ${
+                    e.sure
+                      ? html`<p>
+                            ${this._t(
+                              'dash_delete_sure',
+                              'This removes the dashboard and all its pages for everyone. It cannot be undone.'
+                            )}
+                          </p>
+                          <button
+                            class="btn danger"
+                            ?disabled=${e.busy}
+                            @click=${() => this._removeDash()}
+                          >
+                            <ha-icon icon="mdi:delete-forever"></ha-icon
+                            >${this._t('dash_delete_yes', 'Yes, remove it')}
+                          </button>`
+                      : html`<button
+                          class="btn"
+                          ?disabled=${e.busy}
+                          @click=${() => (this._dashEdit = { ...e, sure: true })}
+                        >
+                          <ha-icon icon="mdi:delete-outline"></ha-icon
+                          >${this._t('dash_delete', 'Remove this dashboard')}
+                        </button>`
+                  }
+                </div>`
+              : nothing
+          }
+        </div>
+        <div class="review-foot">
+          <button class="btn" ?disabled=${e.busy} @click=${close}>
+            ${this._t('cancel', 'Cancel')}
+          </button>
+          <button
+            class="btn primary"
+            ?disabled=${e.busy || !e.title.trim()}
+            @click=${() => this._saveDash()}
+          >
+            ${e.dash ? this._t('save', 'Save') : this._t('dash_create', 'Create and open')}
+          </button>
         </div>
       </div>
     `;
+  }
+
+  private async _saveDash(): Promise<void> {
+    const e = this._dashEdit;
+    if (!e || e.busy || !e.title.trim()) return;
+    this._dashEdit = { ...e, busy: true, error: '' };
+    const fields: DashboardFields = {
+      title: e.title.trim(),
+      icon: e.icon || undefined,
+      show_in_sidebar: e.show_in_sidebar,
+      require_admin: e.require_admin,
+    };
+    try {
+      if (e.dash?.id) {
+        await updateDashboard(this.hass, e.dash.id, fields);
+        this._dashEdit = null;
+        this._dashboards = await listDashboards(this.hass);
+        return;
+      }
+      const taken = (this._dashboards ?? []).map(d => d.urlPath);
+      const urlPath = newDashboardPath(fields.title, taken);
+      await createDashboard(this.hass, urlPath, fields);
+      // A first page, so it opens ready to fill instead of as an automatic dashboard.
+      await saveDashboardConfig(this.hass, urlPath, {
+        title: fields.title,
+        views: [
+          {
+            title: this._t('home_page', 'Home'),
+            type: 'sections',
+            sections: [{ type: 'grid', cards: [] }],
+          },
+        ],
+      });
+      this._dashEdit = null;
+      const list = await listDashboards(this.hass);
+      this._dashboards = list;
+      const made = list.find(d => d.urlPath === urlPath);
+      if (made) void this._open(made);
+    } catch (err: Loose) {
+      this._dashEdit = { ...e, busy: false, error: String(err?.message || err) };
+    }
+  }
+
+  private async _removeDash(): Promise<void> {
+    const e = this._dashEdit;
+    if (!e?.dash?.id || e.busy) return;
+    this._dashEdit = { ...e, busy: true, error: '' };
+    try {
+      await deleteDashboard(this.hass, e.dash.id);
+      try {
+        localStorage.removeItem(draftKey(e.dash.urlPath));
+      } catch {
+        /* ignore */
+      }
+      this._dashEdit = null;
+      this._dashboards = await listDashboards(this.hass);
+    } catch (err: Loose) {
+      this._dashEdit = { ...e, busy: false, error: String(err?.message || err) };
+    }
+  }
+
+  /** Copy the layout Home Assistant made into a draft; Publish takes control. */
+  private async _copyGenerated(blank: boolean): Promise<void> {
+    const dash = this._dash;
+    if (!dash || this._copying) return;
+    this._copying = true;
+    const token = this._openToken;
+    try {
+      const config = blank
+        ? {
+            views: [
+              {
+                title: this._t('home_page', 'Home'),
+                type: 'sections',
+                sections: [{ type: 'grid', cards: [] }],
+              },
+            ],
+          }
+        : await readGeneratedConfig(dash.urlPath);
+      if (token !== this._openToken) return;
+      if (!config) {
+        this._showToast({
+          icon: 'mdi:alert-circle',
+          text: this._t(
+            'copy_failed',
+            'Studio could not copy that layout. Open it in Home Assistant and choose Take control.'
+          ),
+        });
+        return;
+      }
+      // Nothing is live yet: the "published" side stays empty until Publish.
+      const empty = { views: [] };
+      this._published = empty;
+      this._publishedJson = safeJson(empty);
+      this._history = new StudioHistory<Loose>(empty);
+      this._draft = empty;
+      this._aliases = new WeakMap();
+      this._view = 0;
+      this._load = 'ready';
+      this._commit(config, 'now');
+      this._showToast({
+        icon: 'mdi:check-circle',
+        text: blank
+          ? this._t('blank_ready', 'A blank page is ready. Publish when you want it live.')
+          : this._t(
+              'copied_ready',
+              'Studio copied the layout Home Assistant made. Publish to take control of it.'
+            ),
+      });
+    } finally {
+      this._copying = false;
+    }
   }
 
   // ───────────────────────── draft ─────────────────────────
@@ -4012,13 +4289,39 @@ export class UcStudio extends LitElement {
           <p>
             ${this._t(
               'generated_body',
-              'It has no saved layout yet. Open it in Home Assistant, choose Edit and then Take control, and it will be ready for Studio.'
+              'It has no saved layout yet. Copy the layout Home Assistant made into Studio, or start from a blank page. Nothing changes until you publish.'
             )}
           </p>
-          <a class="btn primary" href=${href} style="text-decoration:none">
-            <ha-icon icon="mdi:open-in-app"></ha-icon
-            >${this._t('open_in_ha', 'Open in Home Assistant')}
-          </a>
+          ${
+            this._readOnly
+              ? nothing
+              : html`<div class="msg-actions">
+                  <button
+                    class="btn primary"
+                    ?disabled=${this._copying}
+                    @click=${() => this._copyGenerated(false)}
+                  >
+                    <ha-icon
+                      class=${this._copying ? 'spin' : ''}
+                      icon=${this._copying ? 'mdi:loading' : 'mdi:content-copy'}
+                    ></ha-icon
+                    >${
+                      this._copying
+                        ? this._t('copying', 'Copying the layout…')
+                        : this._t('copy_generated', 'Copy this layout into Studio')
+                    }
+                  </button>
+                  <button
+                    class="btn"
+                    ?disabled=${this._copying}
+                    @click=${() => this._copyGenerated(true)}
+                  >
+                    <ha-icon icon="mdi:file-outline"></ha-icon
+                    >${this._t('start_blank', 'Start from a blank page')}
+                  </button>
+                </div>`
+          }
+          <a class="link" href=${href}> ${this._t('open_in_ha', 'Open in Home Assistant')} </a>
         </div>
       </div>`;
     }

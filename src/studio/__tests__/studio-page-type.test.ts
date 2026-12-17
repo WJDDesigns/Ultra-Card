@@ -60,3 +60,13 @@ describe('screen visibility', () => {
     expect(screenSizesOf('(orientation: portrait)')).toBeNull();
   });
 });
+
+import { newDashboardPath } from '../studio-ha';
+
+describe('new dashboard address', () => {
+  it('always has a dash and never repeats', () => {
+    expect(newDashboardPath('Kitchen', [])).toBe('dashboard-kitchen');
+    expect(newDashboardPath('Living Room', ['living-room'])).toBe('living-room-2');
+    expect(newDashboardPath('Café', [])).toBe('dashboard-cafe');
+  });
+});

@@ -179,6 +179,108 @@ export const studioStyles = css`
     color: var(--warning-color, #ff9800);
   }
 
+  .dash-wrap {
+    position: relative;
+    display: grid;
+  }
+
+  .dash-more {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    left: 8px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--st-surface);
+    color: var(--secondary-text-color);
+    cursor: pointer;
+    opacity: 0.85;
+  }
+
+  .dash-more:hover,
+  .dash-more:focus-visible {
+    opacity: 1;
+    color: var(--primary-color);
+  }
+
+  :host([touch]) .dash-more {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dash-new {
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 160px;
+    border-style: dashed;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .dash-new ha-icon {
+    --mdc-icon-size: 32px;
+    color: var(--primary-color);
+  }
+
+  .home-dialog .review-scrim,
+  .home-dialog .review {
+    position: fixed;
+  }
+
+  .dash-form {
+    padding: 4px 20px 8px;
+  }
+
+  .dash-danger {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--st-border);
+    font-size: 13px;
+    color: var(--secondary-text-color);
+  }
+
+  .dash-danger p {
+    margin: 0 0 8px;
+  }
+
+  .btn.danger {
+    background: var(--error-color, #db4437);
+    border-color: var(--error-color, #db4437);
+    color: #fff;
+  }
+
+  .p-note.warn {
+    color: var(--error-color, #db4437);
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .msg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .canvas-msg .link {
+    color: var(--secondary-text-color);
+    font-size: 13px;
+  }
+
+  .canvas-msg .msg-actions ha-icon {
+    --mdc-icon-size: 18px;
+    opacity: 1;
+    color: inherit;
+  }
+
   .dash-open {
     position: absolute;
     top: 10px;
