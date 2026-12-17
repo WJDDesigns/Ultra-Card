@@ -1,6 +1,6 @@
 # Ultra Card module gallery
 
-_Generated from v3.14.7-beta10 on 2026-12-17 — do not edit by hand._
+_Generated from v3.14.7-beta11 on 2026-12-17 — do not edit by hand._
 
 **116 modules** · 76 free · 40 PRO
 
