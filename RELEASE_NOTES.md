@@ -1,5 +1,35 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta9
+
+This one is big. It brings the first preview of UC Studio, a full-page editor for your whole dashboard, turns the Floorplan module into a real room planner, makes Ultra Card a lot friendlier the first time you open it, and changes Liquid Glass so it stays clear unless you ask for a tint. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+**Ultra Card Connect 1.14.0** is out alongside this beta. You need it for UC Studio to show up in your sidebar, and it also saves your Liquid Glass tint colour for every device. Restart Home Assistant after updating.
+
+### 🚀 New Features
+
+- **UC Studio (preview)** - A new UC Studio entry in your sidebar opens a full-page editor for your dashboards. See your whole view on a canvas, click any card or module to edit it on the side, add modules straight into a card, rearrange everything from the Layers panel, and preview on phone, tablet and desktop. This is an early preview, so the text is English only for now and a few rough edges are still being sanded down. Please tell me what you think
+- **Floorplan room planner** - Furnish your 3D house with 23 kinds of objects, from lamps, TVs and fans to sofas, beds and plants. Link them to your devices and they come alive: lights glow in their colour, fans spin, doors swing and blinds drop. Drag them around in the editor and they snap to the walls
+- **Floors and walls that look real** - Pick wood, tile, concrete and more for floors and walls, for the whole house or room by room
+- **More Floorplan tools** - Pinch to zoom the plan, multiple floors with a switcher, a measuring tool, drawn walls with doors, a room heatmap from your temperature sensors, motion pulses, people shown in their room, real sunlight from the sun's position, and Undo in the editor
+- **Liquid Glass tint colour** - Pick your own tint colour and strength in the Hub under Themes, or leave it clear
+
+### 🔧 Improvements
+
+- **Clear glass by default** - Liquid Glass no longer adds a blue-pink tint on its own. It stays clear unless a tint entity or your own tint colour says otherwise
+- **Markers stay out of the way in 3D** - A marker hides when a 3D object already shows the same device, so icons don't float over your lamps and TVs. You can turn this off
+- **A smoother first run** - Getting Started skips steps you've already done, new modules pick a matching device from your home instead of starting empty, and a preset on a brand new card replaces the starter card instead of stacking under it
+- **Tidier editor** - The toolbar is now a Presets button and one More menu, Add Module searches Standard and PRO together with real modules first, and the Text module opens on your text instead of size controls
+- **Light Control starts simple** - A new Light Control is a plain on/off button named after your light
+- **Translations** - All the new settings are translated into every language
+
+### 🐛 Bug Fixes
+
+- **Add Module from Getting Started** - Picking a module there did nothing. It now adds it to your card
+- **Gauge picked a date sensor** - New Gauges no longer grab a timestamp sensor and show the year as the value
+
 ## Version 3.14.7-beta8
 
 This beta is mostly about how things look. Every theme now has a light and a dark version that follows Home Assistant, Material got a refresh, there are two new themes, and Metallic finally looks like real metal. I also snuck in a few things you asked for, like more control over the TV Remote and Light presets that work with whole rooms. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
