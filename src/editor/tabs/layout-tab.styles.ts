@@ -4338,6 +4338,14 @@ export const layoutTabStyles = css`
       .module-settings-panel.studio-single > .module-tabs {
         display: none;
       }
+      .module-settings-panel.studio-part > .settings-tabs {
+        display: none;
+      }
+      .module-settings-panel.studio-part .row-general-settings,
+      .module-settings-panel.studio-part .column-general-settings {
+        padding: 0;
+        gap: 0;
+      }
       .module-settings-panel.studio-single > .module-tab-content {
         overflow: visible;
         padding: 12px 12px 24px;

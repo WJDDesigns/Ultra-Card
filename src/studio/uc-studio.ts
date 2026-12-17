@@ -55,6 +55,7 @@ import {
   moduleAt,
   moduleSlots,
   firstSlot,
+  singleModule,
   soloCard,
   withSoloModule,
   CARD_ROOT,
@@ -71,6 +72,22 @@ import {
   uniqueGroupName,
 } from './studio-config';
 import { diffDashboards, type StudioChange } from './studio-diff';
+import {
+  addCardColumn,
+  addCardRow,
+  columnWeights,
+  duplicateCardColumn,
+  duplicateCardRow,
+  layoutsFor,
+  moveCardColumn,
+  moveCardRow,
+  partKey,
+  removeCardColumn,
+  removeCardRow,
+  setRowLayout,
+  MAX_COLUMNS,
+  type CardPart,
+} from './studio-parts';
 import { loadedCardInfo, studioMismatch } from './studio-protocol';
 import {
   convertPage,
@@ -431,6 +448,24 @@ export class UcStudio extends LitElement {
   })();
   /** The card the next pick in Add goes into, as one more module (null: a card of its own). */
   @state() private _addToCard: number | null = null;
+  /** With `_addToCard`: the column (a module list of the card) the next pick goes into. */
+  private _addToSlot: ConfigPath | null = null;
+  /** The row or column picked in the card map (`key` names the card it belongs to). */
+  @state() private _partSel: (CardPart & { key: string }) | null = null;
+  @state() private _partHover: CardPart | null = null;
+  @state() private _partRect: Rect | null = null;
+  @state() private _partHoverRect: Rect | null = null;
+  /** A module chip being dragged in the card map. */
+  @state() private _mapDrag: {
+    rel: ConfigPath;
+    x: number;
+    y: number;
+    label: string;
+    icon: string;
+    drop: { slot: ConfigPath; index: number } | null;
+  } | null = null;
+  private _mapMoved = false;
+  private _partHost: { key: string; el: HTMLElement } | null = null;
   @state() private _clip: Record<string, Loose> | null = null;
   @state() private _sel: ConfigPath | null = null;
   @state() private _hover: ConfigPath | null = null;
@@ -1935,6 +1970,8 @@ export class UcStudio extends LitElement {
     if (this._fsEdit()) this._fsCmd({ type: 'select', index: card });
     this._select(path, false);
     this._childSel = rel;
+    this._partSel = null;
+    this._partHover = null;
     this._oldBuilder = false;
     this._code = false;
     const wasCard = this._ptab === 'card';
@@ -3359,6 +3396,8 @@ export class UcStudio extends LitElement {
       this._childSel = null;
       this._oldBuilder = false;
       this._addToCard = null;
+      this._addToSlot = null;
+      this._partHover = null;
       if (this._ptab === 'card') this._ptab = 'main';
     }
     this._sel = path;
@@ -3429,6 +3468,15 @@ export class UcStudio extends LitElement {
           Math.abs(a.height - b.height) > 0.5;
     if (diff(sel, this._selRect)) this._selRect = sel;
     if (diff(hover, this._hoverRect)) this._hoverRect = hover;
+    const part = this._preview ? null : this._part();
+    const partHover = this._preview || !this._sel ? null : this._partHover;
+    const pr = part ? this._rectOf(this._partEl(part), base) : null;
+    const ph =
+      partHover && partKey(partHover) !== partKey(part)
+        ? this._rectOf(this._partEl(partHover), base)
+        : null;
+    if (diff(pr, this._partRect)) this._partRect = pr;
+    if (diff(ph, this._partHoverRect)) this._partHoverRect = ph;
   }
 
   // ───────────────────────── edits ─────────────────────────
@@ -3556,11 +3604,16 @@ export class UcStudio extends LitElement {
       !modules.length
     )
       return false;
+    const wanted = this._addToSlot;
+    this._addToSlot = null;
     const row = rows.length - 1;
     const cols = rows[row]?.columns;
     if (!Array.isArray(cols) || !cols.length) return false;
     const column = cols.length - 1;
-    const listPath: ConfigPath = ['layout', 'rows', row, 'columns', column, 'modules'];
+    const listPath: ConfigPath =
+      wanted && getAt(card, wanted.slice(0, -1))
+        ? wanted
+        : ['layout', 'rows', row, 'columns', column, 'modules'];
     const before = Array.isArray(getAt(card, listPath))
       ? (getAt(card, listPath) as unknown[]).length
       : 0;
@@ -3569,7 +3622,8 @@ export class UcStudio extends LitElement {
     modules.forEach((m, i) => (next = insertAt(next, [...path, ...listPath], m, before + i)));
     this._commit(next, 'now');
     this._fly = null;
-    this._pickChild(index, [...listPath, before]);
+    if (wanted) this._select(path, false);
+    else this._pickChild(index, [...listPath, before]);
     this._showToast({
       icon: 'mdi:plus',
       text: `${this._moduleLabel(modules[0])} ${this._t('added_to_card', 'added to the card')}`,
@@ -3759,6 +3813,7 @@ export class UcStudio extends LitElement {
       }
       el.lovelace = this._draft;
       el.studio = true;
+      el.studioPart = partKey(this._part());
       this._modInfo = { single: false, tabs: [] };
       // Stay on the same tab from card to card (and coming back from Code).
       if (!['main', 'layout'].includes(this._ptab)) el.studioTab = this._ptab;
@@ -3766,6 +3821,7 @@ export class UcStudio extends LitElement {
         ev.stopPropagation();
         const d = (ev as CustomEvent).detail || {};
         this._modInfo = { single: !!d.single, tabs: Array.isArray(d.tabs) ? d.tabs : [] };
+        if (this._part()) return;
         const known = this._modInfo.single && this._modInfo.tabs.includes(this._ptab);
         const card =
           this._ptab === 'card' &&
@@ -3811,6 +3867,8 @@ export class UcStudio extends LitElement {
     const el = this._editorEl;
     if (!el) return;
     if (el.parentNode !== host) host.appendChild(el);
+    const partNow = partKey(this._part());
+    if ((el as Loose).studioPart !== partNow) (el as Loose).studioPart = partNow;
     if (hassChanged) el.hass = this.hass;
     if (this._editorDraft !== this._draft) {
       // The card changed somewhere else (undo, code view): show that.
@@ -5045,6 +5103,19 @@ export class UcStudio extends LitElement {
                   </div>`
                 : nothing
             }
+            ${[
+              [this._partHoverRect, this._partHover, 'hover'] as const,
+              [this._partRect, this._part(), 'sel'] as const,
+            ].map(([rect, part, kind]) =>
+              rect && part
+                ? html`<div
+                    class="ring part ${part.column === null ? 'row' : 'col'} ${kind}"
+                    style="top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px"
+                  >
+                    <span class="ring-tag">${this._partLabel(part)}</span>
+                  </div>`
+                : nothing
+            )}
             ${
               this._hoverRect
                 ? html`<div
@@ -5360,6 +5431,8 @@ export class UcStudio extends LitElement {
       </button>
     </div>`;
     if (folded) return [row];
+    if (!box && many.length && this._manyModules(card))
+      return [row, ...this._fsPartRows(fs, l.index, card, depth + 1)];
     if (many.length)
       return [
         row,
@@ -5372,6 +5445,74 @@ export class UcStudio extends LitElement {
       ];
     if (!box) return [row];
     return [row, ...this._fsInsideRows(fs, l.index, box, [], depth + 1)];
+  }
+
+  /** Rows, columns and their modules for a card built from several of them. */
+  private _fsPartRows(fs: FsState, card: number, config: Loose, depth: number): TemplateResult[] {
+    const rows: Loose[] = config.layout?.rows ?? [];
+    const out: TemplateResult[] = [];
+    const drop = this._layerDrag?.drop;
+    const path = [...this._cardsPath(), card];
+    const part = samePath(path, this._sel) ? this._part() : null;
+    const showRows = rows.length > 1;
+    rows.forEach((row, r) => {
+      const cols: Loose[] = Array.isArray(row?.columns) ? row.columns : [];
+      const showCols = cols.length > 1;
+      if (showRows || showCols)
+        out.push(
+          html`<div
+            class="layer-part ${part?.row === r && part.column === null ? 'sel' : ''}"
+            style="--depth:${depth}"
+            @click=${() => this._pickPart({ row: r, column: null }, card)}
+          >
+            <em class="pt row">${this._partLabel({ row: r, column: null }, config)}</em>
+            <span class="pt-sub"
+              >${cols.length}
+              ${cols.length === 1 ? this._t('column_word', 'column') : this._t('columns_word', 'columns')}</span
+            >
+          </div>`
+        );
+      const colDepth = depth + (showRows || showCols ? 1 : 0);
+      cols.forEach((col, c) => {
+        const slot: ConfigPath = ['layout', 'rows', r, 'columns', c, 'modules'];
+        const mods: Loose[] = Array.isArray(col?.modules) ? col.modules : [];
+        const overSlot = drop?.kind === 'slot' && drop.card === card && samePath(drop.slot, slot);
+        if (showCols || !mods.length)
+          out.push(
+            html`<div
+              class="layer-part ${part?.row === r && part.column === c ? 'sel' : ''} ${overSlot ? 'drop-in' : ''}"
+              style="--depth:${colDepth}"
+              data-drop="slot"
+              data-card=${card}
+              data-slot=${JSON.stringify(slot)}
+              @click=${() => this._pickPart({ row: r, column: c }, card)}
+              @dragover=${(e: DragEvent) => {
+                if (!this._layerDrag) return;
+                e.preventDefault();
+                this._layerOver(e.currentTarget as HTMLElement, e.clientY);
+              }}
+              @drop=${(e: DragEvent) => {
+                e.preventDefault();
+                this._dropLayer();
+              }}
+            >
+              <em class="pt col">${this._partLabel({ row: r, column: c }, config)}</em>
+              <span class="pt-sub"
+                >${mods.length ? mods.length : this._t('empty_word', 'empty')}</span
+              >
+            </div>`
+          );
+        const modDepth = colDepth + (showCols ? 1 : 0);
+        mods.forEach((m, i) => {
+          if (!m) return;
+          const rel = [...slot, i];
+          out.push(this._fsChildRow(fs, card, m, rel, modDepth));
+          if (moduleSlots(m).length && !this._folded.has(`m:${card}:${rel.join('.')}`))
+            out.push(...this._fsInsideRows(fs, card, m, rel, modDepth + 1));
+        });
+      });
+    });
+    return out;
   }
 
   /** The rows for everything inside the module at `rel` of a container card. */
@@ -6045,6 +6186,8 @@ export class UcStudio extends LitElement {
 
   /** One tab bar for everything about the selected card. */
   private _renderPanelTabs(path: ConfigPath): TemplateResult {
+    const picked = this._part();
+    if (picked) return this._renderPartTabs(path, picked);
     const info = this._modInfo;
     const many = this._childSel === null && this._manyModules(getAt(this._draft, path));
     const hasPosition = this._hasPosition(path);
@@ -6152,81 +6295,502 @@ export class UcStudio extends LitElement {
 
   /** An Ultra Card that holds several modules (so it has no single settings form). */
   private _manyModules(card: Loose): boolean {
-    return cardModules(card).length > 0;
+    return (
+      !!card &&
+      isUltraCardType(card.type) &&
+      !singleModule(card) &&
+      Array.isArray(card.layout?.rows) &&
+      card.layout.rows.length > 0
+    );
   }
 
-  /** What is inside a card with several modules: tap one to open its settings. */
-  private _renderModuleList(card: Loose, cardIndex: number): TemplateResult {
-    const mods = cardModules(card);
-    const places = new Set(mods.map(m => `${m.row}:${m.column}`));
-    const rows = new Set(mods.map(m => m.row));
-    let last = '';
-    const inside = (module: Loose, rel: ConfigPath, depth: number): TemplateResult[] =>
-      moduleSlots(module).flatMap(slot => {
-        const list = getAt(module, slot.path);
-        return (Array.isArray(list) ? list : []).flatMap((child: Loose, i: number) =>
-          child ? row(child, [...rel, ...slot.path, i], depth) : []
-        );
+  // ───────────────────────── rows and columns (card map) ─────────────────────────
+
+  /** The picked row or column of the selected card, while it still exists. */
+  private _part(): CardPart | null {
+    const p = this._partSel;
+    if (!p || !this._sel || this._childSel !== null || p.key !== pathKey(this._sel)) return null;
+    const row = getAt(this._draft, this._sel)?.layout?.rows?.[p.row];
+    if (!row) return null;
+    if (p.column !== null && !row.columns?.[p.column]) return null;
+    return p;
+  }
+
+  /** "Row 2", "Column 1", or the name the person gave it. */
+  private _partLabel(part: CardPart, card?: Loose): string {
+    const row = card?.layout?.rows?.[part.row];
+    const own = part.column === null ? row?.name : row?.columns?.[part.column]?.name;
+    if (typeof own === 'string' && own.trim()) return own.trim();
+    return part.column === null
+      ? `${this._t('row', 'Row')} ${part.row + 1}`
+      : `${this._t('column', 'Column')} ${part.column + 1}`;
+  }
+
+  /** Pick a row or column of the selected card (null: back to the card map alone). */
+  private _pickPart(part: CardPart | null, cardIndex?: number): void {
+    if (cardIndex !== undefined) {
+      const path = [...this._cardsPath(), cardIndex];
+      if (this._fsEdit()) this._fsCmd({ type: 'select', index: cardIndex });
+      this._select(path, false);
+    }
+    if (!this._sel) return;
+    this._childSel = null;
+    this._oldBuilder = false;
+    this._code = false;
+    this._partSel = part ? { ...part, key: pathKey(this._sel) } : null;
+    if (!part || !['main', 'design', 'actions', 'logic'].includes(this._ptab)) this._ptab = 'main';
+    const el = this._editorEl as Loose;
+    if (el) {
+      el.studioPart = partKey(part);
+      el.studioTab = this._ptab === 'main' ? 'general' : this._ptab;
+    }
+    requestAnimationFrame(() => this._placeRings());
+  }
+
+  /** Change the selected card through one of the row and column helpers. */
+  private _editCard(change: (card: Loose) => Loose | null): boolean {
+    const path = this._sel;
+    const card = path ? getAt(this._draft, path) : null;
+    const next = card ? change(card) : null;
+    if (!path || !next) return false;
+    this._setCard(path, next, 'code');
+    return true;
+  }
+
+  /** The element on the canvas that draws this row or column of the selected card. */
+  private _partEl(part: CardPart): HTMLElement | null {
+    const path = this._sel;
+    if (!path) return null;
+    const key = pathKey(path);
+    if (!this._partHost?.el.isConnected || this._partHost.key !== key) {
+      this._partHost = null;
+      let host: HTMLElement | null = null;
+      if (this._fsEdit()) {
+        const index = path[path.length - 1];
+        let left = 40000;
+        const walk = (root: Loose): void => {
+          for (const el of root?.querySelectorAll?.('*') ?? []) {
+            if (host || left-- <= 0) return;
+            if (el.localName === 'uc-freespace-item') {
+              if ((el as Loose).cardIndex === index) host = el;
+            } else if (el.shadowRoot) walk(el.shadowRoot);
+          }
+        };
+        walk(this._containerEl?.shadowRoot ?? this._containerEl);
+        if (!host) walk(this._containerEl);
+      } else {
+        host = this._selEl?.isConnected ? this._selEl : this._elementForPath(path);
+      }
+      let card: HTMLElement | null = null;
+      let left = 4000;
+      const find = (root: Loose): void => {
+        for (const el of root?.querySelectorAll?.('*') ?? []) {
+          if (card || left-- <= 0) return;
+          if (el.localName === 'ultra-card') card = el;
+          else if (el.shadowRoot) find(el.shadowRoot);
+        }
+      };
+      if (host) {
+        find(host);
+        if (!card && (host as HTMLElement).shadowRoot) find((host as HTMLElement).shadowRoot);
+      }
+      if (card) this._partHost = { key, el: card };
+    }
+    const root = this._partHost?.el.shadowRoot;
+    if (!root) return null;
+    const rows = getAt(this._draft, path)?.layout?.rows;
+    const rowId = rows?.[part.row]?.id;
+    const all = Array.from(root.querySelectorAll('.card-row')) as HTMLElement[];
+    const rowEl =
+      (rowId ? all.find(el => el.classList.contains(`responsive-row-${rowId}`)) : undefined) ??
+      (all.length === rows?.length ? all[part.row] : undefined);
+    if (!rowEl) return null;
+    if (part.column === null) return rowEl;
+    const cols = Array.from(rowEl.querySelectorAll(':scope > .card-column')) as HTMLElement[];
+    const wide = cols.length
+      ? cols
+      : (Array.from(rowEl.querySelectorAll('.card-column')) as HTMLElement[]);
+    return wide[part.column] ?? null;
+  }
+
+  private _partDelete(part: CardPart): void {
+    const card = this._sel ? getAt(this._draft, this._sel) : null;
+    const label = this._partLabel(part, card);
+    const done = this._editCard(c =>
+      part.column === null ? removeCardRow(c, part.row) : removeCardColumn(c, part.row, part.column)
+    );
+    if (!done) {
+      this._showToast({
+        icon: 'mdi:information-outline',
+        text:
+          part.column === null
+            ? this._t('row_last', 'A card keeps at least one row.')
+            : this._t('column_last', 'A row keeps at least one column.'),
       });
-    const row = (module: Loose, rel: ConfigPath, depth: number): TemplateResult[] => [
-      html`<div class="mod-row" style="--depth:${depth}">
-        <button class="mod-open" @click=${() => this._pickChild(cardIndex, rel)}>
-          <ha-icon icon=${this._moduleIcon(module)}></ha-icon>
-          <span class="mod-name">${this._moduleLabel(module)}</span>
-          <ha-icon class="mod-go" icon="mdi:chevron-right"></ha-icon>
-        </button>
-        <button
-          class="ib small"
-          title=${this._t('delete', 'Remove')}
-          @click=${() => this._deleteChild(cardIndex, rel)}
-        >
-          <ha-icon icon="mdi:delete-outline"></ha-icon>
-        </button>
-      </div>`,
-      ...inside(module, rel, depth + 1),
+      return;
+    }
+    this._pickPart(null);
+    this._showToast({
+      icon: 'mdi:delete',
+      text: `${this._t('deleted', 'Removed')} ${label}`,
+      action: this._t('undo', 'Undo'),
+      run: () => this._undo(),
+    });
+  }
+
+  /** Tabs and actions while a row or column is picked. */
+  private _renderPartTabs(path: ConfigPath, part: CardPart): TemplateResult {
+    const card = getAt(this._draft, path);
+    const rows: Loose[] = card?.layout?.rows ?? [];
+    const cols: Loose[] = rows[part.row]?.columns ?? [];
+    const isRow = part.column === null;
+    const tabs: Array<[string, string, string]> = [
+      ['general', 'mdi:tune-variant', this._t('tab_settings', 'Settings')],
+      ['design', 'mdi:palette-outline', this._t('tab_design', 'Design')],
+      ['actions', 'mdi:gesture-tap', this._t('tab_actions', 'Actions')],
+      ['logic', 'mdi:eye-check-outline', this._t('tab_logic', 'Logic')],
     ];
-    return html`<div class="mod-list">
-      <div class="mod-intro">
-        ${this._t('modules_intro', 'This card holds several modules. Tap one to change it.')}
+    const current = this._code
+      ? 'code'
+      : tabs.some(t => t[0] === this._ptab)
+        ? this._ptab
+        : 'general';
+    const pick = (id: string): void => {
+      this._code = id === 'code';
+      if (id === 'code') return;
+      this._ptab = id === 'general' ? 'main' : id;
+      const el = this._editorEl as Loose;
+      if (el) el.studioTab = id;
+    };
+    const move = (by: number): void => {
+      const done = this._editCard(c =>
+        isRow
+          ? moveCardRow(c, part.row, by)
+          : moveCardColumn(c, part.row, part.column as number, by)
+      );
+      if (done)
+        this._pickPart(
+          isRow
+            ? { row: part.row + by, column: null }
+            : { row: part.row, column: (part.column as number) + by }
+        );
+    };
+    const at = isRow ? part.row : (part.column as number);
+    const count = isRow ? rows.length : cols.length;
+    return html`
+      <div class="p-tabs" role="tablist">
+        ${tabs.map(
+          ([id, icon, label]) =>
+            html`<button
+              role="tab"
+              aria-selected=${current === id ? 'true' : 'false'}
+              class=${current === id ? 'on' : ''}
+              @click=${() => pick(id)}
+            >
+              <ha-icon icon=${icon}></ha-icon><span>${label}</span>
+            </button>`
+        )}
+        <button
+          role="tab"
+          aria-selected=${current === 'code' ? 'true' : 'false'}
+          class="icon-only ${current === 'code' ? 'on' : ''}"
+          title=${this._t('code', 'Code')}
+          @click=${() => pick('code')}
+        >
+          <ha-icon icon="mdi:code-braces"></ha-icon>
+        </button>
       </div>
-      ${mods.map(m => {
-        const place = `${m.row}:${m.column}`;
-        const head =
-          places.size > 1 && place !== last
-            ? html`<div class="mod-place">
-                ${rows.size > 1 ? `${this._t('row', 'Row')} ${m.row + 1} · ` : ''}${this._t(
-                  'column',
-                  'Column'
-                )}
-                ${m.column + 1}
-              </div>`
-            : nothing;
-        last = place;
-        return html`${head}${row(m.module, m.rel, 0)}`;
+      <div class="p-bar slim">
+        <span class="p-hint">
+          <button class="link" @click=${() => this._pickPart(null)}>
+            <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t('back_to', 'Back to')}
+            ${this._label(card)}
+          </button>
+        </span>
+        <div class="p-actions">
+          <button
+            class="ib"
+            title=${isRow ? this._t('move_up', 'Move earlier') : this._t('move_left', 'Move left')}
+            ?disabled=${at === 0}
+            @click=${() => move(-1)}
+          >
+            <ha-icon icon=${isRow ? 'mdi:arrow-up' : 'mdi:arrow-left'}></ha-icon>
+          </button>
+          <button
+            class="ib"
+            title=${isRow ? this._t('move_down', 'Move later') : this._t('move_right', 'Move right')}
+            ?disabled=${at >= count - 1}
+            @click=${() => move(1)}
+          >
+            <ha-icon icon=${isRow ? 'mdi:arrow-down' : 'mdi:arrow-right'}></ha-icon>
+          </button>
+          <button
+            class="ib"
+            title=${this._t('duplicate', 'Duplicate')}
+            ?disabled=${!isRow && cols.length >= MAX_COLUMNS}
+            @click=${() => {
+              const done = this._editCard(c =>
+                isRow
+                  ? duplicateCardRow(c, part.row)
+                  : duplicateCardColumn(c, part.row, part.column as number)
+              );
+              if (done)
+                this._pickPart(
+                  isRow
+                    ? { row: part.row + 1, column: null }
+                    : { row: part.row, column: (part.column as number) + 1 }
+                );
+            }}
+          >
+            <ha-icon icon="mdi:content-duplicate"></ha-icon>
+          </button>
+          <button
+            class="ib"
+            title=${this._t('delete', 'Remove')}
+            ?disabled=${count <= 1}
+            @click=${() => this._partDelete(part)}
+          >
+            <ha-icon icon="mdi:delete-outline"></ha-icon>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  /** A small picture of the card: its rows, their columns and the modules in each. */
+  private _renderCardMap(card: Loose, cardIndex: number): TemplateResult {
+    const rows: Loose[] = Array.isArray(card.layout?.rows) ? card.layout.rows : [];
+    const part = this._part();
+    const drag = this._mapDrag;
+    const stop = (e: Event, run: () => void): void => {
+      e.stopPropagation();
+      run();
+    };
+    const picked = part ? rows[part.row] : null;
+    const layouts =
+      part && part.column === null && this._ptab === 'main' && !this._code
+        ? layoutsFor(picked?.columns?.length ?? 0)
+        : [];
+    return html`<div
+      class="cmap ${drag ? 'dragging' : ''}"
+      @pointerleave=${() => (this._partHover = null)}
+    >
+      ${
+        part
+          ? nothing
+          : html`<div class="cm-intro">
+              ${this._t(
+                'map_intro',
+                'This is how the card is built. Tap a row, a column or a module to change it, and drag modules to move them.'
+              )}
+            </div>`
+      }
+      ${rows.map((row, r) => {
+        const cols: Loose[] = Array.isArray(row?.columns) ? row.columns : [];
+        const weights = columnWeights(row);
+        const rowSel = part?.row === r && part.column === null;
+        return html`<div
+          class="cm-row ${rowSel ? 'sel' : ''}"
+          @click=${() => this._pickPart({ row: r, column: null })}
+          @pointerenter=${() => (this._partHover = { row: r, column: null })}
+        >
+          <div class="cm-rh">
+            <span class="cm-tag">${this._partLabel({ row: r, column: null }, card)}</span>
+            <span class="cm-sub"
+              >${cols.length}
+              ${cols.length === 1 ? this._t('column_word', 'column') : this._t('columns_word', 'columns')}</span
+            >
+            <button
+              class="cm-mini"
+              title=${this._t('add_column', 'Add a column')}
+              ?disabled=${cols.length >= MAX_COLUMNS}
+              @click=${(e: Event) =>
+                stop(e, () => {
+                  let at = -1;
+                  const done = this._editCard(c => {
+                    const res = addCardColumn(c, r);
+                    at = res?.column ?? -1;
+                    return res?.card ?? null;
+                  });
+                  if (done) this._pickPart({ row: r, column: at });
+                })}
+            >
+              <ha-icon icon="mdi:table-column-plus-after"></ha-icon>
+            </button>
+          </div>
+          <div class="cm-cols">
+            ${cols.map((col, c) => {
+              const mods: Loose[] = Array.isArray(col?.modules) ? col.modules : [];
+              const slot: ConfigPath = ['layout', 'rows', r, 'columns', c, 'modules'];
+              const colSel = part?.row === r && part.column === c;
+              const dropAt = drag?.drop && samePath(drag.drop.slot, slot) ? drag.drop.index : -1;
+              return html`<div
+                class="cm-col ${colSel ? 'sel' : ''} ${dropAt >= 0 ? 'drop' : ''}"
+                style="flex:${weights[c] ?? 1} 1 0"
+                data-slot=${JSON.stringify(slot)}
+                @click=${(e: Event) => stop(e, () => this._pickPart({ row: r, column: c }))}
+                @pointerenter=${() => (this._partHover = { row: r, column: c })}
+                @pointerleave=${() => (this._partHover = { row: r, column: null })}
+              >
+                ${
+                  cols.length > 1
+                    ? html`<span class="cm-ctag"
+                        >${this._partLabel({ row: r, column: c }, card)}</span
+                      >`
+                    : nothing
+                }
+                ${mods.map((m, i) => {
+                  if (!m) return nothing;
+                  const rel = [...slot, i];
+                  const label = this._moduleLabel(m);
+                  return html`${dropAt === i ? html`<div class="cm-line"></div>` : nothing}<button
+                      class="cm-chip ${drag && samePath(drag.rel, rel) ? 'lifted' : ''}"
+                      title=${label}
+                      @pointerdown=${(e: PointerEvent) => this._mapDown(e, rel, m)}
+                      @click=${(e: Event) =>
+                        stop(e, () => {
+                          if (!this._mapMoved) this._pickChild(cardIndex, rel);
+                        })}
+                    >
+                      <ha-icon icon=${this._moduleIcon(m)}></ha-icon><span>${label}</span>
+                    </button>`;
+                })}
+                ${dropAt === mods.length ? html`<div class="cm-line"></div>` : nothing}
+                <button
+                  class="cm-plus"
+                  title=${this._t('add_module_col', 'Add a module to this column')}
+                  @click=${(e: Event) =>
+                    stop(e, () => {
+                      this._addToCard = cardIndex;
+                      this._addToSlot = slot;
+                      this._fly = 'add';
+                      if (this.layout === 'narrow') this._sheet = false;
+                    })}
+                >
+                  <ha-icon icon="mdi:plus"></ha-icon>
+                </button>
+              </div>`;
+            })}
+          </div>
+        </div>`;
       })}
       <button
-        class="mod-add"
+        class="cm-addrow"
         @click=${() => {
-          this._addToCard = cardIndex;
-          this._fly = 'add';
-          if (this.layout === 'narrow') this._sheet = false;
+          let at = -1;
+          const done = this._editCard(c => {
+            const res = addCardRow(c, part ? part.row : undefined);
+            at = res?.row ?? -1;
+            return res?.card ?? null;
+          });
+          if (done) this._pickPart({ row: at, column: null });
         }}
       >
-        <ha-icon icon="mdi:plus"></ha-icon
-        >${this._t('add_module_here', 'Add a module to this card')}
+        <ha-icon icon="mdi:plus"></ha-icon>${this._t('add_row', 'Add a row')}
       </button>
-      <button
-        class="link mod-builder"
-        @click=${() => {
-          this._oldBuilder = true;
-        }}
-      >
-        <ha-icon icon="mdi:view-grid-plus-outline"></ha-icon>${this._t(
-          'open_builder',
-          'Arrange rows and columns'
-        )}
-      </button>
+      ${
+        layouts.length > 1 && part
+          ? html`<div class="cm-lays">
+              <span class="cm-lab">${this._t('column_widths', 'Column widths')}</span>
+              <div class="cm-lay-list">
+                ${layouts.map(
+                  l =>
+                    html`<button
+                      class="cm-lay ${picked?.column_layout === l.id ? 'on' : ''}"
+                      title=${l.name}
+                      @click=${() => this._editCard(c => setRowLayout(c, part.row, l.id))}
+                    >
+                      ${l.proportions.map(n => html`<i style="flex:${n}"></i>`)}
+                    </button>`
+                )}
+              </div>
+            </div>`
+          : nothing
+      }
+      ${
+        drag
+          ? html`<div class="cm-ghost" style="left:${drag.x}px;top:${drag.y}px">
+              <ha-icon icon=${drag.icon}></ha-icon><span>${drag.label}</span>
+            </div>`
+          : nothing
+      }
     </div>`;
+  }
+
+  /** Where a dragged chip would land: the column under the pointer and the place in it. */
+  private _mapDropAt(x: number, y: number): { slot: ConfigPath; index: number } | null {
+    const root = this.renderRoot as ShadowRoot;
+    const col = (root.elementsFromPoint?.(x, y) ?? []).find(el =>
+      el.classList?.contains('cm-col')
+    ) as HTMLElement | undefined;
+    if (!col?.dataset.slot) return null;
+    let slot: ConfigPath;
+    try {
+      slot = JSON.parse(col.dataset.slot);
+    } catch {
+      return null;
+    }
+    const chips = Array.from(col.querySelectorAll('.cm-chip')) as HTMLElement[];
+    let index = chips.length;
+    for (let i = 0; i < chips.length; i++) {
+      const r = chips[i].getBoundingClientRect();
+      if (y < r.top + r.height / 2) {
+        index = i;
+        break;
+      }
+    }
+    return { slot, index };
+  }
+
+  /** Start dragging a module chip of the card map (mouse, pen or finger). */
+  private _mapDown(e: PointerEvent, rel: ConfigPath, module: Loose): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let on = false;
+    this._mapMoved = false;
+    const move = (ev: PointerEvent): void => {
+      if (!on) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        on = true;
+        this._mapMoved = true;
+      }
+      ev.preventDefault();
+      this._mapDrag = {
+        rel,
+        x: ev.clientX,
+        y: ev.clientY,
+        label: this._moduleLabel(module),
+        icon: this._moduleIcon(module),
+        drop: this._mapDropAt(ev.clientX, ev.clientY),
+      };
+    };
+    const end = (ev: PointerEvent): void => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
+      const drag = this._mapDrag;
+      this._mapDrag = null;
+      if (on && drag?.drop && ev.type === 'pointerup' && this._sel) {
+        const list = this._sel.slice(0, -1);
+        const index = this._sel[this._sel.length - 1] as number;
+        const moved = moveModule(
+          this._draft,
+          list,
+          index,
+          rel,
+          index,
+          drag.drop.slot,
+          drag.drop.index
+        );
+        if (moved && moved.config !== this._draft)
+          this._setCard(this._sel, getAt(moved.config, this._sel), 'code');
+      }
+      window.setTimeout(() => (this._mapMoved = false), 0);
+    };
+    window.addEventListener('pointermove', move, { capture: true, passive: false });
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
   }
 
   /** The modules a child sits inside, outermost first (the card's own module is not listed). */
@@ -6335,12 +6899,13 @@ export class UcStudio extends LitElement {
       this._childSel !== null ? (moduleAt(card, this._childSel) ?? undefined) : undefined;
     const cardIndex = path[path.length - 1] as number;
     const fsMany = this._fsEdit() ? this._fs : null;
-    const listModules =
+    const part = this._part();
+    const showMap =
       !this._code &&
-      !this._oldBuilder &&
       this._childSel === null &&
-      this._ptab === 'main' &&
+      (this._ptab === 'main' || !!part) &&
       this._manyModules(card);
+    const listModules = showMap && !part;
     if (fsMany && fsMany.selection.length > 1 && fsMany.selection.includes(cardIndex))
       return this._renderManyPanel(path, fsMany);
     const haPane =
@@ -6348,10 +6913,22 @@ export class UcStudio extends LitElement {
     return html`
       <div class="p-head">
         <div class="p-icon">
-          <ha-icon icon=${child ? this._moduleIcon(child) : cardIcon(card.type)}></ha-icon>
+          <ha-icon
+            icon=${
+              part
+                ? part.column === null
+                  ? 'mdi:view-agenda-outline'
+                  : 'mdi:view-column-outline'
+                : child
+                  ? this._moduleIcon(child)
+                  : cardIcon(card.type)
+            }
+          ></ha-icon>
         </div>
         <div class="p-titles">
-          <div class="p-name">${child ? this._moduleLabel(child) : this._label(card)}</div>
+          <div class="p-name">
+            ${part ? this._partLabel(part, card) : child ? this._moduleLabel(child) : this._label(card)}
+          </div>
           <div class="crumbs">
             <button @click=${() => this._select(null)}>
               ${view?.title || `${this._t('page', 'Page')} ${this._view + 1}`}
@@ -6363,18 +6940,27 @@ export class UcStudio extends LitElement {
             )}
             <ha-icon icon="mdi:chevron-right"></ha-icon>
             ${
-              child
-                ? html`<button @click=${() => this._pickChild(cardIndex, null)}>
-                      ${this._label(card)}
-                    </button>
-                    ${this._childParents(this._childSel ?? []).map(
-                      rel =>
-                        html`<ha-icon icon="mdi:chevron-right"></ha-icon>
-                          <button @click=${() => this._pickChild(cardIndex, rel)}>
-                            ${this._moduleLabel(moduleAt(card, rel))}
-                          </button>`
-                    )}`
-                : html`<span>${cardTypeLabel(card.type)}</span>`
+              part
+                ? html`<button @click=${() => this._pickPart(null)}>${this._label(card)}</button> ${
+                      part.column !== null
+                        ? html`<ha-icon icon="mdi:chevron-right"></ha-icon>
+                            <button @click=${() => this._pickPart({ row: part.row, column: null })}>
+                              ${this._partLabel({ row: part.row, column: null }, card)}
+                            </button>`
+                        : nothing
+                    }`
+                : child
+                  ? html`<button @click=${() => this._pickChild(cardIndex, null)}>
+                        ${this._label(card)}
+                      </button>
+                      ${this._childParents(this._childSel ?? []).map(
+                        rel =>
+                          html`<ha-icon icon="mdi:chevron-right"></ha-icon>
+                            <button @click=${() => this._pickChild(cardIndex, rel)}>
+                              ${this._moduleLabel(moduleAt(card, rel))}
+                            </button>`
+                      )}`
+                  : html`<span>${cardTypeLabel(card.type)}</span>`
             }
           </div>
         </div>
@@ -6420,21 +7006,7 @@ export class UcStudio extends LitElement {
                       </div>`
                     : nothing
                 }
-                ${
-                  listModules
-                    ? this._renderModuleList(card, cardIndex)
-                    : this._oldBuilder && this._childSel === null && this._manyModules(card)
-                      ? html`<button
-                          class="link mod-back"
-                          @click=${() => (this._oldBuilder = false)}
-                        >
-                          <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t(
-                            'back_to_modules',
-                            'Back to the module list'
-                          )}
-                        </button>`
-                      : nothing
-                }
+                ${showMap ? this._renderCardMap(card, cardIndex) : nothing}
                 <div
                   id="editor-host"
                   ?hidden=${

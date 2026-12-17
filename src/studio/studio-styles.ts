@@ -1955,6 +1955,363 @@ export const studioStyles = css`
     background: rgba(var(--st-rgb), 0.05);
   }
 
+  /* Rows and columns: blue is a row, amber is a column, everywhere they show. */
+  :host {
+    --st-row: var(--primary-color);
+    --st-col: #d98a12;
+  }
+  .ring.part {
+    border-radius: 10px;
+    z-index: 3;
+  }
+  .ring.part.row {
+    border: 2px solid var(--st-row);
+    background: rgba(var(--st-rgb), 0.08);
+  }
+  .ring.part.col {
+    border: 2px solid var(--st-col);
+    background: rgba(217, 138, 18, 0.1);
+  }
+  .ring.part.hover {
+    border-style: dashed;
+    border-width: 1.5px;
+    background: none;
+  }
+  .ring.part .ring-tag {
+    position: absolute;
+    top: -10px;
+    left: 8px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    color: #fff;
+    background: var(--st-row);
+    white-space: nowrap;
+  }
+  .ring.part.col .ring-tag {
+    background: var(--st-col);
+  }
+  .ring.part.hover .ring-tag {
+    opacity: 0.85;
+  }
+
+  .cmap {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cm-intro {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--secondary-text-color);
+    margin: 0 2px 2px;
+  }
+  .cm-row {
+    border: 1.5px solid rgba(var(--st-rgb), 0.38);
+    background: rgba(var(--st-rgb), 0.06);
+    border-radius: 12px;
+    padding: 6px;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      background 0.15s ease;
+  }
+  .cm-row:hover {
+    border-color: rgba(var(--st-rgb), 0.7);
+  }
+  .cm-row.sel {
+    border-color: var(--st-row);
+    box-shadow: 0 0 0 3px rgba(var(--st-rgb), 0.2);
+    background: rgba(var(--st-rgb), 0.1);
+  }
+  .cm-rh {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 2px 6px;
+    min-height: 26px;
+  }
+  .cm-tag,
+  .cm-ctag,
+  .layer-part .pt {
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    color: #fff;
+    background: var(--st-row);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60%;
+  }
+  .cm-ctag,
+  .layer-part .pt.col {
+    background: var(--st-col);
+  }
+  .cm-ctag {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+  .cm-sub,
+  .layer-part .pt-sub {
+    font-size: 11px;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+  }
+  .cm-mini {
+    margin-left: auto;
+    width: 28px;
+    height: 26px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--secondary-text-color);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    --mdc-icon-size: 17px;
+  }
+  .cm-mini:hover:not([disabled]) {
+    background: rgba(var(--st-rgb), 0.16);
+    color: var(--primary-color);
+  }
+  .cm-mini[disabled] {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .cm-cols {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .cm-col {
+    min-width: 0;
+    border: 1.5px dashed rgba(217, 138, 18, 0.55);
+    background: rgba(217, 138, 18, 0.07);
+    border-radius: 9px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .cm-col:hover {
+    border-color: var(--st-col);
+  }
+  .cm-col.sel {
+    border-style: solid;
+    border-color: var(--st-col);
+    box-shadow: 0 0 0 3px rgba(217, 138, 18, 0.22);
+  }
+  .cm-col.drop {
+    border-style: solid;
+    border-color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.1);
+  }
+  .cm-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 30px;
+    padding: 4px 7px;
+    border: 1px solid var(--st-border);
+    border-radius: 8px;
+    background: var(--st-surface);
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: grab;
+    touch-action: none;
+    --mdc-icon-size: 15px;
+    transition:
+      border-color 0.15s ease,
+      transform 0.15s var(--st-ease),
+      opacity 0.15s ease;
+  }
+  .cm-chip ha-icon {
+    color: var(--primary-color);
+    flex: none;
+  }
+  .cm-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cm-chip:hover {
+    border-color: var(--primary-color);
+  }
+  .cm-chip.lifted {
+    opacity: 0.35;
+  }
+  .cmap.dragging,
+  .cmap.dragging .cm-chip,
+  .cmap.dragging .cm-col,
+  .cmap.dragging .cm-row {
+    cursor: grabbing;
+  }
+  .cm-line {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--primary-color);
+    margin: -1px 0;
+  }
+  .cm-plus {
+    border: 1px dashed var(--st-border);
+    border-radius: 8px;
+    background: none;
+    color: var(--secondary-text-color);
+    min-height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --mdc-icon-size: 15px;
+  }
+  .cm-plus:hover,
+  .cm-addrow:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.08);
+  }
+  .cm-addrow {
+    border: 1.5px dashed var(--st-border);
+    border-radius: 12px;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 36px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    --mdc-icon-size: 16px;
+  }
+  .cm-lays {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .cm-lab {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color);
+  }
+  .cm-lay-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cm-lay {
+    flex: 1 1 54px;
+    max-width: 90px;
+    height: 30px;
+    padding: 4px;
+    display: flex;
+    gap: 3px;
+    border: 1.5px solid var(--st-border);
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+  }
+  .cm-lay i {
+    background: var(--secondary-text-color);
+    opacity: 0.45;
+    border-radius: 3px;
+  }
+  .cm-lay:hover {
+    border-color: var(--primary-color);
+  }
+  .cm-lay.on {
+    border-color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.12);
+  }
+  .cm-lay.on i {
+    background: var(--primary-color);
+    opacity: 1;
+  }
+  .cm-ghost {
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+    transform: translate(-30%, -60%) rotate(-3deg);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--primary-color);
+    background: var(--st-surface);
+    color: var(--primary-text-color);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    --mdc-icon-size: 15px;
+    white-space: nowrap;
+  }
+  .cm-ghost ha-icon {
+    color: var(--primary-color);
+  }
+  :host([touch]) .cm-chip {
+    min-height: 40px;
+  }
+  :host([touch]) .cm-plus {
+    min-height: 36px;
+  }
+  :host([touch]) .cm-mini {
+    width: 40px;
+    height: 36px;
+  }
+  :host([touch]) .cm-addrow,
+  :host([touch]) .cm-lay {
+    min-height: 44px;
+  }
+
+  .layer-part {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 30px;
+    padding: 2px 8px 2px calc(10px + var(--depth, 0) * 12px);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .layer-part:hover {
+    background: rgba(var(--st-rgb), 0.08);
+  }
+  .layer-part.sel {
+    background: rgba(var(--st-rgb), 0.16);
+  }
+  .layer-part.drop-in {
+    background: rgba(var(--st-rgb), 0.14);
+    box-shadow: inset 0 0 0 2px var(--primary-color);
+  }
+  :host([touch]) .layer-part {
+    min-height: 40px;
+  }
+
   .ring.drop-in {
     border: 2px solid var(--primary-color);
     background: rgba(var(--st-rgb), 0.12);
