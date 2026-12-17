@@ -1360,8 +1360,11 @@ export const studioStyles = css`
     margin: 10px 14px 0;
   }
 
+  /* Tall enough for the row's buttons, so the row does not grow when they appear. */
   .layer.fs.child {
-    min-height: 34px;
+    min-height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
   }
   /* Deep rows keep their room for the name: the row's buttons come on hover or when picked. */
   .layer.fs.child .ib.small:not(.caret) {
@@ -2244,6 +2247,34 @@ export const studioStyles = css`
     min-width: 0;
   }
 
+  /* The settings title bar: the primary colour with contrasting text, so the panel for
+     the thing you picked reads as its own area under Layers. */
+  .p-head {
+    background: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+    border-bottom: 0;
+    padding: 10px 10px 10px 14px;
+  }
+  .p-head .p-icon {
+    background: rgba(255, 255, 255, 0.2);
+    color: inherit;
+  }
+  .p-head ha-icon,
+  .p-head .crumbs,
+  .p-head .crumbs button:hover,
+  .p-head .ib {
+    color: inherit;
+  }
+  .p-head .crumbs {
+    opacity: 0.86;
+  }
+  .p-head .ib:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .p-head .ib:focus-visible {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+  }
+
   .p-icon {
     display: flex;
     align-items: center;
@@ -2330,7 +2361,7 @@ export const studioStyles = css`
     display: flex;
     align-items: stretch;
     gap: 2px;
-    margin: 2px 6px 6px;
+    margin: 8px 6px 6px;
     padding: 4px;
     border-radius: 14px;
     background: var(--st-surface-2);
