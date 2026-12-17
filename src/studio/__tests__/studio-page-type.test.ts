@@ -49,3 +49,14 @@ describe('studio page types', () => {
     expect(convertPage(view, 'masonry')).toEqual({ cards: [a, b] });
   });
 });
+
+import { screenQuery, screenSizesOf } from '../studio-page-type';
+
+describe('screen visibility', () => {
+  it('writes and reads Home Assistant screen queries', () => {
+    const q = screenQuery(['mobile', 'wide']);
+    expect(q).toBe('(min-width: 0px) and (max-width: 767px), (min-width: 1280px)');
+    expect(screenSizesOf(q)).toEqual(['mobile', 'wide']);
+    expect(screenSizesOf('(orientation: portrait)')).toBeNull();
+  });
+});

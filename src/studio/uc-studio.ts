@@ -72,7 +72,15 @@ import {
 } from './studio-config';
 import { diffDashboards, type StudioChange } from './studio-diff';
 import { loadedCardInfo, studioMismatch } from './studio-protocol';
-import { convertPage, pageKind, type PageKind } from './studio-page-type';
+import {
+  convertPage,
+  pageKind,
+  screenQuery,
+  screenSizesOf,
+  SCREEN_SIZES,
+  type PageKind,
+  type ScreenSize,
+} from './studio-page-type';
 import {
   createCardEditor,
   ensureCodeEditor,
@@ -331,6 +339,10 @@ export class UcStudio extends LitElement {
   private _draftSaveFailed = false;
   private _placeAmendUntil = 0;
   @state() private _keysOpen = false;
+  /** A section whose visibility is being edited (in a small window). */
+  @state() private _visSection: number | null = null;
+  /** People who can sign in, for "Only for these people" (admins only). */
+  @state() private _users: Array<{ id: string; name: string }> | null = null;
   /** Card and Studio come from releases that don't fit together. */
   @state() private _mismatch: ReturnType<typeof studioMismatch> = null;
   private _fsWatch: number | undefined;
@@ -1716,6 +1728,275 @@ export class UcStudio extends LitElement {
     if (next === undefined) delete updated.background;
     else updated.background = next;
     this._commit(setAt(this._draft, ['views', this._view], updated), 'none', 'bg');
+  }
+
+  /** A card straight inside a section of a Sections page. */
+  private _inSection(path: ConfigPath): boolean {
+    return path.length === 6 && path[2] === 'sections' && path[4] === 'cards';
+  }
+
+  /** Size and Visibility tabs: Home Assistant cards in a section. */
+  private _haTabs(path: ConfigPath): boolean {
+    if (this._childSel !== null || !this._inSection(path)) return false;
+    const card = getAt(this._draft, path);
+    return !!card && !isUltraCardType(card.type);
+  }
+
+  /** Width and height of a card on a Sections page (Home Assistant's grid_options). */
+  private _renderSize(path: ConfigPath): TemplateResult {
+    const card = getAt(this._draft, path) ?? {};
+    const go: Loose = card.grid_options ?? {};
+    const cols = go.columns;
+    const rows = go.rows;
+    const widths: Array<[Loose, string]> = [
+      [undefined, this._t('size_auto', 'Automatic')],
+      [3, '¼'],
+      [4, '⅓'],
+      [6, '½'],
+      [8, '⅔'],
+      [9, '¾'],
+      ['full', this._t('size_full', 'Full')],
+    ];
+    const rowNum = typeof rows === 'number' ? rows : 2;
+    return html`
+      <div class="size-pane">
+        <div class="group-title">${this._t('size_width', 'Width in the section')}</div>
+        <div class="chips">
+          ${widths.map(
+            ([value, label]) =>
+              html`<button
+                class=${cols === value || (value === 'full' && cols === 12) ? 'on' : ''}
+                ?disabled=${this._readOnly}
+                @click=${() => this._setGrid(path, { columns: value })}
+              >
+                ${label}
+              </button>`
+          )}
+        </div>
+        <div class="group-title">${this._t('size_height', 'Height')}</div>
+        <div class="chips">
+          <button
+            class=${rows === undefined || rows === 'auto' ? 'on' : ''}
+            ?disabled=${this._readOnly}
+            @click=${() => this._setGrid(path, { rows: undefined })}
+          >
+            ${this._t('size_auto', 'Automatic')}
+          </button>
+          <button
+            class=${typeof rows === 'number' ? 'on' : ''}
+            ?disabled=${this._readOnly}
+            @click=${() => this._setGrid(path, { rows: rowNum })}
+          >
+            ${this._t('size_fixed', 'Fixed')}
+          </button>
+        </div>
+        ${
+          typeof rows === 'number'
+            ? html`<label class="size-rows">
+                <input
+                  type="range"
+                  min="1"
+                  max="12"
+                  .value=${String(rows)}
+                  ?disabled=${this._readOnly}
+                  @change=${(e: Event) =>
+                    this._setGrid(path, { rows: Number((e.target as HTMLInputElement).value) })}
+                />
+                <span>${rows} ${this._t('size_rows', 'rows')}</span>
+              </label>`
+            : nothing
+        }
+        <div class="hint">
+          ${this._t(
+            'size_hint',
+            'A section is 12 columns wide. Automatic uses the size the card asks for.'
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  private _setGrid(path: ConfigPath, patch: Record<string, Loose>): void {
+    const card = getAt(this._draft, path);
+    if (!card) return;
+    const go: Record<string, Loose> = { ...(card.grid_options ?? {}), ...patch };
+    for (const k of Object.keys(go)) if (go[k] === undefined) delete go[k];
+    const next: Record<string, Loose> = { ...card };
+    delete next.layout_options;
+    if (Object.keys(go).length) next.grid_options = go;
+    else delete next.grid_options;
+    this._commit(setAt(this._draft, path, next), 'now', `grid:${pathKey(path)}`);
+  }
+
+  private async _loadUsers(): Promise<void> {
+    if (this._users || !this.hass?.user?.is_admin) return;
+    try {
+      const list = (await this.hass.callWS({ type: 'config/auth/list' })) as Array<Loose>;
+      this._users = list
+        .filter(u => !u.system_generated && u.is_active !== false)
+        .map(u => ({ id: String(u.id), name: String(u.name || u.username || u.id) }));
+    } catch {
+      this._users = [];
+    }
+  }
+
+  /** "Show this card when…": screen sizes, people and one entity state. */
+  private _renderVisibility(path: ConfigPath): TemplateResult {
+    void this._loadUsers();
+    const target = getAt(this._draft, path) ?? {};
+    const conds: Loose[] = Array.isArray(target.visibility) ? target.visibility : [];
+    const screen = conds.find(c => c?.condition === 'screen');
+    const user = conds.find(c => c?.condition === 'user');
+    const state = conds.find(c => c?.condition === 'state' && !c.state_not);
+    const others = conds.filter(c => c !== screen && c !== user && c !== state);
+    const sizes = screenSizesOf(screen?.media_query);
+    const write = (next: { screen?: Loose; user?: Loose; state?: Loose }): void => {
+      const list = [
+        ...('screen' in next ? [next.screen] : [screen]),
+        ...('user' in next ? [next.user] : [user]),
+        ...('state' in next ? [next.state] : [state]),
+        ...others,
+      ].filter(Boolean);
+      const updated: Record<string, Loose> = { ...target };
+      if (list.length) updated.visibility = list;
+      else delete updated.visibility;
+      this._commit(setAt(this._draft, path, updated), 'now', `vis:${pathKey(path)}`);
+    };
+    const sizeNames: Array<[ScreenSize, string]> = [
+      ['mobile', this._t('vis_phone', 'Phone')],
+      ['tablet', this._t('vis_tablet', 'Tablet')],
+      ['desktop', this._t('vis_desktop', 'Desktop')],
+      ['wide', this._t('vis_wide', 'Wide screen')],
+    ];
+    const toggleSize = (size: ScreenSize): void => {
+      const now = sizes ?? SCREEN_SIZES;
+      const set = now.includes(size) ? now.filter(s => s !== size) : [...now, size];
+      if (!set.length) return;
+      write({
+        screen:
+          set.length === SCREEN_SIZES.length
+            ? undefined
+            : { condition: 'screen', media_query: screenQuery(set) },
+      });
+    };
+    const users: string[] = Array.isArray(user?.users) ? user.users : [];
+    const toggleUser = (id: string): void => {
+      const all = this._users ?? [];
+      const now = users.length ? users : all.map(u => u.id);
+      const set = now.includes(id) ? now.filter(u => u !== id) : [...now, id];
+      if (!set.length) return;
+      write({
+        user: set.length >= all.length ? undefined : { condition: 'user', users: set },
+      });
+    };
+    const ro = this._readOnly;
+    return html`
+      <div class="size-pane">
+        <div class="group-title">${this._t('vis_screens', 'Show on these screens')}</div>
+        <div class="chips">
+          ${sizeNames.map(
+            ([id, label]) =>
+              html`<button
+                class=${!sizes || sizes.includes(id) ? 'on' : ''}
+                aria-pressed=${!sizes || sizes.includes(id) ? 'true' : 'false'}
+                ?disabled=${ro}
+                @click=${() => toggleSize(id)}
+              >
+                ${label}
+              </button>`
+          )}
+        </div>
+        ${
+          this._users?.length
+            ? html`<div class="group-title">${this._t('vis_people', 'Show to these people')}</div>
+                <div class="chips">
+                  ${this._users.map(
+                    u =>
+                      html`<button
+                        class=${!users.length || users.includes(u.id) ? 'on' : ''}
+                        aria-pressed=${!users.length || users.includes(u.id) ? 'true' : 'false'}
+                        ?disabled=${ro}
+                        @click=${() => toggleUser(u.id)}
+                      >
+                        ${u.name}
+                      </button>`
+                  )}
+                </div>`
+            : nothing
+        }
+        <div class="group-title">${this._t('vis_state', 'Only when')}</div>
+        <ha-form
+          .hass=${this.hass}
+          .data=${{ entity: state?.entity ?? '', state: state?.state ?? '' }}
+          .schema=${[
+            { name: 'entity', selector: { entity: {} } },
+            ...(state?.entity
+              ? [{ name: 'state', selector: { state: { entity_id: state.entity } } }]
+              : []),
+          ]}
+          .computeLabel=${(f: { name: string }) =>
+            f.name === 'entity'
+              ? this._t('vis_entity', 'This entity')
+              : this._t('vis_is', 'Is in this state')}
+          .disabled=${ro}
+          @value-changed=${(e: CustomEvent) => {
+            e.stopPropagation();
+            const v = e.detail.value || {};
+            write({
+              state: v.entity
+                ? {
+                    condition: 'state',
+                    entity: v.entity,
+                    state: v.entity === state?.entity ? v.state || '' : '',
+                  }
+                : undefined,
+            });
+          }}
+        ></ha-form>
+        ${
+          others.length
+            ? html`<div class="p-note">
+                <ha-icon icon="mdi:information-outline"></ha-icon>
+                <div>
+                  ${others.length}
+                  ${this._t('vis_more', 'more rules are kept. Switch to Code to change them.')}
+                </div>
+              </div>`
+            : nothing
+        }
+        <div class="hint">
+          ${this._t('vis_hint', 'While you edit, Studio shows every card. The rules work on the dashboard.')}
+        </div>
+      </div>
+    `;
+  }
+
+  /** Section visibility, in a small window from the section menu. */
+  private _renderSectionVis(): TemplateResult | typeof nothing {
+    const index = this._visSection;
+    if (index === null) return nothing;
+    const path: ConfigPath = ['views', this._view, 'sections', index];
+    if (!getAt(this._draft, path)) return nothing;
+    return html`
+      <div class="review-scrim" @click=${() => (this._visSection = null)}></div>
+      <div
+        class="review"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${this._t('sec_visibility', 'When this section shows')}
+      >
+        <div class="review-head">
+          <div class="review-title">${this._t('sec_visibility', 'When this section shows')}</div>
+          <div class="review-sub">${this._sectionLabel(index)}</div>
+        </div>
+        <div class="review-list">${this._renderVisibility(path)}</div>
+        <div class="review-foot">
+          <button class="btn primary" @click=${() => (this._visSection = null)}>
+            ${this._t('done', 'Done')}
+          </button>
+        </div>
+      </div>
+    `;
   }
 
   /** Page layout picker: Home Assistant's layouts plus FreeSpace. */
@@ -4389,6 +4670,7 @@ export class UcStudio extends LitElement {
           : nothing
       }
       ${this._renderMenu()} ${this._renderReview()} ${this._renderKeys()}
+      ${this._renderSectionVis()}
       ${
         this._ghost
           ? html`<div class="ghost" style="left:${this._ghost.x}px;top:${this._ghost.y}px">
@@ -5226,6 +5508,10 @@ export class UcStudio extends LitElement {
         },
         { disabled: !this._clip }
       )}
+      ${item('mdi:eye-outline', this._t('sec_visibility', 'When this section shows'), () => {
+        this._visSection = index;
+        void this._loadUsers();
+      })}
       ${sep}
       ${item('mdi:arrow-left', this._t('sec_earlier', 'Move section earlier'), () => this._moveSection(index, -1), { disabled: index === 0 })}
       ${item('mdi:arrow-right', this._t('sec_later', 'Move section later'), () => this._moveSection(index, 1), { disabled: index >= count - 1 })}
@@ -5358,22 +5644,35 @@ export class UcStudio extends LitElement {
     // The card around a single module (its padding, background, border) gets a tab too.
     const cardTab = (info.single || many) && this._childSel === null;
     if (cardTab) tabs.push({ id: 'card', icon: names.card[0], label: names.card[1] });
+    // Home Assistant cards in a section: their size and when they show.
+    const haTabs = this._haTabs(path);
+    if (haTabs) {
+      tabs.push({
+        id: 'size',
+        icon: 'mdi:arrow-expand-horizontal',
+        label: this._t('tab_size', 'Size'),
+      });
+      tabs.push({ id: 'show', icon: 'mdi:eye-outline', label: this._t('tab_show', 'Visibility') });
+    }
     const current = this._code
       ? 'code'
-      : this._ptab === 'card' && cardTab
-        ? 'card'
-        : this._ptab === 'layout' && (hasPosition || info.single)
-          ? 'layout'
-          : info.single
-            ? this._ptab === 'main' || !info.tabs.includes(this._ptab)
-              ? 'general'
-              : this._ptab
-            : 'main';
+      : haTabs && (this._ptab === 'size' || this._ptab === 'show')
+        ? this._ptab
+        : this._ptab === 'card' && cardTab
+          ? 'card'
+          : this._ptab === 'layout' && (hasPosition || info.single)
+            ? 'layout'
+            : info.single
+              ? this._ptab === 'main' || !info.tabs.includes(this._ptab)
+                ? 'general'
+                : this._ptab
+              : 'main';
     const pick = (id: string): void => {
       this._code = id === 'code';
       if (id === 'code') return;
       this._ptab = id === 'general' ? 'main' : id;
       if (id === 'layout') this._arrangeOpen = true;
+      if (id === 'size' || id === 'show') return;
       const el = this._editorEl as Loose;
       if (el) el.studioTab = id === 'main' ? 'general' : id;
     };
@@ -5619,6 +5918,8 @@ export class UcStudio extends LitElement {
       this._manyModules(card);
     if (fsMany && fsMany.selection.length > 1 && fsMany.selection.includes(cardIndex))
       return this._renderManyPanel(path, fsMany);
+    const haPane =
+      this._haTabs(path) && (this._ptab === 'size' || this._ptab === 'show') ? this._ptab : null;
     return html`
       <div class="p-head">
         <div class="p-icon">
@@ -5659,6 +5960,16 @@ export class UcStudio extends LitElement {
       ${this._renderPanelTabs(path)}
       <div class="p-body ${!this._code && isUltraCardType(card.type) ? 'flush' : ''}">
         ${!this._code && this._ptab === 'layout' && this._hasPosition(path) ? this._renderArrange(path) : nothing}
+        ${!this._code && haPane === 'size' ? this._renderSize(path) : nothing}
+        ${!this._code && haPane === 'show' ? this._renderVisibility(path) : nothing}
+        ${
+          !this._code &&
+          this._ptab === 'card' &&
+          isUltraCardType(card.type) &&
+          this._inSection(path)
+            ? this._renderSize(path)
+            : nothing
+        }
         ${
           this._code
             ? this._renderCode()
@@ -5703,6 +6014,7 @@ export class UcStudio extends LitElement {
                   id="editor-host"
                   ?hidden=${
                     listModules ||
+                    !!haPane ||
                     (this._ptab === 'layout' && !this._modInfo.single && this._hasPosition(path))
                   }
                 ></div>

@@ -2476,6 +2476,50 @@ export const studioStyles = css`
     animation: st-fade 0.18s ease both;
   }
 
+  .size-pane .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 2px 0 10px;
+  }
+
+  .size-pane .chips button {
+    min-width: 44px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--st-border);
+    border-radius: 18px;
+    background: none;
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .size-pane .chips button.on {
+    border-color: var(--primary-color);
+    background: rgba(var(--st-rgb), 0.12);
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+
+  .size-rows {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    font-size: 13px;
+  }
+
+  .size-rows input {
+    flex: 1;
+    accent-color: var(--primary-color);
+  }
+
+  .review .size-pane {
+    padding: 0 8px 8px;
+  }
+
   .page-kinds {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));

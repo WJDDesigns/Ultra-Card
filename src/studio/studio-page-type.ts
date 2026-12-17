@@ -84,3 +84,35 @@ export function convertPage(view: Loose, target: Exclude<PageKind, 'freespace'>)
   }
   return next;
 }
+
+/** Home Assistant's screen sizes for card and section visibility. */
+export type ScreenSize = 'mobile' | 'tablet' | 'desktop' | 'wide';
+export const SCREEN_SIZES: ScreenSize[] = ['mobile', 'tablet', 'desktop', 'wide'];
+const SIZE_FROM = [0, 768, 1024, 1280, Infinity];
+
+function sizeQuery(size: ScreenSize): string {
+  const i = SCREEN_SIZES.indexOf(size);
+  const min = SIZE_FROM[i];
+  const max = SIZE_FROM[i + 1];
+  return `(min-width: ${min}px)` + (max !== Infinity ? ` and (max-width: ${max - 1}px)` : '');
+}
+
+/** The media query Home Assistant writes for these sizes. */
+export function screenQuery(sizes: ScreenSize[]): string {
+  return SCREEN_SIZES.filter(s => sizes.includes(s))
+    .map(sizeQuery)
+    .join(', ');
+}
+
+/** Sizes a media query stands for, or null when it is not one Home Assistant writes. */
+export function screenSizesOf(query: unknown): ScreenSize[] | null {
+  if (typeof query !== 'string' || !query.trim()) return null;
+  const parts = query.split(',').map(p => p.trim());
+  const out: ScreenSize[] = [];
+  for (const part of parts) {
+    const size = SCREEN_SIZES.find(s => sizeQuery(s) === part);
+    if (!size) return null;
+    out.push(size);
+  }
+  return out;
+}
