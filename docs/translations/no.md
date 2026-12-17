@@ -3,7 +3,7 @@
 > This page is generated automatically from the translation files. Don't edit it by hand;
 > it refreshes itself after every change to the `main` branch.
 
-**42.7% translated** — 3,856 of 9,010 entries. **5,154 still in English.**
+**41.5% translated** — 3,856 of 9,278 entries. **5,422 still in English.**
 
 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
@@ -19,9 +19,281 @@ More help: [translation guide](../../CONTRIBUTING_TRANSLATIONS.md) · [all langu
 
 If the English word really is right in your language (a brand name, or a word you also use), just leave it. It will stay on this list, and that's fine.
 
-## Still in English (5,154)
+## Still in English (5,422)
 
 Biggest sections first. Click a section to open it.
+
+<details>
+<summary><strong>Studio</strong> — 264 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Add | `studio.add` |
+| Add as its own card instead | `studio.add_as_card` |
+| Add card type | `studio.add_by_type` |
+| Add a card | `studio.add_card` |
+| Home Assistant cards | `studio.add_ha_cards` |
+| Click a tile to add it at the end of the page, or drag it to where you want it. | `studio.add_hint` |
+| Click to add right after the card you have selected, or drag a tile onto the page. | `studio.add_hint_sel` |
+| Add a module to this card | `studio.add_module_here` |
+| Add a page | `studio.add_page` |
+| Needs Ultra Card Pro to show on your dashboard | `studio.add_pro_hint` |
+| Search cards | `studio.add_search` |
+| Add a section | `studio.add_section` |
+| added to the card | `studio.added_to_card` |
+| Your pick goes into | `studio.adding_to` |
+| Bottom | `studio.al_bottom` |
+| Center | `studio.al_center` |
+| Left | `studio.al_left` |
+| Middle | `studio.al_middle` |
+| Right | `studio.al_right` |
+| Top | `studio.al_top` |
+| Height follows what is in the card | `studio.ar_auto_h` |
+| This screen size follows the Desktop layout. Pick Custom on the page to arrange it on its own. | `studio.ar_follow` |
+| Height | `studio.ar_h` |
+| Line up | `studio.ar_line_up` |
+| cards picked | `studio.ar_many` |
+| More | `studio.ar_more` |
+| On the page | `studio.ar_on_page` |
+| In front or behind | `studio.ar_order` |
+| On wider screens | `studio.ar_pin` |
+| Works when Full width is on (Ultra Card Hub, Home). | `studio.ar_pin_off` |
+| Turn ° | `studio.ar_r` |
+| Keep the shape when resizing | `studio.ar_ratio` |
+| Put back where Desktop has it | `studio.ar_reset` |
+| Size | `studio.ar_size` |
+| Space evenly | `studio.ar_space` |
+| Across | `studio.ar_space_h` |
+| Down | `studio.ar_space_v` |
+| Position and size | `studio.ar_title` |
+| Width | `studio.ar_w` |
+| Left | `studio.ar_x` |
+| Top | `studio.ar_y` |
+| All dashboards | `studio.back` |
+| Back to | `studio.back_to` |
+| Back to the module list | `studio.back_to_modules` |
+| Background | `studio.background` |
+| Position | `studio.bg_align` |
+| Colour | `studio.bg_color` |
+| Background (CSS) | `studio.bg_css` |
+| Direction | `studio.bg_direction` |
+| Starts with | `studio.bg_from` |
+| A FreeSpace page can also have its own canvas colour, in the canvas tool above the page. This background sits behind it. | `studio.bg_fs_hint` |
+| Picture behind the cards | `studio.bg_image` |
+| This page shows the dashboard's own background until you pick one here. | `studio.bg_inherit` |
+| How strong the picture shows | `studio.bg_opacity` |
+| Repeat | `studio.bg_repeat` |
+| Fit | `studio.bg_size` |
+| Ends with | `studio.bg_to` |
+| cards selected | `studio.cards_selected` |
+| cards | `studio.cards_word` |
+| Cards put in a new order | `studio.chg_cards_moved` |
+| Dashboard settings changed | `studio.chg_dash_settings` |
+| Page settings changed | `studio.chg_page_settings` |
+| {name}: settings changed | `studio.chg_section_settings` |
+| Sections put in a new order | `studio.chg_sections_moved` |
+| Take out: make it a card of its own | `studio.child_out` |
+| Admins only | `studio.chip_admin` |
+| Default | `studio.chip_default` |
+| Draft | `studio.chip_draft` |
+| Not in sidebar | `studio.chip_hidden` |
+| YAML file | `studio.chip_yaml` |
+| Close | `studio.close` |
+| Code | `studio.code` |
+| This needs to be a list of settings, like "type: tile". | `studio.code_need_object` |
+| A card needs a "type" line. | `studio.code_need_type` |
+| Collapse | `studio.collapse` |
+| Column | `studio.column` |
+| Add another module to this card | `studio.combine_modules` |
+| This dashboard was changed somewhere else after you opened it. | `studio.conflict` |
+| Publish mine anyway | `studio.conflict_overwrite` |
+| Load that version | `studio.conflict_reload` |
+| Empty. Drag a card here to put it inside. | `studio.container_empty2` |
+| Card copied. | `studio.copied` |
+| Could not copy. | `studio.copy_failed` |
+| Copy YAML | `studio.copy_yaml` |
+| Remove | `studio.delete` |
+| Remove this page | `studio.delete_page` |
+| Removed | `studio.deleted` |
+| Desktop | `studio.dev_desktop` |
+| Phone | `studio.dev_phone` |
+| Tablet | `studio.dev_tablet` |
+| Screen size | `studio.device` |
+| Discard | `studio.discard` |
+| Draft | `studio.draft` |
+| Your unpublished draft is back. | `studio.draft_back` |
+| Draft discarded. | `studio.draft_discarded` |
+| This dashboard changed since your last draft, so Studio opened the current version. | `studio.draft_stale` |
+| Only you see these changes until you publish. | `studio.draft_tip` |
+| Drop inside | `studio.drop_inside` |
+| Duplicate | `studio.duplicate` |
+| Home Assistant's dashboard code did not load in this tab. Reload the page and try again. | `studio.error_no_view` |
+| This dashboard could not be opened | `studio.error_title` |
+| Expand | `studio.expand` |
+| Most columns side by side | `studio.f_columns` |
+| Fill gaps between sections | `studio.f_dense` |
+| Icon | `studio.f_icon` |
+| Web address (optional) | `studio.f_path` |
+| Hide from the page tabs (sub page) | `studio.f_subview` |
+| Theme | `studio.f_theme` |
+| Page name | `studio.f_title` |
+| This page is still running the Ultra Card version from before the update, so some Studio tools are missing here. Refresh the browser to finish updating. | `studio.fs_stale` |
+| Switch this page to FreeSpace | `studio.fs_switch` |
+| FreeSpace lets you drag and resize cards anywhere. Every card is kept, and Undo brings the old layout back. | `studio.fs_switch_hint` |
+| This page is now a FreeSpace page. Drag cards anywhere. | `studio.fs_switched` |
+| Remove group and its cards | `studio.g_delete` |
+| Duplicate group | `studio.g_duplicate` |
+| Hide all on this screen size | `studio.g_hide` |
+| Lock all in place | `studio.g_lock` |
+| Group name | `studio.g_name` |
+| Rename group | `studio.g_rename` |
+| Show all on this screen size | `studio.g_show` |
+| Unlock all | `studio.g_unlock` |
+| It has no saved layout yet. Open it in Home Assistant, choose Edit and then Take control, and it will be ready for Studio. | `studio.generated_body` |
+| Home Assistant builds this dashboard for you | `studio.generated_title` |
+| Dots | `studio.grid_dots` |
+| Lines | `studio.grid_lines` |
+| None | `studio.grid_none` |
+| Group | `studio.group` |
+| Group | `studio.group_btn` |
+| Group | `studio.group_sel` |
+| Hide | `studio.hide` |
+| History | `studio.history` |
+| Pick a dashboard to open it in Studio. You work on a draft, and nothing changes on the real dashboard until you publish. | `studio.home_sub` |
+| Your dashboards | `studio.home_title` |
+| inside | `studio.inside` |
+| inside | `studio.inside_word` |
+| Keep editing | `studio.keep_editing` |
+| Move onto the canvas | `studio.l_bring` |
+| Hidden | `studio.l_hidden` |
+| Hide on this screen size | `studio.l_hide` |
+| Lock in place | `studio.l_lock` |
+| Off canvas | `studio.l_off` |
+| Show | `studio.l_show` |
+| Show on this screen size | `studio.l_show_size` |
+| Unlock | `studio.l_unlock` |
+| Layers | `studio.layers` |
+| This page is empty. Add your first card. | `studio.layers_empty` |
+| Top of the list sits in front. Drag a row to reorder it, onto a group to join it, or onto a container to put it inside. | `studio.layers_fs_hint2` |
+| Drag to make Layers taller or shorter | `studio.layers_resize` |
+| Layout | `studio.layout` |
+| This page uses the layout | `studio.layout_type` |
+| Up to date | `studio.live` |
+| Studio matches the live dashboard. | `studio.live_tip` |
+| Loading settings… | `studio.loading_settings` |
+| Lock | `studio.lock` |
+| Add a card to this section | `studio.m_add_here` |
+| Change background | `studio.m_background` |
+| Edit as code | `studio.m_code` |
+| Copy | `studio.m_copy` |
+| Edit settings | `studio.m_edit` |
+| Group these cards | `studio.m_group` |
+| Take out of the group | `studio.m_leave_group` |
+| Paste | `studio.m_paste` |
+| Paste here | `studio.m_paste_here` |
+| Put inside | `studio.m_put_in` |
+| Ungroup | `studio.m_ungroup` |
+| Moving, aligning, hiding and locking here apply to every selected card. Click one card to edit its own settings. | `studio.many_note` |
+| Card colour | `studio.ml_bg` |
+| Outline thickness | `studio.ml_border` |
+| Outline colour | `studio.ml_border_color` |
+| No card behind the content | `studio.ml_clear` |
+| Space inside | `studio.ml_padding` |
+| Rounded corners | `studio.ml_radius` |
+| Reset | `studio.ml_reset` |
+| Shadow | `studio.ml_shadow` |
+| This changes the Ultra Cards in the selection. Other cards keep the look their own settings give them. | `studio.ml_some` |
+| Look for all of them | `studio.ml_title` |
+| This card holds several modules. Tap one to change it. | `studio.modules_intro` |
+| modules | `studio.modules_word` |
+| More | `studio.more` |
+| Move later | `studio.move_down` |
+| Move earlier | `studio.move_up` |
+| This card has no settings form of its own. Switch to Code to edit it. | `studio.no_form` |
+| Switch to Code to edit this page. | `studio.no_page_form` |
+| This dashboard has no pages yet | `studio.no_pages` |
+| is now inside | `studio.now_inside` |
+| Open | `studio.open` |
+| Arrange rows and columns | `studio.open_builder` |
+| Open in Home Assistant | `studio.open_in_ha` |
+| Opening your dashboard… | `studio.opening` |
+| Page | `studio.page` |
+| Page removed. | `studio.page_deleted` |
+| click a card to edit it | `studio.page_hint` |
+| Move page left | `studio.page_left` |
+| Page {n} | `studio.page_n` |
+| Move page right | `studio.page_right` |
+| Page settings | `studio.page_settings` |
+| Stay in the middle | `studio.pin_center` |
+| Stay on the left | `studio.pin_left` |
+| Stay on the right | `studio.pin_right` |
+| Stretch with the screen | `studio.pin_stretch` |
+| Grid on the canvas | `studio.pref_grid` |
+| What the editing grid looks like. | `studio.pref_grid_hint` |
+| Alignment guides | `studio.pref_guides` |
+| Lines appear and cards click into place when an edge or centre lines up with another card or the canvas. | `studio.pref_guides_hint` |
+| Outline cards under the pointer | `studio.pref_hover` |
+| Shows which card a click will pick. | `studio.pref_hover_hint` |
+| Open settings for new cards | `studio.pref_select_add` |
+| A card you add is selected straight away. | `studio.pref_select_add_hint` |
+| Snap to grid | `studio.pref_snap` |
+| Cards move and resize in grid steps. | `studio.pref_snap_hint` |
+| Back to editing | `studio.preview_off` |
+| Preview: use the page like it is live | `studio.preview_on` |
+| Publish | `studio.publish` |
+| Could not publish | `studio.publish_failed` |
+| Published. Your dashboard is live. | `studio.published` |
+| Put inside | `studio.put_inside` |
+| Put | `studio.put_q` |
+| Redo | `studio.redo` |
+| Refresh | `studio.refresh` |
+| Make one group | `studio.regroup` |
+| Loaded the current dashboard. Undo brings your draft back. | `studio.reloaded` |
+| Restore | `studio.restore` |
+| Each time you publish, Studio keeps the version it replaced here so you can go back. | `studio.restore_empty` |
+| Before each publish | `studio.restore_points` |
+| That version is now your draft. Publish to make it live. | `studio.restored` |
+| Try again | `studio.retry` |
+| {n} changes will go live. | `studio.review_many` |
+| Everything is back to the live version. | `studio.review_none_left` |
+| 1 change will go live. | `studio.review_one` |
+| Same as the live version. | `studio.review_same` |
+| What changed | `studio.review_title` |
+| Put this back the way it is live | `studio.review_undo_hint` |
+| Show Home Assistant's sidebar again | `studio.room_off` |
+| More room: hide Home Assistant's sidebar | `studio.room_on` |
+| Row | `studio.row` |
+| Remove section | `studio.sec_delete` |
+| Move section earlier | `studio.sec_earlier` |
+| Move section later | `studio.sec_later` |
+| Section | `studio.section` |
+| Section {n} | `studio.section_n` |
+| Selection | `studio.selection` |
+| Settings | `studio.settings` |
+| Moving and sizing | `studio.settings_canvas` |
+| These are your preferences in this browser. They do not change the dashboard. Guides, snapping and the grid apply to FreeSpace pages. | `studio.settings_note` |
+| Studio | `studio.settings_studio` |
+| Drag to resize | `studio.sheet_resize` |
+| Actions | `studio.tab_actions` |
+| Card | `studio.tab_card` |
+| Content | `studio.tab_content` |
+| Design | `studio.tab_design` |
+| Layout | `studio.tab_layout` |
+| Logic | `studio.tab_logic` |
+| Modules | `studio.tab_modules` |
+| Settings | `studio.tab_settings` |
+| Free | `studio.tag_free` |
+| Undo | `studio.undo` |
+| steps you can undo | `studio.undo_steps` |
+| Visual | `studio.visual` |
+| This dashboard lives in a YAML file, so Studio cannot save it. Edit here, then copy the YAML into your file. | `studio.yaml_banner` |
+| Dashboard YAML copied. | `studio.yaml_copied` |
+| Send to back | `studio.z_back` |
+| Send backward | `studio.z_backward` |
+| Bring forward | `studio.z_forward` |
+| Bring to front | `studio.z_front` |
+
+</details>
 
 <details>
 <summary><strong>Themes (ultra card hub)</strong> — 173 left</summary>
@@ -2659,7 +2931,7 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Freespace</strong> — 92 left</summary>
+<summary><strong>Freespace</strong> — 94 left</summary>
 
 | English text | Key |
 | --- | --- |
@@ -2755,6 +3027,8 @@ Biggest sections first. Click a section to open it.
 | Move the cards together against the canvas, keeping their spacing | `freespace.tb_align_canvas_hint` |
 | Reset to Desktop | `freespace.tb_reset_desktop` |
 | Put the selected cards back where Desktop has them, shrunk to fit {bp} | `freespace.tb_reset_desktop_hint` |
+| Add Ultra Card Connect | `freespace.connect_add` |
+| Ultra Card Connect is installed but not added yet. Add it to arrange FreeSpace cards (no account needed). | `freespace.connect_not_added` |
 
 </details>
 
@@ -6035,6 +6309,16 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
+<summary><strong>Editor</strong> — 2 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Pro Feature | `editor.pro_feature` |
+| Open in Studio | `editor.open_in_studio` |
+
+</details>
+
+<details>
 <summary><strong>Horizontal (editor)</strong> — 2 left</summary>
 
 | English text | Key |
@@ -6142,15 +6426,6 @@ Biggest sections first. Click a section to open it.
 </details>
 
 <details>
-<summary><strong>Editor</strong> — 1 left</summary>
-
-| English text | Key |
-| --- | --- |
-| Pro Feature | `editor.pro_feature` |
-
-</details>
-
-<details>
 <summary><strong>Layout extra (editor)</strong> — 1 left</summary>
 
 | English text | Key |
@@ -6165,6 +6440,15 @@ Biggest sections first. Click a section to open it.
 | English text | Key |
 | --- | --- |
 | Badge of Honor is an exclusive Pro feature that displays a beautiful animated badge celebrating your Ultra Card Pro membership. | `editor.pro.badge_description` |
+
+</details>
+
+<details>
+<summary><strong>Tooltips (editor)</strong> — 1 left</summary>
+
+| English text | Key |
+| --- | --- |
+| Open this dashboard in UC Studio for a full-page editor. Save here first: changes you have not saved stay behind. | `editor.tooltips.open_in_studio` |
 
 </details>
 
