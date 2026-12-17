@@ -2758,8 +2758,10 @@ export const studioStyles = css`
     grid-template-columns: repeat(3, 1fr);
   }
 
+  /* On phones the sheets come up from the bottom: messages show at the top. */
   :host([layout='narrow']) .toast {
-    bottom: 72px;
+    bottom: auto;
+    top: 118px;
   }
 
   :host([layout='narrow']) .gallery {
@@ -2877,5 +2879,10 @@ export const studioStyles = css`
   }
   :host([touch]) .p-tabs button.icon-only {
     min-width: 44px;
+  }
+  .many-colours {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
   }
 `;

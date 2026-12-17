@@ -82,6 +82,8 @@ import {
   saveDashboardConfig,
   stubCardConfig,
   type StudioDashboard,
+  loadRestorePoints,
+  saveRestorePoints,
 } from './studio-ha';
 
 type Layout = 'wide' | 'mid' | 'narrow';
@@ -325,6 +327,8 @@ export class UcStudio extends LitElement {
   @state() private _fsStale = false;
   @state() private _copyFromOpen = false;
   private _fsAutoPhone = '';
+  private _draftSaveFailed = false;
+  private _placeAmendUntil = 0;
   /** Card and Studio come from releases that don't fit together. */
   @state() private _mismatch: ReturnType<typeof studioMismatch> = null;
   private _fsWatch: number | undefined;
@@ -713,6 +717,7 @@ export class UcStudio extends LitElement {
     this._draft = loaded.config;
     this._aliases = new WeakMap();
     this._restorePoints = this._readRestorePoints();
+    void this._syncRestorePoints(dash, token);
     if (wantedView) {
       const views: Loose[] = Array.isArray(loaded.config.views) ? loaded.config.views : [];
       const byPath = views.findIndex(v => v?.path === wantedView);
@@ -849,14 +854,15 @@ export class UcStudio extends LitElement {
    * Make `next` the draft. `key` groups quick repeats (typing in one field)
    * into a single undo step.
    */
-  private _commit(next: Loose, rebuild: Rebuild, key = ''): void {
+  private _commit(next: Loose, rebuild: Rebuild, key = '', amend = false): void {
     if (!next || next === this._draft) return;
     const now = Date.now();
     if (
-      key &&
-      key === this._lastCommitKey &&
-      now - this._lastCommitAt < 900 &&
-      this._history.canUndo
+      (amend && this._history.canUndo) ||
+      (key &&
+        key === this._lastCommitKey &&
+        now - this._lastCommitAt < 900 &&
+        this._history.canUndo)
     ) {
       this._history.amend(next);
     } else {
@@ -940,8 +946,19 @@ export class UcStudio extends LitElement {
           })
         );
       }
+      this._draftSaveFailed = false;
     } catch {
-      /* storage full or blocked: the draft still lives in this tab */
+      // Storage full or blocked: the draft still lives in this tab, but say so once.
+      if (!this._draftSaveFailed) {
+        this._draftSaveFailed = true;
+        this._showToast({
+          icon: 'mdi:alert-circle',
+          text: this._t(
+            'draft_not_saved',
+            "This browser's storage is full, so your draft is only kept while this tab stays open. Publish to keep your changes."
+          ),
+        });
+      }
     }
   }
 
@@ -1005,6 +1022,18 @@ export class UcStudio extends LitElement {
     }
   }
 
+  /** Merge the restore points kept in Home Assistant with this browser's copy. */
+  private async _syncRestorePoints(dash: StudioDashboard, token: number): Promise<void> {
+    const remote = await loadRestorePoints(this.hass, dash.urlPath);
+    if (!remote || token !== this._openToken) return;
+    const seen = new Set<number>();
+    const merged = [...remote, ...this._restorePoints]
+      .filter(p => !seen.has(p.at) && seen.add(p.at))
+      .sort((a, b) => b.at - a.at)
+      .slice(0, MAX_RESTORE_POINTS);
+    this._restorePoints = merged as RestorePoint[];
+  }
+
   private _addRestorePoint(config: unknown): void {
     let points = [{ at: Date.now(), config }, ...this._restorePoints].slice(0, MAX_RESTORE_POINTS);
     // Drop the oldest until the list fits in storage.
@@ -1017,6 +1046,7 @@ export class UcStudio extends LitElement {
       }
     }
     this._restorePoints = points;
+    void saveRestorePoints(this.hass, this._dash?.urlPath ?? null, points);
   }
 
   private async _publish(overwrite = false): Promise<void> {
@@ -1326,19 +1356,68 @@ export class UcStudio extends LitElement {
     const slider = (max: number): unknown => ({
       number: { min: 0, max, step: 1, mode: 'slider', unit_of_measurement: 'px' },
     });
+    // Ultra Card's own colour picker can show "no colour" (HA's paints black).
+    const ucPicker = !!customElements.get('ultra-color-picker');
+    const colourField = (key: 'card_background' | 'card_border_color'): unknown =>
+      ucPicker ? null : { name: key, selector: { color_rgb: {} } };
     const schema = [
       { name: 'card_transparent', selector: { boolean: {} } },
       ...(clear
         ? []
         : [
-            { name: 'card_background', selector: { color_rgb: {} } },
+            colourField('card_background'),
             { name: 'card_border_radius', selector: slider(48) },
             { name: 'card_border_width', selector: slider(8) },
-            ...(border ? [{ name: 'card_border_color', selector: { color_rgb: {} } }] : []),
+            ...(border ? [colourField('card_border_color')] : []),
             { name: 'card_shadow_enabled', selector: { boolean: {} } },
           ]),
       { name: 'card_padding', selector: slider(48) },
-    ];
+    ].filter(Boolean);
+    const rawColour = (key: string): string | undefined => {
+      const v = shared(key);
+      return typeof v === 'string' && v.trim() ? v : undefined;
+    };
+    const setColour = (key: string, v: unknown): void => {
+      const value = typeof v === 'string' && v.trim() ? v.trim() : undefined;
+      if (value === rawColour(key)) return;
+      this._commit(
+        patchUltraCards(this._draft, list, ultra, { [key]: value }),
+        'soon',
+        `many-look:${key}`
+      );
+    };
+    const pickers =
+      ucPicker && !clear
+        ? html`<div class="many-colours">
+            <ultra-color-picker
+              .hass=${this.hass}
+              .label=${this._manyLookLabel({ name: 'card_background' })}
+              .value=${rawColour('card_background')}
+              no-state
+              ?disabled=${disabled}
+              @value-changed=${(e: CustomEvent) => {
+                e.stopPropagation();
+                setColour('card_background', e.detail?.value);
+              }}
+            ></ultra-color-picker>
+            ${
+              border
+                ? html`<ultra-color-picker
+                    .hass=${this.hass}
+                    .label=${this._manyLookLabel({ name: 'card_border_color' })}
+                    .value=${rawColour('card_border_color')}
+                    no-state
+                    no-gradients
+                    ?disabled=${disabled}
+                    @value-changed=${(e: CustomEvent) => {
+                      e.stopPropagation();
+                      setColour('card_border_color', e.detail?.value);
+                    }}
+                  ></ultra-color-picker>`
+                : nothing
+            }
+          </div>`
+        : nothing;
     const used = GROUP_LOOK_KEYS.filter(k =>
       ultra.some(i => getAt(this._draft, [...list, i])?.[k] !== undefined)
     );
@@ -1390,6 +1469,7 @@ export class UcStudio extends LitElement {
             this._commit(patchUltraCards(this._draft, list, ultra, patch), 'soon', 'many-look');
           }}
         ></ha-form>
+        ${pickers}
         ${
           ultra.length < indices.length
             ? html`<div class="hint">
@@ -1750,6 +1830,11 @@ export class UcStudio extends LitElement {
       enableFullEditMode: noop,
       setEditMode: noop,
       saveConfig: async (config: Loose): Promise<void> => {
+        if (Date.now() < this._placeAmendUntil && this._history.canUndo) {
+          this._placeAmendUntil = 0;
+          this._commit(config, 'now', '__place__', true);
+          return;
+        }
         this._commit(config, 'now');
       },
       deleteConfig: async (): Promise<void> => undefined,
@@ -2447,6 +2532,9 @@ export class UcStudio extends LitElement {
       const at = this._placeAt?.index === index ? this._placeAt : null;
       this._placeAt = null;
       if (this._prefs.selectOnAdd) this._fsCmd({ type: 'select', index });
+      // FreeSpace saves the placement right away: that save belongs to the same
+      // undo step as the add or take-out that made the card.
+      this._placeAmendUntil = Date.now() + 1500;
       this._fsCmd({
         type: 'place-at',
         index,

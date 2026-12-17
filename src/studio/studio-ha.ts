@@ -278,3 +278,47 @@ export function ensureCodeEditor(hass: HomeAssistant): Promise<boolean> {
   })();
   return codeEditorLoad;
 }
+
+/**
+ * Restore points live in Home Assistant (per user), so they follow the person
+ * from computer to phone and survive a cleared browser.
+ */
+const RESTORE_KEY_PREFIX = 'uc-studio-restore:';
+/** Keep the stored list small: HA keeps user data in one file per user. */
+const RESTORE_MAX_BYTES = 1_500_000;
+
+export async function loadRestorePoints(
+  hass: HomeAssistant,
+  urlPath: string | null
+): Promise<Array<{ at: number; config: unknown }> | null> {
+  try {
+    const res = await hass.callWS<{ value?: unknown }>({
+      type: 'frontend/get_user_data',
+      key: `${RESTORE_KEY_PREFIX}${urlPath ?? '_default'}`,
+    } as Loose);
+    const list = (res as Loose)?.value;
+    return Array.isArray(list) ? list.filter(p => p && typeof p.at === 'number' && p.config) : [];
+  } catch {
+    return null;
+  }
+}
+
+export async function saveRestorePoints(
+  hass: HomeAssistant,
+  urlPath: string | null,
+  points: Array<{ at: number; config: unknown }>
+): Promise<boolean> {
+  let list = points;
+  while (list.length > 1 && JSON.stringify(list).length > RESTORE_MAX_BYTES)
+    list = list.slice(0, -1);
+  try {
+    await hass.callWS({
+      type: 'frontend/set_user_data',
+      key: `${RESTORE_KEY_PREFIX}${urlPath ?? '_default'}`,
+      value: list,
+    } as Loose);
+    return true;
+  } catch {
+    return false;
+  }
+}
