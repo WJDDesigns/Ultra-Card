@@ -761,6 +761,19 @@ export class UcStudio extends LitElement {
     this._load = 'ready';
     this._restoreLocalDraft();
     this._checkCard();
+    // Fetch the card settings while the person looks at the page, so the first
+    // click on a card opens its settings without the wait.
+    const idle =
+      (window as Loose).requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1200));
+    idle(() => {
+      try {
+        void (customElements.get('ultra-card') as Loose)
+          ?.getConfigElement?.()
+          ?.catch?.(() => undefined);
+      } catch {
+        /* the settings load on the first click instead */
+      }
+    });
     // The card can finish loading a moment after the dashboard resources.
     window.setTimeout(() => this._checkCard(), 4000);
   }

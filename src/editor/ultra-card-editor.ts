@@ -32,11 +32,10 @@ import { getSkipDefaultModules } from '../utils/uc-skip-default-modules';
 import { listHaThemeNames } from '../utils/uc-apply-ha-theme';
 import './tabs/layout-tab';
 import './uc-settings-components';
-// Settings-only custom elements used by module tabs. Defined here (editor
-// chunk) rather than in the module files, so CodeMirror and tiptap never ship
-// in ultra-card.js. Modules render the tags; the elements upgrade once defined.
-import '../components/ultra-template-editor';
-import '../components/ultra-wysiwyg-editor';
+// Settings-only custom elements used by module tabs. Defined from the editor
+// rather than in the module files, so CodeMirror and tiptap never ship in
+// ultra-card.js. They load just after the editor opens (their own chunks), so
+// the first settings paint does not wait for them; the tags upgrade once defined.
 import '../components/uc-template-cheatsheet';
 import '../components/uc-custom-variables-manager';
 import { ucFavoriteColorsService } from '../services/uc-favorite-colors-service';
@@ -82,6 +81,24 @@ const CARD_APPEARANCE_TEMPLATE_KEYS = [
   'card_shadow_blur',
   'card_shadow_spread',
 ] as const;
+
+
+let richEditors: Promise<unknown> | undefined;
+/** Template (CodeMirror) and rich text (tiptap) editors, loaded once, off the first paint. */
+function loadRichEditors(): void {
+  if (richEditors) return;
+  richEditors = new Promise(resolve => setTimeout(resolve, 0))
+    .then(() =>
+      Promise.all([
+        import(/* webpackChunkName: "editor-template" */ '../components/ultra-template-editor'),
+        import(/* webpackChunkName: "editor-rich-text" */ '../components/ultra-wysiwyg-editor'),
+      ])
+    )
+    .catch(err => {
+      richEditors = undefined;
+      console.warn('[Ultra Card] editor fields did not load', err);
+    });
+}
 
 @customElement('ultra-card-editor')
 export class UltraCardEditor extends LitElement {
@@ -406,6 +423,7 @@ export class UltraCardEditor extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    loadRichEditors();
 
     this._localeUnsub = onLocaleLoaded(() => this.requestUpdate());
     this._themeUnsub = ucThemeService.subscribe(() => this.requestUpdate());
