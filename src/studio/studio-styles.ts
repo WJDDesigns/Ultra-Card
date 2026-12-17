@@ -1400,12 +1400,6 @@ export const studioStyles = css`
   .p-bar[hidden] {
     display: none;
   }
-  :host([tight]) .fly:not(.closed) {
-    width: 236px;
-  }
-  :host([tight]) .fly-inner {
-    width: 236px;
-  }
   .many-acts {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
@@ -2836,27 +2830,6 @@ export const studioStyles = css`
     display: none;
   }
 
-  /* ───────────── Tablet: flyout floats over the canvas ───────────── */
-
-  :host([layout='mid']) .fly {
-    position: absolute;
-    left: 60px;
-    top: 0;
-    bottom: 0;
-    width: 280px;
-    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.18);
-    z-index: 9;
-  }
-
-  :host([layout='mid']) .fly.closed {
-    width: 280px;
-    transform: translateX(-24px);
-  }
-
-  :host([layout='mid']) .fly-inner {
-    width: 280px;
-  }
-
   :host([layout='mid']) .panel {
     width: min(var(--panel-w, 400px), 52%);
   }
@@ -2923,6 +2896,103 @@ export const studioStyles = css`
 
   .mid-only {
     display: none;
+  }
+  :host([layout='mid']) .full-only,
+  :host([layout='narrow']) .full-only,
+  :host([layout='narrow']) .top-add {
+    display: none;
+  }
+
+  /* ───────────── Top bar: Add, and the tools that used to sit in a left rail ───────────── */
+
+  .top-add {
+    height: 34px;
+    padding: 0 14px 0 10px;
+    border-color: transparent;
+    background: rgba(var(--st-rgb), 0.14);
+    color: var(--primary-color);
+    font-weight: 700;
+  }
+  .top-add ha-icon {
+    --mdc-icon-size: 20px;
+  }
+  .top-add:hover {
+    background: rgba(var(--st-rgb), 0.22);
+  }
+  .top-add.on {
+    background: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+  }
+  .top-more {
+    position: relative;
+  }
+  /* The More list and the open flyout's click-away layer share the body: keep the bar on top. */
+  :host(:not([layout='narrow'])) .top {
+    z-index: 10;
+  }
+  :host([layout='mid']) .top-add {
+    width: 36px;
+    padding: 0;
+  }
+  :host([layout='mid']) .top-add span {
+    display: none;
+  }
+  .top-more-back {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+  }
+  .top-more-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 41;
+    width: 200px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--st-surface);
+    border: 1px solid var(--st-border);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    transform-origin: top right;
+    animation: st-pop 0.14s var(--st-ease) both;
+  }
+
+  /* Away from phones the flyout (Add, History, Settings) drops down from the top bar
+     and floats over the canvas, so the canvas keeps its full width. */
+  :host(:not([layout='narrow'])) .fly {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 320px;
+    max-width: calc(100% - 16px);
+    max-height: calc(100% - 16px);
+    border: 1px solid var(--st-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    transform-origin: top left;
+    z-index: 9;
+    transition:
+      opacity 0.16s ease,
+      transform 0.2s var(--st-ease);
+  }
+  :host(:not([layout='narrow'])) .fly.at-end {
+    left: auto;
+    right: 8px;
+    transform-origin: top right;
+  }
+  :host(:not([layout='narrow'])) .fly.closed {
+    width: 320px;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    border-color: var(--st-border);
+    pointer-events: none;
+  }
+  :host(:not([layout='narrow'])) .fly.drag-away {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :host(:not([layout='narrow'])) .fly-inner {
+    width: 100%;
   }
   :host([layout='mid']) .mid-only {
     display: inline-flex;

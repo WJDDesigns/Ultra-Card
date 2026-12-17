@@ -345,6 +345,8 @@ export class UcStudio extends LitElement {
   private _draftSaveFailed = false;
   private _placeAmendUntil = 0;
   @state() private _keysOpen = false;
+  /** Tablet widths: the top bar's "More" list (History, Background, Settings). */
+  @state() private _topMore = false;
   /** A section whose visibility is being edited (in a small window). */
   @state() private _visSection: number | null = null;
   /** New dashboard, or the settings of one, in a small window on the home screen. */
@@ -3296,7 +3298,7 @@ export class UcStudio extends LitElement {
   private _openBackground(): void {
     this._code = false;
     this._select(null);
-    this._fly = this.layout === 'wide' ? this._fly : null;
+    this._fly = null;
     if (this.layout === 'narrow') this._sheet = true;
     void this.updateComplete.then(() =>
       this.renderRoot
@@ -3568,7 +3570,7 @@ export class UcStudio extends LitElement {
     if (!Array.isArray(getAt(card, listPath))) next = setAt(next, [...path, ...listPath], []);
     modules.forEach((m, i) => (next = insertAt(next, [...path, ...listPath], m, before + i)));
     this._commit(next, 'now');
-    if (this.layout !== 'wide') this._fly = null;
+    this._fly = null;
     this._pickChild(index, [...listPath, before]);
     this._showToast({
       icon: 'mdi:plus',
@@ -3622,7 +3624,7 @@ export class UcStudio extends LitElement {
     const next = insertAt(draft, list, config, index);
     const finalIndex = index ?? (getAt(next, list) as unknown[]).length - 1;
     this._commit(next, 'now');
-    if (this.layout !== 'wide') this._fly = null;
+    this._fly = null;
     if (this._prefs.selectOnAdd) this._select([...list, finalIndex]);
     // On FreeSpace a new card takes the height its content needs.
     if (this._fsEdit() && list.length === 3 && list[2] === 'cards')
@@ -4074,7 +4076,8 @@ export class UcStudio extends LitElement {
     } else if (e.key === 'Escape' && this._keysOpen) {
       this._keysOpen = false;
     } else if (e.key === 'Escape') {
-      if (this._fly && this.layout !== 'wide') this._fly = null;
+      if (this._topMore) this._topMore = false;
+      else if (this._fly) this._fly = null;
       else if (this._sel) this._select(null);
     }
   };
@@ -4094,8 +4097,8 @@ export class UcStudio extends LitElement {
     const narrow = this.layout === 'narrow';
     const panelOpen = ready && !this._preview && (narrow ? this._sheet : true);
     const flyOpen = ready && !this._preview && !!this._fly;
-    const showScrim =
-      ready && ((narrow && (panelOpen || flyOpen)) || (this.layout === 'mid' && flyOpen));
+    // Away from phones the flyout is a drop-down under the top bar: a click beside it closes it.
+    const showScrim = ready && ((narrow && (panelOpen || flyOpen)) || flyOpen);
 
     return html`
       <div class="ws">
@@ -4107,6 +4110,18 @@ export class UcStudio extends LitElement {
             <ha-icon icon=${dash.icon}></ha-icon>
             <span>${dash.title}</span>
           </div>
+          ${
+            ready && !this._preview
+              ? html`<button
+                  class="btn top-add ${this._fly === 'add' ? 'on' : ''}"
+                  title=${this._t('add', 'Add')}
+                  aria-expanded=${this._fly === 'add' ? 'true' : 'false'}
+                  @click=${() => this._toggleFly('add')}
+                >
+                  <ha-icon icon="mdi:plus"></ha-icon><span>${this._t('add', 'Add')}</span>
+                </button>`
+              : nothing
+          }
           ${
             ready
               ? html`
@@ -4262,6 +4277,7 @@ export class UcStudio extends LitElement {
                         icon=${this._roomy ? 'mdi:arrow-collapse-horizontal' : 'mdi:arrow-expand-horizontal'}
                       ></ha-icon>
                     </button>
+                    ${this._preview ? nothing : this._renderTopTools()}
                     <button
                       class="ib ${this._preview ? 'on' : ''}"
                       title=${
@@ -4813,6 +4829,80 @@ export class UcStudio extends LitElement {
     window.addEventListener('pointercancel', up, true);
   };
 
+  private _toggleFly(fly: Fly): void {
+    this._topMore = false;
+    this._fly = this._fly === fly ? null : fly;
+  }
+
+  /** History, Background and Settings: top bar buttons, or one "More" list on tablets. */
+  private _renderTopTools(): TemplateResult {
+    const tools: Array<{ id: string; icon: string; label: string; on: boolean; run: () => void }> = [
+      {
+        id: 'history',
+        icon: 'mdi:history',
+        label: this._t('history', 'History'),
+        on: this._fly === 'history',
+        run: () => this._toggleFly('history'),
+      },
+      {
+        id: 'background',
+        icon: 'mdi:image-outline',
+        label: this._t('background', 'Background'),
+        on: false,
+        run: () => {
+          this._topMore = false;
+          this._openBackground();
+        },
+      },
+      {
+        id: 'settings',
+        icon: 'mdi:cog-outline',
+        label: this._t('settings', 'Settings'),
+        on: this._fly === 'settings',
+        run: () => this._toggleFly('settings'),
+      },
+    ];
+    return html`
+      ${tools.map(
+        t =>
+          html`<button
+            class="ib full-only ${t.on ? 'on' : ''}"
+            data-tool=${t.id}
+            title=${t.label}
+            aria-label=${t.label}
+            @click=${t.run}
+          >
+            <ha-icon icon=${t.icon}></ha-icon>
+          </button>`
+      )}
+      <span class="top-more mid-only">
+        <button
+          class="ib ${this._topMore || tools.some(t => t.on) ? 'on' : ''}"
+          title=${this._t('more', 'More')}
+          aria-label=${this._t('more', 'More')}
+          aria-expanded=${this._topMore ? 'true' : 'false'}
+          @click=${() => (this._topMore = !this._topMore)}
+        >
+          <ha-icon icon="mdi:dots-horizontal"></ha-icon>
+        </button>
+        ${
+          this._topMore
+            ? html`<div class="top-more-back" @click=${() => (this._topMore = false)}></div>
+                <div class="top-more-list" role="menu">
+                  ${tools.map(
+                    t =>
+                      html`<button class="menu-item" role="menuitem" data-tool=${t.id} @click=${t.run}>
+                        <ha-icon icon=${t.icon}></ha-icon>${t.label}
+                      </button>`
+                  )}
+                </div>`
+            : nothing
+        }
+      </span>
+      <span class="sep full-only"></span>
+    `;
+  }
+
   private _railButton(fly: Fly, icon: string, label: string): TemplateResult {
     if (fly === 'layers' && this.layout !== 'narrow')
       return html`<button
@@ -4843,22 +4933,10 @@ export class UcStudio extends LitElement {
     const below = (r: Rect): boolean => r.top < 30;
     const slim = (r: Rect): boolean => r.width < 300;
     return html`
-      ${
-        !this._preview
-          ? html`<div class="rail">
-              ${this._railButton('layers', 'mdi:layers-triple', this._t('layers', 'Layers'))}
-              ${this._railButton('add', 'mdi:plus-box', this._t('add', 'Add'))}
-              ${this._railButton('history', 'mdi:history', this._t('history', 'History'))}
-              <button class="rail-btn" @click=${() => this._openBackground()}>
-                <ha-icon icon="mdi:image-outline"></ha-icon>${this._t('background', 'Background')}
-              </button>
-              <span class="rail-gap"></span>
-              ${this._railButton('settings', 'mdi:cog-outline', this._t('settings', 'Settings'))}
-            </div>`
-          : nothing
-      }
       <div
-        class="fly ${flyOpen ? '' : 'closed'} ${this._sheetDrag ? 'sheet-drag' : ''}"
+        class="fly ${flyOpen ? '' : 'closed'} ${this._sheetDrag ? 'sheet-drag' : ''} ${
+          this._fly === 'add' || this._fly === 'layers' ? '' : 'at-end'
+        } ${this._ghost ? 'drag-away' : ''}"
         style=${this._sheetH ? `--sheet-h:${this._sheetH}px` : ''}
         aria-hidden=${flyOpen ? 'false' : 'true'}
         @pointerenter=${() => (this._inFly = true)}
@@ -5049,7 +5127,7 @@ export class UcStudio extends LitElement {
         showScrim
           ? html`<div
               class="scrim"
-              style=${this.layout === 'narrow' ? 'background:transparent' : ''}
+              style="background:transparent"
               @click=${() => {
                 this._fly = null;
                 if (this.layout === 'narrow') this._sheet = false;
