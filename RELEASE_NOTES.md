@@ -1,5 +1,24 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta11
+
+A small UC Studio beta. Cards with more than one module used to send you back to the old builder to arrange rows and columns. Studio now has its own card map for that, so you can see and shape a card's rows and columns without leaving it. UC Studio is still a preview and only shows up when you run a beta of the card. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+**Ultra Card Connect 1.14.2** is out alongside this beta. The UC Studio page lives in Connect, so update it to get the card map, then restart Home Assistant.
+
+### 🚀 New Features
+
+- **Card map in UC Studio** - Select a card with several modules and the settings panel shows its rows and columns as a small map, with every module in its place. Tap a module to edit it, or use the plus buttons to add a row, a column or a module right where you want it
+- **Drag to rearrange** - Drag a module into another column, drag a column left or right by its header, and drag a row up or down
+- **Row and column settings in Studio** - Tap a row or a column to open its own Settings, Design, Actions and Logic, with buttons to move, duplicate or remove it, and pick a row's column widths from thumbnails
+- **Rows and columns on the canvas and in Layers** - The row or column you pick is outlined on the card itself, and Layers lists each card's rows and columns
+
+### 🔧 Improvements
+
+- **No more old builder in Studio** - The "Arrange rows and columns" link that opened the old builder is gone, since the card map covers it
+
 ## Version 3.14.7-beta10
 
 This beta is all about UC Studio. After a day of living in the first preview I reworked how it is laid out, so the canvas gets more room and each area is easier to tell apart, and I filled a lot of the gaps between Studio and Home Assistant's own editor. UC Studio is still a preview and only shows up when you run a beta of the card. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
