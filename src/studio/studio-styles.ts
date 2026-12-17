@@ -2255,6 +2255,7 @@ export const studioStyles = css`
   }
 
   .p-hint .link,
+  .keys-link,
   .mod-builder,
   .mod-back {
     display: inline-flex;
@@ -2270,7 +2271,13 @@ export const studioStyles = css`
     cursor: pointer;
   }
 
-  .p-hint .link:hover {
+  .keys-link {
+    margin: 10px 0 0;
+    font-size: 13px;
+  }
+
+  .p-hint .link:hover,
+  .keys-link:hover {
     color: var(--primary-color);
     background: rgba(var(--st-rgb), 0.06);
   }
@@ -2467,6 +2474,29 @@ export const studioStyles = css`
     border-radius: 16px;
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
     animation: st-fade 0.18s ease both;
+  }
+
+  .key-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 8px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--st-border);
+  }
+
+  .key-row kbd {
+    font:
+      12px/1.4 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--st-border);
+    background: var(--secondary-background-color);
+    white-space: nowrap;
   }
 
   .review-head {

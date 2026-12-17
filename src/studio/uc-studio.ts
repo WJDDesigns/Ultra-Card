@@ -329,6 +329,7 @@ export class UcStudio extends LitElement {
   private _fsAutoPhone = '';
   private _draftSaveFailed = false;
   private _placeAmendUntil = 0;
+  @state() private _keysOpen = false;
   /** Card and Studio come from releases that don't fit together. */
   @state() private _mismatch: ReturnType<typeof studioMismatch> = null;
   private _fsWatch: number | undefined;
@@ -3287,7 +3288,8 @@ export class UcStudio extends LitElement {
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.key.toLowerCase() === 's') {
       e.preventDefault();
-      void this._publish();
+      // Same as the Publish button: first show what will go live.
+      if (this._dirty && !this._readOnly) this._review = true;
       return;
     }
     if (e.key === 'Escape' && this._review) {
@@ -3323,9 +3325,33 @@ export class UcStudio extends LitElement {
     } else if (mod && key === 'd' && this._sel) {
       e.preventDefault();
       this._dup(this._sel);
+    } else if (mod && key === 'c' && this._sel && !window.getSelection()?.toString()) {
+      e.preventDefault();
+      this._copyCard(this._sel);
+    } else if (mod && key === 'v' && (this._clip || this._fs?.canPaste)) {
+      e.preventDefault();
+      this._pasteCard();
+    } else if (e.key === 'Tab' && !mod && !e.altKey) {
+      // Walk through the cards on the page.
+      const refs = this._refs();
+      if (!refs.length) return;
+      e.preventDefault();
+      const at = this._sel ? refs.findIndex(r => samePath(r.path, this._sel)) : -1;
+      const next =
+        at < 0
+          ? e.shiftKey
+            ? refs.length - 1
+            : 0
+          : (at + (e.shiftKey ? -1 : 1) + refs.length) % refs.length;
+      this._select(refs[next].path);
+    } else if (e.key === '?' && !mod) {
+      e.preventDefault();
+      this._keysOpen = !this._keysOpen;
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && this._sel) {
       e.preventDefault();
       this._deleteCard(this._sel);
+    } else if (e.key === 'Escape' && this._keysOpen) {
+      this._keysOpen = false;
     } else if (e.key === 'Escape') {
       if (this._fly && this.layout !== 'wide') this._fly = null;
       else if (this._sel) this._select(null);
@@ -3956,6 +3982,10 @@ export class UcStudio extends LitElement {
           this._t('pref_select_add', 'Open settings for new cards'),
           this._t('pref_select_add_hint', 'A card you add is selected straight away.')
         )}
+        <button class="keys-link" @click=${() => (this._keysOpen = true)}>
+          <ha-icon icon="mdi:keyboard-outline"></ha-icon>
+          ${this._t('keys_title', 'Keyboard shortcuts')}
+        </button>
         <div class="empty" style="padding:12px 4px;text-align:left">
           ${this._t(
             'settings_note',
@@ -4279,7 +4309,7 @@ export class UcStudio extends LitElement {
             ></div>`
           : nothing
       }
-      ${this._renderMenu()} ${this._renderReview()}
+      ${this._renderMenu()} ${this._renderReview()} ${this._renderKeys()}
       ${
         this._ghost
           ? html`<div class="ghost" style="left:${this._ghost.x}px;top:${this._ghost.y}px">
@@ -4838,6 +4868,49 @@ export class UcStudio extends LitElement {
         text: this._t('review_none_left', 'Everything is back to the live version.'),
       });
     }
+  }
+
+  private _renderKeys(): TemplateResult | typeof nothing {
+    if (!this._keysOpen) return nothing;
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    const m = mac ? '⌘' : 'Ctrl';
+    const rows: Array<[string, string]> = [
+      [`${m} Z`, this._t('k_undo', 'Undo')],
+      [`${m} Shift Z · ${m} Y`, this._t('k_redo', 'Redo')],
+      [`${m} C`, this._t('k_copy', 'Copy the picked card')],
+      [`${m} V`, this._t('k_paste', 'Paste')],
+      [`${m} D`, this._t('k_dup', 'Duplicate the picked card')],
+      [mac ? '⌫' : 'Delete', this._t('k_delete', 'Delete the picked card')],
+      ['Tab · Shift Tab', this._t('k_tab', 'Pick the next or previous card')],
+      ['← ↑ → ↓', this._t('k_nudge', 'Move the picked card (FreeSpace pages)')],
+      ['[  ]', this._t('k_layer', 'Send back or bring forward (FreeSpace pages)')],
+      [`${m} S`, this._t('k_save', 'Review and publish')],
+      ['Esc', this._t('k_esc', 'Close or let go of the card')],
+      ['?', this._t('k_help', 'Show or hide this list')],
+    ];
+    return html`
+      <div class="review-scrim" @click=${() => (this._keysOpen = false)}></div>
+      <div
+        class="review keys"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${this._t('keys_title', 'Keyboard shortcuts')}
+      >
+        <div class="review-head">
+          <div class="review-title">${this._t('keys_title', 'Keyboard shortcuts')}</div>
+        </div>
+        <div class="review-list">
+          ${rows.map(
+            ([k, label]) => html`<div class="key-row"><span>${label}</span><kbd>${k}</kbd></div>`
+          )}
+        </div>
+        <div class="review-foot">
+          <button class="btn primary" @click=${() => (this._keysOpen = false)}>
+            ${this._t('done', 'Done')}
+          </button>
+        </div>
+      </div>
+    `;
   }
 
   private _renderReview(): TemplateResult | typeof nothing {
