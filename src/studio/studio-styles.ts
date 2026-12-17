@@ -2285,7 +2285,8 @@ export const studioStyles = css`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
     padding: 8px 12px 8px 16px;
     border-bottom: 1px solid var(--st-border);
   }
@@ -2376,6 +2377,13 @@ export const studioStyles = css`
   .keys-link {
     margin: 10px 0 0;
     font-size: 13px;
+  }
+
+  @media (pointer: coarse) {
+    .keys-link,
+    .add-filter button {
+      min-height: 44px;
+    }
   }
 
   .p-hint .link:hover,

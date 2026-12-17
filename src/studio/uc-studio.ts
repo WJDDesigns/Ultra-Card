@@ -1107,7 +1107,7 @@ export class UcStudio extends LitElement {
         this._showToast({
           icon: 'mdi:alert-circle',
           text: this._t(
-            'copy_failed',
+            'copy_generated_failed',
             'Studio could not copy that layout. Open it in Home Assistant and choose Take control.'
           ),
         });
@@ -3985,6 +3985,8 @@ export class UcStudio extends LitElement {
   private _onKeydown = (e: KeyboardEvent): void => {
     if (!this._dash || this._load !== 'ready' || !this.isConnected) return;
     const path = e.composedPath();
+    // A plain button in the panel (like a tab) still lets the keys reach the canvas.
+    const onButton = path[0] instanceof HTMLButtonElement;
     const typing = path.some(n => {
       if (!(n instanceof HTMLElement)) return false;
       const tag = n.localName;
@@ -4009,7 +4011,13 @@ export class UcStudio extends LitElement {
       this._review = false;
       return;
     }
-    if (typing) return;
+    const nudgeKey = e.key.startsWith('Arrow') || e.key === '[' || e.key === ']';
+    const inField = path.some(
+      n =>
+        n instanceof HTMLElement &&
+        (/^(input|textarea|select)$/.test(n.localName) || n.isContentEditable)
+    );
+    if (typing && !(onButton && nudgeKey && !inField)) return;
     if (e.key === 'Escape' && this._menu) {
       this._menu = null;
       return;
