@@ -1,5 +1,20 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7-beta12
+
+A small beta to close out the year. Home Assistant can now add a device to a dashboard straight from its device page, which makes an automatic section that keeps itself up to date. Those sections didn't show up when you pasted them into a Custom YAML Card, and now they do. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you.
+
+### 🚀 New Features
+
+- **Automatic device sections in the Custom YAML Card** - Paste the YAML of one of Home Assistant's automatic device sections (the one with `strategy: type: device`) and you get the same heading, battery badge and tiles Home Assistant shows. It updates when you rename the device or add entities, and the section's list, area heading and category options carry over
+
+### 🐛 Bug Fixes
+
+- **Custom YAML Card from the Cards tab** - Adding it from the Cards tab saved it with a made-up card type, so it showed "Card not loaded: custom:custom-yaml-card" until you pasted a full card. It now starts as an empty YAML card, and existing ones show the paste prompt again
+- **Dependency updates** - The text editor and a few build tools are on their latest versions
+
 ## Version 3.14.7-beta11
 
 A small UC Studio beta. Cards with more than one module used to send you back to the old builder to arrange rows and columns. Studio now has its own card map for that, so you can see and shape a card's rows and columns without leaving it. UC Studio is still a preview and only shows up when you run a beta of the card. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
