@@ -21321,8 +21321,10 @@ export class LayoutTab extends LitElement {
       return;
     }
 
-    // Route to appropriate handler based on card type
-    const isNativeCard = cardType.startsWith('hui-');
+    // Route to appropriate handler based on card type. The Custom YAML Card entry
+    // goes through _addNativeCard too, which creates the empty YAML placeholder
+    // (it used to land in _add3rdPartyCard as a bogus custom:custom-yaml-card).
+    const isNativeCard = cardType.startsWith('hui-') || cardType === CUSTOM_YAML_CARD_TYPE;
 
     try {
       if (isNativeCard) {
