@@ -164,7 +164,8 @@ describe('layout-tab: add a card to a layout inside a tabs section', () => {
     const grid = sectionModules(config)[1];
     expect(grid.modules).toHaveLength(1);
     expect(grid.modules[0].type).toBe('external_card');
-    expect(grid.modules[0].card_type).toBe(CUSTOM_YAML_CARD_TYPE);
+    expect(grid.modules[0].card_type).toBe('');
+    expect(grid.modules[0].name).toBe('Custom YAML Card');
   });
 
   it('forgets the nested target once the picker is dismissed', async () => {

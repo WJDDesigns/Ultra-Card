@@ -17,6 +17,11 @@ import { getPopupForModule } from '../services/popup-trigger-registry';
 import { forEachLayoutModule } from '../utils/uc-layout-module-types';
 import { GlobalActionsTab } from '../tabs/global-actions-tab';
 import { localize } from '../localize/localize';
+import {
+  isSectionStrategyConfig,
+  sectionStrategyCardConfig,
+  UC_SECTION_STRATEGY_CARD_TAG,
+} from '../services/uc-section-strategy';
 // Debounce timers for editor config updates to prevent rapid re-render loops
 const updateDebounceTimers = new Map<string, number>();
 
@@ -28,6 +33,27 @@ const configChangeGuard = new Map<string, boolean>();
 
 // Track last config sent to prevent duplicate updates
 const lastSentConfig = new Map<string, string>();
+
+/**
+ * What the preview should actually render. HA "automatic" sections (a pasted
+ * `strategy:` block with no card type) render through uc-section-strategy-card,
+ * and the old Custom YAML placeholder type counts as "no type yet".
+ */
+export function resolveRenderableExternalCard(module: ExternalCardModule): ExternalCardModule {
+  if (isSectionStrategyConfig(module.card_config, module.card_type)) {
+    return {
+      ...module,
+      card_type: UC_SECTION_STRATEGY_CARD_TAG,
+      card_config: sectionStrategyCardConfig(module.card_config),
+    };
+  }
+  if (module.card_type === 'custom-yaml-card' || module.card_type === 'custom:custom-yaml-card') {
+    const { type: _type, ...rest } = (module.card_config || {}) as Record<string, unknown>;
+    const name = !module.name || module.name === module.card_type ? 'Custom YAML Card' : module.name;
+    return { ...module, name, card_type: '', card_config: rest };
+  }
+  return module;
+}
 
 /**
  * Strip card-mod properties from config before passing to editors
@@ -675,6 +701,7 @@ export class UltraExternalCardModule extends BaseUltraModule {
     config?: UltraCardConfig,
     previewContext?: 'live' | 'ha-preview' | 'dashboard'
   ): TemplateResult {
+    module = resolveRenderableExternalCard(module);
     const moduleWithDesign = module as any;
 
     // Extract design properties from the design object (priority system)
