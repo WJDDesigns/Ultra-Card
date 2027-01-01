@@ -128,7 +128,7 @@
     "vitest": "5.0.3",
     "webpack": "^5.112.2",
     "webpack-bundle-analyzer": "5.4.3",
-    "webpack-cli": "^7.3.1",
+    "webpack-cli": "^7.3.3",
     "webpack-dev-server": "6.1.0"
   }
 }
