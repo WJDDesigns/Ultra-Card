@@ -1,5 +1,56 @@
 # 🎉 Ultra Card - The Ultimate Home Assistant Card Experience
 
+## Version 3.14.7
+
+Stable 3.14.7 brings all twelve 3.14.7 betas together, and it's the biggest release Ultra Card has had. The headline is UC Studio, a full-page editor for your whole dashboard that now shows up for everyone, not just beta testers. On top of that you get 11 new modules (including Vehicle with an Ultra Vehicle Card importer), a Floorplan that turns into a 3D room planner, light and dark versions of every theme with a Material refresh and three new looks, a much better FreeSpace editor, a simpler Add Module, a phone-friendly card editor, and a long list of fixes. Thanks to everyone who tested the betas, and especially to larrysansan, giumatt, Steve Markus, Rustam751 and everyone on Discord who sent in ideas and bug reports.
+
+**If you install by hand instead of through HACS:** copy every file from this release into `www/community/Ultra-Card/`, not just `ultra-card.js`. HACS does this for you. Seeing a lot of files in that folder after updating is normal.
+
+**Update Ultra Card Connect to 1.15.0 too, then restart Home Assistant.** UC Studio lives in Connect, and 1.15.0 is the version that shows it with the stable card. It also brings the Hub up to this version.
+
+### 🚀 New Features
+
+- **UC Studio** - A new UC Studio entry in your sidebar opens a full-page editor for your dashboards. See the whole view on a canvas, click any card or module to edit it on the side, add modules straight into a card, and rearrange everything from Layers or the card map, which shows a card's rows and columns so you can drag modules, columns and rows around. Preview on phone, tablet and desktop, create, rename and remove dashboards, copy one of Home Assistant's automatic dashboards into one you can edit, switch a page's layout, and give cards Size and Visibility like Home Assistant's own editor. It has keyboard shortcuts, undo and redo, restore points saved in Home Assistant so they follow you to every device, and it's translated into every language Ultra Card supports
+- **11 new modules** - Vehicle, TV Remote, Lawn Mower (Pro), Bin Collection, Scheduler (Pro), Detection Events (Pro), Assist Chat, Daily Briefing (Pro), Anomaly Watch (Pro), Right Now (Pro) and Family Board (Pro)
+- **Vehicle brings over Ultra Vehicle Card** - Battery or fuel, range, charging with a draggable charge limit, lock, climate, location and doors, with pictures that change with the car's state, extra bars, status icons and info chips. Paste an Ultra Vehicle Card's YAML and it comes straight over
+- **TV Remote, your way** - A D-pad remote for the common TV platforms where every button can press any entity, run an action or be hidden, with a few layouts to pick from, so it works with pretty much any TV, projector or IR blaster
+- **Floorplan room planner** - Raise your room zones into a 3D house you can turn and zoom (Pro), then furnish it with 23 kinds of objects linked to your devices: lights glow in their colour, fans spin, doors swing and blinds drop. Pick real-looking floors and walls, draw rooms right on the preview, and use multiple floors, a measuring tool, a temperature heatmap, motion pulses, people in their rooms and real sunlight
+- **Light and dark for every theme** - Every built-in theme now follows Home Assistant's light and dark mode. Material moves to Google's newest Material 3 Expressive look, there are new Fluent and Doom themes, and Metallic finally looks like real spun metal
+- **Light & glass for Liquid Glass** - One set of glass settings for every card in the Hub under Themes, with a light that can follow the sun, the pointer or your phone's tilt (Pro). Glass now stays clear unless you pick a tint colour
+- **A much better FreeSpace editor** - Copy, paste and duplicate cards, a Layers list, zoom, a hand tool, select several cards on touch screens, copy a layout to another screen size, spacing guides, canvas settings and your view's wallpaper behind the editor
+- **One tile per module family** - Related modules share one tile in Add Module with a Style switcher, so you can change style any time and keep your settings. Popup takes over from Drawer, and your saved Drawers turn into Popups automatically
+- **Automatic device sections in the Custom YAML Card** - Paste the YAML of one of Home Assistant's automatic device sections and you get the same heading, badges and tiles, kept up to date
+- **Light presets for whole rooms** - A Light preset can target an area or a label, and new lights added there are picked up automatically
+- **Camera name on a 3×3 grid and Calendar popup animations** - Pick where a camera's name sits from a grid, and choose how the Calendar's day popup opens. Thanks to larrysansan for both ideas
+- **Tabs glide and a new Lawn Mower graphic** - The active tab slides to the new one in every style, and the mower gets a detailed animated drawing
+
+### 🔧 Improvements
+
+- **The card editor on phones** - The "..." menu slides up from the bottom with big buttons, every module has a red delete button, menus open upward when there's no room, and Add Module opens almost full screen
+- **Simpler Add Module and Design tab** - Add Module is down to three tabs and searches Standard and Pro together, and the Design tab shows the basics first with the rest under More styling
+- **A smoother first run** - Getting Started skips steps you've done, new modules pick a matching device instead of starting empty, and presets on a new card replace the starter card
+- **Easier to read everywhere** - Faint text fixed across every module and theme, rounded corners inside rounded cards, and long translated labels turn into dropdowns when they don't fit
+- **Navigation matches your theme** - The default Navigation bar uses your card theme's colours and font
+- **Translations** - Italian is about 98% done thanks to giumatt, German got several big updates from larrysansan, and everything new is translated into every language
+- **Clearer names** - Slider is now Carousel, Slider Control is Slider, Slider Input is Helper Slider and Grid is Entity Grid. Old names still show up in search
+- **Gentler Pro snapshot checks** - Snapshot settings are reused for 6 hours, and a failed check backs off instead of retrying every minute
+
+### 🐛 Bug Fixes
+
+- **Navigation stopped updating on Home Assistant 2027.1** - A Navigation bar using JS templates kept its old colours, badges or visibility until you reloaded, because of a change in how Home Assistant 2027.1 hands out states. Thanks to Rustam751 for the fix
+- **Show Units turned off still showed units** - Units written with no space, like `25%`, are hidden again. Thanks to doctrdre for reporting
+- **Update entity pictures broken** - Integration logos and add-on icons load again on Home Assistant 2026.11 and newer. Thanks to Knucklehead Smiff for reporting
+- **Editor fields jumped back while typing** - Text and colour fields keep exactly what you type
+- **Editor toggles sat above their titles** - Switches line up with their labels again. Thanks to larrysansan for reporting
+- **FreeSpace view settings were empty** - On Home Assistant 2026.12 the FreeSpace settings in the view dialog are back, and the toolbar no longer slides over Home Assistant's tabs
+- **Image uploads** - SVG and WebP uploads (like floor plans) work and go to your Home Assistant media folder
+- **Custom YAML Card from the Cards tab** - It no longer shows "Card not loaded" when added from the Cards tab
+- **Smaller fixes** - Popup side panels run the full height of the screen, Liquid Glass blur actually shows, slider tracks are back, no more box inside a box on themed cards, Add Module from Getting Started works, new Gauges don't grab a date sensor, and the Vehicle picture shows
+
+### 🧰 Under the Hood
+
+- The text editor, build tools and other libraries are on their latest versions
+
 ## Version 3.14.7-beta12
 
 A small beta to close out the year. Home Assistant can now add a device to a dashboard straight from its device page, which makes an automatic section that keeps itself up to date. Those sections didn't show up when you pasted them into a Custom YAML Card, and now they do. This is a pre-release for testing, so let me know on GitHub or Discord if anything looks off.
