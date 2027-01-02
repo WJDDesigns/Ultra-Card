@@ -153,6 +153,7 @@ class UcNavigationService {
   private _mediaWatchInterval: UcVisibilityTimer | null = null;
   private _lastMediaSnapshot: Map<string, string> = new Map(); // entity_id → "state|last_updated"
   private _lastWatchedHass: HomeAssistant | null = null;
+  private _lastWatchedStates: HomeAssistant['states'] | null = null;
 
   /** On mobile, poll for open dialogs (e.g. date picker) inside shadow roots so we hide the navbar. */
   private _mobileOverlayCheckInterval: UcVisibilityTimer | null = null;
@@ -470,8 +471,14 @@ class UcNavigationService {
           }
         }
 
-        if (anyChange && this._lastWatchedHass !== hass) {
+        // Since Home Assistant 2027.1 the root hass stays the same object when
+        // an entity state changes; only hass.states changes.
+        if (
+          anyChange &&
+          (this._lastWatchedHass !== hass || this._lastWatchedStates !== hass.states)
+        ) {
           this._lastWatchedHass = hass;
+          this._lastWatchedStates = hass.states;
           changed = true;
         }
 
@@ -495,6 +502,7 @@ class UcNavigationService {
     }
     this._lastMediaSnapshot.clear();
     this._lastWatchedHass = null;
+    this._lastWatchedStates = null;
   }
 
   /**
